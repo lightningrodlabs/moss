@@ -63,7 +63,10 @@ import {
   fetchAsrStatus,
   openAsrSession,
   warmUpAsr,
+  SemTreeDataEvent,
+  SemTableDefsJSON,
 } from '@theweave/api';
+import type { SemNodeJSON } from 'ceptr-js';
 import { AsyncStatus, readable } from '@holochain-open-dev/stores';
 import { createAppWebsocket, instrumentZomeCallLogging, toOriginalCaseB64 } from '@theweave/utils';
 
@@ -96,6 +99,7 @@ declare global {
     'remote-signal-received': CustomEvent<Uint8Array>;
     'locale-change': CustomEvent<string>;
     'asr-event': CustomEvent<AsrIncomingEvent>;
+    'semtree-data': CustomEvent<SemTreeDataEvent>;
   }
 }
 
@@ -242,6 +246,22 @@ const weaveApi: WeaveServices = {
       });
       assetStoreCache.set(walKey, store);
       return store;
+    },
+  },
+
+  semTrees: {
+    registerDefinitions: (defs: SemTableDefsJSON) =>
+      postMessage({ type: 'semtree-register-definitions', defs }),
+    publishTree: (tree: SemNodeJSON, topic?: string) =>
+      postMessage({ type: 'semtree-publish', tree, topic }),
+    subscribeByPattern: (patternStr: string, topic?: string) =>
+      postMessage({ type: 'semtree-subscribe', patternStr, topic }),
+    unsubscribe: (subscriptionId: string) =>
+      postMessage({ type: 'semtree-unsubscribe', subscriptionId }),
+    onSemTreeData: (callback: (data: SemTreeDataEvent) => void) => {
+      const handler = (e: CustomEvent<SemTreeDataEvent>) => callback(e.detail);
+      window.addEventListener('semtree-data', handler);
+      return () => window.removeEventListener('semtree-data', handler);
     },
   },
 
@@ -723,6 +743,14 @@ const handleParentMessageGeneral = async (
       window.dispatchEvent(
         new CustomEvent('remote-signal-received', {
           detail: message.payload,
+        }),
+      );
+      break;
+    }
+    case 'semtree-data': {
+      window.dispatchEvent(
+        new CustomEvent('semtree-data', {
+          detail: message.data,
         }),
       );
       break;

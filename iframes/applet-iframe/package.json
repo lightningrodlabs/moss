@@ -11,6 +11,7 @@
     "@holochain/client": "^0.21.1",
     "@theweave/api": "^0.7.0-rc.1",
     "@theweave/utils": "^0.7.0-rc.1",
+    "ceptr-js": "file:../../../ceptr-js",
     "inline-module": "^0.6.1"
   },
   "devDependencies": {

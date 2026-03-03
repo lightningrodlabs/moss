@@ -326,6 +326,10 @@ export type ParentToAppletMessage =
       event:
         | (AsrFinalEvent & { sessionId: string; eventType: 'final' })
         | { sessionId: string; eventType: 'error'; error: string };
+    }
+  | {
+      type: 'semtree-data';
+      data: SemTreeDataEvent;
     };
 
 export type IframeKind =
@@ -559,6 +563,27 @@ export type AppletToParentRequest =
   | {
       type: 'asr-close-session';
       sessionId: string;
+    }
+  /**
+   * Semantic tree requests
+   */
+  | {
+      type: 'semtree-register-definitions';
+      defs: SemTableDefsJSON;
+    }
+  | {
+      type: 'semtree-publish';
+      tree: import('ceptr-js').SemNodeJSON;
+      topic?: string;
+    }
+  | {
+      type: 'semtree-subscribe';
+      patternStr: string;
+      topic?: string;
+    }
+  | {
+      type: 'semtree-unsubscribe';
+      subscriptionId: string;
     };
 
 export interface AsrSessionOptions {
@@ -862,4 +887,27 @@ export interface ScreenSelection {
   sourceId: string;
   /** The part of the source to share; `null` for the whole source. */
   area: ShareArea | null;
+}
+
+/**
+ *
+ * Semantic Tree types
+ *
+ */
+
+export type { SemNodeJSON } from 'ceptr-js';
+
+/** Serializable form of SemTable definitions for cross-iframe transport. */
+export interface SemTableDefsJSON {
+  symbols: Array<{ label: string; structureLabel: string }>;
+  structures: Array<{ label: string; partLabels: string[] }>;
+}
+
+/** Event delivered to a subscriber when a published tree matches their semtrex pattern. */
+export interface SemTreeDataEvent {
+  subscriptionId: string;
+  tree: import('ceptr-js').SemNodeJSON;
+  defs: SemTableDefsJSON;
+  sourceAppletId: string;
+  topic?: string;
 }

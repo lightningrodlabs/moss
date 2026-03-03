@@ -18,6 +18,7 @@
     "@theweave/elements": "^0.7.0-rc.1",
     "@theweave/utils": "^0.7.0-rc.1",
     "@theweave/group-client": "^0.7.0-rc.1",
+    "ceptr-js": "file:../../../ceptr-js",
     "@lit/context": "^1.0.1",
     "@lit-labs/task": "^1.1.2",
     "@lit/localize": "^0.12.0",
