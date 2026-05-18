@@ -1,8 +1,10 @@
-import { Menu, app } from 'electron';
+import { Menu, app, shell } from 'electron';
 import { MossFileSystem } from './filesystem';
 import { isMac } from './utils';
 import { mossMenuTemplate } from './menuTemplate';
 import { openAboutWindow } from './aboutWindow';
+
+const DEV_DOCS_URL = 'https://lightningrodlabs.github.io/moss/';
 
 export const mossMenu = (mossFileSystem: MossFileSystem) =>
   Menu.buildFromTemplate(
@@ -24,5 +26,6 @@ export const mossMenu = (mossFileSystem: MossFileSystem) =>
       quit: () => app.quit(),
       openLogs: () => mossFileSystem.openLogs(),
       exportLogs: () => mossFileSystem.exportLogs(),
+      openDevDocs: () => shell.openExternal(DEV_DOCS_URL),
     }),
   );

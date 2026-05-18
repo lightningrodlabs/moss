@@ -4,6 +4,7 @@ export type MossMenuHandlers = {
   quit: () => void;
   openLogs: () => void | Promise<void>;
   exportLogs: () => void | Promise<void>;
+  openDevDocs: () => void | Promise<void>;
 };
 
 /**
@@ -40,6 +41,8 @@ export function mossMenuTemplate(
   const helpMenu: Electron.MenuItemConstructorOptions = {
     role: 'help',
     submenu: [
+      { label: 'Developer Documentation', click: () => handlers.openDevDocs() },
+      { type: 'separator' },
       { label: 'Open Logs', click: () => handlers.openLogs() },
       { label: 'Export Logs', click: () => handlers.exportLogs() },
       ...(isMac ? [] : [{ type: 'separator' } as const, about]),

@@ -10,6 +10,7 @@ const handlers = {
   quit: vi.fn(),
   openLogs: vi.fn(),
   exportLogs: vi.fn(),
+  openDevDocs: vi.fn(),
 };
 
 const submenuOf = (item: Item | undefined): Item[] => (item?.submenu as Item[] | undefined) ?? [];
@@ -39,5 +40,13 @@ describe('mossMenuTemplate', () => {
     expect(help[help.length - 1].label).toBe('About Moss');
     expect(help[help.length - 2].type).toBe('separator');
     expect(template[0].label).toBe('Moss');
+  });
+
+  it('opens the developer documentation from the top of the Help menu', () => {
+    const help = submenuOf(mossMenuTemplate(false, handlers).find((m) => m.role === 'help'));
+    expect(help[0].label).toBe('Developer Documentation');
+    help[0].click!({} as never, undefined, {} as never);
+    expect(handlers.openDevDocs).toHaveBeenCalled();
+    expect(help[1].type).toBe('separator');
   });
 });
