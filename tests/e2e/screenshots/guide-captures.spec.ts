@@ -27,8 +27,9 @@ import {
  *     the Book Club group, seeds its dashboard with a Markdown tile, and
  *     emits an invite link.
  *   - Agent 2 (Sam) boots and joins via that link — the join-group-dialog
- *     shot is taken on the way through.
- *   - Agent 3 (Robin) boots and joins quietly (no shot of their own).
+ *     and local-network shots are taken on the way through.
+ *   - Agent 3 (Robin) boots, poses for one shot per joining phase of the
+ *     waiting screen (see captureJoinPhases), then joins quietly.
  *   - Agent 1 waits for both peers to show up, then drives the rest of the
  *     captures — peer panel, group settings tabs, Moss settings tabs, tool
  *     library, install five tools (with Emergence disabled first so the
@@ -80,9 +81,13 @@ const TOOLS_TO_INSTALL_AFTER_EMERGENCE = ['Gamez', 'Notebooks', 'KanDo', 'Vines'
 async function seedGroupDashboard(w: Page, text: string) {
   await expect(w.locator('group-dashboard')).toBeVisible({ timeout: 60_000 });
 
-  // Enter edit mode via the header pencil (icon-only; accessible name is its title).
-  await w.getByRole('button', { name: /Edit group home/i }).click();
-  await expect(w.getByRole('button', { name: /^Save$/i })).toBeVisible({ timeout: 10_000 });
+  // Enter edit mode via the header pencil. The buttons are icon-only with no
+  // accessible name (the label lives on the wrapping sl-tooltip), so locate
+  // them through the tooltip's content.
+  const editButton = w.locator('group-home sl-tooltip[content="Edit group home"] button');
+  const saveButton = w.locator('group-home sl-tooltip[content="Save"] button');
+  await editButton.click();
+  await expect(saveButton).toBeVisible({ timeout: 10_000 });
   await expect(w.locator('group-dashboard .dash-palette')).toBeVisible({ timeout: 10_000 });
 
   // ---- dashboard-palette (cropped to the floating palette) ----------------
@@ -189,10 +194,8 @@ async function seedGroupDashboard(w: Page, text: string) {
   await w.waitForTimeout(400);
 
   // Save the dashboard; edit mode exits (header swaps Save back to the pencil).
-  await w.getByRole('button', { name: /^Save$/i }).click();
-  await expect(w.getByRole('button', { name: /Edit group home/i })).toBeVisible({
-    timeout: 30_000,
-  });
+  await saveButton.click();
+  await expect(editButton).toBeVisible({ timeout: 30_000 });
   await expect(w.locator('group-dashboard .grid-stack-item')).toHaveCount(1, {
     timeout: 15_000,
   });
@@ -200,27 +203,27 @@ async function seedGroupDashboard(w: Page, text: string) {
 
 /**
  * Open a tool's details dialog by clicking its card title in the library.
- * Scoped to installable-tools-web2 .tool-title so it never matches the
+ * Scoped to installable-tools .tool-title so it never matches the
  * library's filter <select> options (which carry the same tool-name text).
  * The @click handler lives on the .tool card; clicking the title bubbles up.
  */
 async function openToolCard(w: Page, toolName: string) {
   await w
-    .locator('installable-tools-web2 .tool-title', { hasText: toolName })
+    .locator('installable-tools .tool-title', { hasText: toolName })
     .first()
     .click();
 }
 
 /**
  * Drive a single install end-to-end with a defensive Custom Name fill.
- * install-tool-dialog-web2's sl-input uses .defaultValue, which only
+ * install-tool-dialog's sl-input uses .defaultValue, which only
  * initializes on first mount, so sequential installs in one session can
  * land with an empty name and a disabled submit. Detect-and-fill before
  * clicking submit.
  */
 async function installTool(w: Page, toolName: string, groupName: string) {
   await openToolLibrary(w);
-  // Click the tool card's title inside installable-tools-web2. why: the
+  // Click the tool card's title inside installable-tools. why: the
   // redesigned library has a filter <select> whose <option> text matches tool
   // names, so a page-wide getByText(toolName) can resolve to a hidden option
   // and never become clickable. Scoping to the card title avoids that.
@@ -230,7 +233,7 @@ async function installTool(w: Page, toolName: string, groupName: string) {
   await groupSelect.locator('button.install-button').click();
   await groupSelect.locator(`sl-menu-item:has-text("${groupName}")`).first().click();
 
-  const installDialog = w.locator('install-tool-dialog-web2');
+  const installDialog = w.locator('install-tool-dialog');
   await expect(installDialog.locator('sl-dialog[open]')).toBeVisible({ timeout: 15_000 });
   await installDialog.locator('#custom-name-field').evaluate((el, name) => {
     const sl = el as HTMLElement & { value: string };
@@ -318,7 +321,7 @@ async function enterGroup(w: Page) {
 /** Reliable close for a moss-dialog: call its `.hide()` method directly. */
 async function hideDialog(w: Page, dialogId: string) {
   await w.locator(`#${dialogId}`).evaluate((el) =>
-    (el as { hide(): void }).hide(),
+    (el as unknown as { hide(): void }).hide(),
   );
   await expect(w.locator(`#${dialogId} sl-dialog[open]`)).toHaveCount(0, {
     timeout: 10_000,
@@ -358,10 +361,139 @@ async function collapsePeersPanel(w: Page) {
 
 /** Open the group's Settings dialog from group-home. */
 async function openGroupSettings(w: Page) {
-  await w.locator('group-home').getByRole('button', { name: 'Settings' }).click();
+  // Dispatched rather than clicked: a toast from the last install can sit over
+  // the button and swallow pointer events.
+  await w.locator('group-home').getByRole('button', { name: 'Settings' }).dispatchEvent('click');
   await expect(w.locator('#group-settings-dialog sl-dialog[open]')).toBeVisible({
     timeout: 15_000,
   });
+}
+
+/**
+ * The phases a joiner sees on the waiting screen (looking-for-peers), in the
+ * order Moss walks through them, with the numbers each shot shows.
+ * `unreachable` is the side branch taken when every attempt so far failed.
+ */
+const JOIN_PHASES = [
+  { name: 'join-sync-looking', stage: 'no-peers', progress: {} }, // captured as it really is
+  { name: 'join-sync-found', stage: 'found', progress: { peersFound: 1, attemptAgoMs: 2000 } },
+  {
+    name: 'join-sync-unreachable',
+    stage: 'unreachable',
+    progress: { peersFound: 1, failedAttempts: 3, attemptAgoMs: 4000 },
+  },
+  {
+    name: 'join-sync-connected',
+    stage: 'connected',
+    detailsOpen: true,
+    progress: {
+      peersFound: 1,
+      peersConnected: 1,
+      dataReceived: 42,
+      pendingFetches: 3,
+      activeRounds: 1,
+      attemptAgoMs: 1000,
+      receiving: true,
+    },
+  },
+  {
+    name: 'join-sync-synced',
+    stage: 'synced',
+    progress: { peersFound: 1, peersConnected: 1, dataReceived: 57, attemptAgoMs: 1000 },
+  },
+] as const;
+
+/**
+ * Capture what a joiner sees: the profile form, then every phase of the
+ * waiting screen.
+ *
+ * The agent joins a group nobody else is in (the real invite with a fresh
+ * network seed), so the screen stays up for as long as the captures need:
+ * a joiner who has the group's profile leaves this screen within seconds.
+ * The first shot is that screen as it really is, looking for peers. The
+ * later phases never happen in an empty group, so the element's metrics
+ * subscription is dropped and each phase is put on screen through the state
+ * the poller would have written (`_gate`, `_progress`). Leans on
+ * looking-for-peers' private shape — esbuild's minify doesn't rename class
+ * members. The empty group is left behind in this agent's sidebar; nothing
+ * later is captured from its window.
+ */
+async function captureJoinPhases(w: Page, realInviteLink: string) {
+  const emptyGroupLink = realInviteLink.replace(
+    /invite\/[^&]+/,
+    `invite/${globalThis.crypto.randomUUID()}`,
+  );
+  if (emptyGroupLink === realInviteLink) throw new Error('unrecognized invite link shape');
+  await joinGroupByInviteLink(w, emptyGroupLink);
+
+  // ---- join-set-profile ---------------------------------------------------
+  // A joiner is asked for their profile first; the waiting screen only shows
+  // once it is saved. A nickname other than the one used for the real group
+  // below, since a pre-filled identical name leaves the form's button disabled.
+  await waitForStableProfileMount(w);
+  await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await shot(w, 'join-set-profile');
+  await enterSpaceIfPrompted(w, 'Robin B');
+
+  // The host lays out at zero size (its content is absolutely positioned),
+  // so wait on the heading inside it.
+  await expect(w.locator('looking-for-peers .content h2')).toBeVisible({ timeout: 60_000 });
+
+  for (const phase of JOIN_PHASES) {
+    if (phase.stage !== 'no-peers') {
+      await w.locator('looking-for-peers').evaluate(
+        async (node, { stage, progress, detailsOpen }) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const el = node as any;
+          el._unsubscribeMetrics?.();
+          el.wantStage = () => undefined;
+          const now = Date.now();
+          const p = progress as Record<string, number | boolean | undefined>;
+          el._progress = {
+            stage: stage === 'synced' ? 'connected' : stage,
+            peersFound: p.peersFound ?? 0,
+            peersConnected: p.peersConnected ?? 0,
+            dataReceived: p.dataReceived ?? 0,
+            pendingFetches: p.pendingFetches ?? 0,
+            activeRounds: p.activeRounds ?? 0,
+            failedAttempts: p.failedAttempts ?? 0,
+            lastAttemptAt:
+              p.attemptAgoMs !== undefined ? now - (p.attemptAgoMs as number) : undefined,
+            lastDataAt: p.receiving ? now : p.dataReceived ? now - 8000 : undefined,
+            lastSuccessAt: p.peersConnected ? now - 1000 : undefined,
+            lastFailureAt: p.failedAttempts ? now - 4000 : undefined,
+            localOpCount: undefined,
+            totalRounds: 0,
+            totalFailures: 0,
+            baseline: undefined,
+          };
+          el._now = now;
+          el._gate = { shown: stage, shownAt: now, pending: undefined };
+          await el.updateComplete;
+          const details = el.shadowRoot?.querySelector('sl-details.sync-details');
+          if (details) details.open = !!detailsOpen;
+        },
+        { stage: phase.stage, progress: phase.progress, detailsOpen: 'detailsOpen' in phase },
+      );
+    }
+    // Stage icons, the folding Details panel and the badge all animate.
+    await w.waitForTimeout(1200);
+    await shot(w, phase.name);
+  }
+}
+
+/**
+ * Run an optional capture. These shots depend on timing or on the host's
+ * network (a transient sync screen, UDP beacons between agents), so a miss
+ * logs a warning and leaves the previous PNG in place rather than failing
+ * the whole run.
+ */
+async function optionalShot(name: string, capture: () => Promise<void>) {
+  try {
+    await capture();
+  } catch (e) {
+    console.warn(`[guide-captures] skipped optional shot "${name}": ${(e as Error).message}`);
+  }
 }
 
 // =============================================================================
@@ -369,6 +501,9 @@ async function openGroupSettings(w: Page) {
 // =============================================================================
 
 test('guide captures', async ({ moss, secondAgent }) => {
+  // Three agents, five tool installs and ~35 shots.
+  test.setTimeout(900_000);
+
   // ===========================================================================
   // Agent 1 (Alex): solo states + creation
   // ===========================================================================
@@ -432,6 +567,37 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await joinDialog.getByLabel(/invite link/i).fill(link);
   await shotDialog(w2, 'join-group-dialog', 'join-group-dialog sl-dialog[open]');
 
+  // ---- join-local-network (Scan Local Network tab) ------------------------
+  // Alex lists Book Club on the local network so Sam's scan has a row to
+  // show. Both agents run on this machine; if the beacons do not reach each
+  // other the shot still shows the pane, just with an empty list.
+  await optionalShot('join-local-network', async () => {
+    await w1.locator('group-home').getByRole('button', { name: 'Invite People' }).click();
+    await w1.locator('invite-people-dialog button.mode', { hasText: 'Local Network Scan' }).click();
+    await w1.locator('local-network-invite').getByRole('button', { name: 'List Group' }).click();
+
+    await joinDialog.locator('button.mode', { hasText: 'Scan Local Network' }).click();
+    await expect(joinDialog.locator('local-network-join')).toBeVisible({ timeout: 10_000 });
+    await joinDialog
+      .locator('local-network-join .offer')
+      .first()
+      .waitFor({ state: 'visible', timeout: 15_000 })
+      .catch(() => undefined);
+    await w2.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w2, 'join-local-network');
+  });
+  // Back to the invitation tab on both sides, whatever happened above.
+  await joinDialog.locator('button.mode', { hasText: 'Use Invitation' }).click();
+  if ((await w1.locator('invite-people-dialog sl-dialog[open]').count()) > 0) {
+    await w1.locator('invite-people-dialog #invite-member-dialog').evaluate((el) =>
+      (el as unknown as { hide(): void }).hide(),
+    );
+    await expect(w1.locator('invite-people-dialog sl-dialog[open]')).toHaveCount(0, {
+      timeout: 10_000,
+    });
+  }
+  await joinDialog.getByLabel(/invite link/i).fill(link);
+
   // Submit the dialog directly (don't re-run joinGroupByInviteLink — that
   // would try to re-open Add Group from scratch).
   await joinDialog.locator('button[type="submit"]').click();
@@ -461,6 +627,11 @@ test('guide captures', async ({ moss, secondAgent }) => {
   const w3 = a3.mainWindow;
   await waitForBoot(w3, 90_000);
   await startFreshIfLegacyImport(w3);
+  await prepareForCapture(w3);
+
+  // ---- join-sync-* (the waiting screen, one shot per joining phase) -------
+  await captureJoinPhases(w3, link);
+
   await joinGroupByInviteLink(w3, link);
   await w3.waitForTimeout(1500);
   await setProfile(w3, ROBIN);
@@ -482,10 +653,32 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // ---- invite-people-dialog ----------------------------------------------
   await w1.locator('group-home').getByRole('button', { name: 'Invite People' }).click();
   await shotDialog(w1, 'invite-people-dialog', 'invite-people-dialog sl-dialog[open]');
+
+  // ---- invite-local-network (Local Network Scan tab) ----------------------
+  await w1.locator('invite-people-dialog button.mode', { hasText: 'Local Network Scan' }).click();
+  await expect(w1.locator('local-network-invite')).toBeVisible({ timeout: 10_000 });
+  await w1.waitForTimeout(DIALOG_SETTLE_MS);
+  await shot(w1, 'invite-local-network');
   await w1.keyboard.press('Escape');
   await expect(w1.locator('invite-people-dialog sl-dialog[open]')).toHaveCount(0, {
     timeout: 10_000,
   });
+
+  // ---- group-context-menu (right-click a group in the sidebar) ------------
+  // Let the invite dialog finish fading out first. After the right-click the
+  // pointer moves away so the button's hover tooltip does not cover the menu.
+  await w1.waitForTimeout(DIALOG_SETTLE_MS);
+  await w1.locator('groups-sidebar group-sidebar-button').first().click({ button: 'right' });
+  await w1.mouse.move(640, 400);
+  await expect(w1.locator('groups-sidebar .context-menu')).toBeVisible({ timeout: 10_000 });
+  await w1.waitForTimeout(DIALOG_SETTLE_MS);
+  await shot(w1, 'group-context-menu');
+  await w1.keyboard.press('Escape');
+  if ((await w1.locator('groups-sidebar .context-menu').count()) > 0) {
+    // Any click outside the menu closes it.
+    await w1.locator('group-home').click({ position: { x: 400, y: 10 } });
+  }
+  await expect(w1.locator('groups-sidebar .context-menu')).toHaveCount(0, { timeout: 10_000 });
 
   // ---- group settings → Members / My Profile / Danger Zone ----------------
   await openGroupSettings(w1);
@@ -521,6 +714,25 @@ test('guide captures', async ({ moss, secondAgent }) => {
 
   await openLanguageTab(w1);
   await shotDialog(w1, 'settings-language', '#settings-dialog sl-dialog[open]');
+
+  // ---- Services tab: Audio Sources and Transcription sub-tabs -------------
+  await w1.locator('moss-settings').getByRole('button', { name: 'Services', exact: true }).click();
+  await expect(w1.locator('moss-audio-sources-settings')).toBeVisible({ timeout: 10_000 });
+  await shotDialog(w1, 'settings-services-audio-sources', '#settings-dialog sl-dialog[open]');
+
+  await w1
+    .locator('moss-services-settings')
+    .getByRole('button', { name: 'Transcription', exact: true })
+    .click();
+  await expect(w1.locator('moss-transcription-settings')).toBeVisible({ timeout: 10_000 });
+  await shotDialog(w1, 'settings-services-transcription', '#settings-dialog sl-dialog[open]');
+
+  await w1
+    .locator('moss-services-settings')
+    .getByRole('button', { name: 'Local Discovery', exact: true })
+    .click();
+  await expect(w1.locator('moss-lan-discovery-settings')).toBeVisible({ timeout: 10_000 });
+  await shotDialog(w1, 'settings-services-local-discovery', '#settings-dialog sl-dialog[open]');
 
   await w1
     .locator('moss-settings')
@@ -566,6 +778,37 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.waitForTimeout(500);
   await shotDialog(w1, 'group-tools-settings', '#group-settings-dialog sl-dialog[open]');
   await hideDialog(w1, 'group-settings-dialog');
+
+  // ---- tool-library-on-this-computer -------------------------------------
+  // Installed Tools carry an "On this computer" badge in the library, and the
+  // Tag filter can narrow the list to them. Taken this late so the last
+  // install's toast is gone.
+  await optionalShot('tool-library-on-this-computer', async () => {
+    await openToolLibrary(w1);
+    // The library loads its list once, when first opened, so it does not yet
+    // know about the Tools installed since. Ask it to load again.
+    await w1.locator('tool-library').evaluate((el) =>
+      (el as unknown as { fetchToolLists(): Promise<void> }).fetchToolLists(),
+    );
+    const tagSelect = w1.locator('tool-library select.sort-select').filter({
+      has: w1.locator('option[value="__on_this_computer__"]'),
+    });
+    await tagSelect.waitFor({ state: 'attached', timeout: 20_000 });
+    await tagSelect.selectOption('__on_this_computer__');
+    await expect(w1.locator('installable-tools .local-badge').first()).toBeVisible({
+      timeout: 15_000,
+    });
+    // The list keeps its scroll position; bring the first row of cards, badge
+    // included, back to the top.
+    await w1
+      .locator('installable-tools .local-badge')
+      .first()
+      .evaluate((badge) => (badge.closest('.tool') ?? badge).scrollIntoView({ block: 'start' }));
+    // Park the pointer away from the sidebar so no tooltip is in the shot.
+    await w1.mouse.move(640, 60);
+    await w1.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w1, 'tool-library-on-this-computer');
+  });
 
   // ---- pocket -------------------------------------------------------------
   // Captured last, once the group has tools installed — showing the Pocket
