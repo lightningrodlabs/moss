@@ -3766,6 +3766,10 @@ commence maintenant</target>
 <trans-unit id="sb604ee6d1ab938d8">
   <source>The group did not answer in time. Use Retry.</source>
 <target>Le groupe n'a pas répondu à temps. Utilisez Réessayer.</target></trans-unit>
+<trans-unit id="s9174c32813cf7143">
+  <source>Imported and left disabled, as it was in the earlier version.</source>
+  <target>Importé et laissé désactivé, comme dans la version antérieure.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
