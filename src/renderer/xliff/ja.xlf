@@ -3575,6 +3575,127 @@ starts now</source>
   <source>Moss asks the system about audio capture only when you run this check.</source>
   <target>Moss は、この確認を実行したときにのみ音声キャプチャについてシステムに問い合わせます。</target>
 </trans-unit>
+<trans-unit id="s2ed21785ecf02d99">
+  <source>Local discovery turns on when Moss relaunches.</source>
+  <target>ローカル検出は Moss の再起動時にオンになります。</target>
+</trans-unit>
+<trans-unit id="s4e37aca78eff9375">
+  <source>Local discovery turns off when Moss relaunches.</source>
+  <target>ローカル検出は Moss の再起動時にオフになります。</target>
+</trans-unit>
+<trans-unit id="sa69cb99f88779c1b">
+  <source>Relaunch now</source>
+  <target>今すぐ再起動</target>
+</trans-unit>
+<trans-unit id="sd5238eba4cd437a1">
+  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
+  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの状態にかかわらず、今回の起動ではローカル検出はオフです。</target>
+</trans-unit>
+<trans-unit id="scbdeb13c101bd37c">
+  <source>Local network discovery</source>
+  <target>ローカルネットワーク検出</target>
+</trans-unit>
+<trans-unit id="s68593adda10b572b">
+  <source>About local discovery</source>
+  <target>ローカル検出について</target>
+</trans-unit>
+<trans-unit id="s8ec70c2c8fe82214">
+  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>同じ Wi-Fi やローカルネットワーク上にいるグループのメンバーを見つけて直接接続し、インターネットや Moss のサーバーに接続できないときも共同作業を続けられるようにします。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="s278bf148b2638c82">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>通常、Moss はブートストラップサーバーを通じてグループの他のメンバーを見つけ、インターネット上のリレーサーバーを経由して接続します。ローカル検出はもう一つの方法を加えます。同じローカルネットワーク上のデバイスが、プリンターやスピーカーをネットワーク上に表示するのと同じ仕組みである mDNS を使って、互いを直接見つけます。</target>
+</trans-unit>
+<trans-unit id="s0c064cfd548dfd33">
+  <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
+  <target>各グループは名前ではなくフィンガープリントで告知されます。フィンガープリントがどのグループのものかを判別できるのは、そのグループのネットワーク上の識別情報をすでに知っているデバイスだけで、その場合もグループのデータを交換する前にその知識を証明する必要があります。</target>
+</trans-unit>
+<trans-unit id="se5eed50148694c3f">
+  <source>Other devices on the network can see that this device runs Moss and how to reach it. Leave this off on networks you do not trust.</source>
+  <target>ネットワーク上の他のデバイスは、このデバイスで Moss が動作していることと、その接続先を知ることができます。信頼できないネットワークではオフのままにしてください。</target>
+</trans-unit>
+<trans-unit id="s3882bc1206db08e6">
+  <source>Saved setting:</source>
+  <target>保存された設定:</target>
+</trans-unit>
+<trans-unit id="s08b05807b5566370">
+  <source>on</source>
+  <target>オン</target>
+</trans-unit>
+<trans-unit id="s1a249b1921e2bdea">
+  <source>off</source>
+  <target>オフ</target>
+</trans-unit>
+<trans-unit id="sa77d14560fdb6c92">
+  <source>This launch:</source>
+  <target>今回の起動:</target>
+</trans-unit>
+<trans-unit id="scc148a8ce75e32d5">
+  <source>Started with --disable-mdns:</source>
+  <target>--disable-mdns 付きで起動:</target>
+</trans-unit>
+<trans-unit id="s3b48790ff4652b3a">
+  <source>Local Discovery</source>
+  <target>ローカル検出</target>
+</trans-unit>
+<trans-unit id="s6460533be9607473">
+  <source>Imported (left disabled)</source>
+<target>インポート済み（無効のまま）</target></trans-unit>
+<trans-unit id="sc5f399d737cf70aa">
+  <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
+<target>Moss はまだこのグループを設定中です。初回は1分ほどかかることがあります。自動で完了しない場合は「再試行」を使ってください。</target></trans-unit>
+<trans-unit id="sb604ee6d1ab938d8">
+  <source>The group did not answer in time. Use Retry.</source>
+<target>グループが時間内に応答しませんでした。「再試行」を使ってください。</target></trans-unit>
+<trans-unit id="s9174c32813cf7143">
+  <source>Imported and left disabled, as it was in the earlier version.</source>
+  <target>以前のバージョンと同様に、無効のままインポートしました。</target>
+</trans-unit>
+<trans-unit id="s8ab9926515edbd19">
+  <source>Feedback becomes available after you join or create a group.</source>
+  <target>フィードバックは、グループに参加または作成すると利用できます。</target>
+</trans-unit>
+<trans-unit id="sbda27e2cd1963e98">
+  <source>A pseudonymous id included on your issues so the team can follow up.</source>
+  <target>チームがフォローアップできるよう、あなたのIssueに付与される匿名のIDです。</target>
+</trans-unit>
+<trans-unit id="sa93e23dc28e4268d">
+  <source>Reporter id:</source>
+  <target>報告者ID:</target>
+</trans-unit>
+<trans-unit id="s967a28faec608ed1">
+  <source>GitHub username (optional)</source>
+  <target>GitHubユーザー名（任意）</target>
+</trans-unit>
+<trans-unit id="sc23c16345d72638e">
+  <source>Not verified. Lets the team mention you on the issue.</source>
+  <target>未確認です。チームがIssue上であなたにメンションできるようになります。</target>
+</trans-unit>
+<trans-unit id="s9a1bfee0fbe75bfe">
+  <source>Not a valid GitHub username</source>
+  <target>有効なGitHubユーザー名ではありません</target>
+</trans-unit>
+<trans-unit id="sbc93f80236b02271">
+  <source>A pseudonymous reporter id, the same for every issue from this Moss profile, is included so the team can follow up. It cannot be traced back to you or your groups.</source>
+  <target>チームがフォローアップできるよう、このMossプロフィールからのすべてのIssueで共通の匿名の報告者IDが含まれます。あなたやあなたのグループを特定することはできません。</target>
+</trans-unit>
+<trans-unit id="sdf6156c38ce2ee3b">
+  <source>Feedback saved locally. Could not reach the feedback service.</source>
+  <target>フィードバックをローカルに保存しました。フィードバックサービスに接続できませんでした。</target>
+</trans-unit>
+<trans-unit id="s0ebb890967e7ad6f">
+  <source>Feedback saved locally. Join or create a group to enable submitting feedback.</source>
+  <target>フィードバックをローカルに保存しました。フィードバックを送信するには、グループに参加または作成してください。</target>
+</trans-unit>
+<trans-unit id="s8d21e9427c049f37">
+  <source>Feedback saved locally. Your system clock seems to be off; please check it and try again.</source>
+  <target>フィードバックをローカルに保存しました。システムの時計が正しくないようです。確認してもう一度お試しください。</target>
+</trans-unit>
+<trans-unit id="sde58d7c117a113b1">
+  <source>Feedback saved locally. You have submitted a lot recently; please try again later.</source>
+  <target>フィードバックをローカルに保存しました。最近の送信回数が多すぎます。しばらくしてからもう一度お試しください。</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

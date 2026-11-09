@@ -3575,6 +3575,127 @@ beginnt jetzt</target>
   <source>Moss asks the system about audio capture only when you run this check.</source>
   <target>Moss fragt das System nur dann nach der Audioaufnahme, wenn Sie diese Prüfung ausführen.</target>
 </trans-unit>
+<trans-unit id="s2ed21785ecf02d99">
+  <source>Local discovery turns on when Moss relaunches.</source>
+  <target>Die lokale Erkennung wird beim Neustart von Moss eingeschaltet.</target>
+</trans-unit>
+<trans-unit id="s4e37aca78eff9375">
+  <source>Local discovery turns off when Moss relaunches.</source>
+  <target>Die lokale Erkennung wird beim Neustart von Moss ausgeschaltet.</target>
+</trans-unit>
+<trans-unit id="sa69cb99f88779c1b">
+  <source>Relaunch now</source>
+  <target>Jetzt neu starten</target>
+</trans-unit>
+<trans-unit id="sd5238eba4cd437a1">
+  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
+  <target>Moss wurde mit --disable-mdns gestartet, daher ist die lokale Erkennung für diesen Start unabhängig vom Schalter aus.</target>
+</trans-unit>
+<trans-unit id="scbdeb13c101bd37c">
+  <source>Local network discovery</source>
+  <target>Erkennung im lokalen Netzwerk</target>
+</trans-unit>
+<trans-unit id="s68593adda10b572b">
+  <source>About local discovery</source>
+  <target>Über die lokale Erkennung</target>
+</trans-unit>
+<trans-unit id="s8ec70c2c8fe82214">
+  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Finde Mitglieder deiner Gruppen im selben WLAN oder lokalen Netzwerk und verbinde dich direkt mit ihnen, damit ihr weiter zusammenarbeiten könnt, wenn das Internet oder die Moss-Server nicht erreichbar sind. Solange dies eingeschaltet ist, macht sich dieses Gerät im lokalen Netzwerk bekannt.</target>
+</trans-unit>
+<trans-unit id="s278bf148b2638c82">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>Normalerweise findet Moss die anderen Mitglieder einer Gruppe über einen Bootstrap-Server und verbindet sich über einen Relay-Server im Internet mit ihnen. Die lokale Erkennung fügt einen zweiten Weg hinzu: Geräte im selben lokalen Netzwerk finden sich direkt über mDNS – denselben Mechanismus, mit dem Drucker und Lautsprecher in deinem Netzwerk auftauchen.</target>
+</trans-unit>
+<trans-unit id="s0c064cfd548dfd33">
+  <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
+  <target>Jede Gruppe wird mit einem Fingerabdruck angekündigt, nicht mit ihrem Namen. Nur ein Gerät, das die Netzwerkidentität der Gruppe bereits kennt, kann erkennen, zu welcher Gruppe ein Fingerabdruck gehört – und es muss dieses Wissen trotzdem nachweisen, bevor Gruppendaten ausgetauscht werden.</target>
+</trans-unit>
+<trans-unit id="se5eed50148694c3f">
+  <source>Other devices on the network can see that this device runs Moss and how to reach it. Leave this off on networks you do not trust.</source>
+  <target>Andere Geräte im Netzwerk können sehen, dass auf diesem Gerät Moss läuft und wie es erreichbar ist. Lass dies in Netzwerken, denen du nicht vertraust, ausgeschaltet.</target>
+</trans-unit>
+<trans-unit id="s3882bc1206db08e6">
+  <source>Saved setting:</source>
+  <target>Gespeicherte Einstellung:</target>
+</trans-unit>
+<trans-unit id="s08b05807b5566370">
+  <source>on</source>
+  <target>an</target>
+</trans-unit>
+<trans-unit id="s1a249b1921e2bdea">
+  <source>off</source>
+  <target>aus</target>
+</trans-unit>
+<trans-unit id="sa77d14560fdb6c92">
+  <source>This launch:</source>
+  <target>Dieser Start:</target>
+</trans-unit>
+<trans-unit id="scc148a8ce75e32d5">
+  <source>Started with --disable-mdns:</source>
+  <target>Mit --disable-mdns gestartet:</target>
+</trans-unit>
+<trans-unit id="s3b48790ff4652b3a">
+  <source>Local Discovery</source>
+  <target>Lokale Erkennung</target>
+</trans-unit>
+<trans-unit id="s6460533be9607473">
+  <source>Imported (left disabled)</source>
+<target>Importiert (bleibt deaktiviert)</target></trans-unit>
+<trans-unit id="sc5f399d737cf70aa">
+  <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
+<target>Moss richtet diese Gruppe noch ein. Beim ersten Mal kann das eine Minute dauern. Nutze Erneut versuchen, falls es nicht von selbst fertig wird.</target></trans-unit>
+<trans-unit id="sb604ee6d1ab938d8">
+  <source>The group did not answer in time. Use Retry.</source>
+<target>Die Gruppe hat nicht rechtzeitig geantwortet. Nutze Erneut versuchen.</target></trans-unit>
+<trans-unit id="s9174c32813cf7143">
+  <source>Imported and left disabled, as it was in the earlier version.</source>
+  <target>Importiert und deaktiviert gelassen, wie in der früheren Version.</target>
+</trans-unit>
+<trans-unit id="s8ab9926515edbd19">
+  <source>Feedback becomes available after you join or create a group.</source>
+  <target>Feedback ist verfügbar, nachdem du einer Gruppe beigetreten bist oder eine erstellt hast.</target>
+</trans-unit>
+<trans-unit id="sbda27e2cd1963e98">
+  <source>A pseudonymous id included on your issues so the team can follow up.</source>
+  <target>Eine pseudonyme ID, die deinen Issues beigefügt wird, damit das Team nachfassen kann.</target>
+</trans-unit>
+<trans-unit id="sa93e23dc28e4268d">
+  <source>Reporter id:</source>
+  <target>Reporter-ID:</target>
+</trans-unit>
+<trans-unit id="s967a28faec608ed1">
+  <source>GitHub username (optional)</source>
+  <target>GitHub-Benutzername (optional)</target>
+</trans-unit>
+<trans-unit id="sc23c16345d72638e">
+  <source>Not verified. Lets the team mention you on the issue.</source>
+  <target>Nicht verifiziert. Ermöglicht dem Team, dich im Issue zu erwähnen.</target>
+</trans-unit>
+<trans-unit id="s9a1bfee0fbe75bfe">
+  <source>Not a valid GitHub username</source>
+  <target>Kein gültiger GitHub-Benutzername</target>
+</trans-unit>
+<trans-unit id="sbc93f80236b02271">
+  <source>A pseudonymous reporter id, the same for every issue from this Moss profile, is included so the team can follow up. It cannot be traced back to you or your groups.</source>
+  <target>Eine pseudonyme Reporter-ID, die für alle Issues dieses Moss-Profils gleich ist, wird beigefügt, damit das Team nachfassen kann. Sie lässt sich nicht auf dich oder deine Gruppen zurückführen.</target>
+</trans-unit>
+<trans-unit id="sdf6156c38ce2ee3b">
+  <source>Feedback saved locally. Could not reach the feedback service.</source>
+  <target>Feedback lokal gespeichert. Der Feedback-Dienst ist nicht erreichbar.</target>
+</trans-unit>
+<trans-unit id="s0ebb890967e7ad6f">
+  <source>Feedback saved locally. Join or create a group to enable submitting feedback.</source>
+  <target>Feedback lokal gespeichert. Tritt einer Gruppe bei oder erstelle eine, um Feedback senden zu können.</target>
+</trans-unit>
+<trans-unit id="s8d21e9427c049f37">
+  <source>Feedback saved locally. Your system clock seems to be off; please check it and try again.</source>
+  <target>Feedback lokal gespeichert. Deine Systemuhr scheint falsch zu gehen; bitte prüfe sie und versuche es erneut.</target>
+</trans-unit>
+<trans-unit id="sde58d7c117a113b1">
+  <source>Feedback saved locally. You have submitted a lot recently; please try again later.</source>
+  <target>Feedback lokal gespeichert. Du hast kürzlich sehr viel gesendet; bitte versuche es später erneut.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
