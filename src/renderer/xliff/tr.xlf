@@ -3704,6 +3704,14 @@ starts now</source>
   <source>Feedback saved locally. The feedback could not be submitted; use Copy to send it another way.</source>
   <target>Geri bildirim yerel olarak kaydedildi. Geri bildirim gönderilemedi; başka bir yolla göndermek için Kopyala'yı kullanın.</target>
 </trans-unit>
+<trans-unit id="s8945a22482416a7c">
+  <source>The feedback key could not be loaded.</source>
+  <target>Geri bildirim anahtarı yüklenemedi.</target>
+</trans-unit>
+<trans-unit id="s2e14046a9cd2f7fe">
+  <source>Feedback saved locally. The feedback key could not be loaded.</source>
+  <target>Geri bildirim yerel olarak kaydedildi. Geri bildirim anahtarı yüklenemedi.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

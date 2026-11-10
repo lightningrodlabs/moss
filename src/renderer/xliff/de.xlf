@@ -3704,6 +3704,14 @@ beginnt jetzt</target>
   <source>Feedback saved locally. The feedback could not be submitted; use Copy to send it another way.</source>
   <target>Feedback lokal gespeichert. Das Feedback konnte nicht gesendet werden; verwenden Sie „Kopieren“, um es auf anderem Weg zu senden.</target>
 </trans-unit>
+<trans-unit id="s8945a22482416a7c">
+  <source>The feedback key could not be loaded.</source>
+  <target>Der Feedback-Schlüssel konnte nicht geladen werden.</target>
+</trans-unit>
+<trans-unit id="s2e14046a9cd2f7fe">
+  <source>Feedback saved locally. The feedback key could not be loaded.</source>
+  <target>Feedback lokal gespeichert. Der Feedback-Schlüssel konnte nicht geladen werden.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

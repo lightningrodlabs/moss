@@ -3704,6 +3704,14 @@ comienza ahora</target>
   <source>Feedback saved locally. The feedback could not be submitted; use Copy to send it another way.</source>
   <target>Comentarios guardados localmente. No se pudieron enviar los comentarios; use Copiar para enviarlos de otra forma.</target>
 </trans-unit>
+<trans-unit id="s8945a22482416a7c">
+  <source>The feedback key could not be loaded.</source>
+  <target>No se pudo cargar la clave de comentarios.</target>
+</trans-unit>
+<trans-unit id="s2e14046a9cd2f7fe">
+  <source>Feedback saved locally. The feedback key could not be loaded.</source>
+  <target>Comentarios guardados localmente. No se pudo cargar la clave de comentarios.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
