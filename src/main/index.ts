@@ -19,6 +19,7 @@ import {
   MessageChannelMain,
   MessagePortMain,
   webContents,
+  safeStorage,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -60,7 +61,18 @@ import {
 import { BINARIES_DIRECTORY, RESOURCES_DIRECTORY } from './const';
 import { registerAsrIpc } from './asr/wireUp';
 import { relayTimeoutMs } from './appletRelayPolicy';
-import { MOSS_CONFIG } from './mossConfig';
+import { MOSS_CONFIG, feedbackWorkerUrl } from './mossConfig';
+import {
+  FeedbackRecordStore,
+  feedbackThreadSync,
+  loadOrCreateReporterSeed,
+  registerFeedbackIpc,
+  reporterKeyFromSeed,
+  startFeedbackSync,
+  type FeedbackSyncDeps,
+  type ReporterKey,
+  type SeedCipher,
+} from './feedback';
 import { registerAboutIpc } from './aboutWindow';
 import { createLanBeaconService, type BeaconDiagnostics } from './lanBeacon';
 // import { AdminWebsocket } from '@holochain/client';
@@ -593,6 +605,7 @@ if (!RUNNING_WITH_COMMAND) {
   let SYSTRAY_ICON_STATE: 'high' | 'medium' | undefined = undefined;
   let SYSTRAY: Tray | undefined = undefined;
   let isAppQuitting = false;
+  let feedbackSync: ReturnType<typeof startFeedbackSync> | undefined;
   let LOCAL_SERVICES_HANDLE: childProcess.ChildProcessWithoutNullStreams | undefined;
   const LAN_BEACON = createLanBeaconService();
   // Which import offer (if any) a first launch shows; see legacyImportMode.
@@ -1671,52 +1684,56 @@ if (!RUNNING_WITH_COMMAND) {
       const image = await focusedWindow.capturePage();
       return image.toDataURL();
     });
-    ipcMain.handle('get-feedback-worker-url', () => {
-      return MOSS_CONFIG.feedbackWorkerUrl || '';
-    });
-    ipcMain.handle(
-      'save-feedback',
-      async (
-        _e,
-        feedback: {
-          text: string;
-          screenshot: string;
-          mossVersion: string;
-          os: string;
-          timestamp: number;
-          issueUrl?: string;
-        },
-      ) => {
-        const id = `${feedback.timestamp}-${Math.random().toString(36).substring(2, 8)}`;
-        const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-        fs.writeFileSync(filePath, JSON.stringify({ id, ...feedback }, null, 2));
-        return id;
-      },
-    );
-    ipcMain.handle('list-feedback', async () => {
-      const files = fs.readdirSync(WE_FILE_SYSTEM.feedbackDir).filter((f) => f.endsWith('.json'));
-      return files
-        .map((f) => {
-          const content = JSON.parse(
-            fs.readFileSync(path.join(WE_FILE_SYSTEM.feedbackDir, f), 'utf-8'),
-          );
-          // Return without screenshot to keep payload small
-          const { screenshot: _, ...rest } = content;
-          return rest;
+    let reporterKey: ReporterKey | undefined;
+    const getReporterKey = async (): Promise<ReporterKey | undefined> => {
+      if (reporterKey) return reporterKey;
+      const seedCipher: SeedCipher = {
+        isEncryptionAvailable: () => safeStorage.isEncryptionAvailable(),
+        encrypt: (plain) => safeStorage.encryptString(plain.toString('base64')),
+        decrypt: (cipher) => Buffer.from(safeStorage.decryptString(cipher), 'base64'),
+      };
+      reporterKey = reporterKeyFromSeed(
+        loadOrCreateReporterSeed(
+          path.join(WE_FILE_SYSTEM.feedbackDir, 'reporter-seed.json'),
+          seedCipher,
+        ),
+      );
+      return reporterKey;
+    };
+    const notifyNewTeamReplies = (n: number): void => {
+      if (RUN_OPTIONS.disableOsNotifications || MAIN_WINDOW?.isFocused()) return;
+      new Notification({
+        title: 'Moss feedback',
+        body:
+          n === 1
+            ? 'The team replied to your feedback.'
+            : `The team posted ${n} replies to your feedback.`,
+        icon: notificationIcon,
+      })
+        .on('click', () => {
+          createOrShowMainWindow();
+          if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed())
+            emitToWindow(MAIN_WINDOW, 'open-feedback-settings', null);
         })
-        .sort((a: { timestamp: number }, b: { timestamp: number }) => b.timestamp - a.timestamp);
-    });
-    ipcMain.handle('get-feedback', async (_e, id: string) => {
-      const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-      if (!fs.existsSync(filePath)) return null;
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    });
-    ipcMain.handle('update-feedback-issue-url', async (_e, id: string, issueUrl: string) => {
-      const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-      if (!fs.existsSync(filePath)) return;
-      const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      content.issueUrl = issueUrl;
-      fs.writeFileSync(filePath, JSON.stringify(content, null, 2));
+        .show();
+    };
+    const feedbackSyncDeps: FeedbackSyncDeps = {
+      store: new FeedbackRecordStore(WE_FILE_SYSTEM.feedbackDir),
+      workerUrl: feedbackWorkerUrl,
+      getReporterKey,
+      scheduler: {
+        setInterval: (fn, ms) => setInterval(fn, ms),
+        clearInterval: (handle) => clearInterval(handle as NodeJS.Timeout),
+      },
+      onUnreadChanged: (count) => {
+        if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed())
+          emitToWindow(MAIN_WINDOW, 'feedback-unread-changed', count);
+      },
+      onNewTeamReplies: notifyNewTeamReplies,
+    };
+    registerFeedbackIpc(ipcMain, {
+      ...feedbackSyncDeps,
+      sync: feedbackThreadSync(feedbackSyncDeps),
     });
     ipcMain.handle('source-selected', (_e, id: string) =>
       WE_EMITTER.emitScreenOrWindowSelected(id),
@@ -3524,6 +3541,7 @@ if (!RUNNING_WITH_COMMAND) {
       if (existingKey) {
         WE_FILE_SYSTEM.persistAgentPubKeyIfMissing(encodeHashToBase64(existingKey));
       }
+      if (!feedbackSync) feedbackSync = startFeedbackSync(feedbackSyncDeps);
       return isFirstLaunch;
     });
     ipcMain.handle('launch', (_e): Promise<boolean> => launchOnce());
@@ -3565,6 +3583,7 @@ if (!RUNNING_WITH_COMMAND) {
 
   app.on('before-quit', () => {
     WE_EMITTER.emitMossLog('before-quit');
+    feedbackSync?.stop();
     if (!isAppQuitting) {
       // If the quitting process takes longer than 15 seconds, force quit.
       setTimeout(() => {
