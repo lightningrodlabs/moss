@@ -11,6 +11,7 @@
     export const templates = {
       'feedback-tab-closed': `解決済み`,
 'feedback-tab-open': `未解決`,
+'h14c84e7a806d726f': html`(<b>警告:</b> 強制再読み込みにより、ツールが未保存の内容を保存できなくなる場合があります)`,
 'h195e3d05d7fbb8c8': html`<a href="https://dev.theweave.social/build/publishing-a-tool.html" target="_blank" rel="noopener noreferrer">ツールの公開</a>と独自のキュレーションリストの作成について詳しく見る。`,
 'h609db4d1e0221068': html`Moss は whisper.cpp を通じて動作するオープンな音声認識モデル <a href="https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)" target="_blank" rel="noopener noreferrer">Whisper</a> を使用します。`,
 'he64b41a46c84afa9': html`<b>${0}</b> 内`,
@@ -1001,7 +1002,5 @@ P2Pの世界！`,
 'sff4fe7fc56e5b224': `この名前を表示しているグループが2つあります — どちらがどちらか確認してください。`,
 'sff553f4a093c366f': `参加済み (プロファイル未同期)`,
 'sff696c02c0929f45': `Holochainの起動に失敗しました :(`,
-'h14c84e7a806d726f': html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                      content)`,
     };
   
