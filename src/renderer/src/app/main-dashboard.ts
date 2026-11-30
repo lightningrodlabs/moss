@@ -12,7 +12,7 @@ import {
 } from '@holochain-open-dev/stores';
 import { Hrl, mapValues } from '@holochain-open-dev/utils';
 import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
-import { msg } from '@lit/localize';
+import { msg, str } from '@lit/localize';
 import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
 import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog } from '@mdi/js';
@@ -1012,10 +1012,10 @@ export class MainDashboard extends LitElement {
       this._dashboardState.value.viewState.type === 'tool';
     switch (this._runningAppletClasses.value.status) {
       case 'pending':
-        return personalToolView ? html`Loading running tool classes...` : html``;
+        return personalToolView ? html`${msg('Loading running Tools...')}` : html``;
       case 'error':
         return personalToolView
-          ? html`Failed to get running tool classes: ${this._runningAppletClasses.value.error}`
+          ? html`${msg(str`Failed to get running Tools: ${this._runningAppletClasses.value.error}`)}`
           : html``;
       case 'complete':
         return repeat(
@@ -1128,9 +1128,9 @@ export class MainDashboard extends LitElement {
   renderGroupArea() {
     switch (this._allGroupHashes.value.status) {
       case 'pending':
-        return html`loading groups...`;
+        return html`${msg('loading groups...')}`;
       case 'error':
-        return html`error: ${this._allGroupHashes.value.error}`;
+        return html`${msg(str`error: ${this._allGroupHashes.value.error}`)}`;
       case 'complete':
         return html`
           ${repeat(
@@ -1288,7 +1288,7 @@ export class MainDashboard extends LitElement {
           class="column center-content"
           style="font-size: 40px; font-weight: bold; flex: 1;"
         >
-          404 -Not Found
+          ${msg('404 - Not Found')}
         </div>`;
       default:
         return html`Invalid tab type.`;
@@ -1347,7 +1347,9 @@ export class MainDashboard extends LitElement {
   renderEntryTabBar() {
     const openTabs = Object.values(this._openTabs);
     if (openTabs.length === 0) {
-      return html`<span style="margin-left: 10px; font-size: 20px;">No open assets...</span>`;
+      return html`<span style="margin-left: 10px; font-size: 20px;"
+        >${msg('No open assets...')}</span
+      >`;
     }
     return openTabs.map((tabInfo) => {
       switch (tabInfo.tab.type) {
@@ -1424,7 +1426,7 @@ export class MainDashboard extends LitElement {
             }}
           >
             ${this.renderCloseTab(tabInfo.id)}
-            <span>404 - Not Found</span>
+            <span>${msg('404 - Not Found')}</span>
           </div>`;
       }
     });
@@ -1878,18 +1880,22 @@ export class MainDashboard extends LitElement {
           ? html`
               <div class="column items-center" style="margin-top: 50px; max-width: 600px;">
                 <div>
-                  One or more Tools take unusually long to unload. Do you want to force reload?
+                  ${msg(
+                    'One or more Tools take unusually long to unload. Do you want to force reload?',
+                  )}
                 </div>
                 <div style="margin-top: 10px; margin-bottom: 20px;">
-                  (<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                  content)
+                  ${msg(
+                    html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
+                      content)`,
+                  )}
                 </div>
                 <button
                   class="moss-button"
                   @click=${() => this.hardRefresh()}
-                  style="margin-top: 20px; width: 150px;"
+                  style="margin-top: 20px; min-width: 150px;"
                 >
-                  Force Reload
+                  ${msg('Force Reload')}
                 </button>
               </div>
             `

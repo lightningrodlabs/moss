@@ -167,7 +167,7 @@ export class InactiveToolsDialog extends LitElement {
           this._unjoinedAppletsWithDetails.value.error,
         );
         return html`<div class="column center-content">
-          <h3>Error: Failed to fetch unjoined Applets</h3>
+          <h3>${msg('Error: Failed to fetch unjoined Tools')}</h3>
           <span>${this._unjoinedAppletsWithDetails.value.error}</span>
         </div>`;
       case 'complete':

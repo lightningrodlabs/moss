@@ -42,6 +42,7 @@ import '../../../applets/elements/applet-title.js';
 import '../../../app/dialogs/loading-dialog.js';
 import './elements/notification-card.js';
 import '../../../groups/elements/groups-for-tool.js';
+import { FEEDBACK_EMAIL } from '../../../app/design-feedback/feedback-email.js';
 
 type UpdateFeedMessageGeneric =
   | {
@@ -1030,7 +1031,7 @@ export class WelcomeView extends LitElement {
           <br />
           ${msg('If you have more general feedback or are not familiar with Github, you can write to the following email address:')}<br /><br />
 
-          <a href="mailto:moss.0.15.feedback@theweave.social">moss.0.15.feedback@theweave.social</a>
+          <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>
         </div>
       </div>
     </moss-dialog>`;

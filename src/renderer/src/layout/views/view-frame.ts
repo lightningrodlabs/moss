@@ -88,17 +88,21 @@ export class ViewFrame extends LitElement {
         ${this.slowLoading
           ? html`
               <div class="column items-center" style="margin-top: 50px; max-width: 600px;">
-                <div>This Tool takes unusually long to reload. Do you want to force reload?</div>
+                <div>
+                  ${msg('This Tool takes unusually long to reload. Do you want to force reload?')}
+                </div>
                 <div style="margin-top: 10px; margin-bottom: 20px;">
-                  (<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                  content)
+                  ${msg(
+                    html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
+                      content)`,
+                  )}
                 </div>
                 <button
                   class="moss-button"
                   @click=${() => this.hardRefresh()}
-                  style="margin-top: 20px; width: 150px;"
+                  style="margin-top: 20px; min-width: 150px;"
                 >
-                  Force Reload
+                  ${msg('Force Reload')}
                 </button>
               </div>
             `

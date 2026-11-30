@@ -1,7 +1,7 @@
 import { pipe, StoreSubscriber, toPromise } from '@holochain-open-dev/stores';
 import { html, LitElement, css } from 'lit';
 import { customElement, state, property } from 'lit/decorators.js';
-import { localized } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { encodeAndStringify } from '../../../utils.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -15,7 +15,6 @@ import { mossStoreContext } from '../../../context.js';
 import { consume } from '@lit/context';
 import { MossStore } from '../../../moss-store.js';
 import { AppletHash } from '@theweave/api';
-import { msg } from '@lit/localize';
 import { formatDistanceToNow } from 'date-fns';
 import { AppletNotification } from '../../../types.js';
 import { deStringifyWal } from '@theweave/api';
@@ -123,7 +122,7 @@ export class ActivityAsset extends LitElement {
   renderFirstGroupProfileIcon() {
     switch (this._groupProfiles.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         const groupProfile = this._groupProfiles.value.value[0];
         return html`
@@ -136,7 +135,7 @@ export class ActivityAsset extends LitElement {
           />
         `;
       case 'error':
-        return html`error`;
+        return html`${msg('error')}`;
     }
   }
 
@@ -185,20 +184,22 @@ export class ActivityAsset extends LitElement {
                       <div
                         style="flex: 0 0 auto;"
                       >
-                        ${this.notifications.length} notifications
+                        ${msg(str`${this.notifications.length} notifications`)}
                       </div>
                       <div
                         style="margin-left: 10px; flex: 0 0 auto;"
                       >
-                        ${
-                          new Set(
-                            this.notifications
-                              .filter((notification) => notification.notification.fromAgent)
-                              .map((notification) =>
-                                encodeAndStringify(notification.notification.fromAgent),
-                              ),
-                          ).size
-                        } people
+                        ${msg(
+                          str`${
+                            new Set(
+                              this.notifications
+                                .filter((notification) => notification.notification.fromAgent)
+                                .map((notification) =>
+                                  encodeAndStringify(notification.notification.fromAgent),
+                                ),
+                            ).size
+                          } people`,
+                        )}
                       </div>
                       <div
                         style="margin-left: 10px; flex: 0 0 auto;"
@@ -263,7 +264,7 @@ export class ActivityAsset extends LitElement {
         console.error(
           `Failed to get asset info for WAL '${this.wal}': ${this.assetInfo.value.error}`,
         );
-        return html`[Unknown]`;
+        return html`[${msg('Unknown')}]`;
     }
   }
 

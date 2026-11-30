@@ -313,7 +313,7 @@ export class LibraryToolDetails extends LitElement {
                   <div
                     style="font-size: 12px; color: rgba(0, 0, 0, 0.4); margin-top: -15px; text-align: right;"
                   >
-                    older versions available
+                    ${msg('older versions available')}
                   </div>
                 `
               : ''}

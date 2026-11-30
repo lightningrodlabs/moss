@@ -155,7 +155,7 @@ export class UrlListManager extends LitElement {
               id="inp-url"
               class="moss-input"
               type="url"
-              placeholder="e.g. https://domain.com/mylist.json"
+              placeholder=${msg('e.g. https://domain.com/mylist.json')}
               .value=${this._newUrl}
               @input=${(e: InputEvent) => (this._newUrl = (e.target as HTMLInputElement).value)}
               @keydown=${this._onKeydown}
