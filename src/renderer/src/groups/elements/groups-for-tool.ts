@@ -1,4 +1,5 @@
 import { css, html, LitElement } from 'lit';
+import { msg } from '@lit/localize';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
@@ -155,7 +156,7 @@ export class GroupsForTool extends LitElement {
         ></sl-skeleton>`;
       case 'complete': {
         if (this._profiles.length === 0) {
-          return html`<span style="color: rgba(0, 0, 0, 0.40);">None</span>`;
+          return html`<span style="color: rgba(0, 0, 0, 0.40);">${msg('None')}</span>`;
         }
         const displayProfiles = this._profiles.slice(0, this.maxGroups);
         const remainingCount = this._profiles.length - this.maxGroups;

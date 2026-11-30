@@ -370,14 +370,6 @@
   <source>Fold sidebar</source>
   <target>Contraer barra lateral</target>
 </trans-unit>
-<trans-unit id="s79cff44197beb0e9">
-  <source>This group doesn't have any applets installed yet. Go to the applet library (the </source>
-  <target>Este grupo aún no tiene applets instalados. Ve a la biblioteca de applets (el </target>
-</trans-unit>
-<trans-unit id="sf0735ee6b2ba11d9">
-  <source> icon above) to install applets to this group.</source>
-  <target> icono de arriba) para instalar applets en este grupo.</target>
-</trans-unit>
 <trans-unit id="s561c9423ea2fc327">
   <source>Tool archived.</source>
   <target>Herramienta archivada.</target>
@@ -1409,10 +1401,6 @@
 <trans-unit id="s415e501370e4f1e4">
   <source>Other Ways to Give Feedback</source>
   <target>Otras formas de dar comentarios</target>
-</trans-unit>
-<trans-unit id="sd1b9a0f04718bc5d">
-  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to moss.0.15.feedback@theweave.social.</source>
-  <target>Si desea enviarlo de forma privada, pulse "Copiar" para copiar los comentarios a su portapapeles y enviarlos por correo electrónico a moss.0.15.feedback@theweave.social.</target>
 </trans-unit>
 <trans-unit id="s08a64b07b54df8d4">
   <source>by</source>
@@ -3741,6 +3729,242 @@ comienza ahora</target>
 <trans-unit id="s153347f345efeefe">
   <source>Moss asks the system about audio capture only when you run this check.</source>
   <target>Moss consulta al sistema sobre la captura de audio solo cuando ejecutas esta comprobación.</target>
+</trans-unit>
+<trans-unit id="s9f7452dd75d54d31">
+  <source>error</source>
+  <target>error</target>
+</trans-unit>
+<trans-unit id="he64b41a46c84afa9">
+  <source>in <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></source>
+  <target>en <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></target>
+</trans-unit>
+<trans-unit id="sad022a5aed1314cf">
+  <source>unknown date</source>
+  <target>fecha desconocida</target>
+</trans-unit>
+<trans-unit id="s9fb1c9e781c38ec2">
+  <source>Open in <x id="0" equiv-text="${this.getAppletName()}"/></source>
+  <target>Abrir en <x id="0" equiv-text="${this.getAppletName()}"/></target>
+</trans-unit>
+<trans-unit id="s5f47edbde98fd84d">
+  <source><x id="0" equiv-text="${this.notifications.length}"/> notifications</source>
+  <target><x id="0" equiv-text="${this.notifications.length}"/> notificaciones</target>
+</trans-unit>
+<trans-unit id="s2e599ea4064cdc68">
+  <source><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> people</source>
+  <target><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> personas</target>
+</trans-unit>
+<trans-unit id="sf1ae698abdb088b6">
+  <source>Activity Currents</source>
+  <target>Corrientes de actividad</target>
+</trans-unit>
+<trans-unit id="s9a3bd42c787aa63b">
+  <source>View assets sorted by number of people involved</source>
+  <target>Ver assets ordenados por número de personas involucradas</target>
+</trans-unit>
+<trans-unit id="s791ef75ce61f73be">
+  <source>Popular</source>
+  <target>Populares</target>
+</trans-unit>
+<trans-unit id="s58426a3fb0fa03fb">
+  <source>View assets sorted by most activity</source>
+  <target>Ver assets ordenados por mayor actividad</target>
+</trans-unit>
+<trans-unit id="s4c2fe732e206af1d">
+  <source>View assets sorted by most recent</source>
+  <target>Ver assets ordenados por más recientes</target>
+</trans-unit>
+<trans-unit id="sc966d49eebca4286">
+  <source>Latest</source>
+  <target>Recientes</target>
+</trans-unit>
+<trans-unit id="s613d737be3bb4ae3">
+  <source>Last minute</source>
+  <target>Último minuto</target>
+</trans-unit>
+<trans-unit id="sf2be3205a3d1ac35">
+  <source>Last hour</source>
+  <target>Última hora</target>
+</trans-unit>
+<trans-unit id="s115763f2236ae9b6">
+  <source>Last 24 hours</source>
+  <target>Últimas 24 horas</target>
+</trans-unit>
+<trans-unit id="s67da86ca0dc8fc0b">
+  <source>Last week</source>
+  <target>Última semana</target>
+</trans-unit>
+<trans-unit id="s9b99ede78756ea64">
+  <source>Your activity will appear here</source>
+  <target>Tu actividad aparecerá aquí</target>
+</trans-unit>
+<trans-unit id="sd60e0a5608499d2b">
+  <source>Notifications Pool</source>
+  <target>Conjunto de notificaciones</target>
+</trans-unit>
+<trans-unit id="s7277996ae62391d3">
+  <source>Show high urgency notifications only</source>
+  <target>Mostrar solo notificaciones de urgencia alta</target>
+</trans-unit>
+<trans-unit id="sfd9bbdfd89cfe39e">
+  <source>Show medium urgency notifications only</source>
+  <target>Mostrar solo notificaciones de urgencia media</target>
+</trans-unit>
+<trans-unit id="sf474353f2ae78139">
+  <source>Show low urgency notifications only</source>
+  <target>Mostrar solo notificaciones de urgencia baja</target>
+</trans-unit>
+<trans-unit id="s455168658108a7fb">
+  <source>Your notifications will appear here</source>
+  <target>Tus notificaciones aparecerán aquí</target>
+</trans-unit>
+<trans-unit id="sd5b6130b4937488c">
+  <source>Reload</source>
+  <target>Recargar</target>
+</trans-unit>
+<trans-unit id="sf93ecd2bc116920d">
+  <source>This Tool takes unusually long to reload. Do you want to force reload?</source>
+  <target>Esta Herramienta tarda demasiado en recargarse. ¿Quieres forzar la recarga?</target>
+</trans-unit>
+<trans-unit id="s03ff2ccc552b5f71">
+  <source>Force Reload</source>
+  <target>Forzar recarga</target>
+</trans-unit>
+<trans-unit id="s588ec87a8ee15824">
+  <source>e.g. https://domain.com/mylist.json</source>
+  <target>p. ej. https://domain.com/mylist.json</target>
+</trans-unit>
+<trans-unit id="s5d5ae54d0870a9c5">
+  <source>older versions available</source>
+  <target>versiones anteriores disponibles</target>
+</trans-unit>
+<trans-unit id="sb05ec06313ad718d">
+  <source>Error.</source>
+  <target>Error.</target>
+</trans-unit>
+<trans-unit id="s20828470889fc3a9">
+  <source>Error fetching the profile.</source>
+  <target>Error al obtener el perfil.</target>
+</trans-unit>
+<trans-unit id="s25ba7eb910f877c3">
+  <source>Loading running Tools...</source>
+  <target>Cargando Herramientas en ejecución...</target>
+</trans-unit>
+<trans-unit id="sf2920e3773ebfe87">
+  <source>Failed to get running Tools: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></source>
+  <target>No se pudieron obtener las Herramientas en ejecución: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></target>
+</trans-unit>
+<trans-unit id="sedc49821ad9b5e48">
+  <source>Error: Failed to fetch unjoined Tools</source>
+  <target>Error: no se pudieron obtener las Herramientas no unidas</target>
+</trans-unit>
+<trans-unit id="sc078f4d431663a8d">
+  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
+  <target>Este grupo aún no tiene Herramientas instaladas. Ve a la Biblioteca de herramientas (el </target>
+</trans-unit>
+<trans-unit id="sc5d0d0801938afa3">
+  <source> icon above) to install Tools to this group.</source>
+  <target> icono de arriba) para instalar Herramientas en este grupo.</target>
+</trans-unit>
+<trans-unit id="s751678adb0aa2b23">
+  <source>Member</source>
+  <target>Miembro</target>
+</trans-unit>
+<trans-unit id="s3c15d066a3636f64">
+  <source>ERROR: See console for details.</source>
+  <target>ERROR: consulta la consola para más detalles.</target>
+</trans-unit>
+<trans-unit id="s8fa3d1001728c924">
+  <source>Nobody activated this Tool or everyone abandoned it.</source>
+  <target>Nadie activó esta Herramienta o todos la abandonaron.</target>
+</trans-unit>
+<trans-unit id="s6fe35f2f6039e6d1">
+  <source>Tool hash:</source>
+  <target>Hash de la Herramienta:</target>
+</trans-unit>
+<trans-unit id="s330b3a716786717a">
+  <source>added by</source>
+  <target>añadido por</target>
+</trans-unit>
+<trans-unit id="sbe5429bdef2df265">
+  <source>joined by:</source>
+  <target>unido por:</target>
+</trans-unit>
+<trans-unit id="s4635ac9f0bbc7927">
+  <source>Error: Failed to get information about abandoned Tools.</source>
+  <target>Error: no se pudo obtener información sobre las Herramientas abandonadas.</target>
+</trans-unit>
+<trans-unit id="s99aa547b867f55a0">
+  <source>Failed to load the group profile.</source>
+  <target>No se pudo cargar el perfil del grupo.</target>
+</trans-unit>
+<trans-unit id="s7c59995746811389">
+  <source>Group ID:</source>
+  <target>ID del grupo:</target>
+</trans-unit>
+<trans-unit id="s12e9c9d9d9b94cf1">
+  <source>Screenshot</source>
+  <target>Captura de pantalla</target>
+</trans-unit>
+<trans-unit id="s215a39103b0deae0">
+  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</source>
+  <target>Si desea enviarlo de forma privada, pulse "Copiar" para copiar los comentarios a su portapapeles y enviarlos por correo electrónico a <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</target>
+</trans-unit>
+<trans-unit id="s01e1af4de8c00317">
+  <source>Error (see console for details)</source>
+  <target>Error (consulta la consola para más detalles)</target>
+</trans-unit>
+<trans-unit id="s9d112adad6705098">
+  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <target>Icono del tipo de entrada <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
+</trans-unit>
+<trans-unit id="s0016b7330652f8bd">
+  <source>unknown asset</source>
+  <target>asset desconocido</target>
+</trans-unit>
+<trans-unit id="s8f7c2131ac533616">
+  <source>loading more...</source>
+  <target>cargando más...</target>
+</trans-unit>
+<trans-unit id="sb2bca6189b668a71">
+  <source>loading groups...</source>
+  <target>cargando grupos...</target>
+</trans-unit>
+<trans-unit id="sd8726084087c2767">
+  <source>error: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></source>
+  <target>error: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></target>
+</trans-unit>
+<trans-unit id="s8bd7efbfed23131d">
+  <source>404 - Not Found</source>
+  <target>404 - No encontrado</target>
+</trans-unit>
+<trans-unit id="s26a005cd94908d93">
+  <source>No open assets...</source>
+  <target>No hay assets abiertos...</target>
+</trans-unit>
+<trans-unit id="s2706c7fc55de1363">
+  <source>One or more Tools take unusually long to unload. Do you want to force reload?</source>
+  <target>Una o más Herramientas tardan demasiado en descargarse. ¿Quieres forzar la recarga?</target>
+</trans-unit>
+<trans-unit id="sbef1b56d0a7fa38b">
+  <source>(default)</source>
+  <target>(predeterminado)</target>
+</trans-unit>
+<trans-unit id="s9049aefdece78ee1">
+  <source>The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.</source>
+  <target>El creador del grupo (tú) es el Cuidador inicial. Solo los Cuidadores pueden editar el perfil del grupo, agregar y eliminar Herramientas y agregar Cuidadores adicionales.</target>
+</trans-unit>
+<trans-unit id="s05e4148ed0dc6490">
+  <source>Entire Screen</source>
+  <target>Pantalla completa</target>
+</trans-unit>
+<trans-unit id="s5c49cfa8045bc89d">
+  <source>Window</source>
+  <target>Ventana</target>
+</trans-unit>
+<trans-unit id="h14c84e7a806d726f">
+  <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
+                      content)</source>
 </trans-unit>
 </body>
 </file>

@@ -170,7 +170,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           'Failed to get members that activated this tool: ',
           this._joinedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':
@@ -178,7 +178,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           <div class="participants row">
             <span>${msg('In use by: ')}</span>
             ${this._joinedMembers.value.value.length === 0
-              ? html`<span>Nobody activated this tool or everyone abandoned it.</span>`
+              ? html`<span>${msg('Nobody activated this Tool or everyone abandoned it.')}</span>`
               : this._joinedMembers.value.value.map(
                   (appletAgent) => html`
                     <agent-avatar
@@ -199,7 +199,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           'Failed to get members that abandoned the tool: ',
           this._abandonedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':

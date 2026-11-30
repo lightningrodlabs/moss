@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state, query } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { notify } from '@holochain-open-dev/elements';
 
 import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
@@ -15,6 +15,7 @@ import { FEEDBACK_LIMITS } from '@theweave/utils';
 
 import { PersistedStore } from '../../persisted-store.js';
 import { isScreenshotTooLarge, isValidGithubHandle } from './submit-result.js';
+import { FEEDBACK_EMAIL } from './feedback-email.js';
 
 /** Detail of the feedback-submitted and feedback-copied events. */
 export interface FeedbackDialogDetail {
@@ -174,7 +175,7 @@ export class FeedbackDialog extends LitElement {
           ${this.screenshot
             ? html`
                 <div class="screenshot-container">
-                  <img src=${this.screenshot} alt="Screenshot" class="screenshot-img" />
+                  <img src=${this.screenshot} alt=${msg('Screenshot')} class="screenshot-img" />
                 </div>
               `
             : html``}
@@ -216,7 +217,7 @@ export class FeedbackDialog extends LitElement {
               'A pseudonymous reporter id, the same for every issue from this Moss profile, is included so the team can follow up. It cannot be traced back to you or your groups.',
             )}
             ${msg(
-              'If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to moss.0.15.feedback@theweave.social.',
+              str`If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to ${FEEDBACK_EMAIL}.`,
             )}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 
@@ -160,7 +160,7 @@ export class WalElement extends LitElement {
                     <sl-icon
                       style="height: 30px; width: 30px; border-radius: 5px 0 0 5px;"
                       .src=${this.assetInfo.value.value.icon_src}
-                      alt="${this.assetInfo.value.value.name} entry type icon"
+                      alt=${msg(str`${this.assetInfo.value.value.name} entry type icon`)}
                     ></sl-icon>
                   </div>
                   <div class="row title-container">${this.assetInfo.value.value.name}</div>

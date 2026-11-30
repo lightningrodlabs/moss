@@ -291,7 +291,7 @@ export class AppletDetailCard extends LitElement {
           'Failed to get members that joined the applet: ',
           this._joinedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':
@@ -315,7 +315,7 @@ export class AppletDetailCard extends LitElement {
           'Failed to get members that abandoned the applet: ',
           this._abandonedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':
@@ -512,22 +512,22 @@ export class AppletDetailCard extends LitElement {
             </sl-tooltip>
           </div>
           <div class="row" style="margin-top: 15px; align-items: center;">
-            <span><b>appletHash:&nbsp;</b></span
+            <span><b>${msg('Tool hash:')}&nbsp;</b></span
             ><span>${encodeHashToBase64(this.appletHash)}</span>
             <span style="flex: 1;"></span>
 
             <div class="row" style="align-items: center;">
-              <span><b>added by&nbsp;</b></span>
+              <span><b>${msg('added by')}&nbsp;</b></span>
               ${this.addedBy
                 ? html`<agent-avatar
                     style="margin-left: 5px;"
                     .agentPubKey=${this.addedBy}
                   ></agent-avatar>`
-                : html`unknown`}
+                : html`${msg('unknown')}`}
             </div>
           </div>
           <div class="row" style="align-items: center; margin-top: 4px;">
-            <span><b>joined by:&nbsp;</b></span>
+            <span><b>${msg('joined by:')}&nbsp;</b></span>
             ${this.renderJoinedMembers()}
           </div>
 

@@ -384,7 +384,7 @@ export class InstallToolDialog extends LitElement {
   }
 
   renderForm() {
-    if (!this._tool) return html`Error.`;
+    if (!this._tool) return html`${msg('Error.')}`;
 
     switch (this._registeredApplets.value.status) {
       case 'pending':
@@ -538,10 +538,10 @@ export class InstallToolDialog extends LitElement {
     if (!this.groupProfile.value) return html``;
     switch (this.groupProfile.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'error':
         console.error('Error fetching the profile: ', this.groupProfile.value.error);
-        return html`Error fetching the profile.`;
+        return html`${msg('Error fetching the profile.')}`;
       case 'complete':
         const groupProfile = this.groupProfile.value.value;
         return html`

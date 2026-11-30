@@ -424,18 +424,22 @@ export class WalWindow extends LitElement {
           ? html`
               <div class="column items-center" style="margin-top: 50px; max-width: 600px;">
                 <div>
-                  One or more Tools take unusually long to unload. Do you want to force reload?
+                  ${msg(
+                    'One or more Tools take unusually long to unload. Do you want to force reload?',
+                  )}
                 </div>
                 <div style="margin-top: 10px; margin-bottom: 20px;">
-                  (<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                  content)
+                  ${msg(
+                    html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
+                      content)`,
+                  )}
                 </div>
                 <button
                   class="moss-button"
                   @click=${() => this.hardRefresh()}
-                  style="margin-top: 20px; width: 150px;"
+                  style="margin-top: 20px; min-width: 150px;"
                 >
-                  Force Reload
+                  ${msg('Force Reload')}
                 </button>
               </div>
             `
@@ -445,7 +449,7 @@ export class WalWindow extends LitElement {
   }
 
   render() {
-    if (!this.iframeSrc) return html`<div class="center-content">Loading...</div>`;
+    if (!this.iframeSrc) return html`<div class="center-content">${msg('Loading...')}</div>`;
     return html`
       <iframe
         id="wal-iframe"

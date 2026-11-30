@@ -1,7 +1,7 @@
 import { customElement, state } from 'lit/decorators.js';
 import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
-import { localized } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 
 import { EntryHash } from '@holochain/client';
@@ -120,7 +120,9 @@ export class PocketDrop extends LitElement {
                 style="font-size: 125px;"
                 src=${wrapPathInSvg(mdiArrowDownBoldBoxOutline)}
               ></sl-icon>
-              <span style="margin-left: 20px; font-size: 60px;">drop to add to pocket</span>
+              <span style="margin-left: 20px; font-size: 60px;"
+                >${msg('drop to add to pocket')}</span
+              >
             </div>
           </div>
         </div>
