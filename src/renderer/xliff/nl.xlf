@@ -3653,111 +3653,12 @@ begint nu</target>
   <source>Mark Resolved</source>
   <target>Markeren als opgelost</target>
 </trans-unit>
-<trans-unit id="s8b7af9c477e83543">
-  <source>View Issue</source>
-  <target>Issue bekijken</target>
-</trans-unit>
-<trans-unit id="se2841d25d173cfa5">
-  <source>Feedback saved locally. Could not create GitHub issue.</source>
-  <target>Feedback lokaal opgeslagen. Kon geen GitHub-issue aanmaken.</target>
-</trans-unit>
-<trans-unit id="s403d86e8b3392e49">
-  <source>Feedback saved locally.</source>
-  <target>Feedback lokaal opgeslagen.</target>
-</trans-unit>
-<trans-unit id="sbccd620b66cf8efd">
-  <source>Feedback saved locally. Could not reach server.</source>
-  <target>Feedback lokaal opgeslagen. Kon server niet bereiken.</target>
-</trans-unit>
-<trans-unit id="s1db8ae432fd2d80c">
-  <source>Import existing data?</source>
-  <target>Bestaande gegevens importeren?</target>
-</trans-unit>
-<trans-unit id="sb9bf0a402ae8b0b8">
-  <source>Moss data from previous version(s) found. You can import to keep your previous identity and groups, or start fresh.</source>
-  <target>Moss-gegevens van eerdere versie(s) gevonden. Je kunt ze importeren om je eerdere identiteit en groepen te behouden, of opnieuw beginnen.</target>
-</trans-unit>
-<trans-unit id="sb4319ece7027f084">
-  <source>Import data</source>
-  <target>Gegevens importeren</target>
-</trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>Lokale detectie wordt ingeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>Lokale detectie wordt uitgeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
-<trans-unit id="sa69cb99f88779c1b">
-  <source>Relaunch now</source>
-  <target>Nu opnieuw starten</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss is gestart met --disable-mdns, dus lokale detectie staat voor deze start uit, wat de schakelaar ook aangeeft.</target>
-</trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>Detectie op het lokale netwerk</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>Over lokale detectie</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>Vind leden van je groepen op hetzelfde wifi- of lokale netwerk en maak rechtstreeks verbinding, zodat jullie kunnen blijven samenwerken wanneer internet of de Moss-servers onbereikbaar zijn. Zolang dit aan staat, maakt dit apparaat zich bekend op het lokale netwerk.</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>Normaal gesproken vindt Moss de andere leden van een groep via een bootstrap-server en maakt het verbinding via een relayserver op internet. Lokale detectie voegt een tweede weg toe: apparaten op hetzelfde lokale netwerk vinden elkaar rechtstreeks via mDNS, hetzelfde mechanisme waarmee printers en speakers op je netwerk verschijnen.</target>
-</trans-unit>
-<trans-unit id="s0c064cfd548dfd33">
-  <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
-  <target>Elke groep wordt aangekondigd met een vingerafdruk, niet met de naam. Alleen een apparaat dat de netwerkidentiteit van de groep al kent, kan zien bij welke groep een vingerafdruk hoort, en het moet die kennis alsnog bewijzen voordat er groepsgegevens worden uitgewisseld.</target>
-</trans-unit>
-<trans-unit id="se5eed50148694c3f">
-  <source>Other devices on the network can see that this device runs Moss and how to reach it. Leave this off on networks you do not trust.</source>
-  <target>Andere apparaten op het netwerk kunnen zien dat dit apparaat Moss draait en hoe het te bereiken is. Laat dit uit op netwerken die je niet vertrouwt.</target>
-</trans-unit>
-<trans-unit id="s3882bc1206db08e6">
-  <source>Saved setting:</source>
-  <target>Opgeslagen instelling:</target>
-</trans-unit>
-<trans-unit id="s08b05807b5566370">
-  <source>on</source>
-  <target>aan</target>
-</trans-unit>
-<trans-unit id="s1a249b1921e2bdea">
-  <source>off</source>
-  <target>uit</target>
-</trans-unit>
-<trans-unit id="sa77d14560fdb6c92">
-  <source>This launch:</source>
-  <target>Deze start:</target>
-</trans-unit>
-<trans-unit id="scc148a8ce75e32d5">
-  <source>Started with --disable-mdns:</source>
-  <target>Gestart met --disable-mdns:</target>
-</trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>Lokale detectie</target>
-</trans-unit>
-<trans-unit id="s6460533be9607473">
-  <source>Imported (left disabled)</source>
-<target>Geïmporteerd (uitgeschakeld gelaten)</target></trans-unit>
 <trans-unit id="sc5f399d737cf70aa">
   <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
 <target>Moss is deze groep nog aan het instellen. De eerste keer kan dit een minuut duren. Gebruik Opnieuw proberen als het niet vanzelf klaar is.</target></trans-unit>
 <trans-unit id="sb604ee6d1ab938d8">
   <source>The group did not answer in time. Use Retry.</source>
 <target>De groep antwoordde niet op tijd. Gebruik Opnieuw proberen.</target></trans-unit>
-<trans-unit id="s9174c32813cf7143">
-  <source>Imported and left disabled, as it was in the earlier version.</source>
-  <target>Geïmporteerd en uitgeschakeld gelaten, zoals in de eerdere versie.</target>
-</trans-unit>
 <trans-unit id="s9f7452dd75d54d31">
   <source>error</source>
   <target>fout</target>
@@ -3993,6 +3894,7 @@ begint nu</target>
 <trans-unit id="h14c84e7a806d726f">
   <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
                       content)</source>
+  <target>(<x id="0" equiv-text="&lt;b&gt;"/>Waarschuwing:<x id="1" equiv-text="&lt;/b&gt;"/> geforceerd herladen kan de Tool onderbreken bij het opslaan van niet-opgeslagen inhoud)</target>
 </trans-unit>
 </body>
 </file>

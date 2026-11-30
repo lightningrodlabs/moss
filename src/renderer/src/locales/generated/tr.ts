@@ -11,6 +11,7 @@
     export const templates = {
       'feedback-tab-closed': `Kapalı`,
 'feedback-tab-open': `Açık`,
+'h14c84e7a806d726f': html`(<b>Uyarı:</b> Zorla yeniden yükleme, Aracın kaydedilmemiş içeriği kaydetmesini kesintiye uğratabilir)`,
 'h195e3d05d7fbb8c8': html`<a href="https://dev.theweave.social/build/publishing-a-tool.html" target="_blank" rel="noopener noreferrer">Araç yayınlama</a> ve kendi küratörlük listenizi oluşturma hakkında daha fazla bilgi edinin.`,
 'h609db4d1e0221068': html`Moss, whisper.cpp üzerinden çalışan açık bir konuşma tanıma modeli olan <a href="https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)" target="_blank" rel="noopener noreferrer">Whisper</a> kullanır.`,
 'he64b41a46c84afa9': html`<b>${0}</b> içinde`,
@@ -983,7 +984,5 @@ erken kalkan kuş!`,
 'sff4fe7fc56e5b224': `Bu adı gösteren iki grup var — hangisinin hangisi olduğunu sorun.`,
 'sff553f4a093c366f': `Katıldı (profil henüz eşitlenmedi)`,
 'sff696c02c0929f45': `Holochain başlatılamadı :(`,
-'h14c84e7a806d726f': html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                      content)`,
     };
   
