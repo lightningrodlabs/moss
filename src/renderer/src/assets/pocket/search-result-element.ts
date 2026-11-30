@@ -128,8 +128,8 @@ export class SearchResultElement extends LitElement {
               </div>
             `
           : this._loading
-            ? html`<span style="flex: 1;">loading...</span>`
-            : html`<span style="flex: 1;">[unknown asset]</span>`}
+            ? html`<span style="flex: 1;">${msg('loading...')}</span>`
+            : html`<span style="flex: 1;">[${msg('unknown asset')}]</span>`}
         <div
           slot="suffix"
           tabindex="0"

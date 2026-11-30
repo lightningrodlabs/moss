@@ -1,8 +1,10 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { localized, msg } from '@lit/localize';
 import { mossStyles } from './shared-styles';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 
+@localized()
 @customElement('select-media-source')
 export class SelectMediaSource extends LitElement {
   @state()
@@ -21,7 +23,7 @@ export class SelectMediaSource extends LitElement {
   render() {
     return html`
       <div class="column" style="align-items: center;">
-        <h1>Entire Screen</h1>
+        <h1>${msg('Entire Screen')}</h1>
         <div class="row" style="flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
           ${this._allSources
             .filter((source) => source.id.startsWith('screen'))
@@ -47,7 +49,7 @@ export class SelectMediaSource extends LitElement {
               `;
             })}
         </div>
-        <h1>Window</h1>
+        <h1>${msg('Window')}</h1>
         <div class="row" style="flex-wrap: wrap; justify-content: center;">
           ${this._allSources
             .filter(

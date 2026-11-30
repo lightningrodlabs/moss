@@ -454,14 +454,6 @@
   <source>Fold sidebar</source>
   <target>Zijbalk invouwen</target>
 </trans-unit>
-<trans-unit id="s79cff44197beb0e9">
-  <source>This group doesn't have any applets installed yet. Go to the applet library (the </source>
-  <target>Deze groep heeft nog geen applets geïnstalleerd. Ga naar de applet bibliotheek (het </target>
-</trans-unit>
-<trans-unit id="sf0735ee6b2ba11d9">
-  <source> icon above) to install applets to this group.</source>
-  <target> icoon hierboven) om applets aan deze groep te installeren.</target>
-</trans-unit>
 <trans-unit id="s60c0bc90449eacf3">
   <source>Error fetching the Tools installed in this group</source>
   <target>Fout bij het ophalen van de geïnstalleerde Tools in deze groep</target>
@@ -1134,10 +1126,6 @@
   <source>Moss GitHub repo</source>
   <target>Moss GitHub-repo</target>
 </trans-unit>
-<trans-unit id="sd1b9a0f04718bc5d">
-  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to moss.0.15.feedback@theweave.social.</source>
-  <target>Als je het privé wilt verzenden, druk op "Kopiëren" om de feedback naar je klembord te kopiëren en mail het naar moss.0.15.feedback@theweave.social.</target>
-</trans-unit>
 <trans-unit id="sb3d4f79d9d8b71e5">
   <source>Submit</source>
   <target>Verzenden</target>
@@ -1172,7 +1160,7 @@
 </trans-unit>
 <trans-unit id="s7e388025be643d0d">
   <source>Enter</source>
-  <target>Enter</target>
+  <target>Invoeren</target>
 </trans-unit>
 <trans-unit id="sef5bd6ed8fab8065">
   <source>Copy URL</source>
@@ -3769,6 +3757,242 @@ begint nu</target>
 <trans-unit id="s9174c32813cf7143">
   <source>Imported and left disabled, as it was in the earlier version.</source>
   <target>Geïmporteerd en uitgeschakeld gelaten, zoals in de eerdere versie.</target>
+</trans-unit>
+<trans-unit id="s9f7452dd75d54d31">
+  <source>error</source>
+  <target>fout</target>
+</trans-unit>
+<trans-unit id="he64b41a46c84afa9">
+  <source>in <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></source>
+  <target>in <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></target>
+</trans-unit>
+<trans-unit id="sad022a5aed1314cf">
+  <source>unknown date</source>
+  <target>onbekende datum</target>
+</trans-unit>
+<trans-unit id="s9fb1c9e781c38ec2">
+  <source>Open in <x id="0" equiv-text="${this.getAppletName()}"/></source>
+  <target>Openen in <x id="0" equiv-text="${this.getAppletName()}"/></target>
+</trans-unit>
+<trans-unit id="s5f47edbde98fd84d">
+  <source><x id="0" equiv-text="${this.notifications.length}"/> notifications</source>
+  <target><x id="0" equiv-text="${this.notifications.length}"/> meldingen</target>
+</trans-unit>
+<trans-unit id="s2e599ea4064cdc68">
+  <source><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> people</source>
+  <target><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> personen</target>
+</trans-unit>
+<trans-unit id="sf1ae698abdb088b6">
+  <source>Activity Currents</source>
+  <target>Activiteitsstromen</target>
+</trans-unit>
+<trans-unit id="s9a3bd42c787aa63b">
+  <source>View assets sorted by number of people involved</source>
+  <target>Assets gesorteerd op aantal betrokken personen tonen</target>
+</trans-unit>
+<trans-unit id="s791ef75ce61f73be">
+  <source>Popular</source>
+  <target>Populair</target>
+</trans-unit>
+<trans-unit id="s58426a3fb0fa03fb">
+  <source>View assets sorted by most activity</source>
+  <target>Assets gesorteerd op meeste activiteit tonen</target>
+</trans-unit>
+<trans-unit id="s4c2fe732e206af1d">
+  <source>View assets sorted by most recent</source>
+  <target>Assets gesorteerd op meest recent tonen</target>
+</trans-unit>
+<trans-unit id="sc966d49eebca4286">
+  <source>Latest</source>
+  <target>Nieuwste</target>
+</trans-unit>
+<trans-unit id="s613d737be3bb4ae3">
+  <source>Last minute</source>
+  <target>Afgelopen minuut</target>
+</trans-unit>
+<trans-unit id="sf2be3205a3d1ac35">
+  <source>Last hour</source>
+  <target>Afgelopen uur</target>
+</trans-unit>
+<trans-unit id="s115763f2236ae9b6">
+  <source>Last 24 hours</source>
+  <target>Afgelopen 24 uur</target>
+</trans-unit>
+<trans-unit id="s67da86ca0dc8fc0b">
+  <source>Last week</source>
+  <target>Afgelopen week</target>
+</trans-unit>
+<trans-unit id="s9b99ede78756ea64">
+  <source>Your activity will appear here</source>
+  <target>Je activiteit verschijnt hier</target>
+</trans-unit>
+<trans-unit id="sd60e0a5608499d2b">
+  <source>Notifications Pool</source>
+  <target>Meldingenpool</target>
+</trans-unit>
+<trans-unit id="s7277996ae62391d3">
+  <source>Show high urgency notifications only</source>
+  <target>Alleen meldingen met hoge urgentie tonen</target>
+</trans-unit>
+<trans-unit id="sfd9bbdfd89cfe39e">
+  <source>Show medium urgency notifications only</source>
+  <target>Alleen meldingen met gemiddelde urgentie tonen</target>
+</trans-unit>
+<trans-unit id="sf474353f2ae78139">
+  <source>Show low urgency notifications only</source>
+  <target>Alleen meldingen met lage urgentie tonen</target>
+</trans-unit>
+<trans-unit id="s455168658108a7fb">
+  <source>Your notifications will appear here</source>
+  <target>Je meldingen verschijnen hier</target>
+</trans-unit>
+<trans-unit id="sd5b6130b4937488c">
+  <source>Reload</source>
+  <target>Herladen</target>
+</trans-unit>
+<trans-unit id="sf93ecd2bc116920d">
+  <source>This Tool takes unusually long to reload. Do you want to force reload?</source>
+  <target>Deze Tool doet ongewoon lang over het herladen. Wil je herladen forceren?</target>
+</trans-unit>
+<trans-unit id="s03ff2ccc552b5f71">
+  <source>Force Reload</source>
+  <target>Geforceerd herladen</target>
+</trans-unit>
+<trans-unit id="s588ec87a8ee15824">
+  <source>e.g. https://domain.com/mylist.json</source>
+  <target>bijv. https://domain.com/mylist.json</target>
+</trans-unit>
+<trans-unit id="s5d5ae54d0870a9c5">
+  <source>older versions available</source>
+  <target>oudere versies beschikbaar</target>
+</trans-unit>
+<trans-unit id="sb05ec06313ad718d">
+  <source>Error.</source>
+  <target>Fout.</target>
+</trans-unit>
+<trans-unit id="s20828470889fc3a9">
+  <source>Error fetching the profile.</source>
+  <target>Fout bij het ophalen van het profiel.</target>
+</trans-unit>
+<trans-unit id="s25ba7eb910f877c3">
+  <source>Loading running Tools...</source>
+  <target>Actieve Tools laden...</target>
+</trans-unit>
+<trans-unit id="sf2920e3773ebfe87">
+  <source>Failed to get running Tools: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></source>
+  <target>Kan actieve Tools niet ophalen: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></target>
+</trans-unit>
+<trans-unit id="sedc49821ad9b5e48">
+  <source>Error: Failed to fetch unjoined Tools</source>
+  <target>Fout: kan niet-deelgenomen Tools niet ophalen</target>
+</trans-unit>
+<trans-unit id="sc078f4d431663a8d">
+  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
+  <target>Deze groep heeft nog geen Tools geïnstalleerd. Ga naar de Tool Bibliotheek (het </target>
+</trans-unit>
+<trans-unit id="sc5d0d0801938afa3">
+  <source> icon above) to install Tools to this group.</source>
+  <target> pictogram hierboven) om Tools in deze groep te installeren.</target>
+</trans-unit>
+<trans-unit id="s751678adb0aa2b23">
+  <source>Member</source>
+  <target>Lid</target>
+</trans-unit>
+<trans-unit id="s3c15d066a3636f64">
+  <source>ERROR: See console for details.</source>
+  <target>FOUT: zie de console voor details.</target>
+</trans-unit>
+<trans-unit id="s8fa3d1001728c924">
+  <source>Nobody activated this Tool or everyone abandoned it.</source>
+  <target>Niemand heeft deze Tool geactiveerd of iedereen heeft hem verlaten.</target>
+</trans-unit>
+<trans-unit id="s6fe35f2f6039e6d1">
+  <source>Tool hash:</source>
+  <target>Tool-hash:</target>
+</trans-unit>
+<trans-unit id="s330b3a716786717a">
+  <source>added by</source>
+  <target>toegevoegd door</target>
+</trans-unit>
+<trans-unit id="sbe5429bdef2df265">
+  <source>joined by:</source>
+  <target>deelgenomen door:</target>
+</trans-unit>
+<trans-unit id="s4635ac9f0bbc7927">
+  <source>Error: Failed to get information about abandoned Tools.</source>
+  <target>Fout: kan geen informatie over verlaten Tools ophalen.</target>
+</trans-unit>
+<trans-unit id="s99aa547b867f55a0">
+  <source>Failed to load the group profile.</source>
+  <target>Kan het groepsprofiel niet laden.</target>
+</trans-unit>
+<trans-unit id="s7c59995746811389">
+  <source>Group ID:</source>
+  <target>Groeps-ID:</target>
+</trans-unit>
+<trans-unit id="s12e9c9d9d9b94cf1">
+  <source>Screenshot</source>
+  <target>Schermafbeelding</target>
+</trans-unit>
+<trans-unit id="s215a39103b0deae0">
+  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</source>
+  <target>Als je het privé wilt verzenden, druk op "Kopiëren" om de feedback naar je klembord te kopiëren en mail het naar <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</target>
+</trans-unit>
+<trans-unit id="s01e1af4de8c00317">
+  <source>Error (see console for details)</source>
+  <target>Fout (zie de console voor details)</target>
+</trans-unit>
+<trans-unit id="s9d112adad6705098">
+  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <target>Pictogram voor invoertype <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
+</trans-unit>
+<trans-unit id="s0016b7330652f8bd">
+  <source>unknown asset</source>
+  <target>onbekend asset</target>
+</trans-unit>
+<trans-unit id="s8f7c2131ac533616">
+  <source>loading more...</source>
+  <target>meer laden...</target>
+</trans-unit>
+<trans-unit id="sb2bca6189b668a71">
+  <source>loading groups...</source>
+  <target>groepen laden...</target>
+</trans-unit>
+<trans-unit id="sd8726084087c2767">
+  <source>error: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></source>
+  <target>fout: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></target>
+</trans-unit>
+<trans-unit id="s8bd7efbfed23131d">
+  <source>404 - Not Found</source>
+  <target>404 - Niet gevonden</target>
+</trans-unit>
+<trans-unit id="s26a005cd94908d93">
+  <source>No open assets...</source>
+  <target>Geen open assets...</target>
+</trans-unit>
+<trans-unit id="s2706c7fc55de1363">
+  <source>One or more Tools take unusually long to unload. Do you want to force reload?</source>
+  <target>Een of meer Tools doen ongewoon lang over het afsluiten. Wil je herladen forceren?</target>
+</trans-unit>
+<trans-unit id="sbef1b56d0a7fa38b">
+  <source>(default)</source>
+  <target>(standaard)</target>
+</trans-unit>
+<trans-unit id="s9049aefdece78ee1">
+  <source>The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.</source>
+  <target>De groepsmaker (jij) is de eerste Verzorger. Alleen Verzorgers kunnen het groepsprofiel bewerken, Tools toevoegen en verwijderen en extra Verzorgers toevoegen.</target>
+</trans-unit>
+<trans-unit id="s05e4148ed0dc6490">
+  <source>Entire Screen</source>
+  <target>Volledig scherm</target>
+</trans-unit>
+<trans-unit id="s5c49cfa8045bc89d">
+  <source>Window</source>
+  <target>Venster</target>
+</trans-unit>
+<trans-unit id="h14c84e7a806d726f">
+  <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
+                      content)</source>
 </trans-unit>
 </body>
 </file>

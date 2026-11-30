@@ -136,10 +136,10 @@ export class GroupGeneralSettings extends LitElement {
   render() {
     switch (this.groupProfile.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'error':
         console.error('Error fetching the profile: ', this.groupProfile.value.error);
-        return html`Error fetching the profile.`;
+        return html`${msg('Error fetching the profile.')}`;
       case 'complete':
         return html`
           <form ${onSubmit((f) => this.updateProfile(f))}>

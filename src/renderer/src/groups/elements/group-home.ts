@@ -715,7 +715,7 @@ export class GroupHome extends LitElement {
       case 'error':
         console.error('Failed to get unjoined applets: ', this._unjoinedApplets.value.error);
         return html`<div class="column center-content">
-          <h3>Error: Failed to fetch unjoined Applets</h3>
+          <h3>${msg('Error: Failed to fetch unjoined Tools')}</h3>
           <span>${this._unjoinedApplets.value.error}</span>
         </div> `;
       case 'complete':
@@ -786,7 +786,7 @@ export class GroupHome extends LitElement {
                               ${info.toolInfoAndVersions?.icon
                                 ? html`<img
                                     src=${info.toolInfoAndVersions.icon}
-                                    alt="Applet logo"
+                                    alt=${msg('Tool logo')}
                                     style="height: 80px; margin-right: 10px;"
                                   />`
                                 : html``}

@@ -81,11 +81,11 @@ export class MyProfileSettings extends LitElement {
   renderGroupProfile() {
     switch (this._groupProfile.value.status) {
       case 'error':
-        return html`failed to load group profile.`;
+        return html`${msg('Failed to load the group profile.')}`;
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
-        if (!this._groupProfile.value.value) return html`unknown group`;
+        if (!this._groupProfile.value.value) return html`${msg('Unknown group')}`;
         return html`
           <div class="row items-center" style="margin: 15px 0 30px 0;">
             <span class="flex flex-1"></span>

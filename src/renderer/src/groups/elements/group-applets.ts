@@ -94,10 +94,9 @@ export class GroupApplets extends LitElement {
           <span
             class="placeholder"
             style="margin: 24px; max-width: 600px; text-align: center; font-size: 20px;"
-            >${msg(
-              "This group doesn't have any applets installed yet. Go to the applet library (the ",
-            )} <sl-icon .src=${wrapPathInSvg(mdiToyBrickPlus)}></sl-icon>${msg(
-              ' icon above) to install applets to this group.',
+            >${msg("This group doesn't have any Tools installed yet. Go to the Tool Library (the ")}
+            <sl-icon .src=${wrapPathInSvg(mdiToyBrickPlus)}></sl-icon>${msg(
+              ' icon above) to install Tools to this group.',
             )}
           </span>
         </div>

@@ -3,13 +3,12 @@ import { html, LitElement, css } from 'lit';
 import { customElement, state, property } from 'lit/decorators.js';
 import { until } from 'lit/directives/until.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { localized } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import type { FrameNotification } from '@theweave/api';
 import { mossStoreContext } from '../../../../context.js';
 import { consume } from '@lit/context';
 import { MossStore } from '../../../../moss-store.js';
 import { AppletHash } from '@theweave/api';
-import { msg } from '@lit/localize';
 // import { formatDistanceToNow } from 'date-fns';
 import { AppletNotification } from '../../../../types.js';
 import { mossStyles } from '../../../../shared-styles.js';
@@ -126,7 +125,7 @@ export class NotificationCard extends LitElement {
   renderFirstGroupProfileIcon() {
     switch (this._groupProfiles.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         const groupProfile = this._groupProfiles.value.value[0];
         if (!groupProfile?.icon_src) return html``;
@@ -140,19 +139,19 @@ export class NotificationCard extends LitElement {
           />
         `;
       case 'error':
-        return html`error`;
+        return html`${msg('error')}`;
     }
   }
 
   renderFirstGroupProfileName() {
     switch (this._groupProfiles.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         const groupProfile = this._groupProfiles.value.value[0];
-        return html`${groupProfile?.name ?? 'Unknown Group'}`;
+        return html`${groupProfile?.name ?? msg('Unknown group')}`;
       case 'error':
-        return html`error`;
+        return html`${msg('error')}`;
     }
   }
 
@@ -270,14 +269,13 @@ export class NotificationCard extends LitElement {
                   html`<sl-skeleton style="width: 60px;" effect="pulse"></sl-skeleton>`,
                 )
               : html``} -->
-            in
-            <b> ${this.renderFirstGroupProfileName()} </b>
+            ${msg(html`in <b>${this.renderFirstGroupProfileName()}</b>`)}
           </div>
           <div class="notification-right">
             <div class="notification-date">
               ${this.notification
                 ? this.timeAgo.format(new Date(this.notification.timestamp), 'twitter')
-                : 'unknown date'}
+                : msg('unknown date')}
             </div>
             <div class="notification-buttons">
               ${aboutWal
@@ -335,7 +333,7 @@ export class NotificationCard extends LitElement {
                   );
                 }}
               >
-                Open in ${this.getAppletName()} ↗
+                ${msg(str`Open in ${this.getAppletName()}`)} ↗
               </button>
             </div>
           </div>
@@ -343,7 +341,7 @@ export class NotificationCard extends LitElement {
 
       case 'error':
         console.error(`Failed to get applet logo: ${this.appletLogo.value.error}`);
-        return html`[Unknown]`;
+        return html`[${msg('Unknown')}]`;
     }
   }
 

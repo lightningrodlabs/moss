@@ -2,7 +2,7 @@ import { completed, pipe, StoreSubscriber, toPromise } from '@holochain-open-dev
 import { html, LitElement, css } from 'lit';
 import { customElement, state, property } from 'lit/decorators.js';
 import { until } from 'lit/directives/until.js';
-import { localized } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import type { FrameNotification, GroupProfile } from '@theweave/api';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -16,7 +16,6 @@ import { mossStoreContext } from '../../../context.js';
 import { consume } from '@lit/context';
 import { MossStore } from '../../../moss-store.js';
 import { AppletHash } from '@theweave/api';
-import { msg } from '@lit/localize';
 import { formatDistanceToNow } from 'date-fns';
 import { MossNotification } from '../../../types.js';
 import { mossStyles } from '../../../shared-styles.js';
@@ -196,7 +195,7 @@ export class NotificationAsset extends LitElement {
     if (!this.appletHash) return html``;
     switch (this._groupProfiles.value?.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         const groupProfile = this._groupProfiles.value.value?.[0];
         if (!groupProfile?.icon_src) return html``;
@@ -210,7 +209,7 @@ export class NotificationAsset extends LitElement {
           />
         `;
       case 'error':
-        return html`error`;
+        return html`${msg('error')}`;
       default:
         return html``;
     }
@@ -353,7 +352,7 @@ export class NotificationAsset extends LitElement {
 
       case 'error':
         console.error(`Failed to get applet logo: ${this.appletLogo.value.error}`);
-        return html`[Unknown]`;
+        return html`[${msg('Unknown')}]`;
       default:
         return html``;
     }
