@@ -11,9 +11,10 @@ import { MossStore } from '../../moss-store.js';
 import { mossStoreContext } from '../../context.js';
 import './sidebar-button.js';
 import { sharedStyles } from '@holochain-open-dev/elements';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { onlineDebugLog } from '../../utils.js';
 
+@localized()
 @customElement('group-sidebar-button')
 export class GroupSidebarButton extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })
