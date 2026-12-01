@@ -36,14 +36,14 @@ jobs:
       - name: Retrieve version
         run: |
           echo "Retrieved App version: $(node -p -e "require('./package.json').version")"
-          echo "APP_VERSION=$(node -p -e "require('./package.json').version")" >> $GITHUB_OUTPUT
+          echo "APP_VERSION=$(node -p -e "require('./package.json').version")" >> "$GITHUB_OUTPUT"
         id: version
         shell: bash
 
       - name: Retrieve name
         run: |
           echo "Retrieved App name: $(node -p -e "require('./package.json').name")"
-          echo "APP_NAME=$(node -p -e "require('./package.json').name")" >> $GITHUB_OUTPUT
+          echo "APP_NAME=$(node -p -e "require('./package.json').name")" >> "$GITHUB_OUTPUT"
         id: name
         shell: bash
 
