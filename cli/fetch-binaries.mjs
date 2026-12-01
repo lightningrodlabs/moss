@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { exec } from 'child_process';
 import crypto from 'crypto';
+import { binaryFilenameFor, binaryUrlFor } from './binary-source.mjs';
 
 const mossConfigJSON = fs.readFileSync(path.join('dist', 'main', 'moss.config.json'));
 const mossConfig = JSON.parse(mossConfigJSON);
@@ -43,18 +44,14 @@ switch (process.platform) {
     throw new Error(`Got unexpected OS platform: ${process.platform}`);
 }
 
-
 function downloadFile(binaryName, versionOverride = null) {
   const chmod = true;
   const expectedSha256Hex = HOLOCHAIN_CHECKSUMS[binaryName][targetEnding];
   const version = versionOverride ?? mossConfig.holochain;
 
-  const binaryFilename = `${binaryName}-v${version}${
-    process.platform === 'win32' ? '.exe' : ''
-  }`;
+  const binaryFilename = binaryFilenameFor(HOLOCHAIN_CHECKSUMS, mossConfig, binaryName);
   const targetPath = path.join(binariesDir, binaryFilename);
-  const binaryRemoteFilename = `${binaryName}-${targetEnding}`;
-  const url = `https://github.com/holochain/holochain/releases/download/holochain-${version}/${binaryRemoteFilename}`;
+  const url = binaryUrlFor(HOLOCHAIN_CHECKSUMS, binaryName, version, targetEnding);
 
   console.log('Downloading from ', url);
 

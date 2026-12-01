@@ -1,6 +1,6 @@
 {
   "name": "@theweave/cli",
-  "version": "0.15.19",
+  "version": "0.16.0-rc.9",
   "description": "CLI to run Tools for the Weave in development mode",
   "license": "CAL-1.0",
   "repository": {
@@ -12,21 +12,22 @@
     "weave": "./cli.js"
   },
   "scripts": {
-    "postinstall": "node ./fetch-binaries.mjs"
+    "postinstall": "node ./fetch-binaries.mjs",
+    "prepublishOnly": "node ../scripts/check-cli-dist.mjs && node ../scripts/publish-staleness.mjs"
   },
   "dependencies": {
-    "@holochain/client": "=0.20.4-rc.0",
-    "@holochain-open-dev/elements": "^0.601.0",
-    "@holochain-open-dev/profiles": "^0.601.2",
-    "@holochain-open-dev/stores": "^0.601.0",
-    "@holochain-open-dev/utils": "^0.601.0",
-    "@lightningrodlabs/we-rust-utils": "^0.600.0-dev.0",
+    "@holochain/client": "^0.21.1",
+    "@holochain-open-dev/elements": "^0.701.0",
+    "@holochain-open-dev/profiles": "^0.702.0",
+    "@holochain-open-dev/stores": "^0.701.0",
+    "@holochain-open-dev/utils": "^0.701.0",
+    "@lightningrodlabs/we-rust-utils": "^0.700.1",
     "@electron-toolkit/preload": "^2.0.0",
     "@electron-toolkit/utils": "^2.0.0",
     "electron-updater": "6.6.2",
-    "@theweave/api": "^0.6.6",
-    "@theweave/moss-types": "0.5.3",
-    "@theweave/utils": "0.5.3",
+    "@theweave/api": "^0.7.0-rc.1",
+    "@theweave/moss-types": "^0.7.0-rc.1",
+    "@theweave/utils": "^0.7.0-rc.1",
     "@msgpack/msgpack": "^2.8.0",
     "@sinclair/typebox": "0.33.12",
     "adm-zip": "0.5.14",

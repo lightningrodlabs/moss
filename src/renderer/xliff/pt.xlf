@@ -146,10 +146,6 @@
   <source>Join Group</source>
   <target>Entrar no Grupo</target>
 </trans-unit>
-<trans-unit id="s417b25879ae9b5a0">
-  <source>Invite Link</source>
-  <target>Link de Convite</target>
-</trans-unit>
 <trans-unit id="sa7b4f3aab0562402">
   <source>You have been invited to join a group.</source>
   <target>Você foi convidado a entrar em um grupo.</target>
@@ -250,17 +246,9 @@
   <source>Published by:</source>
   <target>Publicado por:</target>
 </trans-unit>
-<trans-unit id="s4bbd8057b8726b43">
-  <source>Publish A Tool</source>
-  <target>Publicar um Tool</target>
-</trans-unit>
 <trans-unit id="s3d4ca40eab578130">
   <source>Tool Library</source>
   <target>Tool Library</target>
-</trans-unit>
-<trans-unit id="s8de2ae4fdfa77943">
-  <source>Publish a tool</source>
-  <target>Publicar um tool</target>
 </trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
@@ -362,14 +350,6 @@
   <source>Copy</source>
   <target>Copiar</target>
 </trans-unit>
-<trans-unit id="s5ae217c0cc09e418">
-  <source>About invite links:</source>
-  <target>Sobre links de convite:</target>
-</trans-unit>
-<trans-unit id="s85211b812dbfebf4">
-  <source>Currently Moss invites work according to the rule "Here is my home address, the door is open." Everyone with a link can join the group, so be careful where you share this link.</source>
-  <target>Atualmente os convites do Moss funcionam segundo a regra "Aqui está meu endereço, a porta está aberta." Qualquer pessoa com o link pode entrar no grupo, então tenha cuidado ao compartilhar este link.</target>
-</trans-unit>
 <trans-unit id="s7be45b1c52747d13">
   <source>No tools yet.</source>
   <target>Nenhum tool ainda.</target>
@@ -389,14 +369,6 @@
 <trans-unit id="s33e25cb4c896d243">
   <source>my profile image</source>
   <target>minha imagem de perfil</target>
-</trans-unit>
-<trans-unit id="s2ce9c3328e830141">
-  <source>Activate tools peers already use</source>
-  <target>Ativar tools que os peers já usam</target>
-</trans-unit>
-<trans-unit id="s3be68760fd7935f7">
-  <source>more used by peers</source>
-  <target>mais usados por peers</target>
 </trans-unit>
 <trans-unit id="s40ad7672a00dd569">
   <source>click to copy public key</source>
@@ -429,14 +401,6 @@
 <trans-unit id="s470c476fc184bbf2">
   <source>Fold sidebar</source>
   <target>Recolher barra lateral</target>
-</trans-unit>
-<trans-unit id="s79cff44197beb0e9">
-  <source>This group doesn't have any applets installed yet. Go to the applet library (the </source>
-  <target>Este grupo ainda não possui applets instalados. Vá para a biblioteca de applets (o </target>
-</trans-unit>
-<trans-unit id="sf0735ee6b2ba11d9">
-  <source> icon above) to install applets to this group.</source>
-  <target> ícone acima) para instalar applets neste grupo.</target>
 </trans-unit>
 <trans-unit id="s561c9423ea2fc327">
   <source>Tool archived.</source>
@@ -530,33 +494,9 @@
   <source>Tool undeprecated.</source>
   <target>Depreciação do Tool removida.</target>
 </trans-unit>
-<trans-unit id="sf2f0e2d57183480d">
-  <source>Failed to undeprecate Tool (see console for details)</source>
-  <target>Falha ao remover depreciação do Tool (veja o console para detalhes)</target>
-</trans-unit>
 <trans-unit id="sd13c458659b1b8e7">
   <source>You don't have any Tools installed in this group. Go to the Tool Library to install Tools to this group.</source>
   <target>Você não tem nenhum Tool instalado neste grupo. Vá para a Tool Library para instalar Tools neste grupo.</target>
-</trans-unit>
-<trans-unit id="s45a179a4d2fe3729">
-  <source>No abandoned Tools.</source>
-  <target>Nenhum Tool abandonado.</target>
-</trans-unit>
-<trans-unit id="s4e92d160c3305647">
-  <source>Activated Tools</source>
-  <target>Tools Ativados</target>
-</trans-unit>
-<trans-unit id="sa670264e8f449d1c">
-  <source>Abandoned Tools</source>
-  <target>Tools Abandonados</target>
-</trans-unit>
-<trans-unit id="s2aac2023bcfa6e62">
-  <source>Add Steward:</source>
-  <target>Adicionar Referente:</target>
-</trans-unit>
-<trans-unit id="sb78ce49735cd209e">
-  <source>expiry</source>
-  <target>expiração</target>
 </trans-unit>
 <trans-unit id="s445ad48f4f733285">
   <source>Error leaving the group</source>
@@ -570,14 +510,6 @@
   <source>Are you sure you want to leave this group?</source>
   <target>Tem certeza de que deseja sair deste grupo?</target>
 </trans-unit>
-<trans-unit id="s62e9eba92a6d2fef">
-  <source>⚠️ This will delete all your Tools of this group and the data therein</source>
-  <target>⚠️ Isso excluirá todos os seus Tools deste grupo e os dados neles contidos</target>
-</trans-unit>
-<trans-unit id="se869a6655b76b079">
-  <source> (unless a Tool is shared with another group of yours).</source>
-  <target> (a menos que um Tool seja compartilhado com outro grupo seu).</target>
-</trans-unit>
 <trans-unit id="s2ceb11be2290bb1b">
   <source>Cancel</source>
   <target>Cancelar</target>
@@ -585,10 +517,6 @@
 <trans-unit id="s19bee21a859fbea0">
   <source>Leave</source>
   <target>Sair</target>
-</trans-unit>
-<trans-unit id="sface44df32238223">
-  <source>Your Profile</source>
-  <target>Seu Perfil</target>
 </trans-unit>
 <trans-unit id="s1faa6574a9c4fd7a">
   <source>Looking for peers...</source>
@@ -642,21 +570,9 @@
   <source>Error fetching the custom views</source>
   <target>Erro ao buscar as visualizações personalizadas</target>
 </trans-unit>
-<trans-unit id="s9b21b1ade9a93f3b">
-  <source>Error creating the custom view</source>
-  <target>Erro ao criar a visualização personalizada</target>
-</trans-unit>
 <trans-unit id="sad75043f72f63552">
   <source>Custom View Name</source>
   <target>Nome da Visualização Personalizada</target>
-</trans-unit>
-<trans-unit id="s57d1286dd70605a5">
-  <source>Create Custom View</source>
-  <target>Criar Visualização Personalizada</target>
-</trans-unit>
-<trans-unit id="s55797f0c2b3b37a0">
-  <source>Error fetching the blocks for this group</source>
-  <target>Erro ao buscar os blocos para este grupo</target>
 </trans-unit>
 <trans-unit id="s3111a346bb42ba2a">
   <source>Error updating the custom view</source>
@@ -737,10 +653,6 @@
 <trans-unit id="s872b1ad125de32b5">
   <source>Undeprecate</source>
   <target>Remover Depreciação</target>
-</trans-unit>
-<trans-unit id="s58cf3830485fd5ec">
-  <source>advanced settings</source>
-  <target>configurações avançadas</target>
 </trans-unit>
 <trans-unit id="s195a1ab2540d51a4">
   <source>Deprecated</source>
@@ -954,18 +866,6 @@
   <source>Participants </source>
   <target>Participantes </target>
 </trans-unit>
-<trans-unit id="s21f42760d50276ab">
-  <source>No group description.</source>
-  <target>Nenhuma descrição do grupo.</target>
-</trans-unit>
-<trans-unit id="sd5fd20dba6d7320b">
-  <source>+ Add Description</source>
-  <target>+ Adicionar Descrição</target>
-</trans-unit>
-<trans-unit id="sd720fd983f132077">
-  <source>Edit Description</source>
-  <target>Editar Descrição</target>
-</trans-unit>
 <trans-unit id="s3c1efcb18ec4d6c9">
   <source>Group Settings</source>
   <target>Configurações do Grupo</target>
@@ -1118,10 +1018,6 @@
   <source>search</source>
   <target>buscar</target>
 </trans-unit>
-<trans-unit id="sc1b8a74e113727e2">
-  <source>Search or enter weave-0.15:// URL</source>
-  <target>Buscar ou inserir URL weave-0.15://</target>
-</trans-unit>
 <trans-unit id="sade7d29e999d2472">
   <source>Enter at least <x id="0" equiv-text="${this.minChars}"/> characters to start searching.</source>
   <target>Digite pelo menos <x id="0" equiv-text="${this.minChars}"/> caracteres para iniciar a busca.</target>
@@ -1138,10 +1034,6 @@
   <source>Open URL</source>
   <target>Abrir URL</target>
 </trans-unit>
-<trans-unit id="sa1d04f065ab25208">
-  <source>Select Attachment:</source>
-  <target>Selecionar Anexo:</target>
-</trans-unit>
 <trans-unit id="seead559236062e71">
   <source>Recently created:</source>
   <target>Criados recentemente:</target>
@@ -1153,10 +1045,6 @@
 <trans-unit id="s007a5e0a003f5515">
   <source>In Your Pocket:</source>
   <target>No Seu Pocket:</target>
-</trans-unit>
-<trans-unit id="s00b8b5c1000437fe">
-  <source>Reload Tool</source>
-  <target>Recarregar Tool</target>
 </trans-unit>
 <trans-unit id="sc851c05e0ca38177">
   <source>No Creatables available for the selected Group.</source>
@@ -1270,22 +1158,6 @@
   <source>What brought you here today?</source>
   <target>O que trouxe você aqui hoje?</target>
 </trans-unit>
-<trans-unit id="sbf68658bb3dad7f1">
-  <source>I have an invite link to join a group</source>
-  <target>Eu tenho um link de convite para entrar em um grupo</target>
-</trans-unit>
-<trans-unit id="s3eadd48b1fc794ca">
-  <source>An invite link looks like:</source>
-  <target>Um link de convite se parece com:</target>
-</trans-unit>
-<trans-unit id="s9c0c49be73d09c2b">
-  <source>paste invite link here</source>
-  <target>cole o link de convite aqui</target>
-</trans-unit>
-<trans-unit id="sc2795100b3106520">
-  <source>invite link</source>
-  <target>link de convite</target>
-</trans-unit>
 <trans-unit id="s6c6bf3ea2ad3d219">
   <source>Join</source>
   <target>Entrar</target>
@@ -1398,10 +1270,6 @@
   <source>Back</source>
   <target>Voltar</target>
 </trans-unit>
-<trans-unit id="s111b0d2304f543bd">
-  <source>unknown...</source>
-  <target>desconhecido...</target>
-</trans-unit>
 <trans-unit id="s823aec927799efba">
   <source>starting Holochain...</source>
   <target>iniciando Holochain...</target>
@@ -1510,10 +1378,6 @@
   <source>No feedback submitted yet.</source>
   <target>Nenhum feedback enviado ainda.</target>
 </trans-unit>
-<trans-unit id="s8b7af9c477e83543">
-  <source>View Issue</source>
-  <target>Ver issue</target>
-</trans-unit>
 <trans-unit id="sea97ee88ea35358e">
   <source>Moss GitHub repo</source>
   <target>repositório GitHub do Moss</target>
@@ -1521,18 +1385,6 @@
 <trans-unit id="see302f30d4ca5691">
   <source>Feedback submitted. GitHub issue created.</source>
   <target>Feedback enviado. Issue do GitHub criada.</target>
-</trans-unit>
-<trans-unit id="se2841d25d173cfa5">
-  <source>Feedback saved locally. Could not create GitHub issue.</source>
-  <target>Feedback salvo localmente. Não foi possível criar a issue do GitHub.</target>
-</trans-unit>
-<trans-unit id="s403d86e8b3392e49">
-  <source>Feedback saved locally.</source>
-  <target>Feedback salvo localmente.</target>
-</trans-unit>
-<trans-unit id="sbccd620b66cf8efd">
-  <source>Feedback saved locally. Could not reach server.</source>
-  <target>Feedback salvo localmente. Não foi possível acessar o servidor.</target>
 </trans-unit>
 <trans-unit id="sa001c7eb0d28aaec">
   <source>This screenshot and text, along with Moss version and OS info, will be added as a public GitHub issue to the</source>
@@ -1549,10 +1401,6 @@
 <trans-unit id="s415e501370e4f1e4">
   <source>Other Ways to Give Feedback</source>
   <target>Outras formas de dar feedback</target>
-</trans-unit>
-<trans-unit id="sd1b9a0f04718bc5d">
-  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to moss.0.15.feedback@theweave.social.</source>
-  <target>Se quiser enviar de forma privada, pressione "Copiar" para copiar o feedback para a área de transferência e envie por e-mail para moss.0.15.feedback@theweave.social.</target>
 </trans-unit>
 <trans-unit id="s08a64b07b54df8d4">
   <source>by</source>
@@ -1573,10 +1421,6 @@
 <trans-unit id="s3a41d065ac965e2a">
   <source>abandoned by:</source>
   <target>abandonado por:</target>
-</trans-unit>
-<trans-unit id="s6466997515d6d5b3">
-  <source>New Steward Added.</source>
-  <target>Novo Referente adicionado.</target>
 </trans-unit>
 <trans-unit id="s3d0d58199047bee5">
   <source>Uninstalled by:</source>
@@ -1904,21 +1748,6 @@ começa agora</target>
   <source>Enable Design Feedback Mode to show a feedback button in the top-left corner. Click it to capture a screenshot of any area and submit feedback.</source>
   <target>Ative o Modo de Feedback de Design para mostrar um botão de feedback no canto superior esquerdo. Clique nele para capturar uma captura de tela de qualquer área e enviar feedback.</target>
 </trans-unit>
-<trans-unit id="hd4a02aa009e99701">
-  <source>To publish a Moss Tool it needs to be added to a Tool &amp; Curation list hosted at a web2 URL. For an example of how
-          this works, look at the initial curation repository of Lightningrod Labs
-          <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/weave-tool-curation&quot;&gt;"/>here<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
-  <target>Para publicar uma ferramenta Moss, ela precisa ser adicionada a uma lista de ferramentas &amp; curadoria hospedada em uma URL web2. Para um exemplo de como isso funciona, veja o repositório de curadoria inicial do Lightningrod Labs <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/weave-tool-curation&quot;&gt;"/>aqui<x id="1" equiv-text="&lt;/a&gt;"/>.</target>
-</trans-unit>
-<trans-unit id="ha299b6e88ba10399">
-  <source>If you would like to publish a Tool, please contact us at
-          <x id="0" equiv-text="&lt;a href=&quot;mailto:moss.0.15.feedback@theweave.social&quot;&gt;"/>moss.0.15.feedback@theweave.social<x id="1" equiv-text="&lt;/a&gt;"/>
-          or
-          <x id="2" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/issues/new&quot;&gt;"/>create an issue on Github<x id="3" equiv-text="&lt;/a&gt;"/>
-          so that we can assist add your tool to our curation list. Future versions of Moss will include adding custom
-          curation lists.</source>
-  <target>Se você gostaria de publicar uma ferramenta, entre em contato conosco em <x id="0" equiv-text="&lt;a href=&quot;mailto:moss.0.15.feedback@theweave.social&quot;&gt;"/>moss.0.15.feedback@theweave.social<x id="1" equiv-text="&lt;/a&gt;"/> ou <x id="2" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/issues/new&quot;&gt;"/>crie uma issue no Github<x id="3" equiv-text="&lt;/a&gt;"/> para que possamos ajudar a adicionar sua ferramenta à nossa lista de curadoria. Versões futuras do Moss incluirão a adição de listas de curadoria personalizadas.</target>
-</trans-unit>
 <trans-unit id="sb2edfc16609b1d38">
   <source>Tested and loved tools.</source>
   <target>Ferramentas testadas e adoradas.</target>
@@ -2014,22 +1843,6 @@ começa agora</target>
 <trans-unit id="s43bda70697c53bfb">
   <source>Warning: DNA hash mismatch. The UI may not work correctly with the current data.</source>
   <target>Aviso: Incompatibilidade de hash DNA. A interface pode não funcionar corretamente com os dados atuais.</target>
-</trans-unit>
-<trans-unit id="s32b06eec79ceb042">
-  <source>tool available.</source>
-  <target>tool disponível.</target>
-</trans-unit>
-<trans-unit id="s4aa1ce16ceb3e5fb">
-  <source>tools available.</source>
-  <target>tools disponíveis.</target>
-</trans-unit>
-<trans-unit id="sf6175edd3d1e971d">
-  <source>activate it</source>
-  <target>ativá-la</target>
-</trans-unit>
-<trans-unit id="s59a61f2b6af28c72">
-  <source>activate them</source>
-  <target>ativá-las</target>
 </trans-unit>
 <trans-unit id="s2a4c6fb23c866eb1">
   <source>Contact a steward to add tools to this group.</source>
@@ -2179,18 +1992,6 @@ começa agora</target>
   <source>Importing groups...</source>
   <target>A importar grupos…</target>
 </trans-unit>
-<trans-unit id="s1db8ae432fd2d80c">
-  <source>Import existing data?</source>
-  <target>Importar dados existentes?</target>
-</trans-unit>
-<trans-unit id="sb9bf0a402ae8b0b8">
-  <source>Moss data from previous version(s) found. You can import to keep your previous identity and groups, or start fresh.</source>
-  <target>Foram encontrados dados Moss de versões anteriores. Pode importá-los para manter a sua identidade e grupos anteriores, ou começar de novo.</target>
-</trans-unit>
-<trans-unit id="sb4319ece7027f084">
-  <source>Import data</source>
-  <target>Importar dados</target>
-</trans-unit>
 <trans-unit id="sfd5be1a75a199417">
   <source>Start fresh</source>
   <target>Começar de novo</target>
@@ -2203,6 +2004,130 @@ começa agora</target>
   <source>Done.</source>
   <target>Concluído.</target>
 </trans-unit>
+<trans-unit id="s29f3ebb63de0fcf2">
+  <source>No update available.</source>
+  <target>Nenhuma atualização disponível.</target>
+</trans-unit>
+<trans-unit id="s0b9e8f89ec95e3bb">
+  <source>Update failed (see console for details).</source>
+  <target>Falha na atualização (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="sd947928196d52aa4">
+  <source>Add List</source>
+  <target>Adicionar lista</target>
+</trans-unit>
+<trans-unit id="s259a97c05b121b09">
+  <source>Enter a valid URL</source>
+  <target>Digite uma URL válida</target>
+</trans-unit>
+<trans-unit id="s0fbc6eecad0a437b">
+  <source>No lists found</source>
+  <target>Nenhuma lista encontrada</target>
+</trans-unit>
+<trans-unit id="s5b9ae3c135aaa068">
+  <source>Remove curation list</source>
+  <target>Remover lista de curadoria</target>
+</trans-unit>
+<trans-unit id="s521ae78ae0304cd5">
+  <source>Visit developer's website</source>
+  <target>Visitar o site do desenvolvedor</target>
+</trans-unit>
+<trans-unit id="s46249fe17f6f2595">
+  <source>Unknown Tool</source>
+  <target>Ferramenta desconhecida</target>
+</trans-unit>
+<trans-unit id="s0f7056666f4e5638">
+  <source>Failed to activate tool (See console for details).</source>
+  <target>Falha ao ativar a ferramenta (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="sfe55542ae951e457">
+  <source>Tool undefined.</source>
+  <target>Ferramenta não definida.</target>
+</trans-unit>
+<trans-unit id="s399de38558f723d4">
+  <source>No valid permission to add a Tool to this group.</source>
+  <target>Sem permissão válida para adicionar uma ferramenta a este grupo.</target>
+</trans-unit>
+<trans-unit id="s03ea4011da9cf5af">
+  <source>Installation failed! (See console for details)</source>
+  <target>Falha na instalação! (Consulte o console para detalhes)</target>
+</trans-unit>
+<trans-unit id="se2b056a31e2b1942">
+  <source>Failed to jump to Tool (see console for details).</source>
+  <target>Falha ao acessar a ferramenta (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="s1b1bba93aa37e334">
+  <source>Open in Window</source>
+  <target>Abrir em janela</target>
+</trans-unit>
+<trans-unit id="sf2539d153cdb861c">
+  <source>Jump to parent Tool</source>
+  <target>Ir para a ferramenta principal</target>
+</trans-unit>
+<trans-unit id="s32c5c41a394d97a2">
+  <source>Failed to create permission: <x id="0" equiv-text="${e}"/></source>
+  <target>Falha ao criar a permissão: <x id="0" equiv-text="${e}"/></target>
+</trans-unit>
+<trans-unit id="s4c4a1dee1fb3d7b4">
+  <source>Radio selection undefined.</source>
+  <target>Seleção de rádio indefinida.</target>
+</trans-unit>
+<trans-unit id="s235307a92cb5f971">
+  <source>Datepicker undefined,</source>
+  <target>Seletor de data indefinido,</target>
+</trans-unit>
+<trans-unit id="se6d4177fa61fc566">
+  <source>Datepicker value undefined,</source>
+  <target>Valor do seletor de data indefinido,</target>
+</trans-unit>
+<trans-unit id="s7a98e9c93e22afd8">
+  <source>Failed to activate Tool (See console for details).</source>
+  <target>Falha ao ativar a ferramenta (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="s88674b8611547f51">
+  <source>Failed to create new <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/>: <x id="1" equiv-text="${creatableResult.error}"/></source>
+  <target>Falha ao criar nova <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/>: <x id="1" equiv-text="${creatableResult.error}"/></target>
+</trans-unit>
+<trans-unit id="sb5d4188254f9de4d">
+  <source>The link is for a group you are not part of.</source>
+  <target>O link é para um grupo do qual você não faz parte.</target>
+</trans-unit>
+<trans-unit id="s9b2d80cfe7406ee1">
+  <source>Invalid URL</source>
+  <target>URL inválida</target>
+</trans-unit>
+<trans-unit id="s3045548ed41fce47">
+  <source>Failed to parse URL</source>
+  <target>Falha ao analisar a URL</target>
+</trans-unit>
+<trans-unit id="sd18a4e500ceac421">
+  <source>URL type not supported.</source>
+  <target>Tipo de URL não suportado.</target>
+</trans-unit>
+<trans-unit id="s7c776f2aeaef3e9f">
+  <source>Tool Curation Lists</source>
+  <target>Listas de curadoria de ferramentas</target>
+</trans-unit>
+<trans-unit id="sab453af53117cea5">
+  <source>Invalid curation list</source>
+  <target>Lista de curadoria inválida</target>
+</trans-unit>
+<trans-unit id="scb9f80384a582a5c">
+  <source>Reset to default list</source>
+  <target>Redefinir para lista padrão</target>
+</trans-unit>
+<trans-unit id="s4a40c8bbf9fa0497">
+  <source>Are you sure? This will replace your curation lists with the default.</source>
+  <target>Tem certeza? Isso substituirá suas listas de curadoria pela padrão.</target>
+</trans-unit>
+<trans-unit id="s256cb9ca5cacfc88">
+  <source>Confirm Reset</source>
+  <target>Confirmar redefinição</target>
+</trans-unit>
+<trans-unit id="s255ac18852a2c391">
+  <source>Tool Sources</source>
+  <target>Fontes de ferramentas</target>
+</trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
   <target>Não é possível atualizar a ferramenta a partir de um tipo de distribuição diferente de 'web2-tool-list'</target>
@@ -2210,6 +2135,1837 @@ começa agora</target>
 <trans-unit id="s7c6ddb11656cc241">
   <source>Update all <x id="0" equiv-text="${updateCount}"/></source>
   <target>Atualizar todos (<x id="0" equiv-text="${updateCount}"/>)</target>
+</trans-unit>
+<trans-unit id="s0015d648b3decb5a">
+  <source>Checking permission type...</source>
+  <target>Verificando tipo de permissão...</target>
+</trans-unit>
+<trans-unit id="s0944d19ad37c29fb">
+  <source>Downloading and installing Tool...</source>
+  <target>Baixando e instalando ferramenta...</target>
+</trans-unit>
+<trans-unit id="s19b2de5d76a5877f">
+  <source>Invalid yaml</source>
+  <target>YAML inválido</target>
+</trans-unit>
+<trans-unit id="sb6bc98edf4790c72">
+  <source>Name already exists</source>
+  <target>O nome já existe</target>
+</trans-unit>
+<trans-unit id="s880048a4582bed09">
+  <source>You need to choose a name for the Tool instance.</source>
+  <target>Você precisa escolher um nome para a instância da ferramenta.</target>
+</trans-unit>
+<trans-unit id="s716a6024e3fe999c">
+  <source>Show</source>
+  <target>Mostrar</target>
+</trans-unit>
+<trans-unit id="s21b06c38fc4164db">
+  <source>Advanced</source>
+  <target>Avançado</target>
+</trans-unit>
+<trans-unit id="s9529b843ec1c909c">
+  <source>Custom DNA properties (per Role)</source>
+  <target>Propriedades de DNA personalizadas (por Função)</target>
+</trans-unit>
+<trans-unit id="s8701828d19191145">
+  <source>Avatar is required</source>
+  <target>Avatar é obrigatório</target>
+</trans-unit>
+<trans-unit id="scb6620fcd5bff04c">
+  <source>Advanced settings</source>
+  <target>Configurações avançadas</target>
+</trans-unit>
+<trans-unit id="s87c5c0a9573688c3">
+  <source>DNA Properties</source>
+  <target>Propriedades de DNA</target>
+</trans-unit>
+<trans-unit id="s1e301f6e1224b5ec">
+  <source>Custom DNA Properties</source>
+  <target>Propriedades de DNA personalizadas</target>
+</trans-unit>
+<trans-unit id="s669b18c6d2d9c95b">
+  <source>None</source>
+  <target>Nenhum</target>
+</trans-unit>
+<trans-unit id="s45ef262cb6badb45">
+  <source>Tool info</source>
+  <target>Informações da ferramenta</target>
+</trans-unit>
+<trans-unit id="s880e209b0ca11e86">
+  <source>(installed as: <x id="0" equiv-text="${this._installedAs}"/>)</source>
+  <target>(instalado como: <x id="0" equiv-text="${this._installedAs}"/>)</target>
+</trans-unit>
+<trans-unit id="s6ebc9bd6feae62a3">
+  <source>Loading…</source>
+  <target>Carregando…</target>
+</trans-unit>
+<trans-unit id="s41cffddcfb0e86cb">
+  <source>Limited info available — this tool is not in any active curation list.</source>
+  <target>Informações limitadas — esta ferramenta não está em nenhuma lista de curadoria ativa.</target>
+</trans-unit>
+<trans-unit id="s13f20cb257e12fac">
+  <source>This field is required</source>
+  <target>Este campo é obrigatório</target>
+</trans-unit>
+<trans-unit id="s94ec139e88fa8580">
+  <source><x id="0" equiv-text="${this.label}"/> is required</source>
+  <target><x id="0" equiv-text="${this.label}"/> é obrigatório</target>
+</trans-unit>
+<trans-unit id="sd43e41dadca35537">
+  <source>(latest)</source>
+  <target>(mais recente)</target>
+</trans-unit>
+<trans-unit id="s97b6a0a6a8995ddc">
+  <source>Released:</source>
+  <target>Publicado:</target>
+</trans-unit>
+<trans-unit id="s7c0d28da79593407">
+  <source>Change Log:</source>
+  <target>Registro de alterações:</target>
+</trans-unit>
+<trans-unit id="sa17c38293a901a5e">
+  <source>No permission to edit group home.</source>
+  <target>Sem permissão para editar a página inicial do grupo.</target>
+</trans-unit>
+<trans-unit id="s6386fa3423a6170a">
+  <source>Failed to save group home.</source>
+  <target>Falha ao salvar a página inicial do grupo.</target>
+</trans-unit>
+<trans-unit id="s0d64c7a168771995">
+  <source>Stop filling height</source>
+  <target>Parar de preencher altura</target>
+</trans-unit>
+<trans-unit id="s0e931ae4cb571552">
+  <source>Fill height (only when nothing is below this tile)</source>
+  <target>Preencher altura (apenas quando não há nada abaixo deste bloco)</target>
+</trans-unit>
+<trans-unit id="s2060c1487964a3c3">
+  <source>Fill height</source>
+  <target>Preencher altura</target>
+</trans-unit>
+<trans-unit id="s3dc816df0c81e094">
+  <source>Failed to pick asset.</source>
+  <target>Falha ao escolher ativo.</target>
+</trans-unit>
+<trans-unit id="s2a29b511708c0737">
+  <source>An image URL is required.</source>
+  <target>Uma URL de imagem é necessária.</target>
+</trans-unit>
+<trans-unit id="sd15fe49a4070a7f6">
+  <source>A URL is required.</source>
+  <target>Uma URL é necessária.</target>
+</trans-unit>
+<trans-unit id="s173ae992b48b9c1c">
+  <source>Failed to add tile.</source>
+  <target>Falha ao adicionar bloco.</target>
+</trans-unit>
+<trans-unit id="s0b0cd8805629de97">
+  <source>Asset tiles can only be deleted and re-picked.</source>
+  <target>Blocos de ativos só podem ser excluídos e re-escolhidos.</target>
+</trans-unit>
+<trans-unit id="sdfaf0b5a53266736">
+  <source>No tiles on this group home yet.</source>
+  <target>Ainda não há blocos nesta página inicial do grupo.</target>
+</trans-unit>
+<trans-unit id="s388775fe290b928e">
+  <source>Use the pencil button in the header to add tiles.</source>
+  <target>Use o botão de lápis no cabeçalho para adicionar blocos.</target>
+</trans-unit>
+<trans-unit id="seb779a76fa43446c">
+  <source>Markdown</source>
+  <target>Markdown</target>
+</trans-unit>
+<trans-unit id="s3d93f9ea0c5a13fa">
+  <source>Image</source>
+  <target>Imagem</target>
+</trans-unit>
+<trans-unit id="s8e4e6dccfe5f64fb">
+  <source>Asset</source>
+  <target>Ativo</target>
+</trans-unit>
+<trans-unit id="s74aa0119e62b2b51">
+  <source>Web</source>
+  <target>Web</target>
+</trans-unit>
+<trans-unit id="sc8af536e2084ade0">
+  <source>Palette</source>
+  <target>Paleta</target>
+</trans-unit>
+<trans-unit id="sf9aee319a006c9b4">
+  <source>Add</source>
+  <target>Adicionar</target>
+</trans-unit>
+<trans-unit id="sd482f5c7d6ddfc6e">
+  <source>Drag onto the board</source>
+  <target>Arraste para o quadro</target>
+</trans-unit>
+<trans-unit id="s463b8c4e92751ba5">
+  <source>Options</source>
+  <target>Opções</target>
+</trans-unit>
+<trans-unit id="s9e25ce9db7de5dbf">
+  <source>Foyer (chat)</source>
+  <target>Saguão (chat)</target>
+</trans-unit>
+<trans-unit id="s8a99b0bc3b99dc00">
+  <source>Cycle background color</source>
+  <target>Alternar cor de fundo</target>
+</trans-unit>
+<trans-unit id="s0ae1b0b2ed81516f">
+  <source>Unlock (allow move/resize)</source>
+  <target>Desbloquear (permitir mover/redimensionar)</target>
+</trans-unit>
+<trans-unit id="s961ac510ab936918">
+  <source>Lock size &amp; position</source>
+  <target>Bloquear tamanho e posição</target>
+</trans-unit>
+<trans-unit id="s59f27fef322a1447">
+  <source>Replace asset</source>
+  <target>Substituir ativo</target>
+</trans-unit>
+<trans-unit id="sb601f15d7da66457">
+  <source>Edit tile</source>
+  <target>Editar bloco</target>
+</trans-unit>
+<trans-unit id="s2ccf8e3397594ab3">
+  <source>Remove tile</source>
+  <target>Remover bloco</target>
+</trans-unit>
+<trans-unit id="s7425c897f0bc2b1e">
+  <source>Edit Markdown Tile</source>
+  <target>Editar bloco Markdown</target>
+</trans-unit>
+<trans-unit id="s12007eb5e6a7dc5c">
+  <source>Edit Image Tile</source>
+  <target>Editar bloco de imagem</target>
+</trans-unit>
+<trans-unit id="sb32b761fa7b4cc8d">
+  <source>Edit Web Tile</source>
+  <target>Editar bloco Web</target>
+</trans-unit>
+<trans-unit id="s5c7498c6d14b730b">
+  <source>Add Markdown Tile</source>
+  <target>Adicionar bloco Markdown</target>
+</trans-unit>
+<trans-unit id="s7218c395cd7b59cf">
+  <source>Add Image Tile</source>
+  <target>Adicionar bloco de imagem</target>
+</trans-unit>
+<trans-unit id="s64ce67f7c67f22aa">
+  <source>Add Web Tile</source>
+  <target>Adicionar bloco Web</target>
+</trans-unit>
+<trans-unit id="se09e3dc382fe557f">
+  <source>Image URL</source>
+  <target>URL da imagem</target>
+</trans-unit>
+<trans-unit id="s81f150afaf1a4483">
+  <source>Alt text</source>
+  <target>Texto alternativo</target>
+</trans-unit>
+<trans-unit id="s95f19dbe94745e92">
+  <source>Web URL (https://...)</source>
+  <target>URL Web (https://...)</target>
+</trans-unit>
+<trans-unit id="saecd979590164a69">
+  <source>Error loading group home.</source>
+  <target>Erro ao carregar a página inicial do grupo.</target>
+</trans-unit>
+<trans-unit id="s6fc7828c984ad181">
+  <source>Edit group home</source>
+  <target>Editar página inicial do grupo</target>
+</trans-unit>
+<trans-unit id="sdb8619a42b0d85a1">
+  <source>Select Asset:</source>
+  <target>Selecionar ativo:</target>
+</trans-unit>
+<trans-unit id="sb90e06511930fdae">
+  <source>That URL is not valid.</source>
+  <target>Essa URL não é válida.</target>
+</trans-unit>
+<trans-unit id="s559201d026136283">
+  <source>Only http:// and https:// URLs are allowed.</source>
+  <target>Somente URLs http:// e https:// são permitidas.</target>
+</trans-unit>
+<trans-unit id="s5e1ee4411aff9cda">
+  <source>That URL does not point to an image.</source>
+  <target>Essa URL não aponta para uma imagem.</target>
+</trans-unit>
+<trans-unit id="s304bec861deca5b5">
+  <source>That URL does not point to an embeddable web page.</source>
+  <target>Essa URL não aponta para uma página web incorporável.</target>
+</trans-unit>
+<trans-unit id="s160057b29b6d91be">
+  <source>That site refuses to be embedded in an iframe.</source>
+  <target>Esse site recusa ser incorporado em um iframe.</target>
+</trans-unit>
+<trans-unit id="s7fcdced34d85971e">
+  <source>Could not reach that URL.</source>
+  <target>Não foi possível acessar essa URL.</target>
+</trans-unit>
+<trans-unit id="s3606b9d856cdbafe">
+  <source>Sort by</source>
+  <target>Ordenar por</target>
+</trans-unit>
+<trans-unit id="sba2a0427963d1a25">
+  <source>Newest first</source>
+  <target>Mais recentes primeiro</target>
+</trans-unit>
+<trans-unit id="sda134a52656c41b0">
+  <source>Oldest first</source>
+  <target>Mais antigos primeiro</target>
+</trans-unit>
+<trans-unit id="s09fe7f2f425a38bb">
+  <source>Name (A–Z)</source>
+  <target>Nome (A–Z)</target>
+</trans-unit>
+<trans-unit id="sdc5f061efb77eec7">
+  <source>Name (Z–A)</source>
+  <target>Nome (Z–A)</target>
+</trans-unit>
+<trans-unit id="s6ce0cb19e201b153">
+  <source>Tag</source>
+  <target>Tag</target>
+</trans-unit>
+<trans-unit id="s750b854e0b9e8895">
+  <source>All tags</source>
+  <target>Todas as tags</target>
+</trans-unit>
+<trans-unit id="scf0525c547ecb0d6">
+  <source>Activate this tool</source>
+  <target>Ativar esta ferramenta</target>
+</trans-unit>
+<trans-unit id="se50e0fcbc9b7daa0">
+  <source>Turned off — click to re-enable</source>
+  <target>Desativada — clique para reativar</target>
+</trans-unit>
+<trans-unit id="see027fb9ee2cb3d7">
+  <source>Activating…</source>
+  <target>Ativando…</target>
+</trans-unit>
+<trans-unit id="s5a911d51793753d6">
+  <source>Tool re-enabled.</source>
+  <target>Ferramenta reativada.</target>
+</trans-unit>
+<trans-unit id="s24a8e2d5ebe3bce8">
+  <source>Failed to re-enable tool (See console for details).</source>
+  <target>Falha ao reativar a ferramenta (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="s727816ed3061a25d">
+  <source>this tool</source>
+  <target>esta ferramenta</target>
+</trans-unit>
+<trans-unit id="s1870ab1840d9f54f">
+  <source>Re-enable <x id="0" equiv-text="${toolName}"/>?</source>
+  <target>Reativar <x id="0" equiv-text="${toolName}"/>?</target>
+</trans-unit>
+<trans-unit id="s665e1fde6a9b4526">
+  <source>This tool is installed but turned off. Re-enable it to use it again.</source>
+  <target>Esta ferramenta está instalada, mas desativada. Reative-a para usá-la novamente.</target>
+</trans-unit>
+<trans-unit id="s77aea279f4ecbaf7">
+  <source>Re-enabling…</source>
+  <target>Reativando…</target>
+</trans-unit>
+<trans-unit id="sa55bdb56107d1790">
+  <source>Re-enable</source>
+  <target>Reativar</target>
+</trans-unit>
+<trans-unit id="s2e944fbec7997461">
+  <source>Tool deactivated.</source>
+  <target>Ferramenta desativada.</target>
+</trans-unit>
+<trans-unit id="s6053fb34ad079b5b">
+  <source>Failed to deactivate tool (See console for details).</source>
+  <target>Falha ao desativar a ferramenta (consulte o console para detalhes).</target>
+</trans-unit>
+<trans-unit id="s3a6bad983dd40216">
+  <source>Deactivating…</source>
+  <target>Desativando…</target>
+</trans-unit>
+<trans-unit id="sf56998949bdf6b33">
+  <source>Deactivate</source>
+  <target>Desativar</target>
+</trans-unit>
+<trans-unit id="sadb2a74df6061e8d">
+  <source>Installed version</source>
+  <target>Versão instalada</target>
+</trans-unit>
+<trans-unit id="sf4122b220926be97">
+  <source>Version</source>
+  <target>Versão</target>
+</trans-unit>
+<trans-unit id="s919ec0f651278ba5">
+  <source>branch</source>
+  <target>ramo</target>
+</trans-unit>
+<trans-unit id="h195e3d05d7fbb8c8">
+  <source>Learn more about
+              <x id="0" equiv-text="&lt;a href=&quot;https://dev.theweave.social/build/publishing-a-tool.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>publishing a Tool<x id="1" equiv-text="&lt;/a&gt;"/>
+              and how to create your own curation list.</source>
+  <target>Saiba mais sobre como <x id="0" equiv-text="&lt;a href=&quot;https://dev.theweave.social/build/publishing-a-tool.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>publicar uma ferramenta<x id="1" equiv-text="&lt;/a&gt;"/> e criar a sua própria lista de curadoria.</target>
+</trans-unit>
+<trans-unit id="s81eaaa52fa445197">
+  <source>Could not find the Tool to activate.</source>
+  <target>Não foi possível encontrar a ferramenta a ativar.</target>
+</trans-unit>
+<trans-unit id="sa063e5108554c361">
+  <source>Could not open the activate dialog.</source>
+  <target>Não foi possível abrir a caixa de diálogo de ativação.</target>
+</trans-unit>
+<trans-unit id="s41d8d8662cbdae33">
+  <source>It may not yet have been synchronized from other peers.</source>
+        <target>Pode ainda não ter sido sincronizado a partir de outros pares.</target>
+      </trans-unit>
+<trans-unit id="s541c7757ea3f5450">
+  <source>This asset cannot be loaded until the Tool that created it is activated.</source>
+        <target>Este recurso não pode ser carregado até que a Ferramenta que o criou seja ativada.</target>
+      </trans-unit>
+<trans-unit id="sf483617ac11ebaeb">
+  <source>Could not read that invite. Paste the full invite link or invite code you were given.</source>
+  <target>Não foi possível ler esse convite. Cole o link de convite ou o código de convite completo que você recebeu.</target>
+</trans-unit>
+<trans-unit id="sdf4f11d3455629da">
+  <source>This invite is for Moss <x id="0" equiv-text="${e.foundVersion}"/> and cannot be used to join a group from Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>. Ask for an invite created in Moss <x id="2" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>, or install Moss <x id="3" equiv-text="${e.foundVersion}"/> to join that group.</source>
+  <target>Este convite é para o Moss <x id="0" equiv-text="${e.foundVersion}"/> e não pode ser usado para entrar em um grupo a partir do Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>. Peça um convite criado no Moss <x id="2" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>, ou instale o Moss <x id="3" equiv-text="${e.foundVersion}"/> para entrar nesse grupo.</target>
+</trans-unit>
+<trans-unit id="s7764f8028784b176">
+  <source>This invite was created by a different version of Moss and cannot be used to join a group from Moss <x id="0" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>.</source>
+  <target>Este convite foi criado por uma versão diferente do Moss e não pode ser usado para entrar em um grupo a partir do Moss <x id="0" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>.</target>
+</trans-unit>
+<trans-unit id="s28a58167e7be42b9">
+  <source>This invite is incomplete. Ask the sender for the full invite link or code.</source>
+  <target>Este convite está incompleto. Peça ao remetente o link ou código de convite completo.</target>
+</trans-unit>
+<trans-unit id="s96b539f3c8f5720f">
+  <source>This invite is damaged. Ask the sender for a new invite link or code.</source>
+  <target>Este convite está danificado. Peça ao remetente um novo link ou código de convite.</target>
+</trans-unit>
+<trans-unit id="s09d6fe2b6d1ed2e0">
+  <source>That does not look like a Moss invite. Paste the full invite link or invite code you were given.</source>
+  <target>Isso não parece um convite do Moss. Cole o link de convite ou o código de convite completo que você recebeu.</target>
+</trans-unit>
+<trans-unit id="s5ba3a1c7131f3035">
+  <source>paste invite link or code here</source>
+  <target>cole aqui o link ou código de convite</target>
+</trans-unit>
+<trans-unit id="s75f39a8c0570a138">
+  <source>Or send this invite code instead, for places where links get stripped or broken:</source>
+  <target>Ou envie este código de convite, para lugares onde os links são removidos ou quebrados:</target>
+</trans-unit>
+<trans-unit id="seb7c7ca17d2e5094">
+  <source>Invite code copied to clipboard.</source>
+  <target>Código de convite copiado para a área de transferência.</target>
+</trans-unit>
+<trans-unit id="sa2d0771ad945ebc6">
+  <source>About invites:</source>
+  <target>Sobre os convites:</target>
+</trans-unit>
+<trans-unit id="sc876ae441f06b330">
+  <source>Currently Moss invites work according to the rule "Here is my home address, the door is open." Everyone with the link or code can join the group, so be careful where you share them.</source>
+  <target>Atualmente os convites do Moss funcionam segundo a regra "Aqui está meu endereço, a porta está aberta." Qualquer pessoa com o link ou o código pode entrar no grupo, então tenha cuidado ao compartilhá-los.</target>
+</trans-unit>
+<trans-unit id="sb94744303c6e9e17">
+  <source>Search or enter <x id="0" equiv-text="${WEAVE_URL_PREFIX}"/> URL</source>
+  <target>Pesquisar ou inserir URL <x id="0" equiv-text="${WEAVE_URL_PREFIX}"/></target>
+</trans-unit>
+<trans-unit id="s5402600a6df3df15">
+  <source>I have an invite to join a group</source>
+  <target>Tenho um convite para entrar em um grupo</target>
+</trans-unit>
+<trans-unit id="s656436384a28f1a0">
+  <source>An invite looks like:</source>
+  <target>Um convite tem este formato:</target>
+</trans-unit>
+<trans-unit id="s08b05407b5565ca4">
+  <source>or</source>
+  <target>ou</target>
+</trans-unit>
+<trans-unit id="s4293c75da1daaeb0">
+  <source>invite</source>
+  <target>convite</target>
+</trans-unit>
+<trans-unit id="s1c04b89dde1527e6">
+  <source>Invite Link or Code</source>
+  <target>Link ou código de convite</target>
+</trans-unit>
+<trans-unit id="s63f2ae9fc0f5f2e6">
+  <source>This link was created by Moss <x id="0" equiv-text="${foundVersion}"/> and points to content Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> cannot open. Open it in Moss <x id="2" equiv-text="${foundVersion}"/>.</source>
+  <target>Este link foi criado pelo Moss <x id="0" equiv-text="${foundVersion}"/> e aponta para conteúdo que o Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> não consegue abrir. Abra-o no Moss <x id="2" equiv-text="${foundVersion}"/>.</target>
+</trans-unit>
+<trans-unit id="sb53f7a197981b790">
+  <source>yes</source>
+  <target>sim</target>
+</trans-unit>
+<trans-unit id="s08b35907b5589afa">
+  <source>no</source>
+  <target>não</target>
+</trans-unit>
+<trans-unit id="s929aa78311fb0a41">
+  <source>Audio capture is not available on this system.</source>
+  <target>A captura de áudio não está disponível neste sistema.</target>
+</trans-unit>
+<trans-unit id="sd9ad53251f2330a5">
+  <source>Stop</source>
+  <target>Parar</target>
+</trans-unit>
+<trans-unit id="s9ced6a79ff861137">
+  <source>Audio Sources</source>
+  <target>Fontes de áudio</target>
+</trans-unit>
+<trans-unit id="s1edca2261e109e6e">
+  <source><x id="0" equiv-text="${g.toolName}"/> is using system audio</source>
+  <target><x id="0" equiv-text="${g.toolName}"/> está a usar o áudio do sistema</target>
+</trans-unit>
+<trans-unit id="sf55d634dcc743595">
+  <source>Services</source>
+  <target>Serviços</target>
+</trans-unit>
+<trans-unit id="s6a6bfaa591000ddf">
+  <source>Downloading from the tool library…</source>
+  <target>A transferir da biblioteca de ferramentas…</target>
+</trans-unit>
+<trans-unit id="sd6607463accdcb14">
+  <source>Tool library unreachable. Looking for group members who have this Tool…</source>
+  <target>Biblioteca de ferramentas inacessível. A procurar membros do grupo que tenham esta ferramenta…</target>
+</trans-unit>
+<trans-unit id="s9c6afced36071fdf">
+  <source>Looking for group members who have this Tool…</source>
+  <target>A procurar membros do grupo que tenham esta ferramenta…</target>
+</trans-unit>
+<trans-unit id="s4726647ef1c65574">
+  <source>No online group member has this Tool.</source>
+  <target>Nenhum membro do grupo online tem esta ferramenta.</target>
+</trans-unit>
+<trans-unit id="s357ea71ff9c644e0">
+  <source>Requesting Tool from <x id="0" equiv-text="${name}"/>…</source>
+  <target>A pedir a ferramenta a <x id="0" equiv-text="${name}"/>…</target>
+</trans-unit>
+<trans-unit id="s83260653bcf91fc9">
+  <source>Receiving from <x id="0" equiv-text="${name}"/>…</source>
+  <target>A receber de <x id="0" equiv-text="${name}"/>…</target>
+</trans-unit>
+<trans-unit id="s665341cbbc550bc0">
+  <source>Transfer from <x id="0" equiv-text="${name}"/> failed. Trying the next member…</source>
+  <target>A transferência de <x id="0" equiv-text="${name}"/> falhou. A tentar o próximo membro…</target>
+</trans-unit>
+<trans-unit id="s954986670870010a">
+  <source>Installing…</source>
+  <target>A instalar…</target>
+</trans-unit>
+<trans-unit id="s5bef5fe0927d40c4">
+  <source>Installation failed.</source>
+  <target>A instalação falhou.</target>
+</trans-unit>
+<trans-unit id="s81a2bbcbcbd48c75">
+  <source>unknown Tool</source>
+  <target>ferramenta desconhecida</target>
+</trans-unit>
+<trans-unit id="s806a286e5e7162db">
+  <source>Using the copy already on this computer…</source>
+  <target>A utilizar a cópia já existente neste computador…</target>
+</trans-unit>
+<trans-unit id="s4d3f766e12322a7d">
+  <source>Looking up Tool details…</source>
+  <target>A procurar os detalhes da ferramenta…</target>
+</trans-unit>
+<trans-unit id="s9ac726b2f8f057a7">
+  <source>Tool library unavailable — showing the details this group has.</source>
+  <target>Biblioteca de ferramentas indisponível — a mostrar os dados que este grupo tem.</target>
+</trans-unit>
+<trans-unit id="sb9b472448ad4baf5">
+  <source>On this computer</source>
+  <target>Neste computador</target>
+</trans-unit>
+<trans-unit id="sf64f5ebf325b6b15">
+  <source>on this computer</source>
+  <target>neste computador</target>
+</trans-unit>
+<trans-unit id="sb1f4c2480652efaf">
+  <source>Offered because it is installed on this computer. No curation list offers it.</source>
+  <target>Oferecida porque está instalada neste computador. Nenhuma lista de curadoria a oferece.</target>
+</trans-unit>
+<trans-unit id="s964e40feacd6905e">
+  <source>Offered because it is installed on this computer. The tool library is unavailable, so it cannot be checked against a curation list.</source>
+  <target>Oferecida porque está instalada neste computador. A biblioteca de ferramentas está indisponível, pelo que não pode ser confirmada numa lista de curadoria.</target>
+</trans-unit>
+<trans-unit id="sc26825262c847fa5">
+  <source>Only on this computer</source>
+  <target>Apenas neste computador</target>
+</trans-unit>
+<trans-unit id="sa60442ebb9f76461">
+  <source>Already on this computer, so installing it needs no download.</source>
+  <target>Já está neste computador, por isso instalá-la não exige qualquer transferência.</target>
+</trans-unit>
+<trans-unit id="s4f73472b397d6c4a">
+  <source>The tool library is unavailable, and no Tools are installed on this computer yet.</source>
+  <target>A biblioteca de ferramentas está indisponível e ainda não há ferramentas instaladas neste computador.</target>
+</trans-unit>
+<trans-unit id="s03ee935aee948c28">
+  <source>Details unavailable because this Tool is not in any curation list.</source>
+  <target>Detalhes indisponíveis porque esta ferramenta não consta de nenhuma lista de curadoria.</target>
+</trans-unit>
+<trans-unit id="sa6315e99a05e1c82">
+  <source>Details unavailable because the curation lists could not be loaded.</source>
+  <target>Detalhes indisponíveis porque não foi possível carregar as listas de curadoria.</target>
+</trans-unit>
+<trans-unit id="sff4fe7fc56e5b224">
+  <source>Two groups are showing this name — ask which is which.</source>
+  <target>Dois grupos estão mostrando esse nome — pergunte qual é qual.</target>
+</trans-unit>
+<trans-unit id="s3dfc7829a2c51f7f">
+  <source>Invite sent to <x id="0" equiv-text="${admitted.length}"/> of <x id="1" equiv-text="${sids.length}"/>. The rest may have just become ambiguous — ask them to start again.</source>
+  <target>Convite enviado a <x id="0" equiv-text="${admitted.length}"/> de <x id="1" equiv-text="${sids.length}"/>. Os demais podem ter se tornado ambíguos — peça para começarem novamente.</target>
+</trans-unit>
+<trans-unit id="sac319fa554b9562c">
+  <source>Invite sent over the local network.</source>
+  <target>Convite enviado pela rede local.</target>
+</trans-unit>
+<trans-unit id="s49732b4064dac3db">
+  <source>Two people are showing this name — ask one of them to start again.</source>
+  <target>Duas pessoas estão mostrando esse nome — peça a uma delas para começar novamente.</target>
+</trans-unit>
+<trans-unit id="sa8a156adfa72e196">
+  <source>Visible for</source>
+  <target>Visível por</target>
+</trans-unit>
+<trans-unit id="sc2b5b8f281fd3a60">
+  <source>No reply. This network may be blocking it — try again, or ask for an invite link.</source>
+  <target>Sem resposta. Esta rede pode estar a bloqueá-la — tenta novamente ou pede um link de convite.</target>
+</trans-unit>
+<trans-unit id="s0674c894d663cc90">
+  <source>Request access</source>
+  <target>Pedir acesso</target>
+</trans-unit>
+<trans-unit id="sd4e09fbf1d56c054">
+  <source>Looking for groups on this network…</source>
+  <target>A procurar grupos nesta rede…</target>
+</trans-unit>
+<trans-unit id="sb1974522c98cd941">
+  <source>You are already in this group — opening it.</source>
+  <target>Já está neste grupo — a abrir.</target>
+</trans-unit>
+<trans-unit id="sfbb361265a8a03eb">
+  <source>None found</source>
+  <target>Nenhum encontrado</target>
+</trans-unit>
+<trans-unit id="s1ffad027e503cf09">
+  <source>Scan Local Network</source>
+  <target>Procurar na rede local</target>
+</trans-unit>
+<trans-unit id="s200c2ff34504514f">
+  <source>Local Network Scan</source>
+  <target>Procura na rede local</target>
+</trans-unit>
+<trans-unit id="s1993a85877e9873c">
+  <source>seen <x id="0" equiv-text="${this.secondsAgo(offer.lastSeen)}"/>s ago</source>
+  <target>visto há <x id="0" equiv-text="${this.secondsAgo(offer.lastSeen)}"/>s</target>
+</trans-unit>
+<trans-unit id="s9265b4d3d8a32c33">
+  <source>Use Invitation</source>
+  <target>Usar convite</target>
+</trans-unit>
+<trans-unit id="s65466b58996b7efe">
+  <source>Invitation</source>
+  <target>Convite</target>
+</trans-unit>
+<trans-unit id="sa93f553e92ea609a">
+  <source>You are announced on this network as</source>
+  <target>Está anunciado nesta rede como</target>
+</trans-unit>
+<trans-unit id="sc2f4d0e526a6642a">
+  <source>Announce Myself</source>
+  <target>Anunciar-me</target>
+</trans-unit>
+<trans-unit id="s2072b414bfad9c88">
+  <source>You have been invited to</source>
+  <target>Foi convidado para</target>
+</trans-unit>
+<trans-unit id="s1379be55894c79ed">
+  <source>No invite was sent — a selected name may have just become ambiguous. Ask them to start again.</source>
+  <target>Nenhum convite foi enviado — um nome selecionado pode ter ficado ambíguo. Peça-lhes para recomeçar.</target>
+</trans-unit>
+<trans-unit id="sf48048f9784a8124">
+  <source>Let people join on their own</source>
+  <target>Deixar que se juntem sozinhos</target>
+</trans-unit>
+<trans-unit id="s8c2b2d3f709af64e">
+  <source>Admit people yourself</source>
+  <target>Admitir pessoas você mesmo</target>
+</trans-unit>
+<trans-unit id="s5c1513edb89970fb">
+  <source>Ask people to announce themselves.</source>
+  <target>Peça às pessoas que se anunciem.</target>
+</trans-unit>
+<trans-unit id="s2470a123452c0e6a">
+  <source>Nobody is announcing themselves currently.</source>
+  <target>Ninguém se está a anunciar neste momento.</target>
+</trans-unit>
+<trans-unit id="s96efe6c3124479ce">
+  <source>Invite sent</source>
+  <target>Convite enviado</target>
+</trans-unit>
+<trans-unit id="s6b6b60a387cd2bf8">
+  <source>Send Invite</source>
+  <target>Enviar convite</target>
+</trans-unit>
+<trans-unit id="sf6ad9ebbb41ab17e">
+  <source>Local Network</source>
+  <target>Rede local</target>
+</trans-unit>
+<trans-unit id="s7d96ecbd48dfb33f">
+  <source>Start a Group</source>
+  <target>Criar um grupo</target>
+</trans-unit>
+<trans-unit id="s75f4d7f6f8c9d0a4">
+  <source>I want to join a group on the local network</source>
+  <target>Quero juntar-me a um grupo na rede local</target>
+</trans-unit>
+<trans-unit id="s744b1ac4e27c20de">
+  <source>Tell the person adding you this name, so they can add you to the group.</source>
+  <target>Diga este nome à pessoa que o está a adicionar, para que o possa adicionar ao grupo.</target>
+</trans-unit>
+<trans-unit id="sbddd8b1c272af3e8">
+  <source>Listed Groups</source>
+  <target>Grupos listados</target>
+</trans-unit>
+<trans-unit id="s9e11be547aa1db5d">
+  <source>Unlisted Groups</source>
+  <target>Grupos não listados</target>
+</trans-unit>
+<trans-unit id="s4fcf92ebb98ef1c4">
+  <source>If someone in an unlisted group is adding you, announce yourself here and tell them the name that appears.</source>
+  <target>Se alguém de um grupo não listado o estiver a adicionar, anuncie-se aqui e diga-lhe o nome que aparece.</target>
+</trans-unit>
+<trans-unit id="s4c0642ad128f2bd5">
+  <source>Listing this group on the local network</source>
+  <target>Este grupo está a ser listado na rede local</target>
+</trans-unit>
+<trans-unit id="s6af7d7a8ea6dbbda">
+  <source>auto-stopping listing in <x id="0" equiv-text="${this.remaining}"/></source>
+  <target>listagem para automaticamente em <x id="0" equiv-text="${this.remaining}"/></target>
+</trans-unit>
+<trans-unit id="s1361b85868b07f4a">
+  <source>List Group</source>
+  <target>Listar grupo</target>
+</trans-unit>
+<trans-unit id="s44c63095bdf6ece5">
+  <source>While listing, anyone on this network can join the group.</source>
+  <target>Enquanto estiver listado, qualquer pessoa nesta rede pode juntar-se ao grupo.</target>
+</trans-unit>
+<trans-unit id="s245dad45a65c3fe0">
+  <source>You are no longer announcing yourself on this network.</source>
+  <target>Já não se está a anunciar nesta rede.</target>
+</trans-unit>
+<trans-unit id="s7b25cd71849bf7c8">
+  <source>This group is no longer listed on the local network.</source>
+  <target>Este grupo já não está listado na rede local.</target>
+</trans-unit>
+<trans-unit id="s9cb6bbd85daeb51f">
+  <source>No capabilities reported.</source>
+  <target>Nenhuma capacidade informada.</target>
+</trans-unit>
+<trans-unit id="s8c36545f724b9460">
+  <source>(none)</source>
+  <target>(nenhum)</target>
+</trans-unit>
+<trans-unit id="sbfd12d4d878216c6">
+  <source>Available:</source>
+  <target>Disponível:</target>
+</trans-unit>
+<trans-unit id="sa36aa646efe3b5e0">
+  <source>Model:</source>
+  <target>Modelo:</target>
+</trans-unit>
+<trans-unit id="s10c1286464b46257">
+  <source>Streaming partials:</source>
+  <target>Resultados parciais em streaming:</target>
+</trans-unit>
+<trans-unit id="s538c8ca77f9b59e3">
+  <source>Latency tier:</source>
+  <target>Nível de latência:</target>
+</trans-unit>
+<trans-unit id="s14db09395fd05086">
+  <source>Languages:</source>
+  <target>Idiomas:</target>
+</trans-unit>
+<trans-unit id="s6f87b8dc56fff501">
+  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
+  <target>Nenhuma ferramenta recebeu ainda acesso à transcrição local. Na primeira vez que uma ferramenta pedir, você será consultado.</target>
+</trans-unit>
+<trans-unit id="s3be7f9e932f476a3">
+  <source>Allowed</source>
+  <target>Permitido</target>
+</trans-unit>
+<trans-unit id="s93390561e1afc0b6">
+  <source>Denied</source>
+  <target>Negado</target>
+</trans-unit>
+<trans-unit id="s0e871352ba4b17d3">
+  <source>Revoke</source>
+  <target>Revogar</target>
+</trans-unit>
+<trans-unit id="s71a069951bcde0c0">
+  <source>Speech recognition</source>
+  <target>Reconhecimento de fala</target>
+</trans-unit>
+<trans-unit id="sa32eea12a8fcb38b">
+  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
+  <target>O Moss converte fala em texto neste dispositivo. As ferramentas pedem acesso na primeira vez que precisam; abaixo você pode rever e revogar essas decisões.</target>
+</trans-unit>
+<trans-unit id="sd0bce80972cf3be3">
+  <source>Tool permissions</source>
+  <target>Permissões de ferramentas</target>
+</trans-unit>
+<trans-unit id="s8214d12128c7fa3f">
+  <source>Transcription</source>
+  <target>Transcrição</target>
+</trans-unit>
+<trans-unit id="s29ab9d572b687e7f">
+  <source>Starting local transcription model…</source>
+  <target>Iniciando o modelo de transcrição local…</target>
+</trans-unit>
+<trans-unit id="sd3035ae80e950c83">
+  <source>Runtime:</source>
+  <target>Runtime:</target>
+</trans-unit>
+<trans-unit id="s4836f1bc154d67ce">
+  <source>About transcription</source>
+  <target>Sobre a transcrição</target>
+</trans-unit>
+<trans-unit id="se2fe09d12c92afea">
+  <source>All transcription happens on this computer. Your audio is turned into text by a speech model that runs locally, and nothing is sent to a server for processing.</source>
+  <target>Toda a transcrição acontece neste computador. Seu áudio é transformado em texto por um modelo de fala que roda localmente, e nada é enviado a um servidor para processamento.</target>
+</trans-unit>
+<trans-unit id="h609db4d1e0221068">
+  <source>Moss uses
+                <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
+  <target>O Moss usa o <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, um modelo aberto de reconhecimento de fala, executado por meio do whisper.cpp.</target>
+</trans-unit>
+<trans-unit id="s55b7e7ecf7286f55">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
+  <target>Uma ferramenta só recebe acesso depois que você permite, na primeira vez que ela pede. Você pode retirar isso em Permissões de ferramentas, e desligar a chave interrompe todas as ferramentas de uma vez.</target>
+</trans-unit>
+<trans-unit id="sadf9ac04abb2c03e">
+  <source>Technical details</source>
+  <target>Detalhes técnicos</target>
+</trans-unit>
+<trans-unit id="sb8d52d4a1d5bfaef">
+  <source>Backend:</source>
+  <target>Backend:</target>
+</trans-unit>
+<trans-unit id="s07834c31529b12b6">
+  <source>Per-app capture:</source>
+  <target>Captura por aplicativo:</target>
+</trans-unit>
+<trans-unit id="s0f1c76735eee1f15">
+  <source>Excludes Moss playback:</source>
+  <target>Exclui o áudio do Moss:</target>
+</trans-unit>
+<trans-unit id="sf49b5528bbd4ff20">
+  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Nenhuma ferramenta está capturando áudio no momento. Cada vez que uma ferramenta pede, você escolhe a fonte que ela pode capturar.</target>
+</trans-unit>
+<trans-unit id="s4851f8219fef1d32">
+  <source>Capturing</source>
+  <target>Capturando há</target>
+</trans-unit>
+<trans-unit id="sc732f2e2fbe9f15e">
+  <source>started</source>
+  <target>iniciado</target>
+</trans-unit>
+<trans-unit id="s79ea20c686c765c5">
+  <source>dropped</source>
+  <target>descartados</target>
+</trans-unit>
+<trans-unit id="s0cccb96d9646233e">
+  <source>stalls</source>
+  <target>travamentos</target>
+</trans-unit>
+<trans-unit id="s4d088d8ab006d443">
+  <source>Audio capture</source>
+  <target>Captura de áudio</target>
+</trans-unit>
+<trans-unit id="s421dbeafa6c159ce">
+  <source>About audio capture</source>
+  <target>Sobre a captura de áudio</target>
+</trans-unit>
+<trans-unit id="s493a0e3177112cbd">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
+  <target>As ferramentas podem pedir para capturar o áudio que toca neste computador. Você escolhe a fonte a cada pedido e pode interromper abaixo uma captura em andamento.</target>
+</trans-unit>
+<trans-unit id="s0300a7b778a3485b">
+  <source>Active permissions</source>
+  <target>Permissões ativas</target>
+</trans-unit>
+<trans-unit id="s77f0fa1e262cd813">
+  <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
+  <target>O Moss pode repassar a uma ferramenta o áudio que toca neste computador — o som de um aplicativo de reuniões, por exemplo, ou tudo o que sai das suas caixas de som.</target>
+</trans-unit>
+<trans-unit id="s74b7cab081fc7b15">
+  <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
+  <target>Cada pedido abre um seletor onde você escolhe exatamente qual fonte a ferramenta pode capturar. O Moss não envia o áudio a lugar nenhum; o que a ferramenta faz com o áudio que recebe depende dela.</target>
+</trans-unit>
+<trans-unit id="s2840dee6319616ff">
+  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
+  <target>Desligar a chave impede que as ferramentas sequer peçam, e uma captura já em andamento pode ser interrompida em “Permissões ativas”.</target>
+</trans-unit>
+<trans-unit id="s3e58e7d8979a34db">
+  <source>All system audio (except Moss)</source>
+  <target>Todo o áudio do sistema (exceto Moss)</target>
+</trans-unit>
+<trans-unit id="sb9e464752a8fd655">
+  <source>playing</source>
+  <target>reproduzindo</target>
+</trans-unit>
+<trans-unit id="s598af2cac71b6764">
+  <source>silent</source>
+  <target>em silêncio</target>
+</trans-unit>
+<trans-unit id="sbd2faa0a5f99ce98">
+  <source>Share audio with <x id="0" equiv-text="${toolName}"/></source>
+  <target>Compartilhar áudio com <x id="0" equiv-text="${toolName}"/></target>
+</trans-unit>
+<trans-unit id="s438d605febf22fef">
+  <source>Choose what this Tool can hear. Sound from Moss itself is never shared.</source>
+  <target>Escolha o que esta ferramenta pode ouvir. O som do próprio Moss nunca é compartilhado.</target>
+</trans-unit>
+<trans-unit id="s4c9d128b1348f3b7">
+  <source>No applications with audio output were found.</source>
+  <target>Nenhum aplicativo com saída de áudio foi encontrado.</target>
+</trans-unit>
+<trans-unit id="s195ea6ac7058cd45">
+  <source>Dictation stopped: <x id="0" equiv-text="${message}"/></source>
+  <target>Ditado interrompido: <x id="0" equiv-text="${message}"/></target>
+</trans-unit>
+<trans-unit id="s54df5e313a2bcd74">
+  <source>Stop dictation</source>
+  <target>Parar o ditado</target>
+</trans-unit>
+<trans-unit id="s10ba4bb16a8e43cf">
+  <source>Dictate a message</source>
+  <target>Ditar uma mensagem</target>
+</trans-unit>
+<trans-unit id="s4440cf98fd6b4cfe">
+  <source>Finishing transcription</source>
+  <target>Finalizando a transcrição</target>
+</trans-unit>
+<trans-unit id="sc989dc757c56431d">
+  <source>Enable Group</source>
+  <target>Ativar grupo</target>
+</trans-unit>
+<trans-unit id="s1d907d30387edf65">
+  <source>Found <x id="0" equiv-text="${p.peersFound}"/> peer(s). Connecting...</source>
+  <target><x id="0" equiv-text="${p.peersFound}"/> par(es) encontrado(s). Conectando...</target>
+</trans-unit>
+<trans-unit id="s116925108bec4547">
+  <source>Receiving data</source>
+  <target>Recebendo dados</target>
+</trans-unit>
+<trans-unit id="s7ea1a45432c32726">
+  <source>Peers found</source>
+  <target>Pares encontrados</target>
+</trans-unit>
+<trans-unit id="s8e7ed0951d15e54f">
+  <source>Items downloading</source>
+  <target>Itens em download</target>
+</trans-unit>
+<trans-unit id="s7d5343b68b6715db">
+  <source>Active sync sessions</source>
+  <target>Sessões de sincronização ativas</target>
+</trans-unit>
+<trans-unit id="sc11bb51cbf821afc">
+  <source>Last data received <x id="0" equiv-text="${this.agoText(elapsedSince(p.lastDataAt, this._now))}"/></source>
+  <target>Últimos dados recebidos <x id="0" equiv-text="${this.agoText(elapsed)}"/></target>
+</trans-unit>
+<trans-unit id="s2cb9bcd31f9f4c0f">
+  <source><x id="0" equiv-text="${elapsed.value}"/>s ago</source>
+  <target>há <x id="0" equiv-text="${elapsed.value}"/> s</target>
+</trans-unit>
+<trans-unit id="sd988a9395d37c0f8">
+  <source><x id="0" equiv-text="${elapsed.value}"/> min ago</source>
+  <target>há <x id="0" equiv-text="${elapsed.value}"/> min</target>
+</trans-unit>
+<trans-unit id="saf2e0363e12de264">
+  <source><x id="0" equiv-text="${elapsed.value}"/> h ago</source>
+  <target>há <x id="0" equiv-text="${elapsed.value}"/> h</target>
+</trans-unit>
+<trans-unit id="seefabaec75656974">
+  <source>Found <x id="0" equiv-text="${p.peersFound}"/> peer(s), but cannot reach them yet</source>
+  <target><x id="0" equiv-text="${p.peersFound}"/> par(es) encontrado(s), mas ainda inacessível(is)</target>
+</trans-unit>
+<trans-unit id="s3f98f7ff0de7a4ce">
+  <source>They may be offline, or a network or firewall setting may be blocking the connection. Moss keeps trying.</source>
+  <target>Podem estar offline, ou uma configuração de rede ou firewall pode estar bloqueando a conexão. O Moss continua tentando.</target>
+</trans-unit>
+<trans-unit id="s4a0394fb54f76154">
+  <source>Connected to <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> peer(s). Syncing...</source>
+  <target>Conectado a <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> par(es). Sincronizando...</target>
+</trans-unit>
+<trans-unit id="s74ae8e9b3a53646f">
+  <source>No data received yet</source>
+  <target>Nenhum dado recebido ainda</target>
+</trans-unit>
+<trans-unit id="sd9820ab9d5e81909">
+  <source>Peers connected</source>
+  <target>Pares conectados</target>
+</trans-unit>
+<trans-unit id="sd0471ead8b1083d0">
+  <source>Data received</source>
+  <target>Dados recebidos</target>
+</trans-unit>
+<trans-unit id="sfbb1f6b888aed522">
+  <source>Failed attempts</source>
+  <target>Tentativas falhadas</target>
+</trans-unit>
+<trans-unit id="s970de9ba0cf07677">
+  <source>Searching</source>
+  <target>Procurando</target>
+</trans-unit>
+<trans-unit id="s4b052cb287d81da7">
+  <source>Connecting</source>
+  <target>Conectando</target>
+</trans-unit>
+<trans-unit id="s9e24f6e023b24ca5">
+  <source>Cannot reach</source>
+  <target>Inacessível</target>
+</trans-unit>
+<trans-unit id="s82a4e28ab5b56670">
+  <source>Connected</source>
+  <target>Conectado</target>
+</trans-unit>
+<trans-unit id="sb5c9eee686336a9d">
+  <source>Last contact</source>
+  <target>Último contato</target>
+</trans-unit>
+<trans-unit id="s43d27dde5ebe94c8">
+  <source>Last attempt</source>
+  <target>Última tentativa</target>
+</trans-unit>
+<trans-unit id="sa968b0c395c8592b">
+  <source>Synced</source>
+  <target>Sincronizado</target>
+</trans-unit>
+<trans-unit id="saed663119abec327">
+  <source>Synced with <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> peer(s). Opening the group...</source>
+  <target>Sincronizado com <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> par(es). Abrindo o grupo...</target>
+</trans-unit>
+<trans-unit id="s13a593c2fafe8278">
+  <source>All group data received</source>
+  <target>Todos os dados do grupo foram recebidos</target>
+</trans-unit>
+<trans-unit id="s2ed21785ecf02d99">
+  <source>Local discovery turns on when Moss relaunches.</source>
+  <target>A descoberta local será ativada quando o Moss reiniciar.</target>
+</trans-unit>
+<trans-unit id="s4e37aca78eff9375">
+  <source>Local discovery turns off when Moss relaunches.</source>
+  <target>A descoberta local será desativada quando o Moss reiniciar.</target>
+</trans-unit>
+<trans-unit id="sa69cb99f88779c1b">
+  <source>Relaunch now</source>
+  <target>Reiniciar agora</target>
+</trans-unit>
+<trans-unit id="sd5238eba4cd437a1">
+  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
+  <target>O Moss foi iniciado com --disable-mdns, por isso a descoberta local está desativada nesta execução, independentemente do interruptor.</target>
+</trans-unit>
+<trans-unit id="scbdeb13c101bd37c">
+  <source>Local network discovery</source>
+  <target>Descoberta na rede local</target>
+</trans-unit>
+<trans-unit id="s68593adda10b572b">
+  <source>About local discovery</source>
+  <target>Sobre a descoberta local</target>
+</trans-unit>
+<trans-unit id="s8ec70c2c8fe82214">
+  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Encontre membros dos seus grupos na mesma rede Wi-Fi ou local e ligue-se diretamente a eles, para continuarem a trabalhar juntos quando a internet ou os servidores do Moss estiverem inacessíveis. Enquanto isto estiver ativado, este dispositivo anuncia-se na rede local.</target>
+</trans-unit>
+<trans-unit id="s278bf148b2638c82">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>Normalmente, o Moss encontra os outros membros de um grupo através de um servidor de bootstrap e liga-se a eles através de um servidor de retransmissão na internet. A descoberta local acrescenta uma segunda via: os dispositivos na mesma rede local encontram-se diretamente através de mDNS, o mesmo mecanismo que faz aparecer impressoras e colunas na sua rede.</target>
+</trans-unit>
+<trans-unit id="s0c064cfd548dfd33">
+  <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
+  <target>Cada grupo é anunciado por uma impressão digital, não pelo nome. Só um dispositivo que já conhece a identidade de rede do grupo consegue saber a que grupo pertence uma impressão digital, e mesmo assim tem de provar esse conhecimento antes de serem trocados dados do grupo.</target>
+</trans-unit>
+<trans-unit id="se5eed50148694c3f">
+  <source>Other devices on the network can see that this device runs Moss and how to reach it. Leave this off on networks you do not trust.</source>
+  <target>Outros dispositivos na rede podem ver que este dispositivo executa o Moss e como contactá-lo. Deixe isto desativado em redes em que não confia.</target>
+</trans-unit>
+<trans-unit id="s3882bc1206db08e6">
+  <source>Saved setting:</source>
+  <target>Definição guardada:</target>
+</trans-unit>
+<trans-unit id="s08b05807b5566370">
+  <source>on</source>
+  <target>ativado</target>
+</trans-unit>
+<trans-unit id="s1a249b1921e2bdea">
+  <source>off</source>
+  <target>desativado</target>
+</trans-unit>
+<trans-unit id="sa77d14560fdb6c92">
+  <source>This launch:</source>
+  <target>Esta execução:</target>
+</trans-unit>
+<trans-unit id="scc148a8ce75e32d5">
+  <source>Started with --disable-mdns:</source>
+  <target>Iniciado com --disable-mdns:</target>
+</trans-unit>
+<trans-unit id="s3b48790ff4652b3a">
+  <source>Local Discovery</source>
+  <target>Descoberta local</target>
+</trans-unit>
+<trans-unit id="s57adf424d57c8a0f">
+  <source>Send</source>
+  <target>Enviar</target>
+</trans-unit>
+<trans-unit id="sd3386a2ef42e80b9">
+  <source>Download</source>
+  <target>Baixar</target>
+</trans-unit>
+<trans-unit id="s89118d3a7be870ca">
+  <source>Resume</source>
+  <target>Retomar</target>
+</trans-unit>
+<trans-unit id="s625ad019db843f94">
+  <source>Use</source>
+  <target>Usar</target>
+</trans-unit>
+<trans-unit id="sedc2d92054cd8393">
+  <source>Bundled</source>
+  <target>Incluído</target>
+</trans-unit>
+<trans-unit id="s1d79865c64db073b">
+  <source>English only</source>
+  <target>Somente inglês</target>
+</trans-unit>
+<trans-unit id="s8e0cfad6a9a8f63c">
+  <source>Multilingual</source>
+  <target>Multilíngue</target>
+</trans-unit>
+<trans-unit id="s5da52af9b083c29a">
+  <source>Model</source>
+  <target>Modelo</target>
+</trans-unit>
+<trans-unit id="sfe1bb68c9a596303">
+  <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
+  <target>Escolha qual modelo de voz o Moss executa. Modelos maiores são mais precisos, mas mais lentos e usam mais memória.</target>
+</trans-unit>
+<trans-unit id="s8aefa57686098031">
+  <source>Switch speech model?</source>
+  <target>Trocar o modelo de voz?</target>
+</trans-unit>
+<trans-unit id="s8e114dd98aeedf91">
+  <source>Switch</source>
+  <target>Trocar</target>
+</trans-unit>
+<trans-unit id="s38e4aa7f1d3af95b">
+  <source>1 transcription session is active. Switching the model stops it now. Tools will need to start transcription again, for example by rejoining a room.</source>
+  <target>1 sessão de transcrição está ativa. Trocar o modelo a interrompe agora. As ferramentas precisarão reiniciar a transcrição, por exemplo entrando novamente em uma sala.</target>
+</trans-unit>
+<trans-unit id="s73ef98c8f3889e14">
+  <source><x id="0" equiv-text="${n}"/> transcription sessions are active. Switching the model stops them now. Tools will need to start transcription again, for example by rejoining a room.</source>
+  <target><x id="0" equiv-text="${n}"/> sessões de transcrição estão ativas. Trocar o modelo as interrompe agora. As ferramentas precisarão reiniciar a transcrição, por exemplo entrando novamente em uma sala.</target>
+</trans-unit>
+<trans-unit id="sadd6c527dbde86cf">
+  <source>Which model should I use?</source>
+  <target>Qual modelo devo usar?</target>
+</trans-unit>
+<trans-unit id="sb42dfad0c1af8655">
+  <source>An English-only model (.en) and the multilingual model of the same name are the same size because they are the same design, trained on different speech. For English, tiny.en and base.en are noticeably more accurate than tiny and base. From small upward the difference is slight.</source>
+  <target>Um modelo somente em inglês (.en) e o modelo multilíngue de mesmo nome têm o mesmo tamanho porque têm o mesmo projeto e só mudam os dados de treino. Para inglês, tiny.en e base.en são bem mais precisos que tiny e base. A partir de small a diferença é pequena.</target>
+</trans-unit>
+<trans-unit id="s8bb20e789fd4d22b">
+  <source>Choose a multilingual model if anyone will speak a language other than English. An English-only model turns other languages into nonsense.</source>
+  <target>Escolha um modelo multilíngue se alguém for falar outro idioma além do inglês. Um modelo somente em inglês transforma os outros idiomas em texto sem sentido.</target>
+</trans-unit>
+<trans-unit id="sa60d4041cede6f63">
+  <source>A bigger model is more accurate, but each step up is several times slower and needs more memory: roughly 0.4 GB for base, 0.9 GB for small, 2 GB for medium and 4 GB for large. On most laptops medium and large cannot keep up with live speech, so captions arrive late. Pick the largest model that still keeps up.</source>
+  <target>Um modelo maior é mais preciso, mas cada degrau é várias vezes mais lento e precisa de mais memória: cerca de 0,4 GB para base, 0,9 GB para small, 2 GB para medium e 4 GB para large. Na maioria dos notebooks, medium e large não acompanham a fala ao vivo e as legendas chegam atrasadas. Escolha o maior modelo que ainda acompanha.</target>
+</trans-unit>
+<trans-unit id="s77efaef33da6e1e9">
+  <source>large-v3-turbo is nearly as accurate as large-v3 and several times faster. Try it before large-v3.</source>
+  <target>large-v3-turbo é quase tão preciso quanto large-v3 e várias vezes mais rápido. Experimente-o antes do large-v3.</target>
+</trans-unit>
+<trans-unit id="s6460533be9607473">
+  <source>Imported (left disabled)</source>
+<target>Importado (mantido desativado)</target></trans-unit>
+<trans-unit id="sc5f399d737cf70aa">
+  <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
+<target>O Moss ainda está configurando este grupo. Na primeira vez isso pode levar um minuto. Use Tentar Novamente se não terminar sozinho.</target></trans-unit>
+<trans-unit id="sb604ee6d1ab938d8">
+  <source>The group did not answer in time. Use Retry.</source>
+<target>O grupo não respondeu a tempo. Use Tentar Novamente.</target></trans-unit>
+<trans-unit id="s8b8ffef8c28cd1fa">
+  <source>Stop leftover processes and retry</source>
+  <target>Parar os processos restantes e tentar novamente</target>
+</trans-unit>
+<trans-unit id="sb4a1e81ee82ba711">
+  <source>Could not stop leftover processes.</source>
+  <target>Não foi possível parar os processos restantes.</target>
+</trans-unit>
+<trans-unit id="s658f51369f706454">
+  <source>Import from an earlier Moss version?</source>
+  <target>Importar de uma versão anterior do Moss?</target>
+</trans-unit>
+<trans-unit id="s0d6c967e8aaf4abc">
+  <source>Import a copy of a profile?</source>
+  <target>Importar uma cópia de um perfil?</target>
+</trans-unit>
+<trans-unit id="see53272060a09c3a">
+  <source>This version of Moss cannot connect to people who still use an earlier version. You can bring your identity and groups over from an earlier version, or start fresh.</source>
+  <target>Esta versão do Moss não consegue ligar-se a pessoas que ainda usam uma versão anterior. Pode trazer a sua identidade e grupos de uma versão anterior, ou começar de novo.</target>
+</trans-unit>
+<trans-unit id="s2c059dc19ef2d49d">
+  <source>You can copy the identity and groups of an existing profile. The copied groups and Tools join new networks, separate from the originals.</source>
+  <target>Pode copiar a identidade e os grupos de um perfil existente. Os grupos e Ferramentas copiados juntam-se a novas redes, separadas das originais.</target>
+</trans-unit>
+<trans-unit id="s7293b574f8e4277f">
+  <source>Version to import from</source>
+  <target>Versão a importar</target>
+</trans-unit>
+<trans-unit id="s5efec4756b02a31c">
+  <source>Profile to copy</source>
+  <target>Perfil a copiar</target>
+</trans-unit>
+<trans-unit id="s7f7955db2b0740c7">
+  <source>Profile "<x id="0" equiv-text="${selected.profileName}"/>", last used <x id="1" equiv-text="${this._lastUsed(selected)}"/></source>
+  <target>Perfil "<x id="0" equiv-text="${selected.profileName}"/>", usado pela última vez em <x id="1" equiv-text="${this._lastUsed(selected)}"/></target>
+</trans-unit>
+<trans-unit id="s9b1f95dcd792e7d8">
+  <source>What gets imported</source>
+  <target>O que é importado</target>
+</trans-unit>
+<trans-unit id="sd7dba4dfa609ceda">
+  <source>Your identity, so other members recognize you.</source>
+  <target>A sua identidade, para que os outros membros o reconheçam.</target>
+</trans-unit>
+<trans-unit id="s23fbc9a307157195">
+  <source>Your groups, with their names, icons and your profile in each.</source>
+  <target>Os seus grupos, com os nomes, ícones e o seu perfil em cada um.</target>
+</trans-unit>
+<trans-unit id="s67d89ac73fe0258f">
+  <source>What does not get imported</source>
+  <target>O que não é importado</target>
+</trans-unit>
+<trans-unit id="sb57b10b357e12324">
+  <source>The content inside Tools, for example posts, files and boards. The Tools start empty. If a Tool can export its data, export it in the earlier version and import it here.</source>
+  <target>O conteúdo dentro das Ferramentas, por exemplo publicações, ficheiros e quadros. As Ferramentas começam vazias. Se uma Ferramenta puder exportar os seus dados, exporte-os na versão anterior e importe-os aqui.</target>
+</trans-unit>
+<trans-unit id="sf117ddaebe5a0454">
+  <source>Importing copies the data. The earlier profile does not change.</source>
+  <target>A importação copia os dados. O perfil anterior não é alterado.</target>
+</trans-unit>
+<trans-unit id="s3914cb410fca44d4">
+  <source>Import</source>
+  <target>Importar</target>
+</trans-unit>
+<trans-unit id="s0194f7d4395c9c88">
+  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not install.</source>
+  <target>As Ferramentas de cada grupo, se estiverem disponíveis para esta versão do Moss. Após a importação, o Moss indica cada Ferramenta que não conseguiu instalar.</target>
+</trans-unit>
+<trans-unit id="s91db1ebbf945daae">
+  <source>The Tools of a stewarded group that you did not create. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>As Ferramentas de um grupo gerido que não criou. Aparecem quando a pessoa que criou o grupo o importar para esta versão do Moss.</target>
+</trans-unit>
+<trans-unit id="s4de540ccd91a5192">
+  <source>Members who still use an earlier version cannot see you here until they also move to this version.</source>
+  <target>Os membros que ainda usam uma versão anterior não o podem ver aqui até passarem também para esta versão.</target>
+</trans-unit>
+<trans-unit id="s4eb955e68015ab8f">
+  <source>Not available for this version of Moss:</source>
+  <target>Não disponível para esta versão do Moss:</target>
+</trans-unit>
+<trans-unit id="scd97263b8982f6c8">
+  <source>Could not be installed:</source>
+  <target>Não foi possível instalar:</target>
+</trans-unit>
+<trans-unit id="s57bc3d2af21d632e">
+  <source>You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>Não criou este grupo, por isso o Moss não instalou as suas Ferramentas. Aparecem quando a pessoa que criou o grupo o importar para esta versão do Moss.</target>
+</trans-unit>
+<trans-unit id="s931926d743ce9a0a">
+  <source>Import finished</source>
+  <target>Importação concluída</target>
+</trans-unit>
+<trans-unit id="s81ecf2d4386b8e84">
+  <source>Continue</source>
+  <target>Continuar</target>
+</trans-unit>
+<trans-unit id="s3dfdc3b6fba9e851">
+  <source>Imported.</source>
+  <target>Importado.</target>
+</trans-unit>
+<trans-unit id="se372e255a4895aba">
+  <source>Joined.</source>
+  <target>Aderiu.</target>
+</trans-unit>
+<trans-unit id="s561f031a974b23fd">
+  <source>Joined. The group name and icon appear when another member of the group is online.</source>
+  <target>Aderiu. O nome e o ícone do grupo aparecem quando outro membro do grupo estiver online.</target>
+</trans-unit>
+<trans-unit id="s9174c32813cf7143">
+  <source>Imported and left disabled, as it was in the earlier version.</source>
+  <target>Importado e deixado desativado, como estava na versão anterior.</target>
+</trans-unit>
+<trans-unit id="s0ed2a085eca651c7">
+  <source>Already in this profile.</source>
+  <target>Já está neste perfil.</target>
+</trans-unit>
+<trans-unit id="seb593f30f1694650">
+  <source>Could not be imported: <x id="0" equiv-text="${r.error ?? ''}"/></source>
+  <target>Não foi possível importar: <x id="0" equiv-text="${r.error ?? ''}"/></target>
+</trans-unit>
+<trans-unit id="s874e5e148905c5fc">
+  <source>Tools installed:</source>
+  <target>Ferramentas instaladas:</target>
+</trans-unit>
+<trans-unit id="s7fe1ba13973f115d">
+  <source>This group had no Tools.</source>
+  <target>Este grupo não tinha Ferramentas.</target>
+</trans-unit>
+<trans-unit id="s94d63573d312fe9b">
+  <source>Identity</source>
+  <target>Identidade</target>
+</trans-unit>
+<trans-unit id="s7f2969d4e04cd764">
+  <source>Your identity from the earlier profile is imported.</source>
+  <target>A sua identidade do perfil anterior foi importada.</target>
+</trans-unit>
+<trans-unit id="s38fc1de5f99d801e">
+  <source>The earlier profile had no identity that Moss could import. Moss made a new one.</source>
+  <target>O perfil anterior não tinha nenhuma identidade que o Moss pudesse importar. O Moss criou uma nova.</target>
+</trans-unit>
+<trans-unit id="s9f26843287bb592d">
+  <source>Groups</source>
+  <target>Grupos</target>
+</trans-unit>
+<trans-unit id="s6757de553888d8d7">
+  <source>The earlier profile had no groups to import.</source>
+  <target>O perfil anterior não tinha grupos para importar.</target>
+</trans-unit>
+<trans-unit id="s60b10efe9189daef">
+  <source>Opening Moss...</source>
+  <target>A abrir o Moss...</target>
+</trans-unit>
+<trans-unit id="sae5d87e99fe081e0">
+  <source>Required</source>
+  <target>Obrigatório</target>
+</trans-unit>
+<trans-unit id="s39113ead77d109f2">
+  <source>Wrong type</source>
+  <target>Tipo incorreto</target>
+</trans-unit>
+<trans-unit id="sa01ca5515c1bba3f">
+  <source>Choose one of the listed values</source>
+  <target>Escolha um dos valores indicados</target>
+</trans-unit>
+<trans-unit id="s9935205555f03661">
+  <source>At least <x id="0" equiv-text="${problem.limit}"/> characters</source>
+  <target>Pelo menos <x id="0" equiv-text="${option.kind === 'string' ? (option.minLength ?? 0) : 0}"/> caracteres</target>
+</trans-unit>
+<trans-unit id="s418946207fdad993">
+  <source>At most <x id="0" equiv-text="${problem.limit}"/> characters</source>
+  <target>No máximo <x id="0" equiv-text="${option.kind === 'string' ? option.maxLength : 0}"/> caracteres</target>
+</trans-unit>
+<trans-unit id="sca2ca47d776f686f">
+  <source>At least <x id="0" equiv-text="${problem.limit}"/></source>
+  <target>Pelo menos <x id="0" equiv-text="${option.kind === 'number' ? option.min : 0}"/></target>
+</trans-unit>
+<trans-unit id="s76221aaa3f3db961">
+  <source>At most <x id="0" equiv-text="${problem.limit}"/></source>
+  <target>No máximo <x id="0" equiv-text="${option.kind === 'number' ? option.max : 0}"/></target>
+</trans-unit>
+<trans-unit id="sd5a172c4edfd637a">
+  <source>Must be a whole number</source>
+  <target>Tem de ser um número inteiro</target>
+</trans-unit>
+<trans-unit id="s7eeccfb88eda3386">
+  <source>Select at least <x id="0" equiv-text="${problem.limit}"/> members</source>
+  <target>Selecione pelo menos <x id="0" equiv-text="${option.kind === 'agentList' ? (option.minItems ?? 0) : 0}"/> membros</target>
+</trans-unit>
+<trans-unit id="s440d15aea6c52874">
+  <source>Select at most <x id="0" equiv-text="${problem.limit}"/> members</source>
+  <target>Selecione no máximo <x id="0" equiv-text="${option.kind === 'agentList' ? (option.maxItems ?? 0) : 0}"/> membros</target>
+</trans-unit>
+<trans-unit id="sfeb62ec512ee8d5a">
+  <source>Role "<x id="0" equiv-text="${role}"/>" is not in this Tool's happ</source>
+  <target>O papel "<x id="0" equiv-text="${role}"/>" não está no happ desta ferramenta</target>
+</trans-unit>
+<trans-unit id="se7be9358b38a8acc">
+  <source>Option <x id="0" equiv-text="${name}"/> is declared twice</source>
+  <target>A opção <x id="0" equiv-text="${name}"/> está declarada duas vezes</target>
+</trans-unit>
+<trans-unit id="s7640b2d2578a0c5b">
+  <source>Option <x id="0" equiv-text="${name}"/> has an invalid range</source>
+  <target>A opção <x id="0" equiv-text="${name}"/> tem um intervalo inválido</target>
+</trans-unit>
+<trans-unit id="sbba70e8956cc9b45">
+  <source>Option <x id="0" equiv-text="${name}"/> has invalid choices</source>
+  <target>A opção <x id="0" equiv-text="${name}"/> tem escolhas inválidas</target>
+</trans-unit>
+<trans-unit id="sde749a2dacae6349">
+  <source>Option <x id="0" equiv-text="${name}"/> has a default outside its constraints</source>
+  <target>O valor predefinido da opção <x id="0" equiv-text="${name}"/> está fora dos seus limites</target>
+</trans-unit>
+<trans-unit id="saa6f44424261a70c">
+  <source>Option <x id="0" equiv-text="${name}"/> cannot be both required and nullable</source>
+  <target>A opção <x id="0" equiv-text="${name}"/> não pode ser obrigatória e nullable ao mesmo tempo</target>
+</trans-unit>
+<trans-unit id="sb7b2ed0c7cad6752">
+  <source>Select members</source>
+  <target>Selecionar membros</target>
+</trans-unit>
+<trans-unit id="s7b0910e0e6da4038">
+  <source>This Tool declares install options in a format Moss does not understand.</source>
+  <target>Esta ferramenta declara opções de instalação num formato que o Moss não compreende.</target>
+</trans-unit>
+<trans-unit id="s1ade2b1463ead3f6">
+  <source>yaml. Values chosen above override these keys.</source>
+  <target>yaml. Os valores escolhidos acima substituem estas chaves.</target>
+</trans-unit>
+<trans-unit id="s7db428fe6f9264bc">
+  <source>You can still set DNA properties under Advanced.</source>
+  <target>Pode continuar a definir as propriedades da DNA em "Avançado".</target>
+</trans-unit>
+<trans-unit id="s34946a06ae82817e">
+  <source>Install options</source>
+  <target>Opções de instalação</target>
+</trans-unit>
+<trans-unit id="s7f59f507e02a2f38">
+  <source>View</source>
+  <target>Ver</target>
+</trans-unit>
+<trans-unit id="saa6d4980bd7d4f1f">
+  <source>About install options</source>
+  <target>Sobre as opções de instalação</target>
+</trans-unit>
+<trans-unit id="sebff61b46bb2a1be">
+  <source>These choices are written into the DNA properties of this Tool instance. DNA properties are part of its identity on the network, so everyone who joins the instance gets exactly the same values.</source>
+  <target>Estas escolhas são gravadas nas propriedades DNA desta instância da ferramenta. As propriedades DNA fazem parte da sua identidade na rede, por isso todos os que entram na instância recebem exatamente os mesmos valores.</target>
+</trans-unit>
+<trans-unit id="sb58cbaf28e64cb82">
+  <source>They are permanent. Once the Tool is installed, the values cannot be changed. To use different values, install a new instance of the Tool.</source>
+  <target>São permanentes. Depois de a ferramenta estar instalada, os valores não podem ser alterados. Para usar valores diferentes, instale uma nova instância da ferramenta.</target>
+</trans-unit>
+<trans-unit id="s5fe59e9e7e8ab433">
+  <source>All group members will be able to see the DNA properties in the Tool’s Advanced settings, under DNA Properties.</source>
+  <target>Todos os membros do grupo poderão ver as propriedades DNA nas definições avançadas da ferramenta, em «Propriedades DNA».</target>
+</trans-unit>
+<trans-unit id="s1f781dc01a2b5152">
+  <source>Cells</source>
+  <target>Células</target>
+</trans-unit>
+<trans-unit id="sfbaa654a4433213a">
+  <source>DNA hash</source>
+  <target>Hash DNA</target>
+</trans-unit>
+<trans-unit id="sfdb24b0b0e46f052">
+  <source>network seed</source>
+  <target>seed de rede</target>
+</trans-unit>
+<trans-unit id="sce3614bbef7e7641">
+  <source>Select at least <x id="0" equiv-text="${problem.limit}"/></source>
+  <target>Selecione pelo menos <x id="0" equiv-text="${problem.limit}"/></target>
+</trans-unit>
+<trans-unit id="sce26410f5e42990b">
+  <source>Select at most <x id="0" equiv-text="${problem.limit}"/></source>
+  <target>Selecione no máximo <x id="0" equiv-text="${problem.limit}"/></target>
+</trans-unit>
+<trans-unit id="sb6aea26e92cf8f59">
+  <source>Option <x id="0" equiv-text="${name}"/> depends on an option it cannot use</source>
+  <target>A opção <x id="0" equiv-text="${name}"/> depende de uma opção que não pode usar</target>
+</trans-unit>
+<trans-unit id="s180d2cbcd412ed75">
+  <source>License not declared</source>
+  <target>Licença não declarada</target>
+</trans-unit>
+<trans-unit id="sc7cc29aadd8cc677">
+  <source>This package does not include a license file.</source>
+  <target>Este pacote não inclui um arquivo de licença.</target>
+</trans-unit>
+<trans-unit id="s2accf822b01a10a4">
+  <source>Bundled programs</source>
+  <target>Programas incluídos</target>
+</trans-unit>
+<trans-unit id="se0c6aa49fef8a419">
+  <source>Open Chromium and Electron notices</source>
+  <target>Abrir avisos do Chromium e do Electron</target>
+</trans-unit>
+<trans-unit id="s290eb7f6455a620d">
+  <source>Libraries (<x id="0" equiv-text="${this.notices.packages.length}"/>)</source>
+  <target>Bibliotecas (<x id="0" equiv-text="${this.notices.packages.length}"/>)</target>
+</trans-unit>
+<trans-unit id="s358e08de4fbebf51">
+  <source>Version <x id="0" equiv-text="${this.info.mossVersion}"/></source>
+  <target>Versão <x id="0" equiv-text="${this.info.mossVersion}"/></target>
+</trans-unit>
+<trans-unit id="s952ed559991cf0b4">
+  <source>Powered by</source>
+  <target>Desenvolvido com</target>
+</trans-unit>
+<trans-unit id="s7478caf87514f9ba">
+  <source>Third-party notices</source>
+  <target>Avisos de terceiros</target>
+</trans-unit>
+<trans-unit id="s2e105963b73bb1fa">
+  <source>License:</source>
+  <target>Licença:</target>
+</trans-unit>
+<trans-unit id="sbda27e2cd1963e98">
+  <source>A pseudonymous id included on your issues so the team can follow up.</source>
+  <target>Um ID pseudônimo incluído nas suas issues para que a equipe possa dar seguimento.</target>
+</trans-unit>
+<trans-unit id="s967a28faec608ed1">
+  <source>GitHub username (optional)</source>
+  <target>Nome de usuário do GitHub (opcional)</target>
+</trans-unit>
+<trans-unit id="sc23c16345d72638e">
+  <source>Not verified. Lets the team mention you on the issue.</source>
+  <target>Não verificado. Permite que a equipe mencione você na issue.</target>
+</trans-unit>
+<trans-unit id="s9a1bfee0fbe75bfe">
+  <source>Not a valid GitHub username</source>
+  <target>Nome de usuário do GitHub inválido</target>
+</trans-unit>
+<trans-unit id="sbc93f80236b02271">
+  <source>A pseudonymous reporter id, the same for every issue from this Moss profile, is included so the team can follow up. It cannot be traced back to you or your groups.</source>
+  <target>Um ID de relator pseudônimo, igual para todas as issues deste perfil do Moss, é incluído para que a equipe possa dar seguimento. Ele não pode ser rastreado até você ou seus grupos.</target>
+</trans-unit>
+<trans-unit id="sdf6156c38ce2ee3b">
+  <source>Feedback saved locally. Could not reach the feedback service.</source>
+  <target>Feedback salvo localmente. Não foi possível acessar o serviço de feedback.</target>
+</trans-unit>
+<trans-unit id="s8d21e9427c049f37">
+  <source>Feedback saved locally. Your system clock seems to be off; please check it and try again.</source>
+  <target>Feedback salvo localmente. O relógio do seu sistema parece estar errado; verifique e tente novamente.</target>
+</trans-unit>
+<trans-unit id="sde58d7c117a113b1">
+  <source>Feedback saved locally. You have submitted a lot recently; please try again later.</source>
+  <target>Feedback salvo localmente. Você enviou muito recentemente; tente novamente mais tarde.</target>
+</trans-unit>
+<trans-unit id="scf1f4b27ab67929a">
+  <source>The screenshot is too large to submit. Select a smaller area.</source>
+  <target>A captura de tela é grande demais para ser enviada. Selecione uma área menor.</target>
+</trans-unit>
+<trans-unit id="s8845f794ca9ef160">
+  <source>Feedback saved locally. The feedback could not be submitted; use Copy to send it another way.</source>
+  <target>Feedback salvo localmente. Não foi possível enviar o feedback; use Copiar para enviá-lo de outra forma.</target>
+</trans-unit>
+<trans-unit id="s8945a22482416a7c">
+  <source>The feedback key could not be loaded.</source>
+  <target>Não foi possível carregar a chave de feedback.</target>
+</trans-unit>
+<trans-unit id="s2e14046a9cd2f7fe">
+  <source>Feedback saved locally. The feedback key could not be loaded.</source>
+  <target>Feedback guardado localmente. Não foi possível carregar a chave de feedback.</target>
+</trans-unit>
+<trans-unit id="s7765a4bc1dda5bb4">
+  <source>This issue is already closed.</source>
+  <target>Esta issue já está fechada.</target>
+</trans-unit>
+<trans-unit id="sf1b9269f446f9b2d">
+  <source>The reply was not accepted. Check its length and try again.</source>
+  <target>A resposta não foi aceita. Verifique o tamanho e tente novamente.</target>
+</trans-unit>
+<trans-unit id="s2d6b12cf52c52dfd">
+  <source>Could not reach the feedback service. Nothing was sent.</source>
+  <target>Não foi possível contactar o serviço de feedback. Nada foi enviado.</target>
+</trans-unit>
+<trans-unit id="sa5ea32325bfc8638">
+  <source>Reply posted.</source>
+  <target>Resposta publicada.</target>
+</trans-unit>
+<trans-unit id="s157677492c805c6a">
+  <source>Issue marked resolved.</source>
+  <target>Issue marcada como resolvida.</target>
+</trans-unit>
+<trans-unit id="s8d518df4b5042a13">
+  <source>Comment deleted</source>
+  <target>Comentário eliminado</target>
+</trans-unit>
+<trans-unit id="s5ec745f499bc1860">
+  <source>Closes the GitHub issue as completed. You cannot reopen it from Moss.</source>
+  <target>Fecha a issue do GitHub como concluída. Não é possível reabri-la a partir do Moss.</target>
+</trans-unit>
+<trans-unit id="sc5e1bf31b4ef8ab8">
+  <source>View on GitHub</source>
+  <target>Ver no GitHub</target>
+</trans-unit>
+<trans-unit id="s89055e59eb983c4d">
+  <source>No open feedback.</source>
+  <target>Nenhum feedback aberto.</target>
+</trans-unit>
+<trans-unit id="s65e577cc723daca1">
+  <source>No closed feedback.</source>
+  <target>Nenhum feedback fechado.</target>
+</trans-unit>
+<trans-unit id="feedback-tab-closed">
+  <source>Closed</source>
+  <note from="lit-localize">Issue state tab label</note>
+  <target>Fechados</target>
+</trans-unit>
+<trans-unit id="feedback-tab-open">
+  <source>Open</source>
+  <note from="lit-localize">Issue state tab label, not the verb</note>
+  <target>Abertos</target>
+</trans-unit>
+<trans-unit id="s40f9c1288fafe54a">
+  <source>Your reporter id:</source>
+  <target>Seu id de relator:</target>
+</trans-unit>
+<trans-unit id="sae10ae68acd745f8">
+  <source>Mark Resolved</source>
+  <target>Marcar como resolvido</target>
+</trans-unit>
+<trans-unit id="s0b649cba8d604c76">
+  <source>Check availability</source>
+  <target>Verificar disponibilidade</target>
+</trans-unit>
+<trans-unit id="s153347f345efeefe">
+  <source>Moss asks the system about audio capture only when you run this check.</source>
+  <target>O Moss consulta o sistema sobre a captura de áudio apenas quando você executa esta verificação.</target>
+</trans-unit>
+<trans-unit id="s9f7452dd75d54d31">
+  <source>error</source>
+  <target>erro</target>
+</trans-unit>
+<trans-unit id="he64b41a46c84afa9">
+  <source>in <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></source>
+  <target>em <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></target>
+</trans-unit>
+<trans-unit id="sad022a5aed1314cf">
+  <source>unknown date</source>
+  <target>data desconhecida</target>
+</trans-unit>
+<trans-unit id="s9fb1c9e781c38ec2">
+  <source>Open in <x id="0" equiv-text="${this.getAppletName()}"/></source>
+  <target>Abrir em <x id="0" equiv-text="${this.getAppletName()}"/></target>
+</trans-unit>
+<trans-unit id="s5f47edbde98fd84d">
+  <source><x id="0" equiv-text="${this.notifications.length}"/> notifications</source>
+  <target><x id="0" equiv-text="${this.notifications.length}"/> notificações</target>
+</trans-unit>
+<trans-unit id="s2e599ea4064cdc68">
+  <source><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> people</source>
+  <target><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> pessoas</target>
+</trans-unit>
+<trans-unit id="sf1ae698abdb088b6">
+  <source>Activity Currents</source>
+  <target>Correntes de atividade</target>
+</trans-unit>
+<trans-unit id="s9a3bd42c787aa63b">
+  <source>View assets sorted by number of people involved</source>
+  <target>Ver assets ordenados pelo número de pessoas envolvidas</target>
+</trans-unit>
+<trans-unit id="s791ef75ce61f73be">
+  <source>Popular</source>
+  <target>Populares</target>
+</trans-unit>
+<trans-unit id="s58426a3fb0fa03fb">
+  <source>View assets sorted by most activity</source>
+  <target>Ver assets ordenados por maior atividade</target>
+</trans-unit>
+<trans-unit id="s4c2fe732e206af1d">
+  <source>View assets sorted by most recent</source>
+  <target>Ver assets ordenados pelos mais recentes</target>
+</trans-unit>
+<trans-unit id="sc966d49eebca4286">
+  <source>Latest</source>
+  <target>Recentes</target>
+</trans-unit>
+<trans-unit id="s613d737be3bb4ae3">
+  <source>Last minute</source>
+  <target>Último minuto</target>
+</trans-unit>
+<trans-unit id="sf2be3205a3d1ac35">
+  <source>Last hour</source>
+  <target>Última hora</target>
+</trans-unit>
+<trans-unit id="s115763f2236ae9b6">
+  <source>Last 24 hours</source>
+  <target>Últimas 24 horas</target>
+</trans-unit>
+<trans-unit id="s67da86ca0dc8fc0b">
+  <source>Last week</source>
+  <target>Última semana</target>
+</trans-unit>
+<trans-unit id="s9b99ede78756ea64">
+  <source>Your activity will appear here</source>
+  <target>Sua atividade aparecerá aqui</target>
+</trans-unit>
+<trans-unit id="sd60e0a5608499d2b">
+  <source>Notifications Pool</source>
+  <target>Conjunto de notificações</target>
+</trans-unit>
+<trans-unit id="s7277996ae62391d3">
+  <source>Show high urgency notifications only</source>
+  <target>Mostrar apenas notificações de alta urgência</target>
+</trans-unit>
+<trans-unit id="sfd9bbdfd89cfe39e">
+  <source>Show medium urgency notifications only</source>
+  <target>Mostrar apenas notificações de média urgência</target>
+</trans-unit>
+<trans-unit id="sf474353f2ae78139">
+  <source>Show low urgency notifications only</source>
+  <target>Mostrar apenas notificações de baixa urgência</target>
+</trans-unit>
+<trans-unit id="s455168658108a7fb">
+  <source>Your notifications will appear here</source>
+  <target>Suas notificações aparecerão aqui</target>
+</trans-unit>
+<trans-unit id="sd5b6130b4937488c">
+  <source>Reload</source>
+  <target>Recarregar</target>
+</trans-unit>
+<trans-unit id="sf93ecd2bc116920d">
+  <source>This Tool takes unusually long to reload. Do you want to force reload?</source>
+  <target>Esta Tool está demorando muito para recarregar. Deseja forçar a recarga?</target>
+</trans-unit>
+<trans-unit id="s03ff2ccc552b5f71">
+  <source>Force Reload</source>
+  <target>Forçar recarga</target>
+</trans-unit>
+<trans-unit id="s588ec87a8ee15824">
+  <source>e.g. https://domain.com/mylist.json</source>
+  <target>ex.: https://domain.com/mylist.json</target>
+</trans-unit>
+<trans-unit id="s5d5ae54d0870a9c5">
+  <source>older versions available</source>
+  <target>versões anteriores disponíveis</target>
+</trans-unit>
+<trans-unit id="sb05ec06313ad718d">
+  <source>Error.</source>
+  <target>Erro.</target>
+</trans-unit>
+<trans-unit id="s20828470889fc3a9">
+  <source>Error fetching the profile.</source>
+  <target>Erro ao obter o perfil.</target>
+</trans-unit>
+<trans-unit id="s25ba7eb910f877c3">
+  <source>Loading running Tools...</source>
+  <target>Carregando Tools em execução...</target>
+</trans-unit>
+<trans-unit id="sf2920e3773ebfe87">
+  <source>Failed to get running Tools: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></source>
+  <target>Não foi possível obter as Tools em execução: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></target>
+</trans-unit>
+<trans-unit id="sedc49821ad9b5e48">
+  <source>Error: Failed to fetch unjoined Tools</source>
+  <target>Erro: não foi possível obter as Tools não aderidas</target>
+</trans-unit>
+<trans-unit id="sc078f4d431663a8d">
+  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
+  <target>Este grupo ainda não tem Tools instaladas. Vá para a Tool Library (o </target>
+</trans-unit>
+<trans-unit id="sc5d0d0801938afa3">
+  <source> icon above) to install Tools to this group.</source>
+  <target> ícone acima) para instalar Tools neste grupo.</target>
+</trans-unit>
+<trans-unit id="s751678adb0aa2b23">
+  <source>Member</source>
+  <target>Membro</target>
+</trans-unit>
+<trans-unit id="s3c15d066a3636f64">
+  <source>ERROR: See console for details.</source>
+  <target>ERRO: veja o console para mais detalhes.</target>
+</trans-unit>
+<trans-unit id="s8fa3d1001728c924">
+  <source>Nobody activated this Tool or everyone abandoned it.</source>
+  <target>Ninguém ativou esta Tool ou todos a abandonaram.</target>
+</trans-unit>
+<trans-unit id="s6fe35f2f6039e6d1">
+  <source>Tool hash:</source>
+  <target>Hash da Tool:</target>
+</trans-unit>
+<trans-unit id="s330b3a716786717a">
+  <source>added by</source>
+  <target>adicionado por</target>
+</trans-unit>
+<trans-unit id="sbe5429bdef2df265">
+  <source>joined by:</source>
+  <target>aderido por:</target>
+</trans-unit>
+<trans-unit id="s4635ac9f0bbc7927">
+  <source>Error: Failed to get information about abandoned Tools.</source>
+  <target>Erro: não foi possível obter informações sobre as Tools abandonadas.</target>
+</trans-unit>
+<trans-unit id="s99aa547b867f55a0">
+  <source>Failed to load the group profile.</source>
+  <target>Não foi possível carregar o perfil do grupo.</target>
+</trans-unit>
+<trans-unit id="s7c59995746811389">
+  <source>Group ID:</source>
+  <target>ID do grupo:</target>
+</trans-unit>
+<trans-unit id="s12e9c9d9d9b94cf1">
+  <source>Screenshot</source>
+  <target>Captura de tela</target>
+</trans-unit>
+<trans-unit id="s215a39103b0deae0">
+  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</source>
+  <target>Se quiser enviar de forma privada, pressione "Copiar" para copiar o feedback para a área de transferência e envie por e-mail para <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</target>
+</trans-unit>
+<trans-unit id="s01e1af4de8c00317">
+  <source>Error (see console for details)</source>
+  <target>Erro (veja o console para mais detalhes)</target>
+</trans-unit>
+<trans-unit id="s9d112adad6705098">
+  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <target>Ícone do tipo de entrada <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
+</trans-unit>
+<trans-unit id="s0016b7330652f8bd">
+  <source>unknown asset</source>
+  <target>asset desconhecido</target>
+</trans-unit>
+<trans-unit id="s8f7c2131ac533616">
+  <source>loading more...</source>
+  <target>carregando mais...</target>
+</trans-unit>
+<trans-unit id="sb2bca6189b668a71">
+  <source>loading groups...</source>
+  <target>carregando grupos...</target>
+</trans-unit>
+<trans-unit id="sd8726084087c2767">
+  <source>error: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></source>
+  <target>erro: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></target>
+</trans-unit>
+<trans-unit id="s8bd7efbfed23131d">
+  <source>404 - Not Found</source>
+  <target>404 - Não encontrado</target>
+</trans-unit>
+<trans-unit id="s26a005cd94908d93">
+  <source>No open assets...</source>
+  <target>Nenhum asset aberto...</target>
+</trans-unit>
+<trans-unit id="s2706c7fc55de1363">
+  <source>One or more Tools take unusually long to unload. Do you want to force reload?</source>
+  <target>Uma ou mais Tools estão demorando muito para descarregar. Deseja forçar a recarga?</target>
+</trans-unit>
+<trans-unit id="sbef1b56d0a7fa38b">
+  <source>(default)</source>
+  <target>(padrão)</target>
+</trans-unit>
+<trans-unit id="s9049aefdece78ee1">
+  <source>The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.</source>
+  <target>O criador do grupo (você) é o Referente inicial. Apenas Referentes podem editar o perfil do grupo, adicionar e remover Tools e adicionar Referentes adicionais.</target>
+</trans-unit>
+<trans-unit id="s05e4148ed0dc6490">
+  <source>Entire Screen</source>
+  <target>Tela inteira</target>
+</trans-unit>
+<trans-unit id="s5c49cfa8045bc89d">
+  <source>Window</source>
+  <target>Janela</target>
+</trans-unit>
+<trans-unit id="h14c84e7a806d726f">
+  <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
+                      content)</source>
+  <target>(<x id="0" equiv-text="&lt;b&gt;"/>Aviso:<x id="1" equiv-text="&lt;/b&gt;"/> forçar a recarga pode impedir a Tool de salvar o conteúdo não salvo)</target>
 </trans-unit>
 </body>
 </file>

@@ -5,39 +5,43 @@ import {
   Readable,
   Unsubscriber,
   Writable,
+  asyncDerived,
   asyncReadable,
   completed,
   derived,
   get,
+  joinAsync,
   joinMap,
   lazyLoad,
   lazyLoadAndPoll,
   manualReloadStore,
-  mapAndJoin,
   pipe,
   sliceAndJoin,
   toPromise,
   writable,
 } from '@holochain-open-dev/stores';
-import {EntryRecord, GetonlyMap, mapValues} from '@holochain-open-dev/utils';
+import { EntryRecord, GetonlyMap, mapValues } from '@holochain-open-dev/utils';
 import {
-    ActionHash,
-    AgentPubKey,
-    AgentPubKeyB64,
-    AppAuthenticationToken,
-    AppWebsocket,
-    CellType,
-    DnaHash,
-    EntryHash,
-    EntryHashMap,
-    decodeHashFromBase64,
-    encodeHashToBase64,
-    hashFrom32AndType,
-    HoloHashType,
-    LazyHoloHashMap, HoloHashMap,
+  ActionHash,
+  AgentPubKey,
+  AgentPubKeyB64,
+  AppAuthenticationToken,
+  AppWebsocket,
+  CellId,
+  CellType,
+  DnaHash,
+  EntryHash,
+  EntryHashMap,
+  decodeHashFromBase64,
+  encodeHashToBase64,
+  hashFrom32AndType,
+  HoloHashType,
+  LazyHoloHashMap,
+  HoloHashMap,
+  YamlProperties,
 } from '@holochain/client';
 import { v4 as uuidv4 } from 'uuid';
-import { DnaModifiers } from '@holochain/client';
+import { DnaModifiers, SignedActionHashed } from '@holochain/client';
 import {
   AppletHash,
   AppletId,
@@ -61,24 +65,32 @@ import {
   SafeIntervalHandle,
   onlineDebugLog,
 } from '../utils.js';
-import { DistributionInfo, TDistributionInfo } from '@theweave/moss-types';
+import { DistributionInfo, TDistributionInfo, ToolTransferRequest } from '@theweave/moss-types';
 import {
   AssetRelationWithTags,
   decodeAssetRelationWALs,
   GroupRemoteSignal,
-  PeerStatusClient,
+  DirectPeerStatus,
+  PEER_STATUS_GRANT_TAG,
+  hasPeerStatusGrant,
   SignalPayloadAssets,
-  SignalPayloadPeerStatus,
   walDecodeContext,
 } from '@theweave/group-client';
 import { FoyerStore } from './foyer.js';
+import { partitionAppletsByStatus } from './applet-status.js';
+import { liveAgentIdsFromAgentInfo } from './agent-info.js';
+import { TimerBag } from './sync-final-sequence.js';
+import { PacedPingSender, shouldAttemptGrant } from './ping-schedule.js';
+import { reloadableStore } from './reloadable-store.js';
 import {
   appIdFromAppletHash,
   deriveToolCompatibilityId,
-  isAppDisabled,
-  isAppRunning,
-  toLowerCaseB64
+  retryInitTimeout,
+  toolCompatibilityIdFromDistInfoString,
+  zomeCallGateOf,
 } from '@theweave/utils';
+import { GroupToolTransferTransport } from './tool-transfer/group-transport';
+import { requestToolFromPeers, RequesterEvent } from './tool-transfer/requester';
 import { decode, encode } from '@msgpack/msgpack';
 import {
   AssetsClient,
@@ -89,8 +101,11 @@ import {
 } from '@theweave/group-client';
 import isEqual from 'lodash-es/isEqual.js';
 import { ToolAndCurationInfo } from '../types.js';
-import {AppletStore} from "../applets/applet-store";
-import { FoyerNotificationSettings, DEFAULT_FOYER_NOTIFICATION_SETTINGS } from '../applets/types.js';
+import { AppletStore } from '../applets/applet-store';
+import {
+  FoyerNotificationSettings,
+  DEFAULT_FOYER_NOTIFICATION_SETTINGS,
+} from '../applets/types.js';
 
 export const NEW_APPLETS_POLLING_FREQUENCY = 10000;
 const PING_AGENTS_FREQUENCY_MS = 8000;
@@ -101,20 +116,21 @@ const ASSET_RELATION_POLLING_PERIOD = 10000;
 
 export type MaybeProfile =
   | {
-    type: 'unknown';
-  }
+      type: 'unknown';
+    }
   | {
-    type: 'profile';
-    profile: EntryRecord<Profile>;
-  };
+      type: 'profile';
+      profile: EntryRecord<Profile>;
+    };
 
 // Given a group, all the functionality related to that group
 export class GroupStore {
   profilesStore: ProfilesStore;
 
   groupClient: GroupClient;
+  toolTransfer: GroupToolTransferTransport;
 
-  peerStatusClient: PeerStatusClient;
+  private directPeerStatus: DirectPeerStatus;
 
   customViewsStore: CustomViewsStore;
 
@@ -130,6 +146,9 @@ export class GroupStore {
 
   private _knownAgents: Writable<Set<AgentPubKeyB64>> = writable(new Set());
 
+  /** Number of other agents discovered in this group's network, from agentInfo polling. */
+  knownAgentsCount: Readable<number> = derived(this._knownAgents, (known) => known.size);
+
   private _ignoredApplets: Writable<AppletId[]> = writable([]);
 
   private _hiddenAgents: Writable<AgentPubKeyB64[]> = writable([]);
@@ -139,17 +158,20 @@ export class GroupStore {
    * Used for foyer messages and other group-level notifications.
    * Not persisted across app restarts.
    */
-  private _unreadGroupNotifications: Writable<{ low: number; medium: number; high: number }> = writable({
-    low: 0,
-    medium: 0,
-    high: 0,
-  });
+  private _unreadGroupNotifications: Writable<{ low: number; medium: number; high: number }> =
+    writable({
+      low: 0,
+      medium: 0,
+      high: 0,
+    });
 
   /**
    * Foyer notification settings for this group.
    * Allows separate urgency levels for mentions vs all other messages.
    */
-  private _foyerNotificationSettings: Writable<FoyerNotificationSettings> = writable(DEFAULT_FOYER_NOTIFICATION_SETTINGS);
+  private _foyerNotificationSettings: Writable<FoyerNotificationSettings> = writable(
+    DEFAULT_FOYER_NOTIFICATION_SETTINGS,
+  );
 
   foyerStore!: FoyerStore;
 
@@ -180,6 +202,17 @@ export class GroupStore {
   private _pingIntervalHandle: SafeIntervalHandle | undefined;
   private _agentInfoIntervalHandle: SafeIntervalHandle | undefined;
   private _assetRelationsIntervalHandle: SafeIntervalHandle | undefined;
+  private _pingSender = new PacedPingSender(async (agents) => {
+    const status =
+      Date.now() - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
+    await this.directPeerStatus.send(agents, {
+      type: 'Ping',
+      status,
+      tz_utc_offset: this.mossStore.tzUtcOffset(),
+    });
+  }, new TimerBag());
+  private _peerStatusGrantDone = false;
+  private _peerStatusGrantInFlight: Promise<void> | undefined;
 
   // Signal handler unsubscribers for cleanup
   private _peerStatusSignalUnsub: (() => void) | undefined;
@@ -194,9 +227,13 @@ export class GroupStore {
     public assetsClient: AssetsClient,
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
+    this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
 
-    this.peerStatusClient = new PeerStatusClient(appWebsocket, 'group');
+    this.directPeerStatus = new DirectPeerStatus(appWebsocket, groupDnaHash);
     this.profilesStore = new ProfilesStore(new ProfilesClient(appWebsocket, 'group'));
+    // A failed profile read must be retryable from the UI while other views keep watching the
+    // same store, so the store can be rebuilt in place.
+    this.profilesStore.myProfile = reloadableStore(() => this.buildMyProfileStore());
     this.customViewsStore = new CustomViewsStore(new CustomViewsClient(appWebsocket, 'group'));
 
     FoyerStore.create(this, this.profilesStore, appWebsocket, authenticationToken, 'foyer').then(
@@ -217,35 +254,47 @@ export class GroupStore {
     this._groupIdShort = groupIdShort;
     this._instanceId = Math.random().toString(36).slice(2, 6);
 
-    onlineDebugLog(`[OnlineDebug][${groupIdShort}] GroupStore created (instance=${this._instanceId})`);
+    onlineDebugLog(
+      `[OnlineDebug][${groupIdShort}] GroupStore created (instance=${this._instanceId})`,
+    );
 
     // Track per-agent previous status to only log transitions
     const _prevAgentStatus: Record<string, string> = {};
 
-    this._peerStatusSignalUnsub = this.peerStatusClient.onSignal(async (signal: SignalPayloadPeerStatus) => {
-      const agentB64 = encodeHashToBase64(signal.from_agent);
+    this._peerStatusSignalUnsub = this.directPeerStatus.onSignal(async (from, payload) => {
+      const agentB64 = encodeHashToBase64(from);
 
       // Ignore signals from hidden agents entirely
       if (this.isAgentHidden(agentB64)) {
-        onlineDebugLog(`[OnlineDebug][${groupIdShort}] Ignoring ${signal.type} from hidden agent ${agentB64.slice(0, 8)} (instance=${this._instanceId})`);
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Ignoring ${payload.type} from hidden agent ${agentB64.slice(0, 8)} (instance=${this._instanceId})`,
+        );
         return;
       }
 
-      if (signal.type == 'Pong') {
+      if (payload.type == 'Pong') {
         const prev = _prevAgentStatus[agentB64];
-        onlineDebugLog(`[OnlineDebug][${groupIdShort}] Pong from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${signal.status} (instance=${this._instanceId})`);
-        _prevAgentStatus[agentB64] = signal.status;
-        this.updatePeerStatus(signal.from_agent, signal.status, signal.tz_utc_offset);
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Pong from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${payload.status} (instance=${this._instanceId})`,
+        );
+        _prevAgentStatus[agentB64] = payload.status;
+        this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
       }
-      if (signal.type == 'Ping') {
+      if (payload.type == 'Ping') {
         const prev = _prevAgentStatus[agentB64];
-        onlineDebugLog(`[OnlineDebug][${groupIdShort}] Ping from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${signal.status} (instance=${this._instanceId})`);
-        _prevAgentStatus[agentB64] = signal.status;
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Ping from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${payload.status} (instance=${this._instanceId})`,
+        );
+        _prevAgentStatus[agentB64] = payload.status;
         const now = Date.now();
         const status =
           now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
-        this.updatePeerStatus(signal.from_agent, signal.status, signal.tz_utc_offset);
-        await this.peerStatusClient.pong([signal.from_agent], status, this.mossStore.tzUtcOffset());
+        this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        await this.directPeerStatus.send([from], {
+          type: 'Pong',
+          status,
+          tz_utc_offset: this.mossStore.tzUtcOffset(),
+        });
       }
     });
 
@@ -273,7 +322,9 @@ export class GroupStore {
           .filter(([k]) => k !== myPubKeyB64)
           .map(([k, v]) => `${k.slice(0, 8)}:${v.status}`)
           .join(', ');
-        onlineDebugLog(`[OnlineDebug][${groupIdShort}] onlinePeersCount: ${_prevOnlineCount} -> ${count}, totalEntries=${totalEntries}, statuses=[${statuses}] (instance=${this._instanceId})`);
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] onlinePeersCount: ${_prevOnlineCount} -> ${count}, totalEntries=${totalEntries}, statuses=[${statuses}] (instance=${this._instanceId})`,
+        );
         _prevOnlineCount = count;
       }
 
@@ -338,13 +389,20 @@ export class GroupStore {
             },
             [signalContent.appletId],
           );
+        } else if (signalContent.type === 'tool-transfer') {
+          this.toolTransfer.receive(signalContent.payload);
         }
       }
     });
 
-    this._assetsSignalUnsub = this.assetsClient.onSignal((signal) => this.assetSignalHandler(signal, true));
+    this._assetsSignalUnsub = this.assetsClient.onSignal((signal) =>
+      this.assetSignalHandler(signal, true),
+    );
 
     this.constructed = true;
+
+    // The grant request is routed through the zome-call gate, so it never races the cell's init.
+    this.ensurePeerStatusGrant().catch((e) => console.warn('Peer status grant failed: ', e));
   }
 
   /**
@@ -352,7 +410,10 @@ export class GroupStore {
    * Should be called when the GroupStore is no longer needed.
    */
   cleanup(): void {
-    onlineDebugLog(`[OnlineDebug][${this._groupIdShort}] GroupStore cleanup called (instance=${this._instanceId})`);
+    onlineDebugLog(
+      `[OnlineDebug][${this._groupIdShort}] GroupStore cleanup called (instance=${this._instanceId})`,
+    );
+    this._pingSender.stop();
     if (this._pingIntervalHandle) {
       this._pingIntervalHandle.cancel();
       this._pingIntervalHandle = undefined;
@@ -902,9 +963,43 @@ export class GroupStore {
     },
   );
 
+  groupDashboard = reloadableLazyLoadAndPollUntil(
+    async () => this.groupClient.getGroupDashboard(true),
+    undefined,
+    10000,
+    'Failed to get group dashboard',
+    async () => this.groupClient.getGroupDashboard(true),
+  );
+
   groupAppletsMetaData = lazyReloadableStore(async () =>
     this.groupClient.getGroupAppletsMetaData(),
   );
+
+  /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
+  private buildMyProfileStore(): AsyncReadable<EntryRecord<Profile> | undefined> {
+    const client = this.profilesStore.client;
+    const myPubKey = client.client.myPubKey;
+    return asyncReadable<EntryRecord<Profile> | undefined>(async (set) => {
+      let profile = await client.getAgentProfile(myPubKey, true);
+      if (!profile) profile = await client.getAgentProfile(myPubKey, true);
+      set(profile);
+      // Profile signals are emitted by this agent's own cell, so every profile write is mine.
+      return client.onSignal((signal) => {
+        if (!(signal.type === 'EntryCreated' || signal.type === 'EntryUpdated')) return;
+        set(
+          new EntryRecord<Profile>({
+            entry: {
+              Present: {
+                entry_type: 'App',
+                entry: encode(signal.app_entry),
+              },
+            },
+            signed_action: signal.action as unknown as SignedActionHashed,
+          }),
+        );
+      });
+    });
+  }
 
   agentsProfiles(
     agents: Array<AgentPubKey>,
@@ -937,7 +1032,7 @@ export class GroupStore {
               entry: encode(signal.app_entry),
             },
           },
-          signed_action: signal.action,
+          signed_action: signal.action as unknown as SignedActionHashed,
         });
         set({ type: 'profile', profile: record });
       });
@@ -1114,46 +1209,32 @@ export class GroupStore {
       const knownAgents = new Set<AgentPubKeyB64>();
       const myPubKeyB64 = encodeHashToBase64(this.groupClient.myPubKey);
 
-      for (const agentInfoItem of response) {
-        try {
-          // Response format: { agentInfo: "{...json...}", signature: "..." }
-          // Parse the outer structure
-          const parsed =
-            typeof agentInfoItem === 'string' ? JSON.parse(agentInfoItem) : agentInfoItem;
-
-          // Parse the inner agentInfo JSON string
-          const agentInfoData =
-            typeof parsed.agentInfo === 'string'
-              ? JSON.parse(parsed.agentInfo)
-              : parsed.agentInfo;
-
-          // Extract the partial agent ID from the 'agent' field
-          const partialAgentId = agentInfoData.agent;
-
-          if (!partialAgentId) {
-            console.warn('[AgentInfo] No agent field in agentInfo data:', agentInfoData);
-            continue;
-          }
-
-          // Reconstruct full agent key from partial ID
-          const fullAgentKey = this.getFullAgentId(partialAgentId);
-          const fullAgentKeyB64 = encodeHashToBase64(fullAgentKey);
-
-          // Exclude self and hidden agents
-          if (fullAgentKeyB64 !== myPubKeyB64 && !this.isAgentHidden(fullAgentKeyB64)) {
-            knownAgents.add(fullAgentKeyB64);
-          }
-        } catch (error) {
-          console.warn('[AgentInfo] Failed to parse agent info item:', agentInfoItem, error);
+      for (const partialAgentId of liveAgentIdsFromAgentInfo(response)) {
+        // Reconstruct full agent key from partial ID
+        const fullAgentKeyB64 = encodeHashToBase64(this.getFullAgentId(partialAgentId));
+        // Exclude self and hidden agents
+        if (fullAgentKeyB64 !== myPubKeyB64 && !this.isAgentHidden(fullAgentKeyB64)) {
+          knownAgents.add(fullAgentKeyB64);
         }
       }
 
-      const prevSize = get(this._knownAgents).size;
+      const prevKnown = get(this._knownAgents);
+      const prevSize = prevKnown.size;
+      const newcomers = [...knownAgents].filter((b64) => !prevKnown.has(b64));
       this._knownAgents.set(knownAgents);
+      // A person appears as soon as the network knows them instead of up to one cycle later.
+      if (newcomers.length > 0) {
+        this._pingSender.sendNow(newcomers.map((b64) => decodeHashFromBase64(b64)));
+      }
       const currentOnlineCount = get(this.onlinePeersCount);
-      onlineDebugLog(`[OnlineDebug][${this._groupIdShort}] pollAgentInfo: knownAgents ${prevSize} -> ${knownAgents.size}, onlineCount=${currentOnlineCount} (instance=${this._instanceId})`);
+      onlineDebugLog(
+        `[OnlineDebug][${this._groupIdShort}] pollAgentInfo: knownAgents ${prevSize} -> ${knownAgents.size}, onlineCount=${currentOnlineCount} (instance=${this._instanceId})`,
+      );
     } catch (error) {
-      onlineDebugLog(`[OnlineDebug][${this._groupIdShort}] Failed to poll agent info (instance=${this._instanceId}):`, error);
+      onlineDebugLog(
+        `[OnlineDebug][${this._groupIdShort}] Failed to poll agent info (instance=${this._instanceId}):`,
+        error,
+      );
       // Don't throw - if agentInfo fails, signaling will likely fail too
       // Just keep using the last known agent list
     }
@@ -1234,8 +1315,51 @@ export class GroupStore {
       return newStatuses;
     });
     const knownAgentsCount = get(this._knownAgents).size;
-    onlineDebugLog(`[OnlineDebug][${this._groupIdShort}] pingClean: markedOffline=${markedOfflineCount}, pinging ${knownAgentsCount} known agents (instance=${this._instanceId})`);
+    onlineDebugLog(
+      `[OnlineDebug][${this._groupIdShort}] pingClean: markedOffline=${markedOfflineCount}, pinging ${knownAgentsCount} known agents (instance=${this._instanceId})`,
+    );
+    // A direct signal from a peer is dropped until our grant exists, so a failed first attempt
+    // must not leave this agent invisible for the whole session.
+    if (shouldAttemptGrant(this._peerStatusGrantDone, !!this._peerStatusGrantInFlight)) {
+      this.ensurePeerStatusGrant().catch((e) => console.warn('Peer status grant failed: ', e));
+    }
     await this.pingAgents();
+  }
+
+  /**
+   * Lets peers send us direct-signal peer status. The grant is committed once per cell;
+   * an existing grant is detected so restarts do not add duplicates.
+   */
+  private ensurePeerStatusGrant(): Promise<void> {
+    if (this._peerStatusGrantInFlight) return this._peerStatusGrantInFlight;
+    const attempt = this.commitPeerStatusGrant().finally(() => {
+      this._peerStatusGrantInFlight = undefined;
+    });
+    this._peerStatusGrantInFlight = attempt;
+    return attempt;
+  }
+
+  private async commitPeerStatusGrant(): Promise<void> {
+    const cellId: CellId = [this.groupDnaHash, this.groupClient.myPubKey];
+    const { installed_app_id } = await this.appWebsocket.appInfo();
+    const grants = await this.mossStore.adminWebsocket.listCapabilityGrants({
+      installed_app_id,
+      include_revoked: false,
+    });
+    if (hasPeerStatusGrant(grants, cellId, PEER_STATUS_GRANT_TAG)) {
+      this._peerStatusGrantDone = true;
+      return;
+    }
+    await zomeCallGateOf(this.appWebsocket).run('group', () =>
+      retryInitTimeout(() =>
+        this.appWebsocket.grantDirectSignalCapability({
+          cell_id: cellId,
+          tag: PEER_STATUS_GRANT_TAG,
+          constraint: { type: 'unrestricted' },
+        }),
+      ),
+    );
+    this._peerStatusGrantDone = true;
   }
 
   /**
@@ -1245,21 +1369,9 @@ export class GroupStore {
    * to determine their actual online/offline status.
    */
   async pingAgents(): Promise<void> {
-    const now = Date.now();
-    const myStatus = now - this.mossStore.myLatestActivity > IDLE_THRESHOLD
-      ? 'inactive'
-      : 'online';
-    const tzOffset = this.mossStore.tzUtcOffset();
-
-    // Get agents that Holochain knows about in the network (self already excluded)
-    const knownAgentsB64 = Array.from(get(this._knownAgents));
-    const knownAgents = knownAgentsB64.map((b64) => decodeHashFromBase64(b64));
-
-    return knownAgents.length > 0
-      ? this.peerStatusClient.ping(knownAgents, myStatus, tzOffset)
-      : Promise.resolve();
+    const knownAgents = Array.from(get(this._knownAgents)).map((b64) => decodeHashFromBase64(b64));
+    this._pingSender.startCycle(knownAgents);
   }
-
 
   /**
    * Function that returns deterministically but with 50% probability for a given pair
@@ -1277,6 +1389,53 @@ export class GroupStore {
     }
   }
 
+  /**
+   * Members who have joined the applet and are currently reachable. Only they
+   * can have the Tool's bytes, and only reachable ones can answer a transfer.
+   */
+  async onlineAppletPeers(appletHash: AppletHash): Promise<AgentPubKey[]> {
+    const statuses = get(this._peerStatuses) ?? {};
+    const myPubKeyB64 = encodeHashToBase64(this.groupClient.myPubKey);
+    const joined = await this.groupClient.getJoinedAppletAgents(appletHash);
+    return joined
+      .map((agent) => agent.group_pubkey)
+      .filter((pubkey) => {
+        const b64 = encodeHashToBase64(pubkey);
+        if (b64 === myPubKeyB64) return false;
+        const status = statuses[b64]?.status;
+        return status === 'online' || status === 'inactive';
+      });
+  }
+
+  /**
+   * Pulls the Tool's assets from an online member and stores them where a
+   * library download would have put them. Resolves with the member that served.
+   */
+  async fetchToolFromPeers(
+    appletHash: AppletHash,
+    applet: Applet,
+    onEvent: (event: RequesterEvent) => void,
+  ): Promise<AgentPubKey> {
+    if (!applet.sha256_ui) {
+      throw new Error('Applet entry has no UI sha256; cannot fetch it from group members.');
+    }
+    const request: ToolTransferRequest = {
+      happSha256: applet.sha256_happ,
+      uiSha256: applet.sha256_ui,
+      toolCompatibilityId: toolCompatibilityIdFromDistInfoString(applet.distribution_info),
+    };
+    const peers = await this.onlineAppletPeers(appletHash);
+    const { manifest, bytes, peer } = await requestToolFromPeers(
+      this.toolTransfer,
+      this.groupClient.myPubKey,
+      peers,
+      request,
+      onEvent,
+    );
+    await window.electronAPI.storeToolAssetsFromPeer(manifest, bytes, request);
+    return peer;
+  }
+
   // Installs an applet instance that already exists in this group into this conductor
   async installApplet(appletHash: EntryHash) {
     const applet = await this.groupClient.getApplet(appletHash);
@@ -1289,7 +1448,7 @@ export class GroupStore {
     if (distributionInfo.type !== 'web2-tool-list')
       throw new Error("Tool source types other than 'web2-tool-list' are currently not supported.");
 
-    const appInfo = await this.mossStore.installApplet(appletHash, applet);
+    const appInfo = await this.mossStore.installApplet(appletHash, applet, this);
     const joinAppletInput = {
       applet,
       joining_pubkey: appInfo.agent_pub_key,
@@ -1322,6 +1481,7 @@ export class GroupStore {
     customName: string,
     networkSeed?: string,
     permissionHash?: ActionHash,
+    properties?: Record<string, YamlProperties>,
   ): Promise<EntryHash> {
     if (!networkSeed) {
       networkSeed = uuidv4();
@@ -1361,7 +1521,10 @@ export class GroupStore {
       sha256_webhapp: latestVersion.hashes.webhappSha256,
       distribution_info: JSON.stringify(distributionInfo),
       network_seed: networkSeed,
-      properties: {},
+      // Applet stores properties encoded
+      properties: properties
+        ? Object.fromEntries(Object.entries(properties).map(([key, props]) => [key, encode(props)]))
+        : {},
     };
 
     const appletHash = await this.groupClient.hashApplet(applet);
@@ -1404,15 +1567,12 @@ export class GroupStore {
    * in order to not re-enable those when enabling all applets again
    */
   async disableAllApplets(): Promise<Array<AppletHash>> {
+    // Refresh the conductor's app list so the pre-disable snapshot is current.
+    await this.mossStore.installedApps.reload();
     const installedApplets = await toPromise(this.allMyInstalledApplets);
-    const installedApps = await this.mossStore.adminWebsocket.listApps({});
-    const disabledAppIds = installedApps
-      .filter((app) => isAppDisabled(app))
-      .map((appInfo) => appInfo.installed_app_id);
+    const disabledApplets = await toPromise(this.allMyDisabledApplets);
 
-    const disabledAppletsIds = installedApplets
-      .filter((appletHash) => disabledAppIds.includes(appIdFromAppletHash(appletHash)))
-      .map((appletHash) => encodeHashToBase64(appletHash));
+    const disabledAppletsIds = disabledApplets.map((appletHash) => encodeHashToBase64(appletHash));
     // persist which applets have already been disabled
     this.mossStore.persistedStore.disabledGroupApplets.set(disabledAppletsIds, this.groupDnaHash);
 
@@ -1440,8 +1600,8 @@ export class GroupStore {
 
     const appletsToEnable = previouslyDisabled
       ? installedApplets.filter(
-        (appletHash) => !previouslyDisabled.includes(encodeHashToBase64(appletHash)),
-      )
+          (appletHash) => !previouslyDisabled.includes(encodeHashToBase64(appletHash)),
+        )
       : installedApplets;
 
     for (const appletHash of appletsToEnable) {
@@ -1456,8 +1616,8 @@ export class GroupStore {
     await this.mossStore.reloadManualStores();
   }
 
-  applets: LazyHoloHashMap<AppletHash, AsyncReadable<Applet | undefined>> = new LazyHoloHashMap((appletHash: EntryHash) =>
-    lazyLoad(async () => this.groupClient.getApplet(appletHash)),
+  applets: LazyHoloHashMap<AppletHash, AsyncReadable<Applet | undefined>> = new LazyHoloHashMap(
+    (appletHash: EntryHash) => lazyLoad(async () => this.groupClient.getApplet(appletHash)),
   );
 
   // Shared polling store for joined applet agents, keyed by applet hash.
@@ -1475,62 +1635,6 @@ export class GroupStore {
   // Currently unused
   // allGroupApplets = lazyLoadAndPoll(async () => this.groupClient.getGroupApplets(), APPLETS_POLLING_FREQUENCY);
 
-  allMyInstalledApplets = manualReloadStore(async () => {
-    const allMyApplets = await (async () => {
-      if (!this.constructed) {
-        return retryUntilResolved<Array<AppletHash>>(
-          () => this.groupClient.getMyJoinedAppletsHashes(),
-          200,
-          undefined,
-          false,
-        );
-      }
-      return this.groupClient.getMyJoinedAppletsHashes();
-    })();
-
-    const installedApps = await this.mossStore.adminWebsocket.listApps({});
-
-    const output = allMyApplets.filter((appletHash) =>
-      installedApps
-        .map((appInfo) => appInfo.installed_app_id)
-        .includes(`applet#${toLowerCaseB64(encodeHashToBase64(appletHash))}`),
-    );
-    return output;
-  });
-
-  allMyRunningApplets = manualReloadStore(async () => {
-    const allMyApplets = await (async () => {
-      if (!this.constructed) {
-        return retryUntilResolved<Array<AppletHash>>(
-          () => this.groupClient.getMyJoinedAppletsHashes(),
-          200,
-          undefined,
-          false,
-        );
-      }
-      return this.groupClient.getMyJoinedAppletsHashes();
-    })();
-    const installedApps = await this.mossStore.adminWebsocket.listApps({});
-    const runningAppIds = installedApps
-      .filter((app) => isAppRunning(app))
-      .map((appInfo) => appInfo.installed_app_id);
-
-    // console.log('Got runningAppIds: ', runningAppIds);
-    // console.log(
-    //   'Got allMyApplets: ',
-    //   allMyApplets.map((hash) => encodeHashToBase64(hash)),
-    // );
-
-    const output = allMyApplets.filter((appletHash) =>
-      runningAppIds.includes(`applet#${toLowerCaseB64(encodeHashToBase64(appletHash))}`),
-    );
-    // console.log(
-    //   'Got allMyRunningApplets: ',
-    //   output.map((h) => encodeHashToBase64(h)),
-    // );
-    return output;
-  });
-
   allMyApplets = manualReloadStore(async () => {
     if (!this.constructed) {
       return retryUntilResolved<Array<AppletHash>>(
@@ -1542,6 +1646,21 @@ export class GroupStore {
     }
     return this.groupClient.getMyJoinedAppletsHashes();
   });
+
+  // The applets this agent has joined in the group DNA, split by the status
+  // the conductor reports for them.
+  private myAppletsByStatus = asyncDerived(
+    joinAsync([this.allMyApplets, this.mossStore.installedApps]),
+    ([myApplets, installedApps]) => partitionAppletsByStatus(myApplets, installedApps),
+  );
+
+  allMyInstalledApplets = asyncDerived(this.myAppletsByStatus, (status) => status.installed);
+
+  allMyRunningApplets = asyncDerived(this.myAppletsByStatus, (status) => status.running);
+
+  // Applets I have joined and installed locally but which are currently disabled
+  // (installed in the conductor but not running).
+  allMyDisabledApplets = asyncDerived(this.myAppletsByStatus, (status) => status.disabled);
 
   allAdvertisedApplets = manualReloadStore(async () => {
     if (!this.constructed) {
@@ -1586,12 +1705,8 @@ export class GroupStore {
   // );
 
   activeAppletStores: AsyncReadable<HoloHashMap<EntryHash, AppletStore>> = pipe(
-        this.allMyRunningApplets,
-        (allApplets) => sliceAndJoin(this.mossStore.appletStores as GetonlyMap<any, any>, allApplets),
-  );
-
-  allBlocks = pipe(this.activeAppletStores, (appletsStores) =>
-    mapAndJoin(appletsStores, (s) => s.blocks),
+    this.allMyRunningApplets,
+    (allApplets) => sliceAndJoin(this.mossStore.appletStores as GetonlyMap<any, any>, allApplets),
   );
 
   allUnreadNotifications = pipe(

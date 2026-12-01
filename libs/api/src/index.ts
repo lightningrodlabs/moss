@@ -1,2 +1,5 @@
 export * from './api.js';
 export * from './types.js';
+export * from './audio-source-capture.js';
+export * from './asr.js';
+export * from './tool-config.js';

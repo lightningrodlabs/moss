@@ -11,16 +11,16 @@ import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@theweave/elements/dist/elements/share-wal.js';
 import '@theweave/elements/dist/elements/weave-client-context.js';
 
-import { encodeContext, WAL } from '@theweave/api';
+import { WAL, weaveUrlFromWal } from '@theweave/api';
 
 import { mossStoreContext } from '../../context.js';
 import { DnaLocation, EntryDefLocation } from '../../processes/hrl/locate-hrl.js';
 import { mossStyles } from '../../shared-styles.js';
 import { MossStore } from '../../moss-store.js';
 import './applet-view.js';
-import '../../elements/pocket/wal-pocket.js';
+import '../../assets/pocket/wal-pocket.js';
 import { buildHeadlessWeaveClient } from '../../applets/applet-host.js';
-import { CellType, encodeHashToBase64 } from '@holochain/client';
+import { CellType } from '@holochain/client';
 import { openWalInWindow } from '../../utils.js';
 
 @customElement('asset-view')
@@ -43,13 +43,13 @@ export class AssetView extends LitElement {
   jumpToApplet() {
     if (this.location.value.status !== 'complete' || this.location.value.value === undefined) {
       console.error('Asset location not defined (yet).');
-      notifyError('Failed to jump to Tool (see console for details).');
+      notifyError(msg('Failed to jump to Tool (see console for details).'));
     } else {
       this.dispatchEvent(
         new CustomEvent('jump-to-applet', {
           detail: {
-              applet: this.location.value.value.dnaLocation.appletHash,
-              wal: this.wal,
+            applet: this.location.value.value.dnaLocation.appletHash,
+            wal: this.wal,
           },
           bubbles: true,
           composed: true,
@@ -63,13 +63,7 @@ export class AssetView extends LitElement {
   }
 
   async copyWal() {
-    let url = `weave-0.15://hrl/${encodeHashToBase64(this.wal.hrl[0])}/${encodeHashToBase64(
-      this.wal.hrl[1],
-    )}`;
-    if (this.wal.context) {
-      url = `${url}?context=${encodeContext(this.wal.context)}`;
-    }
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(weaveUrlFromWal(this.wal));
 
     notify(msg('URL copied to clipboard.'));
   }
@@ -81,12 +75,12 @@ export class AssetView extends LitElement {
     );
     const groupHash = groupCell?.value.cell_id[0];
 
-
     return html`<applet-view
         style="flex: 1"
         .appletHash=${dnaLocation.appletHash}
         .groupHash=${groupHash}
         .hostColor=${'#dde7ff'}
+        .location=${'side'}
         .view=${{
           type: 'asset',
           wal: this.wal,
@@ -101,7 +95,7 @@ export class AssetView extends LitElement {
       ></applet-view>
       <div id="we-toolbar" class="column toolbar">
         <weave-client-context .weaveClient=${buildHeadlessWeaveClient(this._mossStore)}>
-          <sl-tooltip content="Open in Window">
+          <sl-tooltip content=${msg('Open in Window')}>
             <div
               class="row btn toolbar-btn"
               style="font-size: 28px"
@@ -116,7 +110,7 @@ export class AssetView extends LitElement {
               <sl-icon .src=${wrapPathInSvg(mdiOpenInNew)}></sl-icon>
             </div>
           </sl-tooltip>
-          <sl-tooltip content="Jump to parent Tool">
+          <sl-tooltip content=${msg('Jump to parent Tool')}>
             <div
               class="row btn toolbar-btn"
               tabindex="0"
@@ -131,7 +125,7 @@ export class AssetView extends LitElement {
             </div>
           </sl-tooltip>
 
-          <sl-tooltip content="Add to Pocket">
+          <sl-tooltip content=${msg('Add to Pocket')}>
             <div
               class="row btn toolbar-btn"
               tabindex="0"

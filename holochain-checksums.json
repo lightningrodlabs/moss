@@ -1,31 +1,68 @@
 {
-  "version": "0.6.1-rc.7",
+  "_FIELD_TEST_ONLY": [
+    "This file belongs to the Moss release line (main). Do not merge it into upstream-0.7, which runs stock Holochain.",
+    "The 'holochain' and 'hc' entries in this file are NOT the stock holochain 0.7.1",
+    "release artifacts. They are PATCHED binaries carrying the kitsune2 hello/PoK",
+    "access module plus mDNS LAN discovery, built from lightningrodlabs/holochain",
+    "branch moss-0.16-0.7.1 at commit 9cd489c73aa997ce94b918a8d6f7475eca2ca44b",
+    "(kitsune2 branch moss-0.16, rev 1703ac68aebaf14b173a86dbed4cbaca0d33b736: upstream",
+    "kitsune2 main plus the hello/PoK and mDNS work, on iroh 1.4.1), published as the fork release",
+    "lightningrodlabs/holochain @ holochain-0.7.1-mdns.10. The `binarySources` block",
+    "below is what repoints the fetch at that release.",
+    "mdns.10 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
+    "Patched nodes advertise HCP2P_PROTO_VER=1002 and reject stock peers at preflight,",
+    "so a build made from this branch CANNOT see stock Moss on the network. That is",
+    "deliberate -- it isolates the field-test cohort -- but it means every installer",
+    "handed to a tester must be built from this branch, and the release notes must say",
+    "so. See RUNBOOK-fieldtest.md.",
+    "'lair-keystore' and 'kitsune2-bootstrap-srv' are UNPATCHED. They have no",
+    "binarySources entry and therefore still come from the stock",
+    "holochain/holochain @ holochain-0.7.1 release. Do not add one.",
+    "NOTE: `yarn update-hc-checksums` regenerates this file from GitHub release assets",
+    "and will destroy this note, the binarySources block, and the patched checksums.",
+    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.1-mdns.10 checksums-sha256.txt (workflow run 46552080576, holochain commit 9cd489c7, kitsune2 rev 1703ac68), matched against the GitHub asset digests.",
+    "mdns.10 is mdns.9 plus two fixes from upstream holochain develop-0.7 for 0.7.2: evicting a wasm module from the conductor cache frees its executable code (memory leak), and the per-sector time-slice reads use a new ChainOp(storage_center_loc) index, so an idle conductor no longer keeps a core busy after each DHT update. The DHT migration that adds the index means an mdns.9 build cannot reopen a profile opened by mdns.10. No wire change.",
+    "mdns.9 is mdns.8 plus upstream holochain develop-0.7 (the 0.7.2 fixes: cap grants read from private entries, revoking a cap grant no longer invalidating identical later grants, genesis before a clone cell joins the conductor state, clone cell init_properties, per-DNA data removed on uninstall, preflight carrying agents for all spaces, warrant filtering) and TCP_NODELAY on the conductor's websockets, which removes a ~40 ms delayed-acknowledgment stall on high-rate direct signals. No wire change.",
+    "mdns.8 is mdns.7 plus kitsune2 upstream d07dbe3 (issue 658): a send or dial that queued on the per-peer lock while a dial failed and marked the peer unresponsive now fails fast instead of repeating the full connect timeout, so one unreachable peer no longer costs one timeout per space. No wire change.",
+    "mdns.7 was Holochain 0.7.1 on iroh 1.4.1, with the fix that stops every zome call from loading the whole source chain for the zome-init check (init result cached per cell, source chain queries filtered in SQL), (kitsune2 iroh/iroh-relay/iroh-base/iroh-dns 1.4.1, iroh-mdns-address-lookup 0.6.1) plus the capability grant wire fix from holochain/holochain#6042 (still unmerged upstream), so DNAs built against hdk 0.7.0 and hdk 0.7.1 both run. A profile opened by this build cannot be reopened by a 0.7.0 build: 0.7.1 adds DHT database migrations that 0.7.0 refuses (sqlx VersionMissing)."
+  ],
+  "version": "0.7.1",
+  "binarySources": {
+    "holochain": {
+      "binariesRepo": "lightningrodlabs/holochain",
+      "binariesTag": "holochain-0.7.1-mdns.10"
+    },
+    "hc": {
+      "binariesRepo": "lightningrodlabs/holochain",
+      "binariesTag": "holochain-0.7.1-mdns.10"
+    }
+  },
   "hc": {
-    "aarch64-apple-darwin": "d76d8733c533dc2ee6653ef4db823408bcbb9766c0dd8bf47746b338dbaa6e11",
-    "aarch64-unknown-linux-gnu": "3bd091ca614925a9793e430e0338f2cdf3a3a0884d9d927b7df97f2d546ee899",
-    "x86_64-apple-darwin": "632cbc0015c412ae0faeaa402330f5f102dff61066f8c9ba1f90ea6fcf8a0793",
-    "x86_64-pc-windows-msvc.exe": "e9959f2df312ae8ab106955dacf9baa58b541ba7d2a19fe0fe2955b61017a1c2",
-    "x86_64-unknown-linux-gnu": "a8388926b94c433509dbdcb3f27b27e75468d1573c7a5b34ce7fe1b042592c5b"
+    "aarch64-apple-darwin": "af53b1d871e4f547ddecd7292a9a31bdd8abda644fcf5e5a093ae5ff671be9e6",
+    "aarch64-unknown-linux-gnu": "cd8f77527fbcf91c34813c795ab9d90724b129e3c06e989b2f4a8fc7bc2bb7a7",
+    "x86_64-apple-darwin": "9e477aac26a8b798eaf460ee407fc4f2e2716d256ea977cc53c22935b3b65428",
+    "x86_64-pc-windows-msvc.exe": "11a4d3f8ff73ea01357d916f40f52bbdaa999bb232af95320ea6e0a29845a509",
+    "x86_64-unknown-linux-gnu": "3a5c17bf7b98431bd609b8159f00251f0954cb3e882644b500c7af96dc97913c"
   },
   "holochain": {
-    "aarch64-apple-darwin": "440b3c771d1a2572eeed5d4a66a7ba67ff1fd55ce7b8f1691195a4dc8d93a8ac",
-    "aarch64-unknown-linux-gnu": "e1df8f35f04f5faacafcbcd06b9697ab7cda7a48f46f571e2094d5a5ae1e6704",
-    "x86_64-apple-darwin": "1d1da7ddb9af8cd6e5dce15503894e625baf3845fdd74431f07c8a93ccf2cd84",
-    "x86_64-pc-windows-msvc.exe": "698f559388698cf223c8fedbb6f59926eede16c2f492a0d3a9b13446c6e3f3b8",
-    "x86_64-unknown-linux-gnu": "568a00f0ebf6043ec06e0bea20aa7bf0cececdf6dd53d06c3e217f011fb268d7"
+    "aarch64-apple-darwin": "be375a469b78ad6ee601836db36206c1957ae1214d0b709b4518db6e2e644041",
+    "aarch64-unknown-linux-gnu": "08253759e7fa0ddca2770df7dc4a877974a04204bcbef3a2d0b107d64941bffc",
+    "x86_64-apple-darwin": "580e5d76f03684ae8a271af2a4c8aed2c68918006b47b62a43bd862f1f5796b9",
+    "x86_64-pc-windows-msvc.exe": "3f698844b5c22a9f4a26e2a22a9e99194d50ecc08321bf8304b59d03574169c0",
+    "x86_64-unknown-linux-gnu": "5e6d5ac0df60e2ceb8e28c5f1b2f817a89789f1d71dc8f0bb5f6c49ce11acc81"
   },
   "kitsune2-bootstrap-srv": {
-    "aarch64-apple-darwin": "e57997c330e83e6b26211f3b34615a211e737b99845b67629f0dff4ab3f70f18",
-    "aarch64-unknown-linux-gnu": "8b33dff4e72e5bc8394a7ec9c71e9c30cfbfc3782ae0a08227722d672d84819b",
-    "x86_64-apple-darwin": "519d6bcc739db3eb596661e94f8e212c10b1cad6333767c3eade339a4595994d",
-    "x86_64-pc-windows-msvc.exe": "54d00097e75103069bad3c16db6eacad5bf11b4aee101388cd4a4759c10cb28c",
-    "x86_64-unknown-linux-gnu": "9e7480aefef865a58a8442516f406b81cc7cd27054bebd997c01caa1399f9e57"
+    "aarch64-apple-darwin": "968d1417097d6447e56a7bb8c09264062d576bd9f9818257fad05bbf00c5f944",
+    "aarch64-unknown-linux-gnu": "1cfa20a4a1b97881a301235d5f11ad64bae69a4d32703c7941765aec5ea95596",
+    "x86_64-apple-darwin": "43f40a34472b566164addbddd66469e6bcf2d1de6b84d007174f2aaf72875829",
+    "x86_64-pc-windows-msvc.exe": "c0d52cf421f71e3dd54465bcf561aac727777f40d043e7b1de968b46ce460216",
+    "x86_64-unknown-linux-gnu": "f080b3ee4f3d4e37a2d790eb3df9722b5b1a1924d9d6c730c05c64859273a9d5"
   },
   "lair-keystore": {
-    "aarch64-apple-darwin": "ecc6c2ab1ce53bd66ca3c7015f13c6a0b9b0acf375d0dda76f8b77cc9849e4e5",
-    "aarch64-unknown-linux-gnu": "582be6a9381d83bac3e19227733acb9df098d04b7cd0961f9421e9472951a7f9",
-    "x86_64-apple-darwin": "c2cce8e4e78479a072d830334020ff39753c2b067dd0e1159d793aae88ab0f2b",
-    "x86_64-pc-windows-msvc.exe": "0e83f29ab2dc2d1a6ce36dab74cafe75699c12020a2199b3130bd7f273394dda",
-    "x86_64-unknown-linux-gnu": "10c8c95dc1f78a832cee43b8bbee8ad15de4e49e9b1bd8b20a9fd7eeff0f8982"
+    "aarch64-apple-darwin": "1e074d8587b8bc2125d9a379a443c27363b8e60955cad5faa8638d653dd19289",
+    "aarch64-unknown-linux-gnu": "69a96c3b06eec29a288f04ecf0210bb281697423a3ee10bc393ceea0d712c823",
+    "x86_64-apple-darwin": "34a40c1b4324801db1c028dafaf82ea3276c808971c6ad1830fcf445e6f35419",
+    "x86_64-pc-windows-msvc.exe": "16750b08e5ddd50a04f493142bc85b33cc6bfaf0ef7c7fe9cb215129787a923f",
+    "x86_64-unknown-linux-gnu": "87c7a02556d47d950f0d4284bfdb4e37737b0bc98afe038955817793606d669a"
   }
 }

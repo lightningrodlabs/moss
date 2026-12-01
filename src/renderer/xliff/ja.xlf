@@ -146,10 +146,6 @@
   <source>Join Group</source>
   <target>グループに参加</target>
 </trans-unit>
-<trans-unit id="s417b25879ae9b5a0">
-  <source>Invite Link</source>
-  <target>招待リンク</target>
-</trans-unit>
 <trans-unit id="sa7b4f3aab0562402">
   <source>You have been invited to join a group.</source>
   <target>グループへの招待を受けました。</target>
@@ -250,17 +246,9 @@
   <source>Published by:</source>
   <target>公開者:</target>
 </trans-unit>
-<trans-unit id="s4bbd8057b8726b43">
-  <source>Publish A Tool</source>
-  <target>ツールを公開</target>
-</trans-unit>
 <trans-unit id="s3d4ca40eab578130">
   <source>Tool Library</source>
   <target>ツールライブラリ</target>
-</trans-unit>
-<trans-unit id="s8de2ae4fdfa77943">
-  <source>Publish a tool</source>
-  <target>ツールを公開</target>
 </trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
@@ -362,14 +350,6 @@
   <source>Copy</source>
   <target>コピー</target>
 </trans-unit>
-<trans-unit id="s5ae217c0cc09e418">
-  <source>About invite links:</source>
-  <target>招待リンクについて:</target>
-</trans-unit>
-<trans-unit id="s85211b812dbfebf4">
-  <source>Currently Moss invites work according to the rule "Here is my home address, the door is open." Everyone with a link can join the group, so be careful where you share this link.</source>
-  <target>現在、Mossの招待は「ここが私の家の住所です。ドアは開いています」というルールで機能します。リンクを持っている人は誰でもグループに参加できるため、このリンクを共有する場所には注意してください。</target>
-</trans-unit>
 <trans-unit id="s7be45b1c52747d13">
   <source>No tools yet.</source>
   <target>ツールはまだありません。</target>
@@ -389,14 +369,6 @@
 <trans-unit id="s33e25cb4c896d243">
   <source>my profile image</source>
   <target>マイプロフィール画像</target>
-</trans-unit>
-<trans-unit id="s2ce9c3328e830141">
-  <source>Activate tools peers already use</source>
-  <target>ピアが既に使用しているツールを有効化</target>
-</trans-unit>
-<trans-unit id="s3be68760fd7935f7">
-  <source>more used by peers</source>
-  <target>ピアがより多く使用</target>
 </trans-unit>
 <trans-unit id="s40ad7672a00dd569">
   <source>click to copy public key</source>
@@ -429,14 +401,6 @@
 <trans-unit id="s470c476fc184bbf2">
   <source>Fold sidebar</source>
   <target>サイドバーを折りたたむ</target>
-</trans-unit>
-<trans-unit id="s79cff44197beb0e9">
-  <source>This group doesn't have any applets installed yet. Go to the applet library (the </source>
-  <target>このグループにはまだアプレットがインストールされていません。アプレットライブラリ(</target>
-</trans-unit>
-<trans-unit id="sf0735ee6b2ba11d9">
-  <source> icon above) to install applets to this group.</source>
-  <target>上のアイコン)に移動して、このグループにアプレットをインストールしてください。</target>
 </trans-unit>
 <trans-unit id="s561c9423ea2fc327">
   <source>Tool archived.</source>
@@ -530,33 +494,9 @@
   <source>Tool undeprecated.</source>
   <target>ツールの非推奨が解除されました。</target>
 </trans-unit>
-<trans-unit id="sf2f0e2d57183480d">
-  <source>Failed to undeprecate Tool (see console for details)</source>
-  <target>ツールの非推奨解除に失敗しました(詳細はコンソールを参照)</target>
-</trans-unit>
 <trans-unit id="sd13c458659b1b8e7">
   <source>You don't have any Tools installed in this group. Go to the Tool Library to install Tools to this group.</source>
   <target>このグループにはツールがインストールされていません。ツールライブラリに移動して、このグループにツールをインストールしてください。</target>
-</trans-unit>
-<trans-unit id="s45a179a4d2fe3729">
-  <source>No abandoned Tools.</source>
-  <target>放棄されたツールはありません。</target>
-</trans-unit>
-<trans-unit id="s4e92d160c3305647">
-  <source>Activated Tools</source>
-  <target>有効化されたツール</target>
-</trans-unit>
-<trans-unit id="sa670264e8f449d1c">
-  <source>Abandoned Tools</source>
-  <target>放棄されたツール</target>
-</trans-unit>
-<trans-unit id="s2aac2023bcfa6e62">
-  <source>Add Steward:</source>
-  <target>世話人を追加:</target>
-</trans-unit>
-<trans-unit id="sb78ce49735cd209e">
-  <source>expiry</source>
-  <target>有効期限</target>
 </trans-unit>
 <trans-unit id="s445ad48f4f733285">
   <source>Error leaving the group</source>
@@ -570,14 +510,6 @@
   <source>Are you sure you want to leave this group?</source>
   <target>このグループから退出してもよろしいですか?</target>
 </trans-unit>
-<trans-unit id="s62e9eba92a6d2fef">
-  <source>⚠️ This will delete all your Tools of this group and the data therein</source>
-  <target>⚠️ これにより、このグループのすべてのツールとそのデータが削除されます</target>
-</trans-unit>
-<trans-unit id="se869a6655b76b079">
-  <source> (unless a Tool is shared with another group of yours).</source>
-  <target>(ツールが他のグループと共有されている場合を除く)。</target>
-</trans-unit>
 <trans-unit id="s2ceb11be2290bb1b">
   <source>Cancel</source>
   <target>キャンセル</target>
@@ -585,10 +517,6 @@
 <trans-unit id="s19bee21a859fbea0">
   <source>Leave</source>
   <target>退出</target>
-</trans-unit>
-<trans-unit id="sface44df32238223">
-  <source>Your Profile</source>
-  <target>あなたのプロフィール</target>
 </trans-unit>
 <trans-unit id="s1faa6574a9c4fd7a">
   <source>Looking for peers...</source>
@@ -642,21 +570,9 @@
   <source>Error fetching the custom views</source>
   <target>カスタムビューの取得中にエラーが発生しました</target>
 </trans-unit>
-<trans-unit id="s9b21b1ade9a93f3b">
-  <source>Error creating the custom view</source>
-  <target>カスタムビューの作成中にエラーが発生しました</target>
-</trans-unit>
 <trans-unit id="sad75043f72f63552">
   <source>Custom View Name</source>
   <target>カスタムビュー名</target>
-</trans-unit>
-<trans-unit id="s57d1286dd70605a5">
-  <source>Create Custom View</source>
-  <target>カスタムビューを作成</target>
-</trans-unit>
-<trans-unit id="s55797f0c2b3b37a0">
-  <source>Error fetching the blocks for this group</source>
-  <target>このグループのブロックの取得中にエラーが発生しました</target>
 </trans-unit>
 <trans-unit id="s3111a346bb42ba2a">
   <source>Error updating the custom view</source>
@@ -737,10 +653,6 @@
 <trans-unit id="s872b1ad125de32b5">
   <source>Undeprecate</source>
   <target>非推奨を解除</target>
-</trans-unit>
-<trans-unit id="s58cf3830485fd5ec">
-  <source>advanced settings</source>
-  <target>詳細設定</target>
 </trans-unit>
 <trans-unit id="s195a1ab2540d51a4">
   <source>Deprecated</source>
@@ -954,18 +866,6 @@
   <source>Participants </source>
   <target>参加者 </target>
 </trans-unit>
-<trans-unit id="s21f42760d50276ab">
-  <source>No group description.</source>
-  <target>グループの説明がありません。</target>
-</trans-unit>
-<trans-unit id="sd5fd20dba6d7320b">
-  <source>+ Add Description</source>
-  <target>+ 説明を追加</target>
-</trans-unit>
-<trans-unit id="sd720fd983f132077">
-  <source>Edit Description</source>
-  <target>説明を編集</target>
-</trans-unit>
 <trans-unit id="s3c1efcb18ec4d6c9">
   <source>Group Settings</source>
   <target>グループ設定</target>
@@ -1088,7 +988,7 @@
 </trans-unit>
 <trans-unit id="s7e388025be643d0d">
   <source>Enter</source>
-  <target>Enter</target>
+  <target>確定</target>
 </trans-unit>
 <trans-unit id="sef5bd6ed8fab8065">
   <source>Copy URL</source>
@@ -1122,10 +1022,6 @@
   <source>search</source>
   <target>検索</target>
 </trans-unit>
-<trans-unit id="sc1b8a74e113727e2">
-  <source>Search or enter weave-0.15:// URL</source>
-  <target>検索またはweave-0.15:// URLを入力</target>
-</trans-unit>
 <trans-unit id="sade7d29e999d2472">
   <source>Enter at least <x id="0" equiv-text="${this.minChars}"/> characters to start searching.</source>
   <target>検索を開始するには少なくとも<x id="0" equiv-text="${this.minChars}"/>文字を入力してください。</target>
@@ -1142,10 +1038,6 @@
   <source>Open URL</source>
   <target>URLを開く</target>
 </trans-unit>
-<trans-unit id="sa1d04f065ab25208">
-  <source>Select Attachment:</source>
-  <target>添付ファイルを選択:</target>
-</trans-unit>
 <trans-unit id="seead559236062e71">
   <source>Recently created:</source>
   <target>最近作成:</target>
@@ -1157,10 +1049,6 @@
 <trans-unit id="s007a5e0a003f5515">
   <source>In Your Pocket:</source>
   <target>ポケット内:</target>
-</trans-unit>
-<trans-unit id="s00b8b5c1000437fe">
-  <source>Reload Tool</source>
-  <target>ツールを再読み込み</target>
 </trans-unit>
 <trans-unit id="sc851c05e0ca38177">
   <source>No Creatables available for the selected Group.</source>
@@ -1278,22 +1166,6 @@
   <source>What brought you here today?</source>
   <target>今日は何をお探しですか?</target>
 </trans-unit>
-<trans-unit id="sbf68658bb3dad7f1">
-  <source>I have an invite link to join a group</source>
-  <target>グループに参加する招待リンクがあります</target>
-</trans-unit>
-<trans-unit id="s3eadd48b1fc794ca">
-  <source>An invite link looks like:</source>
-  <target>招待リンクはこのような形式です:</target>
-</trans-unit>
-<trans-unit id="s9c0c49be73d09c2b">
-  <source>paste invite link here</source>
-  <target>ここに招待リンクを貼り付け</target>
-</trans-unit>
-<trans-unit id="sc2795100b3106520">
-  <source>invite link</source>
-  <target>招待リンク</target>
-</trans-unit>
 <trans-unit id="s6c6bf3ea2ad3d219">
   <source>Join</source>
   <target>参加</target>
@@ -1406,10 +1278,6 @@
   <source>Back</source>
   <target>戻る</target>
 </trans-unit>
-<trans-unit id="s111b0d2304f543bd">
-  <source>unknown...</source>
-  <target>不明...</target>
-</trans-unit>
 <trans-unit id="s14539699e3c478c2">
   <source>to open Clipboard</source>
   <target>でクリップボードを開く</target>
@@ -1510,10 +1378,6 @@
   <source>No feedback submitted yet.</source>
   <target>まだフィードバックは送信されていません。</target>
 </trans-unit>
-<trans-unit id="s8b7af9c477e83543">
-  <source>View Issue</source>
-  <target>Issueを表示</target>
-</trans-unit>
 <trans-unit id="sea97ee88ea35358e">
   <source>Moss GitHub repo</source>
   <target>Moss GitHubリポジトリ</target>
@@ -1521,18 +1385,6 @@
 <trans-unit id="see302f30d4ca5691">
   <source>Feedback submitted. GitHub issue created.</source>
   <target>フィードバックが送信されました。GitHub issueが作成されました。</target>
-</trans-unit>
-<trans-unit id="se2841d25d173cfa5">
-  <source>Feedback saved locally. Could not create GitHub issue.</source>
-  <target>フィードバックがローカルに保存されました。GitHub issueを作成できませんでした。</target>
-</trans-unit>
-<trans-unit id="s403d86e8b3392e49">
-  <source>Feedback saved locally.</source>
-  <target>フィードバックがローカルに保存されました。</target>
-</trans-unit>
-<trans-unit id="sbccd620b66cf8efd">
-  <source>Feedback saved locally. Could not reach server.</source>
-  <target>フィードバックがローカルに保存されました。サーバーに接続できませんでした。</target>
 </trans-unit>
 <trans-unit id="sa001c7eb0d28aaec">
   <source>This screenshot and text, along with Moss version and OS info, will be added as a public GitHub issue to the</source>
@@ -1549,10 +1401,6 @@
 <trans-unit id="s415e501370e4f1e4">
   <source>Other Ways to Give Feedback</source>
   <target>フィードバックを提供する他の方法</target>
-</trans-unit>
-<trans-unit id="sd1b9a0f04718bc5d">
-  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to moss.0.15.feedback@theweave.social.</source>
-  <target>プライベートに送信したい場合は、「コピー」を押してフィードバックをクリップボードにコピーし、moss.0.15.feedback@theweave.socialにメールで送信してください。</target>
 </trans-unit>
 <trans-unit id="s08a64b07b54df8d4">
   <source>by</source>
@@ -1573,10 +1421,6 @@
 <trans-unit id="s3a41d065ac965e2a">
   <source>abandoned by:</source>
   <target>放棄者:</target>
-</trans-unit>
-<trans-unit id="s6466997515d6d5b3">
-  <source>New Steward Added.</source>
-  <target>新しい世話人が追加されました。</target>
 </trans-unit>
 <trans-unit id="s3d0d58199047bee5">
   <source>Uninstalled by:</source>
@@ -1904,21 +1748,6 @@ starts now</source>
   <source>Enable Design Feedback Mode to show a feedback button in the top-left corner. Click it to capture a screenshot of any area and submit feedback.</source>
   <target>デザインフィードバックモードを有効にすると、左上隅にフィードバックボタンが表示されます。クリックすると任意の領域のスクリーンショットをキャプチャしてフィードバックを送信できます。</target>
 </trans-unit>
-<trans-unit id="hd4a02aa009e99701">
-  <source>To publish a Moss Tool it needs to be added to a Tool &amp; Curation list hosted at a web2 URL. For an example of how
-          this works, look at the initial curation repository of Lightningrod Labs
-          <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/weave-tool-curation&quot;&gt;"/>here<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
-  <target>Mossツールを公開するには、web2 URLでホストされているツール＆キュレーションリストに追加する必要があります。仕組みの例については、Lightningrod Labsの初期キュレーションリポジトリを<x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/weave-tool-curation&quot;&gt;"/>こちら<x id="1" equiv-text="&lt;/a&gt;"/>でご覧ください。</target>
-</trans-unit>
-<trans-unit id="ha299b6e88ba10399">
-  <source>If you would like to publish a Tool, please contact us at
-          <x id="0" equiv-text="&lt;a href=&quot;mailto:moss.0.15.feedback@theweave.social&quot;&gt;"/>moss.0.15.feedback@theweave.social<x id="1" equiv-text="&lt;/a&gt;"/>
-          or
-          <x id="2" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/issues/new&quot;&gt;"/>create an issue on Github<x id="3" equiv-text="&lt;/a&gt;"/>
-          so that we can assist add your tool to our curation list. Future versions of Moss will include adding custom
-          curation lists.</source>
-  <target>ツールを公開したい場合は、<x id="0" equiv-text="&lt;a href=&quot;mailto:moss.0.15.feedback@theweave.social&quot;&gt;"/>moss.0.15.feedback@theweave.social<x id="1" equiv-text="&lt;/a&gt;"/>までご連絡いただくか、<x id="2" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/issues/new&quot;&gt;"/>Githubでissueを作成<x id="3" equiv-text="&lt;/a&gt;"/>してください。キュレーションリストへのツールの追加をお手伝いします。将来のMossバージョンでは、カスタムキュレーションリストの追加が可能になります。</target>
-</trans-unit>
 <trans-unit id="sb2edfc16609b1d38">
   <source>Tested and loved tools.</source>
   <target>テスト済みで人気のツール。</target>
@@ -2014,22 +1843,6 @@ starts now</source>
 <trans-unit id="s43bda70697c53bfb">
   <source>Warning: DNA hash mismatch. The UI may not work correctly with the current data.</source>
   <target>警告：DNAハッシュが一致しません。現在のデータでUIが正しく動作しない可能性があります。</target>
-</trans-unit>
-<trans-unit id="s32b06eec79ceb042">
-  <source>tool available.</source>
-  <target>ツール利用可能。</target>
-</trans-unit>
-<trans-unit id="s4aa1ce16ceb3e5fb">
-  <source>tools available.</source>
-  <target>ツール利用可能。</target>
-</trans-unit>
-<trans-unit id="sf6175edd3d1e971d">
-  <source>activate it</source>
-  <target>有効化する</target>
-</trans-unit>
-<trans-unit id="s59a61f2b6af28c72">
-  <source>activate them</source>
-  <target>すべて有効化</target>
 </trans-unit>
 <trans-unit id="s2a4c6fb23c866eb1">
   <source>Contact a steward to add tools to this group.</source>
@@ -2179,18 +1992,6 @@ starts now</source>
   <source>Importing groups...</source>
   <target>グループをインポート中…</target>
 </trans-unit>
-<trans-unit id="s1db8ae432fd2d80c">
-  <source>Import existing data?</source>
-  <target>既存のデータをインポートしますか?</target>
-</trans-unit>
-<trans-unit id="sb9bf0a402ae8b0b8">
-  <source>Moss data from previous version(s) found. You can import to keep your previous identity and groups, or start fresh.</source>
-  <target>以前のバージョンの Moss データが見つかりました。インポートして以前のアイデンティティとグループを引き継ぐか、新規に開始できます。</target>
-</trans-unit>
-<trans-unit id="sb4319ece7027f084">
-  <source>Import data</source>
-  <target>データをインポート</target>
-</trans-unit>
 <trans-unit id="sfd5be1a75a199417">
   <source>Start fresh</source>
   <target>新規に開始</target>
@@ -2203,6 +2004,130 @@ starts now</source>
   <source>Done.</source>
   <target>完了。</target>
 </trans-unit>
+<trans-unit id="s29f3ebb63de0fcf2">
+  <source>No update available.</source>
+  <target>利用可能な更新はありません。</target>
+</trans-unit>
+<trans-unit id="s0b9e8f89ec95e3bb">
+  <source>Update failed (see console for details).</source>
+  <target>更新に失敗しました（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="sd947928196d52aa4">
+  <source>Add List</source>
+  <target>リストを追加</target>
+</trans-unit>
+<trans-unit id="s259a97c05b121b09">
+  <source>Enter a valid URL</source>
+  <target>有効なURLを入力してください</target>
+</trans-unit>
+<trans-unit id="s0fbc6eecad0a437b">
+  <source>No lists found</source>
+  <target>リストが見つかりません</target>
+</trans-unit>
+<trans-unit id="s5b9ae3c135aaa068">
+  <source>Remove curation list</source>
+  <target>キュレーションリストを削除</target>
+</trans-unit>
+<trans-unit id="s521ae78ae0304cd5">
+  <source>Visit developer's website</source>
+  <target>開発者のウェブサイトを訪問</target>
+</trans-unit>
+<trans-unit id="s46249fe17f6f2595">
+  <source>Unknown Tool</source>
+  <target>不明なツール</target>
+</trans-unit>
+<trans-unit id="s0f7056666f4e5638">
+  <source>Failed to activate tool (See console for details).</source>
+  <target>ツールの有効化に失敗しました（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="sfe55542ae951e457">
+  <source>Tool undefined.</source>
+  <target>ツールが未定義です。</target>
+</trans-unit>
+<trans-unit id="s399de38558f723d4">
+  <source>No valid permission to add a Tool to this group.</source>
+  <target>このグループにツールを追加する有効な権限がありません。</target>
+</trans-unit>
+<trans-unit id="s03ea4011da9cf5af">
+  <source>Installation failed! (See console for details)</source>
+  <target>インストールに失敗しました！（詳細はコンソールを参照してください）</target>
+</trans-unit>
+<trans-unit id="se2b056a31e2b1942">
+  <source>Failed to jump to Tool (see console for details).</source>
+  <target>ツールへのジャンプに失敗しました（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="s1b1bba93aa37e334">
+  <source>Open in Window</source>
+  <target>ウィンドウで開く</target>
+</trans-unit>
+<trans-unit id="sf2539d153cdb861c">
+  <source>Jump to parent Tool</source>
+  <target>親ツールにジャンプ</target>
+</trans-unit>
+<trans-unit id="s32c5c41a394d97a2">
+  <source>Failed to create permission: <x id="0" equiv-text="${e}"/></source>
+  <target>権限の作成に失敗しました: <x id="0" equiv-text="${e}"/></target>
+</trans-unit>
+<trans-unit id="s4c4a1dee1fb3d7b4">
+  <source>Radio selection undefined.</source>
+  <target>ラジオ選択が未定義です。</target>
+</trans-unit>
+<trans-unit id="s235307a92cb5f971">
+  <source>Datepicker undefined,</source>
+  <target>日付選択が未定義です、</target>
+</trans-unit>
+<trans-unit id="se6d4177fa61fc566">
+  <source>Datepicker value undefined,</source>
+  <target>日付選択の値が未定義です、</target>
+</trans-unit>
+<trans-unit id="s7a98e9c93e22afd8">
+  <source>Failed to activate Tool (See console for details).</source>
+  <target>ツールの有効化に失敗しました（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="s88674b8611547f51">
+  <source>Failed to create new <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/>: <x id="1" equiv-text="${creatableResult.error}"/></source>
+  <target>新しい <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/> の作成に失敗しました: <x id="1" equiv-text="${creatableResult.error}"/></target>
+</trans-unit>
+<trans-unit id="sb5d4188254f9de4d">
+  <source>The link is for a group you are not part of.</source>
+  <target>このリンクは、あなたが所属していないグループのものです。</target>
+</trans-unit>
+<trans-unit id="s9b2d80cfe7406ee1">
+  <source>Invalid URL</source>
+  <target>無効なURLです</target>
+</trans-unit>
+<trans-unit id="s3045548ed41fce47">
+  <source>Failed to parse URL</source>
+  <target>URLの解析に失敗しました</target>
+</trans-unit>
+<trans-unit id="sd18a4e500ceac421">
+  <source>URL type not supported.</source>
+  <target>サポートされていないURLタイプです。</target>
+</trans-unit>
+<trans-unit id="s7c776f2aeaef3e9f">
+  <source>Tool Curation Lists</source>
+  <target>ツールキュレーションリスト</target>
+</trans-unit>
+<trans-unit id="sab453af53117cea5">
+  <source>Invalid curation list</source>
+  <target>無効なキュレーションリストです</target>
+</trans-unit>
+<trans-unit id="scb9f80384a582a5c">
+  <source>Reset to default list</source>
+  <target>デフォルトのリストにリセット</target>
+</trans-unit>
+<trans-unit id="s4a40c8bbf9fa0497">
+  <source>Are you sure? This will replace your curation lists with the default.</source>
+  <target>本当によろしいですか？キュレーションリストがデフォルトに置き換えられます。</target>
+</trans-unit>
+<trans-unit id="s256cb9ca5cacfc88">
+  <source>Confirm Reset</source>
+  <target>リセットを確認</target>
+</trans-unit>
+<trans-unit id="s255ac18852a2c391">
+  <source>Tool Sources</source>
+  <target>ツールソース</target>
+</trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
   <target>'web2-tool-list' 以外の配布タイプからツールを更新できません</target>
@@ -2210,6 +2135,1837 @@ starts now</source>
 <trans-unit id="s7c6ddb11656cc241">
   <source>Update all <x id="0" equiv-text="${updateCount}"/></source>
   <target>すべて更新 (<x id="0" equiv-text="${updateCount}"/>)</target>
+</trans-unit>
+<trans-unit id="s0015d648b3decb5a">
+  <source>Checking permission type...</source>
+  <target>権限タイプを確認中...</target>
+</trans-unit>
+<trans-unit id="s0944d19ad37c29fb">
+  <source>Downloading and installing Tool...</source>
+  <target>ツールをダウンロードしてインストールしています...</target>
+</trans-unit>
+<trans-unit id="s19b2de5d76a5877f">
+  <source>Invalid yaml</source>
+  <target>無効な YAML</target>
+</trans-unit>
+<trans-unit id="sb6bc98edf4790c72">
+  <source>Name already exists</source>
+  <target>名前は既に存在します</target>
+</trans-unit>
+<trans-unit id="s880048a4582bed09">
+  <source>You need to choose a name for the Tool instance.</source>
+  <target>ツールインスタンスの名前を選択する必要があります。</target>
+</trans-unit>
+<trans-unit id="s716a6024e3fe999c">
+  <source>Show</source>
+  <target>表示</target>
+</trans-unit>
+<trans-unit id="s21b06c38fc4164db">
+  <source>Advanced</source>
+  <target>詳細</target>
+</trans-unit>
+<trans-unit id="s9529b843ec1c909c">
+  <source>Custom DNA properties (per Role)</source>
+  <target>カスタム DNA プロパティ(ロールごと)</target>
+</trans-unit>
+<trans-unit id="s8701828d19191145">
+  <source>Avatar is required</source>
+  <target>アバターが必要です</target>
+</trans-unit>
+<trans-unit id="scb6620fcd5bff04c">
+  <source>Advanced settings</source>
+  <target>詳細設定</target>
+</trans-unit>
+<trans-unit id="s87c5c0a9573688c3">
+  <source>DNA Properties</source>
+  <target>DNA プロパティ</target>
+</trans-unit>
+<trans-unit id="s1e301f6e1224b5ec">
+  <source>Custom DNA Properties</source>
+  <target>カスタム DNA プロパティ</target>
+</trans-unit>
+<trans-unit id="s669b18c6d2d9c95b">
+  <source>None</source>
+  <target>なし</target>
+</trans-unit>
+<trans-unit id="s45ef262cb6badb45">
+  <source>Tool info</source>
+  <target>ツール情報</target>
+</trans-unit>
+<trans-unit id="s880e209b0ca11e86">
+  <source>(installed as: <x id="0" equiv-text="${this._installedAs}"/>)</source>
+  <target>(インストール名: <x id="0" equiv-text="${this._installedAs}"/>)</target>
+</trans-unit>
+<trans-unit id="s6ebc9bd6feae62a3">
+  <source>Loading…</source>
+  <target>読み込み中…</target>
+</trans-unit>
+<trans-unit id="s41cffddcfb0e86cb">
+  <source>Limited info available — this tool is not in any active curation list.</source>
+  <target>限定的な情報のみ — このツールはアクティブなキュレーションリストに含まれていません。</target>
+</trans-unit>
+<trans-unit id="s13f20cb257e12fac">
+  <source>This field is required</source>
+  <target>このフィールドは必須です</target>
+</trans-unit>
+<trans-unit id="s94ec139e88fa8580">
+  <source><x id="0" equiv-text="${this.label}"/> is required</source>
+  <target><x id="0" equiv-text="${this.label}"/> は必須です</target>
+</trans-unit>
+<trans-unit id="sd43e41dadca35537">
+  <source>(latest)</source>
+  <target>(最新)</target>
+</trans-unit>
+<trans-unit id="s97b6a0a6a8995ddc">
+  <source>Released:</source>
+  <target>公開日:</target>
+</trans-unit>
+<trans-unit id="s7c0d28da79593407">
+  <source>Change Log:</source>
+  <target>変更履歴:</target>
+</trans-unit>
+<trans-unit id="sa17c38293a901a5e">
+  <source>No permission to edit group home.</source>
+  <target>グループホームを編集する権限がありません。</target>
+</trans-unit>
+<trans-unit id="s6386fa3423a6170a">
+  <source>Failed to save group home.</source>
+  <target>グループホームの保存に失敗しました。</target>
+</trans-unit>
+<trans-unit id="s0d64c7a168771995">
+  <source>Stop filling height</source>
+  <target>高さの自動調整を停止</target>
+</trans-unit>
+<trans-unit id="s0e931ae4cb571552">
+  <source>Fill height (only when nothing is below this tile)</source>
+  <target>高さを埋める(このタイルの下に何もない場合のみ)</target>
+</trans-unit>
+<trans-unit id="s2060c1487964a3c3">
+  <source>Fill height</source>
+  <target>高さを埋める</target>
+</trans-unit>
+<trans-unit id="s3dc816df0c81e094">
+  <source>Failed to pick asset.</source>
+  <target>アセットの選択に失敗しました。</target>
+</trans-unit>
+<trans-unit id="s2a29b511708c0737">
+  <source>An image URL is required.</source>
+  <target>画像 URL が必要です。</target>
+</trans-unit>
+<trans-unit id="sd15fe49a4070a7f6">
+  <source>A URL is required.</source>
+  <target>URL が必要です。</target>
+</trans-unit>
+<trans-unit id="s173ae992b48b9c1c">
+  <source>Failed to add tile.</source>
+  <target>タイルの追加に失敗しました。</target>
+</trans-unit>
+<trans-unit id="s0b0cd8805629de97">
+  <source>Asset tiles can only be deleted and re-picked.</source>
+  <target>アセットタイルは削除して再選択することのみ可能です。</target>
+</trans-unit>
+<trans-unit id="sdfaf0b5a53266736">
+  <source>No tiles on this group home yet.</source>
+  <target>このグループホームにはまだタイルがありません。</target>
+</trans-unit>
+<trans-unit id="s388775fe290b928e">
+  <source>Use the pencil button in the header to add tiles.</source>
+  <target>ヘッダーの鉛筆ボタンを使用してタイルを追加してください。</target>
+</trans-unit>
+<trans-unit id="seb779a76fa43446c">
+  <source>Markdown</source>
+  <target>Markdown</target>
+</trans-unit>
+<trans-unit id="s3d93f9ea0c5a13fa">
+  <source>Image</source>
+  <target>画像</target>
+</trans-unit>
+<trans-unit id="s8e4e6dccfe5f64fb">
+  <source>Asset</source>
+  <target>アセット</target>
+</trans-unit>
+<trans-unit id="s74aa0119e62b2b51">
+  <source>Web</source>
+  <target>Web</target>
+</trans-unit>
+<trans-unit id="sc8af536e2084ade0">
+  <source>Palette</source>
+  <target>パレット</target>
+</trans-unit>
+<trans-unit id="sf9aee319a006c9b4">
+  <source>Add</source>
+  <target>追加</target>
+</trans-unit>
+<trans-unit id="sd482f5c7d6ddfc6e">
+  <source>Drag onto the board</source>
+  <target>ボードにドラッグ</target>
+</trans-unit>
+<trans-unit id="s463b8c4e92751ba5">
+  <source>Options</source>
+  <target>オプション</target>
+</trans-unit>
+<trans-unit id="s9e25ce9db7de5dbf">
+  <source>Foyer (chat)</source>
+  <target>ホワイエ(チャット)</target>
+</trans-unit>
+<trans-unit id="s8a99b0bc3b99dc00">
+  <source>Cycle background color</source>
+  <target>背景色を切り替え</target>
+</trans-unit>
+<trans-unit id="s0ae1b0b2ed81516f">
+  <source>Unlock (allow move/resize)</source>
+  <target>ロック解除(移動/サイズ変更を許可)</target>
+</trans-unit>
+<trans-unit id="s961ac510ab936918">
+  <source>Lock size &amp; position</source>
+  <target>サイズと位置をロック</target>
+</trans-unit>
+<trans-unit id="s59f27fef322a1447">
+  <source>Replace asset</source>
+  <target>アセットを置き換え</target>
+</trans-unit>
+<trans-unit id="sb601f15d7da66457">
+  <source>Edit tile</source>
+  <target>タイルを編集</target>
+</trans-unit>
+<trans-unit id="s2ccf8e3397594ab3">
+  <source>Remove tile</source>
+  <target>タイルを削除</target>
+</trans-unit>
+<trans-unit id="s7425c897f0bc2b1e">
+  <source>Edit Markdown Tile</source>
+  <target>Markdown タイルを編集</target>
+</trans-unit>
+<trans-unit id="s12007eb5e6a7dc5c">
+  <source>Edit Image Tile</source>
+  <target>画像タイルを編集</target>
+</trans-unit>
+<trans-unit id="sb32b761fa7b4cc8d">
+  <source>Edit Web Tile</source>
+  <target>Web タイルを編集</target>
+</trans-unit>
+<trans-unit id="s5c7498c6d14b730b">
+  <source>Add Markdown Tile</source>
+  <target>Markdown タイルを追加</target>
+</trans-unit>
+<trans-unit id="s7218c395cd7b59cf">
+  <source>Add Image Tile</source>
+  <target>画像タイルを追加</target>
+</trans-unit>
+<trans-unit id="s64ce67f7c67f22aa">
+  <source>Add Web Tile</source>
+  <target>Web タイルを追加</target>
+</trans-unit>
+<trans-unit id="se09e3dc382fe557f">
+  <source>Image URL</source>
+  <target>画像 URL</target>
+</trans-unit>
+<trans-unit id="s81f150afaf1a4483">
+  <source>Alt text</source>
+  <target>代替テキスト</target>
+</trans-unit>
+<trans-unit id="s95f19dbe94745e92">
+  <source>Web URL (https://...)</source>
+  <target>ウェブURL (https://...)</target>
+</trans-unit>
+<trans-unit id="saecd979590164a69">
+  <source>Error loading group home.</source>
+  <target>グループホームの読み込みエラー。</target>
+</trans-unit>
+<trans-unit id="s6fc7828c984ad181">
+  <source>Edit group home</source>
+  <target>グループホームを編集</target>
+</trans-unit>
+<trans-unit id="sdb8619a42b0d85a1">
+  <source>Select Asset:</source>
+  <target>アセットを選択:</target>
+</trans-unit>
+<trans-unit id="sb90e06511930fdae">
+  <source>That URL is not valid.</source>
+  <target>その URL は無効です。</target>
+</trans-unit>
+<trans-unit id="s559201d026136283">
+  <source>Only http:// and https:// URLs are allowed.</source>
+  <target>http:// および https:// の URL のみが許可されています。</target>
+</trans-unit>
+<trans-unit id="s5e1ee4411aff9cda">
+  <source>That URL does not point to an image.</source>
+  <target>その URL は画像を指していません。</target>
+</trans-unit>
+<trans-unit id="s304bec861deca5b5">
+  <source>That URL does not point to an embeddable web page.</source>
+  <target>その URL は埋め込み可能なウェブページを指していません。</target>
+</trans-unit>
+<trans-unit id="s160057b29b6d91be">
+  <source>That site refuses to be embedded in an iframe.</source>
+  <target>そのサイトは iframe への埋め込みを拒否しています。</target>
+</trans-unit>
+<trans-unit id="s7fcdced34d85971e">
+  <source>Could not reach that URL.</source>
+  <target>その URL に到達できませんでした。</target>
+</trans-unit>
+<trans-unit id="s3606b9d856cdbafe">
+  <source>Sort by</source>
+  <target>並び替え</target>
+</trans-unit>
+<trans-unit id="sba2a0427963d1a25">
+  <source>Newest first</source>
+  <target>新しい順</target>
+</trans-unit>
+<trans-unit id="sda134a52656c41b0">
+  <source>Oldest first</source>
+  <target>古い順</target>
+</trans-unit>
+<trans-unit id="s09fe7f2f425a38bb">
+  <source>Name (A–Z)</source>
+  <target>名前 (A–Z)</target>
+</trans-unit>
+<trans-unit id="sdc5f061efb77eec7">
+  <source>Name (Z–A)</source>
+  <target>名前 (Z–A)</target>
+</trans-unit>
+<trans-unit id="s6ce0cb19e201b153">
+  <source>Tag</source>
+  <target>タグ</target>
+</trans-unit>
+<trans-unit id="s750b854e0b9e8895">
+  <source>All tags</source>
+  <target>すべてのタグ</target>
+</trans-unit>
+<trans-unit id="scf0525c547ecb0d6">
+  <source>Activate this tool</source>
+  <target>このツールを有効化</target>
+</trans-unit>
+<trans-unit id="se50e0fcbc9b7daa0">
+  <source>Turned off — click to re-enable</source>
+  <target>オフになっています — クリックして再度有効化</target>
+</trans-unit>
+<trans-unit id="see027fb9ee2cb3d7">
+  <source>Activating…</source>
+  <target>有効化しています…</target>
+</trans-unit>
+<trans-unit id="s5a911d51793753d6">
+  <source>Tool re-enabled.</source>
+  <target>ツールを再度有効化しました。</target>
+</trans-unit>
+<trans-unit id="s24a8e2d5ebe3bce8">
+  <source>Failed to re-enable tool (See console for details).</source>
+  <target>ツールの再有効化に失敗しました（詳細はコンソールを参照）。</target>
+</trans-unit>
+<trans-unit id="s727816ed3061a25d">
+  <source>this tool</source>
+  <target>このツール</target>
+</trans-unit>
+<trans-unit id="s1870ab1840d9f54f">
+  <source>Re-enable <x id="0" equiv-text="${toolName}"/>?</source>
+  <target><x id="0" equiv-text="${toolName}"/> を再度有効化しますか？</target>
+</trans-unit>
+<trans-unit id="s665e1fde6a9b4526">
+  <source>This tool is installed but turned off. Re-enable it to use it again.</source>
+  <target>このツールはインストールされていますがオフになっています。再度使用するには有効化してください。</target>
+</trans-unit>
+<trans-unit id="s77aea279f4ecbaf7">
+  <source>Re-enabling…</source>
+  <target>再度有効化しています…</target>
+</trans-unit>
+<trans-unit id="sa55bdb56107d1790">
+  <source>Re-enable</source>
+  <target>再度有効化</target>
+</trans-unit>
+<trans-unit id="s2e944fbec7997461">
+  <source>Tool deactivated.</source>
+  <target>ツールを無効化しました。</target>
+</trans-unit>
+<trans-unit id="s6053fb34ad079b5b">
+  <source>Failed to deactivate tool (See console for details).</source>
+  <target>ツールの無効化に失敗しました（詳細はコンソールを参照）。</target>
+</trans-unit>
+<trans-unit id="s3a6bad983dd40216">
+  <source>Deactivating…</source>
+  <target>無効化しています…</target>
+</trans-unit>
+<trans-unit id="sf56998949bdf6b33">
+  <source>Deactivate</source>
+  <target>無効化</target>
+</trans-unit>
+<trans-unit id="sadb2a74df6061e8d">
+  <source>Installed version</source>
+  <target>インストール済みバージョン</target>
+</trans-unit>
+<trans-unit id="sf4122b220926be97">
+  <source>Version</source>
+  <target>バージョン</target>
+</trans-unit>
+<trans-unit id="s919ec0f651278ba5">
+  <source>branch</source>
+  <target>ブランチ</target>
+</trans-unit>
+<trans-unit id="h195e3d05d7fbb8c8">
+  <source>Learn more about
+              <x id="0" equiv-text="&lt;a href=&quot;https://dev.theweave.social/build/publishing-a-tool.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>publishing a Tool<x id="1" equiv-text="&lt;/a&gt;"/>
+              and how to create your own curation list.</source>
+  <target><x id="0" equiv-text="&lt;a href=&quot;https://dev.theweave.social/build/publishing-a-tool.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>ツールの公開<x id="1" equiv-text="&lt;/a&gt;"/>と独自のキュレーションリストの作成について詳しく見る。</target>
+</trans-unit>
+<trans-unit id="s81eaaa52fa445197">
+  <source>Could not find the Tool to activate.</source>
+  <target>有効化するツールが見つかりませんでした。</target>
+</trans-unit>
+<trans-unit id="sa063e5108554c361">
+  <source>Could not open the activate dialog.</source>
+  <target>有効化ダイアログを開けませんでした。</target>
+</trans-unit>
+<trans-unit id="s41d8d8662cbdae33">
+  <source>It may not yet have been synchronized from other peers.</source>
+        <target>他のピアからまだ同期されていない可能性があります。</target>
+      </trans-unit>
+<trans-unit id="s541c7757ea3f5450">
+  <source>This asset cannot be loaded until the Tool that created it is activated.</source>
+        <target>このアセットは、作成したツールがアクティブ化されるまで読み込めません。</target>
+      </trans-unit>
+<trans-unit id="sf483617ac11ebaeb">
+  <source>Could not read that invite. Paste the full invite link or invite code you were given.</source>
+  <target>この招待を読み取れませんでした。受け取った招待リンクまたは招待コードをそのまま貼り付けてください。</target>
+</trans-unit>
+<trans-unit id="sdf4f11d3455629da">
+  <source>This invite is for Moss <x id="0" equiv-text="${e.foundVersion}"/> and cannot be used to join a group from Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>. Ask for an invite created in Moss <x id="2" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>, or install Moss <x id="3" equiv-text="${e.foundVersion}"/> to join that group.</source>
+  <target>この招待は Moss <x id="0" equiv-text="${e.foundVersion}"/> 用のため、Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> からグループに参加することはできません。Moss <x id="2" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> で作成された招待を依頼するか、そのグループに参加するには Moss <x id="3" equiv-text="${e.foundVersion}"/> をインストールしてください。</target>
+</trans-unit>
+<trans-unit id="s7764f8028784b176">
+  <source>This invite was created by a different version of Moss and cannot be used to join a group from Moss <x id="0" equiv-text="${WEAVE_PROTOCOL_VERSION}"/>.</source>
+  <target>この招待は別のバージョンの Moss で作成されたため、Moss <x id="0" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> からグループに参加することはできません。</target>
+</trans-unit>
+<trans-unit id="s28a58167e7be42b9">
+  <source>This invite is incomplete. Ask the sender for the full invite link or code.</source>
+  <target>この招待は不完全です。送信者に完全な招待リンクまたはコードを依頼してください。</target>
+</trans-unit>
+<trans-unit id="s96b539f3c8f5720f">
+  <source>This invite is damaged. Ask the sender for a new invite link or code.</source>
+  <target>この招待は破損しています。送信者に新しい招待リンクまたはコードを依頼してください。</target>
+</trans-unit>
+<trans-unit id="s09d6fe2b6d1ed2e0">
+  <source>That does not look like a Moss invite. Paste the full invite link or invite code you were given.</source>
+  <target>これは Moss の招待ではないようです。受け取った招待リンクまたは招待コードをそのまま貼り付けてください。</target>
+</trans-unit>
+<trans-unit id="s5ba3a1c7131f3035">
+  <source>paste invite link or code here</source>
+  <target>招待リンクまたはコードをここに貼り付け</target>
+</trans-unit>
+<trans-unit id="s75f39a8c0570a138">
+  <source>Or send this invite code instead, for places where links get stripped or broken:</source>
+  <target>リンクが削除されたり壊れたりする場所では、代わりにこの招待コードを送ってください:</target>
+</trans-unit>
+<trans-unit id="seb7c7ca17d2e5094">
+  <source>Invite code copied to clipboard.</source>
+  <target>招待コードをクリップボードにコピーしました。</target>
+</trans-unit>
+<trans-unit id="sa2d0771ad945ebc6">
+  <source>About invites:</source>
+  <target>招待について:</target>
+</trans-unit>
+<trans-unit id="sc876ae441f06b330">
+  <source>Currently Moss invites work according to the rule "Here is my home address, the door is open." Everyone with the link or code can join the group, so be careful where you share them.</source>
+  <target>現在、Mossの招待は「ここが私の家の住所です。ドアは開いています」というルールで機能します。リンクまたはコードを持っている人は誰でもグループに参加できるため、共有する場所には注意してください。</target>
+</trans-unit>
+<trans-unit id="sb94744303c6e9e17">
+  <source>Search or enter <x id="0" equiv-text="${WEAVE_URL_PREFIX}"/> URL</source>
+  <target>検索または <x id="0" equiv-text="${WEAVE_URL_PREFIX}"/> URL を入力</target>
+</trans-unit>
+<trans-unit id="s5402600a6df3df15">
+  <source>I have an invite to join a group</source>
+  <target>グループに参加するための招待があります</target>
+</trans-unit>
+<trans-unit id="s656436384a28f1a0">
+  <source>An invite looks like:</source>
+  <target>招待は次のような形式です:</target>
+</trans-unit>
+<trans-unit id="s08b05407b5565ca4">
+  <source>or</source>
+  <target>または</target>
+</trans-unit>
+<trans-unit id="s4293c75da1daaeb0">
+  <source>invite</source>
+  <target>招待</target>
+</trans-unit>
+<trans-unit id="s1c04b89dde1527e6">
+  <source>Invite Link or Code</source>
+  <target>招待リンクまたはコード</target>
+</trans-unit>
+<trans-unit id="s63f2ae9fc0f5f2e6">
+  <source>This link was created by Moss <x id="0" equiv-text="${foundVersion}"/> and points to content Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> cannot open. Open it in Moss <x id="2" equiv-text="${foundVersion}"/>.</source>
+  <target>このリンクは Moss <x id="0" equiv-text="${foundVersion}"/> で作成されており、Moss <x id="1" equiv-text="${WEAVE_PROTOCOL_VERSION}"/> では開けないコンテンツを指しています。Moss <x id="2" equiv-text="${foundVersion}"/> で開いてください。</target>
+</trans-unit>
+<trans-unit id="sb53f7a197981b790">
+  <source>yes</source>
+  <target>はい</target>
+</trans-unit>
+<trans-unit id="s08b35907b5589afa">
+  <source>no</source>
+  <target>いいえ</target>
+</trans-unit>
+<trans-unit id="s929aa78311fb0a41">
+  <source>Audio capture is not available on this system.</source>
+  <target>このシステムでは音声キャプチャを利用できません。</target>
+</trans-unit>
+<trans-unit id="sd9ad53251f2330a5">
+  <source>Stop</source>
+  <target>停止</target>
+</trans-unit>
+<trans-unit id="s9ced6a79ff861137">
+  <source>Audio Sources</source>
+  <target>音声ソース</target>
+</trans-unit>
+<trans-unit id="s1edca2261e109e6e">
+  <source><x id="0" equiv-text="${g.toolName}"/> is using system audio</source>
+  <target><x id="0" equiv-text="${g.toolName}"/> がシステム音声を使用しています</target>
+</trans-unit>
+<trans-unit id="sf55d634dcc743595">
+  <source>Services</source>
+  <target>サービス</target>
+</trans-unit>
+<trans-unit id="s6a6bfaa591000ddf">
+  <source>Downloading from the tool library…</source>
+  <target>ツールライブラリからダウンロード中…</target>
+</trans-unit>
+<trans-unit id="sd6607463accdcb14">
+  <source>Tool library unreachable. Looking for group members who have this Tool…</source>
+  <target>ツールライブラリに接続できません。このツールを持つグループメンバーを探しています…</target>
+</trans-unit>
+<trans-unit id="s9c6afced36071fdf">
+  <source>Looking for group members who have this Tool…</source>
+  <target>このツールを持つグループメンバーを探しています…</target>
+</trans-unit>
+<trans-unit id="s4726647ef1c65574">
+  <source>No online group member has this Tool.</source>
+  <target>オンラインのグループメンバーでこのツールを持つ人はいません。</target>
+</trans-unit>
+<trans-unit id="s357ea71ff9c644e0">
+  <source>Requesting Tool from <x id="0" equiv-text="${name}"/>…</source>
+  <target><x id="0" equiv-text="${name}"/> にツールをリクエスト中…</target>
+</trans-unit>
+<trans-unit id="s83260653bcf91fc9">
+  <source>Receiving from <x id="0" equiv-text="${name}"/>…</source>
+  <target><x id="0" equiv-text="${name}"/> から受信中…</target>
+</trans-unit>
+<trans-unit id="s665341cbbc550bc0">
+  <source>Transfer from <x id="0" equiv-text="${name}"/> failed. Trying the next member…</source>
+  <target><x id="0" equiv-text="${name}"/> からの転送に失敗しました。次のメンバーを試しています…</target>
+</trans-unit>
+<trans-unit id="s954986670870010a">
+  <source>Installing…</source>
+  <target>インストール中…</target>
+</trans-unit>
+<trans-unit id="s5bef5fe0927d40c4">
+  <source>Installation failed.</source>
+  <target>インストールに失敗しました。</target>
+</trans-unit>
+<trans-unit id="s81a2bbcbcbd48c75">
+  <source>unknown Tool</source>
+  <target>不明なツール</target>
+</trans-unit>
+<trans-unit id="s806a286e5e7162db">
+  <source>Using the copy already on this computer…</source>
+  <target>このコンピューターにある既存のコピーを使用しています…</target>
+</trans-unit>
+<trans-unit id="s4d3f766e12322a7d">
+  <source>Looking up Tool details…</source>
+  <target>ツールの詳細を取得しています…</target>
+</trans-unit>
+<trans-unit id="s9ac726b2f8f057a7">
+  <source>Tool library unavailable — showing the details this group has.</source>
+  <target>ツールライブラリを利用できません。このグループが持つ情報を表示しています。</target>
+</trans-unit>
+<trans-unit id="sb9b472448ad4baf5">
+  <source>On this computer</source>
+  <target>このコンピューター内</target>
+</trans-unit>
+<trans-unit id="sf64f5ebf325b6b15">
+  <source>on this computer</source>
+  <target>このコンピューター内</target>
+</trans-unit>
+<trans-unit id="sb1f4c2480652efaf">
+  <source>Offered because it is installed on this computer. No curation list offers it.</source>
+  <target>このコンピューターにインストールされているため表示されています。どのキュレーションリストにも含まれていません。</target>
+</trans-unit>
+<trans-unit id="s964e40feacd6905e">
+  <source>Offered because it is installed on this computer. The tool library is unavailable, so it cannot be checked against a curation list.</source>
+  <target>このコンピューターにインストールされているため表示されています。ツールライブラリを利用できないため、キュレーションリストと照合できません。</target>
+</trans-unit>
+<trans-unit id="sc26825262c847fa5">
+  <source>Only on this computer</source>
+  <target>このコンピューターのみ</target>
+</trans-unit>
+<trans-unit id="sa60442ebb9f76461">
+  <source>Already on this computer, so installing it needs no download.</source>
+  <target>すでにこのコンピューターにあるため、インストールにダウンロードは不要です。</target>
+</trans-unit>
+<trans-unit id="s4f73472b397d6c4a">
+  <source>The tool library is unavailable, and no Tools are installed on this computer yet.</source>
+  <target>ツールライブラリを利用できず、このコンピューターにはまだツールがインストールされていません。</target>
+</trans-unit>
+<trans-unit id="s03ee935aee948c28">
+  <source>Details unavailable because this Tool is not in any curation list.</source>
+  <target>このツールはどのキュレーションリストにも含まれていないため、詳細を表示できません。</target>
+</trans-unit>
+<trans-unit id="sa6315e99a05e1c82">
+  <source>Details unavailable because the curation lists could not be loaded.</source>
+  <target>キュレーションリストを読み込めなかったため、詳細を表示できません。</target>
+</trans-unit>
+<trans-unit id="sff4fe7fc56e5b224">
+  <source>Two groups are showing this name — ask which is which.</source>
+  <target>この名前を表示しているグループが2つあります — どちらがどちらか確認してください。</target>
+</trans-unit>
+<trans-unit id="s3dfc7829a2c51f7f">
+  <source>Invite sent to <x id="0" equiv-text="${admitted.length}"/> of <x id="1" equiv-text="${sids.length}"/>. The rest may have just become ambiguous — ask them to start again.</source>
+  <target><x id="1" equiv-text="${sids.length}"/>人中<x id="0" equiv-text="${admitted.length}"/>人に招待を送信しました。残りは名前が重複した可能性があります — もう一度やり直すよう伝えてください。</target>
+</trans-unit>
+<trans-unit id="sac319fa554b9562c">
+  <source>Invite sent over the local network.</source>
+  <target>ローカルネットワーク経由で招待を送信しました。</target>
+</trans-unit>
+<trans-unit id="s49732b4064dac3db">
+  <source>Two people are showing this name — ask one of them to start again.</source>
+  <target>この名前を表示している人が2人います — どちらか一方にもう一度やり直すよう伝えてください。</target>
+</trans-unit>
+<trans-unit id="sa8a156adfa72e196">
+  <source>Visible for</source>
+  <target>表示時間</target>
+</trans-unit>
+<trans-unit id="sc2b5b8f281fd3a60">
+  <source>No reply. This network may be blocking it — try again, or ask for an invite link.</source>
+  <target>応答がありません。このネットワークがブロックしている可能性があります。もう一度試すか、招待リンクをもらってください。</target>
+</trans-unit>
+<trans-unit id="s0674c894d663cc90">
+  <source>Request access</source>
+  <target>参加を申請</target>
+</trans-unit>
+<trans-unit id="sd4e09fbf1d56c054">
+  <source>Looking for groups on this network…</source>
+  <target>このネットワーク上のグループを検索中…</target>
+</trans-unit>
+<trans-unit id="sb1974522c98cd941">
+  <source>You are already in this group — opening it.</source>
+  <target>すでにこのグループに参加しています。開きます。</target>
+</trans-unit>
+<trans-unit id="sfbb361265a8a03eb">
+  <source>None found</source>
+  <target>見つかりません</target>
+</trans-unit>
+<trans-unit id="s1ffad027e503cf09">
+  <source>Scan Local Network</source>
+  <target>ローカルネットワークを検索</target>
+</trans-unit>
+<trans-unit id="s200c2ff34504514f">
+  <source>Local Network Scan</source>
+  <target>ローカルネットワーク検索</target>
+</trans-unit>
+<trans-unit id="s1993a85877e9873c">
+  <source>seen <x id="0" equiv-text="${this.secondsAgo(offer.lastSeen)}"/>s ago</source>
+  <target><x id="0" equiv-text="${this.secondsAgo(offer.lastSeen)}"/>秒前に受信</target>
+</trans-unit>
+<trans-unit id="s9265b4d3d8a32c33">
+  <source>Use Invitation</source>
+  <target>招待を使う</target>
+</trans-unit>
+<trans-unit id="s65466b58996b7efe">
+  <source>Invitation</source>
+  <target>招待</target>
+</trans-unit>
+<trans-unit id="sa93f553e92ea609a">
+  <source>You are announced on this network as</source>
+  <target>このネットワークでの表示名</target>
+</trans-unit>
+<trans-unit id="sc2f4d0e526a6642a">
+  <source>Announce Myself</source>
+  <target>自分を知らせる</target>
+</trans-unit>
+<trans-unit id="s2072b414bfad9c88">
+  <source>You have been invited to</source>
+  <target>招待されました:</target>
+</trans-unit>
+<trans-unit id="s1379be55894c79ed">
+  <source>No invite was sent — a selected name may have just become ambiguous. Ask them to start again.</source>
+  <target>招待は送信されませんでした。選択した名前が今あいまいになった可能性があります。相手にやり直してもらってください。</target>
+</trans-unit>
+<trans-unit id="sf48048f9784a8124">
+  <source>Let people join on their own</source>
+  <target>自分で参加してもらう</target>
+</trans-unit>
+<trans-unit id="s8c2b2d3f709af64e">
+  <source>Admit people yourself</source>
+  <target>自分で承認する</target>
+</trans-unit>
+<trans-unit id="s5c1513edb89970fb">
+  <source>Ask people to announce themselves.</source>
+  <target>相手に自分を知らせてもらってください。</target>
+</trans-unit>
+<trans-unit id="s2470a123452c0e6a">
+  <source>Nobody is announcing themselves currently.</source>
+  <target>現在、誰も知らせていません。</target>
+</trans-unit>
+<trans-unit id="s96efe6c3124479ce">
+  <source>Invite sent</source>
+  <target>招待を送信済み</target>
+</trans-unit>
+<trans-unit id="s6b6b60a387cd2bf8">
+  <source>Send Invite</source>
+  <target>招待を送信</target>
+</trans-unit>
+<trans-unit id="sf6ad9ebbb41ab17e">
+  <source>Local Network</source>
+  <target>ローカルネットワーク</target>
+</trans-unit>
+<trans-unit id="s7d96ecbd48dfb33f">
+  <source>Start a Group</source>
+  <target>グループを作成</target>
+</trans-unit>
+<trans-unit id="s75f4d7f6f8c9d0a4">
+  <source>I want to join a group on the local network</source>
+  <target>ローカルネットワーク上のグループに参加したい</target>
+</trans-unit>
+<trans-unit id="s744b1ac4e27c20de">
+  <source>Tell the person adding you this name, so they can add you to the group.</source>
+  <target>追加してくれる人にこの名前を伝えると、グループに追加してもらえます。</target>
+</trans-unit>
+<trans-unit id="sbddd8b1c272af3e8">
+  <source>Listed Groups</source>
+  <target>掲載中のグループ</target>
+</trans-unit>
+<trans-unit id="s9e11be547aa1db5d">
+  <source>Unlisted Groups</source>
+  <target>未掲載のグループ</target>
+</trans-unit>
+<trans-unit id="s4fcf92ebb98ef1c4">
+  <source>If someone in an unlisted group is adding you, announce yourself here and tell them the name that appears.</source>
+  <target>未掲載のグループの誰かがあなたを追加する場合は、ここで自分を知らせ、表示された名前を伝えてください。</target>
+</trans-unit>
+<trans-unit id="s4c0642ad128f2bd5">
+  <source>Listing this group on the local network</source>
+  <target>このグループをローカルネットワークに掲載中</target>
+</trans-unit>
+<trans-unit id="s6af7d7a8ea6dbbda">
+  <source>auto-stopping listing in <x id="0" equiv-text="${this.remaining}"/></source>
+  <target><x id="0" equiv-text="${this.remaining}"/>後に掲載を自動停止</target>
+</trans-unit>
+<trans-unit id="s1361b85868b07f4a">
+  <source>List Group</source>
+  <target>グループを掲載</target>
+</trans-unit>
+<trans-unit id="s44c63095bdf6ece5">
+  <source>While listing, anyone on this network can join the group.</source>
+  <target>掲載中は、このネットワーク上の誰でもグループに参加できます。</target>
+</trans-unit>
+<trans-unit id="s245dad45a65c3fe0">
+  <source>You are no longer announcing yourself on this network.</source>
+  <target>このネットワークでの自己紹介を停止しました。</target>
+</trans-unit>
+<trans-unit id="s7b25cd71849bf7c8">
+  <source>This group is no longer listed on the local network.</source>
+  <target>このグループはローカルネットワークに掲載されなくなりました。</target>
+</trans-unit>
+<trans-unit id="s9cb6bbd85daeb51f">
+  <source>No capabilities reported.</source>
+  <target>機能は報告されていません。</target>
+</trans-unit>
+<trans-unit id="s8c36545f724b9460">
+  <source>(none)</source>
+  <target>（なし）</target>
+</trans-unit>
+<trans-unit id="sbfd12d4d878216c6">
+  <source>Available:</source>
+  <target>利用可能:</target>
+</trans-unit>
+<trans-unit id="sa36aa646efe3b5e0">
+  <source>Model:</source>
+  <target>モデル:</target>
+</trans-unit>
+<trans-unit id="s10c1286464b46257">
+  <source>Streaming partials:</source>
+  <target>ストリーミングの途中結果:</target>
+</trans-unit>
+<trans-unit id="s538c8ca77f9b59e3">
+  <source>Latency tier:</source>
+  <target>レイテンシ階層:</target>
+</trans-unit>
+<trans-unit id="s14db09395fd05086">
+  <source>Languages:</source>
+  <target>言語:</target>
+</trans-unit>
+<trans-unit id="s6f87b8dc56fff501">
+  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
+  <target>まだどのツールにもローカル文字起こしへのアクセスは許可されていません。ツールが最初に要求したときに確認されます。</target>
+</trans-unit>
+<trans-unit id="s3be7f9e932f476a3">
+  <source>Allowed</source>
+  <target>許可</target>
+</trans-unit>
+<trans-unit id="s93390561e1afc0b6">
+  <source>Denied</source>
+  <target>拒否</target>
+</trans-unit>
+<trans-unit id="s0e871352ba4b17d3">
+  <source>Revoke</source>
+  <target>取り消す</target>
+</trans-unit>
+<trans-unit id="s71a069951bcde0c0">
+  <source>Speech recognition</source>
+  <target>音声認識</target>
+</trans-unit>
+<trans-unit id="sa32eea12a8fcb38b">
+  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
+  <target>Moss はこのデバイス上で音声をテキストに変換します。ツールは最初に必要になったときにアクセスを要求します。その判断は下で確認・取り消しできます。</target>
+</trans-unit>
+<trans-unit id="sd0bce80972cf3be3">
+  <source>Tool permissions</source>
+  <target>ツールの権限</target>
+</trans-unit>
+<trans-unit id="s8214d12128c7fa3f">
+  <source>Transcription</source>
+  <target>文字起こし</target>
+</trans-unit>
+<trans-unit id="s29ab9d572b687e7f">
+  <source>Starting local transcription model…</source>
+  <target>ローカル文字起こしモデルを起動しています…</target>
+</trans-unit>
+<trans-unit id="sd3035ae80e950c83">
+  <source>Runtime:</source>
+  <target>ランタイム:</target>
+</trans-unit>
+<trans-unit id="s4836f1bc154d67ce">
+  <source>About transcription</source>
+  <target>文字起こしについて</target>
+</trans-unit>
+<trans-unit id="se2fe09d12c92afea">
+  <source>All transcription happens on this computer. Your audio is turned into text by a speech model that runs locally, and nothing is sent to a server for processing.</source>
+  <target>文字起こしはすべてこのコンピューター上で行われます。音声はローカルで動作する音声モデルによってテキストに変換され、処理のためにサーバーへ送信されることはありません。</target>
+</trans-unit>
+<trans-unit id="h609db4d1e0221068">
+  <source>Moss uses
+                <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
+  <target>Moss は whisper.cpp を通じて動作するオープンな音声認識モデル <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/> を使用します。</target>
+</trans-unit>
+<trans-unit id="s55b7e7ecf7286f55">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
+  <target>ツールは最初に要求したときにあなたが許可して初めてアクセスできます。ツールの権限からいつでも取り消せますし、スイッチをオフにすればすべてのツールを一度に停止できます。</target>
+</trans-unit>
+<trans-unit id="sadf9ac04abb2c03e">
+  <source>Technical details</source>
+  <target>技術的な詳細</target>
+</trans-unit>
+<trans-unit id="sb8d52d4a1d5bfaef">
+  <source>Backend:</source>
+  <target>バックエンド:</target>
+</trans-unit>
+<trans-unit id="s07834c31529b12b6">
+  <source>Per-app capture:</source>
+  <target>アプリ単位のキャプチャ:</target>
+</trans-unit>
+<trans-unit id="s0f1c76735eee1f15">
+  <source>Excludes Moss playback:</source>
+  <target>Moss の再生音を除外:</target>
+</trans-unit>
+<trans-unit id="sf49b5528bbd4ff20">
+  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
+  <target>現在、音声をキャプチャしているツールはありません。ツールが要求するたびに、キャプチャできるソースをあなたが選びます。</target>
+</trans-unit>
+<trans-unit id="s4851f8219fef1d32">
+  <source>Capturing</source>
+  <target>キャプチャ時間</target>
+</trans-unit>
+<trans-unit id="sc732f2e2fbe9f15e">
+  <source>started</source>
+  <target>開始</target>
+</trans-unit>
+<trans-unit id="s79ea20c686c765c5">
+  <source>dropped</source>
+  <target>破棄</target>
+</trans-unit>
+<trans-unit id="s0cccb96d9646233e">
+  <source>stalls</source>
+  <target>停止</target>
+</trans-unit>
+<trans-unit id="s4d088d8ab006d443">
+  <source>Audio capture</source>
+  <target>音声キャプチャ</target>
+</trans-unit>
+<trans-unit id="s421dbeafa6c159ce">
+  <source>About audio capture</source>
+  <target>音声キャプチャについて</target>
+</trans-unit>
+<trans-unit id="s493a0e3177112cbd">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
+  <target>ツールはこのコンピューターで再生されている音声のキャプチャを要求できます。ソースは要求のたびにあなたが選び、実行中のキャプチャは下で停止できます。</target>
+</trans-unit>
+<trans-unit id="s0300a7b778a3485b">
+  <source>Active permissions</source>
+  <target>有効な権限</target>
+</trans-unit>
+<trans-unit id="s77f0fa1e262cd813">
+  <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
+  <target>Moss はこのコンピューターで再生されている音声をツールに渡すことができます。たとえば会議アプリの音や、スピーカーから出るすべての音です。</target>
+</trans-unit>
+<trans-unit id="s74b7cab081fc7b15">
+  <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
+  <target>要求のたびにピッカーが開き、そのツールがキャプチャしてよいソースを正確に選べます。Moss 自体が音声をどこかへ送ることはありません。受け取った音声をツールがどう扱うかは、そのツール次第です。</target>
+</trans-unit>
+<trans-unit id="s2840dee6319616ff">
+  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
+  <target>スイッチをオフにすると、ツールは要求すらできなくなります。すでに実行中のキャプチャは「有効な権限」から停止できます。</target>
+</trans-unit>
+<trans-unit id="s3e58e7d8979a34db">
+  <source>All system audio (except Moss)</source>
+  <target>システムの全音声（Moss を除く）</target>
+</trans-unit>
+<trans-unit id="sb9e464752a8fd655">
+  <source>playing</source>
+  <target>再生中</target>
+</trans-unit>
+<trans-unit id="s598af2cac71b6764">
+  <source>silent</source>
+  <target>無音</target>
+</trans-unit>
+<trans-unit id="sbd2faa0a5f99ce98">
+  <source>Share audio with <x id="0" equiv-text="${toolName}"/></source>
+  <target><x id="0" equiv-text="${toolName}"/> と音声を共有</target>
+</trans-unit>
+<trans-unit id="s438d605febf22fef">
+  <source>Choose what this Tool can hear. Sound from Moss itself is never shared.</source>
+  <target>このツールが聞ける音声を選んでください。Moss 自体の音声は共有されません。</target>
+</trans-unit>
+<trans-unit id="s4c9d128b1348f3b7">
+  <source>No applications with audio output were found.</source>
+  <target>音声出力のあるアプリケーションが見つかりませんでした。</target>
+</trans-unit>
+<trans-unit id="s195ea6ac7058cd45">
+  <source>Dictation stopped: <x id="0" equiv-text="${message}"/></source>
+  <target>音声入力が停止しました: <x id="0" equiv-text="${message}"/></target>
+</trans-unit>
+<trans-unit id="s54df5e313a2bcd74">
+  <source>Stop dictation</source>
+  <target>音声入力を停止</target>
+</trans-unit>
+<trans-unit id="s10ba4bb16a8e43cf">
+  <source>Dictate a message</source>
+  <target>メッセージを音声入力</target>
+</trans-unit>
+<trans-unit id="s4440cf98fd6b4cfe">
+  <source>Finishing transcription</source>
+  <target>文字起こしを完了しています</target>
+</trans-unit>
+<trans-unit id="sc989dc757c56431d">
+  <source>Enable Group</source>
+  <target>グループを有効にする</target>
+</trans-unit>
+<trans-unit id="s1d907d30387edf65">
+  <source>Found <x id="0" equiv-text="${p.peersFound}"/> peer(s). Connecting...</source>
+  <target><x id="0" equiv-text="${p.peersFound}"/> 人のピアが見つかりました。接続中...</target>
+</trans-unit>
+<trans-unit id="s116925108bec4547">
+  <source>Receiving data</source>
+  <target>データを受信中</target>
+</trans-unit>
+<trans-unit id="s7ea1a45432c32726">
+  <source>Peers found</source>
+  <target>見つかったピア</target>
+</trans-unit>
+<trans-unit id="s8e7ed0951d15e54f">
+  <source>Items downloading</source>
+  <target>ダウンロード中の項目</target>
+</trans-unit>
+<trans-unit id="s7d5343b68b6715db">
+  <source>Active sync sessions</source>
+  <target>アクティブな同期セッション</target>
+</trans-unit>
+<trans-unit id="sc11bb51cbf821afc">
+  <source>Last data received <x id="0" equiv-text="${this.agoText(elapsedSince(p.lastDataAt, this._now))}"/></source>
+  <target>最後のデータ受信: <x id="0" equiv-text="${this.agoText(elapsed)}"/></target>
+</trans-unit>
+<trans-unit id="s2cb9bcd31f9f4c0f">
+  <source><x id="0" equiv-text="${elapsed.value}"/>s ago</source>
+  <target><x id="0" equiv-text="${elapsed.value}"/> 秒前</target>
+</trans-unit>
+<trans-unit id="sd988a9395d37c0f8">
+  <source><x id="0" equiv-text="${elapsed.value}"/> min ago</source>
+  <target><x id="0" equiv-text="${elapsed.value}"/> 分前</target>
+</trans-unit>
+<trans-unit id="saf2e0363e12de264">
+  <source><x id="0" equiv-text="${elapsed.value}"/> h ago</source>
+  <target><x id="0" equiv-text="${elapsed.value}"/> 時間前</target>
+</trans-unit>
+<trans-unit id="seefabaec75656974">
+  <source>Found <x id="0" equiv-text="${p.peersFound}"/> peer(s), but cannot reach them yet</source>
+  <target><x id="0" equiv-text="${p.peersFound}"/> 人のピアが見つかりましたが、まだ接続できません</target>
+</trans-unit>
+<trans-unit id="s3f98f7ff0de7a4ce">
+  <source>They may be offline, or a network or firewall setting may be blocking the connection. Moss keeps trying.</source>
+  <target>オフラインか、ネットワークやファイアウォールの設定が接続を妨げている可能性があります。Moss は試行を続けます。</target>
+</trans-unit>
+<trans-unit id="s4a0394fb54f76154">
+  <source>Connected to <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> peer(s). Syncing...</source>
+  <target><x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> 人のピアに接続しました。同期中...</target>
+</trans-unit>
+<trans-unit id="s74ae8e9b3a53646f">
+  <source>No data received yet</source>
+  <target>まだデータを受信していません</target>
+</trans-unit>
+<trans-unit id="sd9820ab9d5e81909">
+  <source>Peers connected</source>
+  <target>接続済みのピア</target>
+</trans-unit>
+<trans-unit id="sd0471ead8b1083d0">
+  <source>Data received</source>
+  <target>受信したデータ</target>
+</trans-unit>
+<trans-unit id="sfbb1f6b888aed522">
+  <source>Failed attempts</source>
+  <target>失敗した試行</target>
+</trans-unit>
+<trans-unit id="s970de9ba0cf07677">
+  <source>Searching</source>
+  <target>検索中</target>
+</trans-unit>
+<trans-unit id="s4b052cb287d81da7">
+  <source>Connecting</source>
+  <target>接続中</target>
+</trans-unit>
+<trans-unit id="s9e24f6e023b24ca5">
+  <source>Cannot reach</source>
+  <target>接続できません</target>
+</trans-unit>
+<trans-unit id="s82a4e28ab5b56670">
+  <source>Connected</source>
+  <target>接続済み</target>
+</trans-unit>
+<trans-unit id="sb5c9eee686336a9d">
+  <source>Last contact</source>
+  <target>最終接触</target>
+</trans-unit>
+<trans-unit id="s43d27dde5ebe94c8">
+  <source>Last attempt</source>
+  <target>最終試行</target>
+</trans-unit>
+<trans-unit id="sa968b0c395c8592b">
+  <source>Synced</source>
+  <target>同期完了</target>
+</trans-unit>
+<trans-unit id="saed663119abec327">
+  <source>Synced with <x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> peer(s). Opening the group...</source>
+  <target><x id="0" equiv-text="${Math.max(p.peersConnected, 1)}"/> 人のピアと同期しました。グループを開いています...</target>
+</trans-unit>
+<trans-unit id="s13a593c2fafe8278">
+  <source>All group data received</source>
+  <target>すべてのグループデータを受信しました</target>
+</trans-unit>
+<trans-unit id="s2ed21785ecf02d99">
+  <source>Local discovery turns on when Moss relaunches.</source>
+  <target>ローカル検出は Moss の再起動時にオンになります。</target>
+</trans-unit>
+<trans-unit id="s4e37aca78eff9375">
+  <source>Local discovery turns off when Moss relaunches.</source>
+  <target>ローカル検出は Moss の再起動時にオフになります。</target>
+</trans-unit>
+<trans-unit id="sa69cb99f88779c1b">
+  <source>Relaunch now</source>
+  <target>今すぐ再起動</target>
+</trans-unit>
+<trans-unit id="sd5238eba4cd437a1">
+  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
+  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの状態にかかわらず、今回の起動ではローカル検出はオフです。</target>
+</trans-unit>
+<trans-unit id="scbdeb13c101bd37c">
+  <source>Local network discovery</source>
+  <target>ローカルネットワーク検出</target>
+</trans-unit>
+<trans-unit id="s68593adda10b572b">
+  <source>About local discovery</source>
+  <target>ローカル検出について</target>
+</trans-unit>
+<trans-unit id="s8ec70c2c8fe82214">
+  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>同じ Wi-Fi やローカルネットワーク上にいるグループのメンバーを見つけて直接接続し、インターネットや Moss のサーバーに接続できないときも共同作業を続けられるようにします。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="s278bf148b2638c82">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>通常、Moss はブートストラップサーバーを通じてグループの他のメンバーを見つけ、インターネット上のリレーサーバーを経由して接続します。ローカル検出はもう一つの方法を加えます。同じローカルネットワーク上のデバイスが、プリンターやスピーカーをネットワーク上に表示するのと同じ仕組みである mDNS を使って、互いを直接見つけます。</target>
+</trans-unit>
+<trans-unit id="s0c064cfd548dfd33">
+  <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
+  <target>各グループは名前ではなくフィンガープリントで告知されます。フィンガープリントがどのグループのものかを判別できるのは、そのグループのネットワーク上の識別情報をすでに知っているデバイスだけで、その場合もグループのデータを交換する前にその知識を証明する必要があります。</target>
+</trans-unit>
+<trans-unit id="se5eed50148694c3f">
+  <source>Other devices on the network can see that this device runs Moss and how to reach it. Leave this off on networks you do not trust.</source>
+  <target>ネットワーク上の他のデバイスは、このデバイスで Moss が動作していることと、その接続先を知ることができます。信頼できないネットワークではオフのままにしてください。</target>
+</trans-unit>
+<trans-unit id="s3882bc1206db08e6">
+  <source>Saved setting:</source>
+  <target>保存された設定:</target>
+</trans-unit>
+<trans-unit id="s08b05807b5566370">
+  <source>on</source>
+  <target>オン</target>
+</trans-unit>
+<trans-unit id="s1a249b1921e2bdea">
+  <source>off</source>
+  <target>オフ</target>
+</trans-unit>
+<trans-unit id="sa77d14560fdb6c92">
+  <source>This launch:</source>
+  <target>今回の起動:</target>
+</trans-unit>
+<trans-unit id="scc148a8ce75e32d5">
+  <source>Started with --disable-mdns:</source>
+  <target>--disable-mdns 付きで起動:</target>
+</trans-unit>
+<trans-unit id="s3b48790ff4652b3a">
+  <source>Local Discovery</source>
+  <target>ローカル検出</target>
+</trans-unit>
+<trans-unit id="s57adf424d57c8a0f">
+  <source>Send</source>
+  <target>送信</target>
+</trans-unit>
+<trans-unit id="sd3386a2ef42e80b9">
+  <source>Download</source>
+  <target>ダウンロード</target>
+</trans-unit>
+<trans-unit id="s89118d3a7be870ca">
+  <source>Resume</source>
+  <target>再開</target>
+</trans-unit>
+<trans-unit id="s625ad019db843f94">
+  <source>Use</source>
+  <target>使用</target>
+</trans-unit>
+<trans-unit id="sedc2d92054cd8393">
+  <source>Bundled</source>
+  <target>同梱</target>
+</trans-unit>
+<trans-unit id="s1d79865c64db073b">
+  <source>English only</source>
+  <target>英語のみ</target>
+</trans-unit>
+<trans-unit id="s8e0cfad6a9a8f63c">
+  <source>Multilingual</source>
+  <target>多言語</target>
+</trans-unit>
+<trans-unit id="s5da52af9b083c29a">
+  <source>Model</source>
+  <target>モデル</target>
+</trans-unit>
+<trans-unit id="sfe1bb68c9a596303">
+  <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
+  <target>Moss が実行する音声モデルを選びます。大きいモデルは精度が高いものの、遅くメモリを多く使います。</target>
+</trans-unit>
+<trans-unit id="s8aefa57686098031">
+  <source>Switch speech model?</source>
+  <target>音声モデルを切り替えますか？</target>
+</trans-unit>
+<trans-unit id="s8e114dd98aeedf91">
+  <source>Switch</source>
+  <target>切り替える</target>
+</trans-unit>
+<trans-unit id="s38e4aa7f1d3af95b">
+  <source>1 transcription session is active. Switching the model stops it now. Tools will need to start transcription again, for example by rejoining a room.</source>
+  <target>1 件の文字起こしセッションが進行中です。モデルを切り替えると今すぐ停止します。ツール側で文字起こしを再開する必要があります（例: ルームに再参加）。</target>
+</trans-unit>
+<trans-unit id="s73ef98c8f3889e14">
+  <source><x id="0" equiv-text="${n}"/> transcription sessions are active. Switching the model stops them now. Tools will need to start transcription again, for example by rejoining a room.</source>
+  <target><x id="0" equiv-text="${n}"/> 件の文字起こしセッションが進行中です。モデルを切り替えると今すぐ停止します。ツール側で文字起こしを再開する必要があります（例: ルームに再参加）。</target>
+</trans-unit>
+<trans-unit id="sadd6c527dbde86cf">
+  <source>Which model should I use?</source>
+  <target>どのモデルを使えばよいですか？</target>
+</trans-unit>
+<trans-unit id="sb42dfad0c1af8655">
+  <source>An English-only model (.en) and the multilingual model of the same name are the same size because they are the same design, trained on different speech. For English, tiny.en and base.en are noticeably more accurate than tiny and base. From small upward the difference is slight.</source>
+  <target>英語専用モデル（.en）と同名の多言語モデルは、設計が同じで学習に使った音声だけが異なるため、サイズは同じです。英語では tiny.en と base.en が tiny や base より明らかに高精度です。small 以上では差はわずかです。</target>
+</trans-unit>
+<trans-unit id="s8bb20e789fd4d22b">
+  <source>Choose a multilingual model if anyone will speak a language other than English. An English-only model turns other languages into nonsense.</source>
+  <target>英語以外の言語を話す人がいる場合は多言語モデルを選んでください。英語専用モデルでは他の言語は意味のない文字列になります。</target>
+</trans-unit>
+<trans-unit id="sa60d4041cede6f63">
+  <source>A bigger model is more accurate, but each step up is several times slower and needs more memory: roughly 0.4 GB for base, 0.9 GB for small, 2 GB for medium and 4 GB for large. On most laptops medium and large cannot keep up with live speech, so captions arrive late. Pick the largest model that still keeps up.</source>
+  <target>大きいモデルほど高精度ですが、一段上がるごとに数倍遅くなり、必要なメモリも増えます。目安は base で約 0.4 GB、small で 0.9 GB、medium で 2 GB、large で 4 GB です。多くのノート PC では medium と large はリアルタイムの音声に追いつけず、字幕が遅れます。追いつける範囲で最も大きいモデルを選んでください。</target>
+</trans-unit>
+<trans-unit id="s77efaef33da6e1e9">
+  <source>large-v3-turbo is nearly as accurate as large-v3 and several times faster. Try it before large-v3.</source>
+  <target>large-v3-turbo は large-v3 とほぼ同じ精度で、数倍高速です。large-v3 の前にこちらを試してください。</target>
+</trans-unit>
+<trans-unit id="s6460533be9607473">
+  <source>Imported (left disabled)</source>
+<target>インポート済み（無効のまま）</target></trans-unit>
+<trans-unit id="sc5f399d737cf70aa">
+  <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
+<target>Moss はまだこのグループを設定中です。初回は1分ほどかかることがあります。自動で完了しない場合は「再試行」を使ってください。</target></trans-unit>
+<trans-unit id="sb604ee6d1ab938d8">
+  <source>The group did not answer in time. Use Retry.</source>
+<target>グループが時間内に応答しませんでした。「再試行」を使ってください。</target></trans-unit>
+<trans-unit id="s8b8ffef8c28cd1fa">
+  <source>Stop leftover processes and retry</source>
+  <target>残ったプロセスを停止して再試行</target>
+</trans-unit>
+<trans-unit id="sb4a1e81ee82ba711">
+  <source>Could not stop leftover processes.</source>
+  <target>残ったプロセスを停止できませんでした。</target>
+</trans-unit>
+<trans-unit id="s658f51369f706454">
+  <source>Import from an earlier Moss version?</source>
+  <target>以前のバージョンの Moss からインポートしますか？</target>
+</trans-unit>
+<trans-unit id="s0d6c967e8aaf4abc">
+  <source>Import a copy of a profile?</source>
+  <target>プロファイルのコピーをインポートしますか？</target>
+</trans-unit>
+<trans-unit id="see53272060a09c3a">
+  <source>This version of Moss cannot connect to people who still use an earlier version. You can bring your identity and groups over from an earlier version, or start fresh.</source>
+  <target>このバージョンの Moss は、以前のバージョンを使っている人とは接続できません。以前のバージョンからアイデンティティとグループを引き継ぐか、新規に開始できます。</target>
+</trans-unit>
+<trans-unit id="s2c059dc19ef2d49d">
+  <source>You can copy the identity and groups of an existing profile. The copied groups and Tools join new networks, separate from the originals.</source>
+  <target>既存のプロファイルのアイデンティティとグループをコピーできます。コピーしたグループとツールは、元とは別の新しいネットワークに参加します。</target>
+</trans-unit>
+<trans-unit id="s7293b574f8e4277f">
+  <source>Version to import from</source>
+  <target>インポート元のバージョン</target>
+</trans-unit>
+<trans-unit id="s5efec4756b02a31c">
+  <source>Profile to copy</source>
+  <target>コピーするプロファイル</target>
+</trans-unit>
+<trans-unit id="s7f7955db2b0740c7">
+  <source>Profile "<x id="0" equiv-text="${selected.profileName}"/>", last used <x id="1" equiv-text="${this._lastUsed(selected)}"/></source>
+  <target>プロファイル「<x id="0" equiv-text="${selected.profileName}"/>」、最終使用日 <x id="1" equiv-text="${this._lastUsed(selected)}"/></target>
+</trans-unit>
+<trans-unit id="s9b1f95dcd792e7d8">
+  <source>What gets imported</source>
+  <target>インポートされるもの</target>
+</trans-unit>
+<trans-unit id="sd7dba4dfa609ceda">
+  <source>Your identity, so other members recognize you.</source>
+  <target>あなたのアイデンティティ（他のメンバーがあなたを認識できます）。</target>
+</trans-unit>
+<trans-unit id="s23fbc9a307157195">
+  <source>Your groups, with their names, icons and your profile in each.</source>
+  <target>あなたのグループ（名前、アイコン、各グループでのあなたのプロフィール）。</target>
+</trans-unit>
+<trans-unit id="s67d89ac73fe0258f">
+  <source>What does not get imported</source>
+  <target>インポートされないもの</target>
+</trans-unit>
+<trans-unit id="sb57b10b357e12324">
+  <source>The content inside Tools, for example posts, files and boards. The Tools start empty. If a Tool can export its data, export it in the earlier version and import it here.</source>
+  <target>ツール内のコンテンツ（投稿、ファイル、ボードなど）。ツールは空の状態で始まります。ツールがデータをエクスポートできる場合は、以前のバージョンでエクスポートし、ここでインポートしてください。</target>
+</trans-unit>
+<trans-unit id="sf117ddaebe5a0454">
+  <source>Importing copies the data. The earlier profile does not change.</source>
+  <target>インポートはデータをコピーします。以前のプロファイルは変更されません。</target>
+</trans-unit>
+<trans-unit id="s3914cb410fca44d4">
+  <source>Import</source>
+  <target>インポート</target>
+</trans-unit>
+<trans-unit id="s0194f7d4395c9c88">
+  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not install.</source>
+  <target>各グループのツール（このバージョンの Moss で利用できる場合）。インポート後、Moss はインストールできなかったツールを一覧表示します。</target>
+</trans-unit>
+<trans-unit id="s91db1ebbf945daae">
+  <source>The Tools of a stewarded group that you did not create. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>自分が作成していないスチュワード付きグループのツール。グループを作成した人がこのバージョンの Moss にインポートすると表示されます。</target>
+</trans-unit>
+<trans-unit id="s4de540ccd91a5192">
+  <source>Members who still use an earlier version cannot see you here until they also move to this version.</source>
+  <target>以前のバージョンを使っているメンバーは、このバージョンに移行するまで、ここであなたを見ることができません。</target>
+</trans-unit>
+<trans-unit id="s4eb955e68015ab8f">
+  <source>Not available for this version of Moss:</source>
+  <target>このバージョンの Moss では利用できません:</target>
+</trans-unit>
+<trans-unit id="scd97263b8982f6c8">
+  <source>Could not be installed:</source>
+  <target>インストールできませんでした:</target>
+</trans-unit>
+<trans-unit id="s57bc3d2af21d632e">
+  <source>You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>このグループはあなたが作成したものではないため、Moss はツールをインストールしませんでした。グループを作成した人がこのバージョンの Moss にインポートすると表示されます。</target>
+</trans-unit>
+<trans-unit id="s931926d743ce9a0a">
+  <source>Import finished</source>
+  <target>インポート完了</target>
+</trans-unit>
+<trans-unit id="s81ecf2d4386b8e84">
+  <source>Continue</source>
+  <target>続行</target>
+</trans-unit>
+<trans-unit id="s3dfdc3b6fba9e851">
+  <source>Imported.</source>
+  <target>インポートしました。</target>
+</trans-unit>
+<trans-unit id="se372e255a4895aba">
+  <source>Joined.</source>
+  <target>参加しました。</target>
+</trans-unit>
+<trans-unit id="s561f031a974b23fd">
+  <source>Joined. The group name and icon appear when another member of the group is online.</source>
+  <target>参加しました。グループの他のメンバーがオンラインになると、グループ名とアイコンが表示されます。</target>
+</trans-unit>
+<trans-unit id="s9174c32813cf7143">
+  <source>Imported and left disabled, as it was in the earlier version.</source>
+  <target>以前のバージョンと同様に、無効のままインポートしました。</target>
+</trans-unit>
+<trans-unit id="s0ed2a085eca651c7">
+  <source>Already in this profile.</source>
+  <target>このプロファイルにすでにあります。</target>
+</trans-unit>
+<trans-unit id="seb593f30f1694650">
+  <source>Could not be imported: <x id="0" equiv-text="${r.error ?? ''}"/></source>
+  <target>インポートできませんでした: <x id="0" equiv-text="${r.error ?? ''}"/></target>
+</trans-unit>
+<trans-unit id="s874e5e148905c5fc">
+  <source>Tools installed:</source>
+  <target>インストールしたツール:</target>
+</trans-unit>
+<trans-unit id="s7fe1ba13973f115d">
+  <source>This group had no Tools.</source>
+  <target>このグループにはツールがありませんでした。</target>
+</trans-unit>
+<trans-unit id="s94d63573d312fe9b">
+  <source>Identity</source>
+  <target>アイデンティティ</target>
+</trans-unit>
+<trans-unit id="s7f2969d4e04cd764">
+  <source>Your identity from the earlier profile is imported.</source>
+  <target>以前のプロファイルのアイデンティティをインポートしました。</target>
+</trans-unit>
+<trans-unit id="s38fc1de5f99d801e">
+  <source>The earlier profile had no identity that Moss could import. Moss made a new one.</source>
+  <target>以前のプロファイルには、Moss がインポートできるアイデンティティがありませんでした。Moss は新しいアイデンティティを作成しました。</target>
+</trans-unit>
+<trans-unit id="s9f26843287bb592d">
+  <source>Groups</source>
+  <target>グループ</target>
+</trans-unit>
+<trans-unit id="s6757de553888d8d7">
+  <source>The earlier profile had no groups to import.</source>
+  <target>以前のプロファイルには、インポートするグループがありませんでした。</target>
+</trans-unit>
+<trans-unit id="s60b10efe9189daef">
+  <source>Opening Moss...</source>
+  <target>Moss を開いています...</target>
+</trans-unit>
+<trans-unit id="sae5d87e99fe081e0">
+  <source>Required</source>
+  <target>必須</target>
+</trans-unit>
+<trans-unit id="s39113ead77d109f2">
+  <source>Wrong type</source>
+  <target>型が正しくありません</target>
+</trans-unit>
+<trans-unit id="sa01ca5515c1bba3f">
+  <source>Choose one of the listed values</source>
+  <target>一覧の値から選択してください</target>
+</trans-unit>
+<trans-unit id="s9935205555f03661">
+  <source>At least <x id="0" equiv-text="${problem.limit}"/> characters</source>
+  <target><x id="0" equiv-text="${option.kind === 'string' ? (option.minLength ?? 0) : 0}"/> 文字以上</target>
+</trans-unit>
+<trans-unit id="s418946207fdad993">
+  <source>At most <x id="0" equiv-text="${problem.limit}"/> characters</source>
+  <target><x id="0" equiv-text="${option.kind === 'string' ? option.maxLength : 0}"/> 文字以内</target>
+</trans-unit>
+<trans-unit id="sca2ca47d776f686f">
+  <source>At least <x id="0" equiv-text="${problem.limit}"/></source>
+  <target><x id="0" equiv-text="${option.kind === 'number' ? option.min : 0}"/> 以上</target>
+</trans-unit>
+<trans-unit id="s76221aaa3f3db961">
+  <source>At most <x id="0" equiv-text="${problem.limit}"/></source>
+  <target><x id="0" equiv-text="${option.kind === 'number' ? option.max : 0}"/> 以下</target>
+</trans-unit>
+<trans-unit id="sd5a172c4edfd637a">
+  <source>Must be a whole number</source>
+  <target>整数で入力してください</target>
+</trans-unit>
+<trans-unit id="s7eeccfb88eda3386">
+  <source>Select at least <x id="0" equiv-text="${problem.limit}"/> members</source>
+  <target>メンバーを <x id="0" equiv-text="${option.kind === 'agentList' ? (option.minItems ?? 0) : 0}"/> 人以上選択してください</target>
+</trans-unit>
+<trans-unit id="s440d15aea6c52874">
+  <source>Select at most <x id="0" equiv-text="${problem.limit}"/> members</source>
+  <target>メンバーは <x id="0" equiv-text="${option.kind === 'agentList' ? (option.maxItems ?? 0) : 0}"/> 人まで選択できます</target>
+</trans-unit>
+<trans-unit id="sfeb62ec512ee8d5a">
+  <source>Role "<x id="0" equiv-text="${role}"/>" is not in this Tool's happ</source>
+  <target>ロール「<x id="0" equiv-text="${role}"/>」はこのツールの happ にありません</target>
+</trans-unit>
+<trans-unit id="se7be9358b38a8acc">
+  <source>Option <x id="0" equiv-text="${name}"/> is declared twice</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> が二重に宣言されています</target>
+</trans-unit>
+<trans-unit id="s7640b2d2578a0c5b">
+  <source>Option <x id="0" equiv-text="${name}"/> has an invalid range</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> の範囲が無効です</target>
+</trans-unit>
+<trans-unit id="sbba70e8956cc9b45">
+  <source>Option <x id="0" equiv-text="${name}"/> has invalid choices</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> の選択肢が無効です</target>
+</trans-unit>
+<trans-unit id="sde749a2dacae6349">
+  <source>Option <x id="0" equiv-text="${name}"/> has a default outside its constraints</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> の既定値が制約の範囲外です</target>
+</trans-unit>
+<trans-unit id="saa6f44424261a70c">
+  <source>Option <x id="0" equiv-text="${name}"/> cannot be both required and nullable</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> を必須かつ nullable にはできません</target>
+</trans-unit>
+<trans-unit id="sb7b2ed0c7cad6752">
+  <source>Select members</source>
+  <target>メンバーを選択</target>
+</trans-unit>
+<trans-unit id="s7b0910e0e6da4038">
+  <source>This Tool declares install options in a format Moss does not understand.</source>
+  <target>このツールは Moss が解釈できない形式でインストールオプションを宣言しています。</target>
+</trans-unit>
+<trans-unit id="s1ade2b1463ead3f6">
+  <source>yaml. Values chosen above override these keys.</source>
+  <target>yaml。上で選んだ値がこれらのキーを上書きします。</target>
+</trans-unit>
+<trans-unit id="s7db428fe6f9264bc">
+  <source>You can still set DNA properties under Advanced.</source>
+  <target>DNA プロパティは「詳細設定」から引き続き設定できます。</target>
+</trans-unit>
+<trans-unit id="s34946a06ae82817e">
+  <source>Install options</source>
+  <target>インストールオプション</target>
+</trans-unit>
+<trans-unit id="s7f59f507e02a2f38">
+  <source>View</source>
+  <target>表示</target>
+</trans-unit>
+<trans-unit id="saa6d4980bd7d4f1f">
+  <source>About install options</source>
+  <target>インストールオプションについて</target>
+</trans-unit>
+<trans-unit id="sebff61b46bb2a1be">
+  <source>These choices are written into the DNA properties of this Tool instance. DNA properties are part of its identity on the network, so everyone who joins the instance gets exactly the same values.</source>
+  <target>これらの選択は、このツールインスタンスのDNAプロパティに書き込まれます。DNAプロパティはネットワーク上での識別情報の一部なので、インスタンスに参加する全員がまったく同じ値を受け取ります。</target>
+</trans-unit>
+<trans-unit id="sb58cbaf28e64cb82">
+  <source>They are permanent. Once the Tool is installed, the values cannot be changed. To use different values, install a new instance of the Tool.</source>
+  <target>これらは永続的です。ツールをインストールした後は値を変更できません。別の値を使うには、ツールの新しいインスタンスをインストールしてください。</target>
+</trans-unit>
+<trans-unit id="s5fe59e9e7e8ab433">
+  <source>All group members will be able to see the DNA properties in the Tool’s Advanced settings, under DNA Properties.</source>
+  <target>グループの全メンバーが、ツールの詳細設定の「DNAプロパティ」でDNAプロパティを確認できます。</target>
+</trans-unit>
+<trans-unit id="s1f781dc01a2b5152">
+  <source>Cells</source>
+  <target>セル</target>
+</trans-unit>
+<trans-unit id="sfbaa654a4433213a">
+  <source>DNA hash</source>
+  <target>DNAハッシュ</target>
+</trans-unit>
+<trans-unit id="sfdb24b0b0e46f052">
+  <source>network seed</source>
+  <target>ネットワークシード</target>
+</trans-unit>
+<trans-unit id="sce3614bbef7e7641">
+  <source>Select at least <x id="0" equiv-text="${problem.limit}"/></source>
+  <target><x id="0" equiv-text="${problem.limit}"/> 個以上選択してください</target>
+</trans-unit>
+<trans-unit id="sce26410f5e42990b">
+  <source>Select at most <x id="0" equiv-text="${problem.limit}"/></source>
+  <target><x id="0" equiv-text="${problem.limit}"/> 個以下で選択してください</target>
+</trans-unit>
+<trans-unit id="sb6aea26e92cf8f59">
+  <source>Option <x id="0" equiv-text="${name}"/> depends on an option it cannot use</source>
+  <target>オプション <x id="0" equiv-text="${name}"/> は使用できないオプションに依存しています</target>
+</trans-unit>
+<trans-unit id="s180d2cbcd412ed75">
+  <source>License not declared</source>
+  <target>ライセンス未記載</target>
+</trans-unit>
+<trans-unit id="sc7cc29aadd8cc677">
+  <source>This package does not include a license file.</source>
+  <target>このパッケージにはライセンスファイルが含まれていません。</target>
+</trans-unit>
+<trans-unit id="s2accf822b01a10a4">
+  <source>Bundled programs</source>
+  <target>同梱プログラム</target>
+</trans-unit>
+<trans-unit id="se0c6aa49fef8a419">
+  <source>Open Chromium and Electron notices</source>
+  <target>Chromium と Electron の通知を開く</target>
+</trans-unit>
+<trans-unit id="s290eb7f6455a620d">
+  <source>Libraries (<x id="0" equiv-text="${this.notices.packages.length}"/>)</source>
+  <target>ライブラリ (<x id="0" equiv-text="${this.notices.packages.length}"/>)</target>
+</trans-unit>
+<trans-unit id="s358e08de4fbebf51">
+  <source>Version <x id="0" equiv-text="${this.info.mossVersion}"/></source>
+  <target>バージョン <x id="0" equiv-text="${this.info.mossVersion}"/></target>
+</trans-unit>
+<trans-unit id="s952ed559991cf0b4">
+  <source>Powered by</source>
+  <target>Powered by</target>
+</trans-unit>
+<trans-unit id="s7478caf87514f9ba">
+  <source>Third-party notices</source>
+  <target>サードパーティの通知</target>
+</trans-unit>
+<trans-unit id="s2e105963b73bb1fa">
+  <source>License:</source>
+  <target>ライセンス:</target>
+</trans-unit>
+<trans-unit id="sbda27e2cd1963e98">
+  <source>A pseudonymous id included on your issues so the team can follow up.</source>
+  <target>チームがフォローアップできるよう、あなたのIssueに付与される匿名のIDです。</target>
+</trans-unit>
+<trans-unit id="s967a28faec608ed1">
+  <source>GitHub username (optional)</source>
+  <target>GitHubユーザー名（任意）</target>
+</trans-unit>
+<trans-unit id="sc23c16345d72638e">
+  <source>Not verified. Lets the team mention you on the issue.</source>
+  <target>未確認です。チームがIssue上であなたにメンションできるようになります。</target>
+</trans-unit>
+<trans-unit id="s9a1bfee0fbe75bfe">
+  <source>Not a valid GitHub username</source>
+  <target>有効なGitHubユーザー名ではありません</target>
+</trans-unit>
+<trans-unit id="sbc93f80236b02271">
+  <source>A pseudonymous reporter id, the same for every issue from this Moss profile, is included so the team can follow up. It cannot be traced back to you or your groups.</source>
+  <target>チームがフォローアップできるよう、このMossプロフィールからのすべてのIssueで共通の匿名の報告者IDが含まれます。あなたやあなたのグループを特定することはできません。</target>
+</trans-unit>
+<trans-unit id="sdf6156c38ce2ee3b">
+  <source>Feedback saved locally. Could not reach the feedback service.</source>
+  <target>フィードバックをローカルに保存しました。フィードバックサービスに接続できませんでした。</target>
+</trans-unit>
+<trans-unit id="s8d21e9427c049f37">
+  <source>Feedback saved locally. Your system clock seems to be off; please check it and try again.</source>
+  <target>フィードバックをローカルに保存しました。システムの時計が正しくないようです。確認してもう一度お試しください。</target>
+</trans-unit>
+<trans-unit id="sde58d7c117a113b1">
+  <source>Feedback saved locally. You have submitted a lot recently; please try again later.</source>
+  <target>フィードバックをローカルに保存しました。最近の送信回数が多すぎます。しばらくしてからもう一度お試しください。</target>
+</trans-unit>
+<trans-unit id="scf1f4b27ab67929a">
+  <source>The screenshot is too large to submit. Select a smaller area.</source>
+  <target>スクリーンショットが大きすぎるため送信できません。より小さい範囲を選択してください。</target>
+</trans-unit>
+<trans-unit id="s8845f794ca9ef160">
+  <source>Feedback saved locally. The feedback could not be submitted; use Copy to send it another way.</source>
+  <target>フィードバックをローカルに保存しました。フィードバックを送信できませんでした。「コピー」を使って別の方法で送ってください。</target>
+</trans-unit>
+<trans-unit id="s8945a22482416a7c">
+  <source>The feedback key could not be loaded.</source>
+  <target>フィードバックキーを読み込めませんでした。</target>
+</trans-unit>
+<trans-unit id="s2e14046a9cd2f7fe">
+  <source>Feedback saved locally. The feedback key could not be loaded.</source>
+  <target>フィードバックをローカルに保存しました。フィードバックキーを読み込めませんでした。</target>
+</trans-unit>
+<trans-unit id="s7765a4bc1dda5bb4">
+  <source>This issue is already closed.</source>
+  <target>この Issue はすでにクローズされています。</target>
+</trans-unit>
+<trans-unit id="sf1b9269f446f9b2d">
+  <source>The reply was not accepted. Check its length and try again.</source>
+  <target>返信は受け付けられませんでした。文字数を確認して、もう一度お試しください。</target>
+</trans-unit>
+<trans-unit id="s2d6b12cf52c52dfd">
+  <source>Could not reach the feedback service. Nothing was sent.</source>
+  <target>フィードバックサービスに接続できませんでした。何も送信されていません。</target>
+</trans-unit>
+<trans-unit id="sa5ea32325bfc8638">
+  <source>Reply posted.</source>
+  <target>返信を投稿しました。</target>
+</trans-unit>
+<trans-unit id="s157677492c805c6a">
+  <source>Issue marked resolved.</source>
+  <target>Issue を解決済みにしました。</target>
+</trans-unit>
+<trans-unit id="s8d518df4b5042a13">
+  <source>Comment deleted</source>
+  <target>コメントを削除しました</target>
+</trans-unit>
+<trans-unit id="s5ec745f499bc1860">
+  <source>Closes the GitHub issue as completed. You cannot reopen it from Moss.</source>
+  <target>GitHub の Issue を完了としてクローズします。Moss から再オープンすることはできません。</target>
+</trans-unit>
+<trans-unit id="sc5e1bf31b4ef8ab8">
+  <source>View on GitHub</source>
+  <target>GitHub で表示</target>
+</trans-unit>
+<trans-unit id="s89055e59eb983c4d">
+  <source>No open feedback.</source>
+  <target>オープンのフィードバックはありません。</target>
+</trans-unit>
+<trans-unit id="s65e577cc723daca1">
+  <source>No closed feedback.</source>
+  <target>クローズ済みのフィードバックはありません。</target>
+</trans-unit>
+<trans-unit id="feedback-tab-closed">
+  <source>Closed</source>
+  <note from="lit-localize">Issue state tab label</note>
+  <target>解決済み</target>
+</trans-unit>
+<trans-unit id="feedback-tab-open">
+  <source>Open</source>
+  <note from="lit-localize">Issue state tab label, not the verb</note>
+  <target>未解決</target>
+</trans-unit>
+<trans-unit id="s40f9c1288fafe54a">
+  <source>Your reporter id:</source>
+  <target>あなたのレポーターID:</target>
+</trans-unit>
+<trans-unit id="sae10ae68acd745f8">
+  <source>Mark Resolved</source>
+  <target>解決済みにする</target>
+</trans-unit>
+<trans-unit id="s0b649cba8d604c76">
+  <source>Check availability</source>
+  <target>利用可能か確認</target>
+</trans-unit>
+<trans-unit id="s153347f345efeefe">
+  <source>Moss asks the system about audio capture only when you run this check.</source>
+  <target>Moss は、この確認を実行したときにのみ音声キャプチャについてシステムに問い合わせます。</target>
+</trans-unit>
+<trans-unit id="s9f7452dd75d54d31">
+  <source>error</source>
+  <target>エラー</target>
+</trans-unit>
+<trans-unit id="he64b41a46c84afa9">
+  <source>in <x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/></source>
+  <target><x id="0" equiv-text="&lt;b&gt;${this.renderFirstGroupProfileName()}&lt;/b&gt;"/> 内</target>
+</trans-unit>
+<trans-unit id="sad022a5aed1314cf">
+  <source>unknown date</source>
+  <target>日付不明</target>
+</trans-unit>
+<trans-unit id="s9fb1c9e781c38ec2">
+  <source>Open in <x id="0" equiv-text="${this.getAppletName()}"/></source>
+  <target><x id="0" equiv-text="${this.getAppletName()}"/> で開く</target>
+</trans-unit>
+<trans-unit id="s5f47edbde98fd84d">
+  <source><x id="0" equiv-text="${this.notifications.length}"/> notifications</source>
+  <target>通知 <x id="0" equiv-text="${this.notifications.length}"/> 件</target>
+</trans-unit>
+<trans-unit id="s2e599ea4064cdc68">
+  <source><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> people</source>
+  <target><x id="0" equiv-text="${new Set(this.notifications&#10;    .filter((notification) =&gt; notification.notification.fromAgent)&#10;    .map((notification) =&gt; encodeAndStringify(notification.notification.fromAgent))).size}"/> 人</target>
+</trans-unit>
+<trans-unit id="sf1ae698abdb088b6">
+  <source>Activity Currents</source>
+  <target>アクティビティの流れ</target>
+</trans-unit>
+<trans-unit id="s9a3bd42c787aa63b">
+  <source>View assets sorted by number of people involved</source>
+  <target>関わった人数順にアセットを表示</target>
+</trans-unit>
+<trans-unit id="s791ef75ce61f73be">
+  <source>Popular</source>
+  <target>人気</target>
+</trans-unit>
+<trans-unit id="s58426a3fb0fa03fb">
+  <source>View assets sorted by most activity</source>
+  <target>アクティビティの多い順にアセットを表示</target>
+</trans-unit>
+<trans-unit id="s4c2fe732e206af1d">
+  <source>View assets sorted by most recent</source>
+  <target>新しい順にアセットを表示</target>
+</trans-unit>
+<trans-unit id="sc966d49eebca4286">
+  <source>Latest</source>
+  <target>最新</target>
+</trans-unit>
+<trans-unit id="s613d737be3bb4ae3">
+  <source>Last minute</source>
+  <target>直近1分</target>
+</trans-unit>
+<trans-unit id="sf2be3205a3d1ac35">
+  <source>Last hour</source>
+  <target>直近1時間</target>
+</trans-unit>
+<trans-unit id="s115763f2236ae9b6">
+  <source>Last 24 hours</source>
+  <target>直近24時間</target>
+</trans-unit>
+<trans-unit id="s67da86ca0dc8fc0b">
+  <source>Last week</source>
+  <target>直近1週間</target>
+</trans-unit>
+<trans-unit id="s9b99ede78756ea64">
+  <source>Your activity will appear here</source>
+  <target>ここにアクティビティが表示されます</target>
+</trans-unit>
+<trans-unit id="sd60e0a5608499d2b">
+  <source>Notifications Pool</source>
+  <target>通知プール</target>
+</trans-unit>
+<trans-unit id="s7277996ae62391d3">
+  <source>Show high urgency notifications only</source>
+  <target>緊急度が高い通知のみ表示</target>
+</trans-unit>
+<trans-unit id="sfd9bbdfd89cfe39e">
+  <source>Show medium urgency notifications only</source>
+  <target>緊急度が中程度の通知のみ表示</target>
+</trans-unit>
+<trans-unit id="sf474353f2ae78139">
+  <source>Show low urgency notifications only</source>
+  <target>緊急度が低い通知のみ表示</target>
+</trans-unit>
+<trans-unit id="s455168658108a7fb">
+  <source>Your notifications will appear here</source>
+  <target>ここに通知が表示されます</target>
+</trans-unit>
+<trans-unit id="sd5b6130b4937488c">
+  <source>Reload</source>
+  <target>再読み込み</target>
+</trans-unit>
+<trans-unit id="sf93ecd2bc116920d">
+  <source>This Tool takes unusually long to reload. Do you want to force reload?</source>
+  <target>このツールの再読み込みに異常に時間がかかっています。強制的に再読み込みしますか?</target>
+</trans-unit>
+<trans-unit id="s03ff2ccc552b5f71">
+  <source>Force Reload</source>
+  <target>強制再読み込み</target>
+</trans-unit>
+<trans-unit id="s588ec87a8ee15824">
+  <source>e.g. https://domain.com/mylist.json</source>
+  <target>例: https://domain.com/mylist.json</target>
+</trans-unit>
+<trans-unit id="s5d5ae54d0870a9c5">
+  <source>older versions available</source>
+  <target>以前のバージョンあり</target>
+</trans-unit>
+<trans-unit id="sb05ec06313ad718d">
+  <source>Error.</source>
+  <target>エラー。</target>
+</trans-unit>
+<trans-unit id="s20828470889fc3a9">
+  <source>Error fetching the profile.</source>
+  <target>プロフィールの取得中にエラーが発生しました。</target>
+</trans-unit>
+<trans-unit id="s25ba7eb910f877c3">
+  <source>Loading running Tools...</source>
+  <target>実行中のツールを読み込み中...</target>
+</trans-unit>
+<trans-unit id="sf2920e3773ebfe87">
+  <source>Failed to get running Tools: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></source>
+  <target>実行中のツールを取得できませんでした: <x id="0" equiv-text="${this._runningGroupApplets.value.error}"/></target>
+</trans-unit>
+<trans-unit id="sedc49821ad9b5e48">
+  <source>Error: Failed to fetch unjoined Tools</source>
+  <target>エラー: 未参加のツールを取得できませんでした</target>
+</trans-unit>
+<trans-unit id="sc078f4d431663a8d">
+  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
+  <target>このグループにはまだツールがインストールされていません。ツールライブラリ(上の </target>
+</trans-unit>
+<trans-unit id="sc5d0d0801938afa3">
+  <source> icon above) to install Tools to this group.</source>
+  <target> アイコン)からこのグループにツールをインストールしてください。</target>
+</trans-unit>
+<trans-unit id="s751678adb0aa2b23">
+  <source>Member</source>
+  <target>メンバー</target>
+</trans-unit>
+<trans-unit id="s3c15d066a3636f64">
+  <source>ERROR: See console for details.</source>
+  <target>エラー: 詳細はコンソールを参照してください。</target>
+</trans-unit>
+<trans-unit id="s8fa3d1001728c924">
+  <source>Nobody activated this Tool or everyone abandoned it.</source>
+  <target>このツールを有効にした人はいないか、全員が放棄しました。</target>
+</trans-unit>
+<trans-unit id="s6fe35f2f6039e6d1">
+  <source>Tool hash:</source>
+  <target>ツールハッシュ:</target>
+</trans-unit>
+<trans-unit id="s330b3a716786717a">
+  <source>added by</source>
+  <target>追加者</target>
+</trans-unit>
+<trans-unit id="sbe5429bdef2df265">
+  <source>joined by:</source>
+  <target>参加者:</target>
+</trans-unit>
+<trans-unit id="s4635ac9f0bbc7927">
+  <source>Error: Failed to get information about abandoned Tools.</source>
+  <target>エラー: 放棄されたツールの情報を取得できませんでした。</target>
+</trans-unit>
+<trans-unit id="s99aa547b867f55a0">
+  <source>Failed to load the group profile.</source>
+  <target>グループのプロフィールを読み込めませんでした。</target>
+</trans-unit>
+<trans-unit id="s7c59995746811389">
+  <source>Group ID:</source>
+  <target>グループID:</target>
+</trans-unit>
+<trans-unit id="s12e9c9d9d9b94cf1">
+  <source>Screenshot</source>
+  <target>スクリーンショット</target>
+</trans-unit>
+<trans-unit id="s215a39103b0deae0">
+  <source>If you want to send it privately, press "Copy" to copy the feedback to your clipboard and email it to <x id="0" equiv-text="${FEEDBACK_EMAIL}"/>.</source>
+  <target>プライベートに送信したい場合は、「コピー」を押してフィードバックをクリップボードにコピーし、<x id="0" equiv-text="${FEEDBACK_EMAIL}"/> にメールで送信してください。</target>
+</trans-unit>
+<trans-unit id="s01e1af4de8c00317">
+  <source>Error (see console for details)</source>
+  <target>エラー(詳細はコンソールを参照)</target>
+</trans-unit>
+<trans-unit id="s9d112adad6705098">
+  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <target><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> のエントリ種別アイコン</target>
+</trans-unit>
+<trans-unit id="s0016b7330652f8bd">
+  <source>unknown asset</source>
+  <target>不明なアセット</target>
+</trans-unit>
+<trans-unit id="s8f7c2131ac533616">
+  <source>loading more...</source>
+  <target>さらに読み込み中...</target>
+</trans-unit>
+<trans-unit id="sb2bca6189b668a71">
+  <source>loading groups...</source>
+  <target>グループを読み込み中...</target>
+</trans-unit>
+<trans-unit id="sd8726084087c2767">
+  <source>error: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></source>
+  <target>エラー: <x id="0" equiv-text="${this._allGroupHashes.value.error}"/></target>
+</trans-unit>
+<trans-unit id="s8bd7efbfed23131d">
+  <source>404 - Not Found</source>
+  <target>404 - 見つかりません</target>
+</trans-unit>
+<trans-unit id="s26a005cd94908d93">
+  <source>No open assets...</source>
+  <target>開いているアセットはありません...</target>
+</trans-unit>
+<trans-unit id="s2706c7fc55de1363">
+  <source>One or more Tools take unusually long to unload. Do you want to force reload?</source>
+  <target>1つ以上のツールのアンロードに異常に時間がかかっています。強制的に再読み込みしますか?</target>
+</trans-unit>
+<trans-unit id="sbef1b56d0a7fa38b">
+  <source>(default)</source>
+  <target>(デフォルト)</target>
+</trans-unit>
+<trans-unit id="s9049aefdece78ee1">
+  <source>The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.</source>
+  <target>グループ作成者(あなた)が最初の世話人になります。世話人のみがグループプロフィールの編集、ツールの追加と削除、追加世話人の設定ができます。</target>
+</trans-unit>
+<trans-unit id="s05e4148ed0dc6490">
+  <source>Entire Screen</source>
+  <target>画面全体</target>
+</trans-unit>
+<trans-unit id="s5c49cfa8045bc89d">
+  <source>Window</source>
+  <target>ウィンドウ</target>
+</trans-unit>
+<trans-unit id="h14c84e7a806d726f">
+  <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
+                      content)</source>
+  <target>(<x id="0" equiv-text="&lt;b&gt;"/>警告:<x id="1" equiv-text="&lt;/b&gt;"/> 強制再読み込みにより、ツールが未保存の内容を保存できなくなる場合があります)</target>
 </trans-unit>
 </body>
 </file>

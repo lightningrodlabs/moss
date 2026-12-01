@@ -1,23 +1,24 @@
 import { ProfilesClient } from '@holochain-open-dev/profiles';
 import { Readable } from '@holochain-open-dev/stores';
 import {
-    AppClient,
-    ActionHash,
-    EntryHash,
-    DnaHash,
-    EntryHashB64,
-    ActionHashB64,
-    DnaHashB64,
-    CallZomeRequest,
-    AppAuthenticationToken,
-    AgentPubKeyB64,
-    AgentPubKey,
-    CreateCloneCellRequest,
-    DisableCloneCellRequest,
-    EnableCloneCellRequest,
-    InstalledAppId, TransportStats,
+  AppClient,
+  ActionHash,
+  EntryHash,
+  DnaHash,
+  EntryHashB64,
+  ActionHashB64,
+  DnaHashB64,
+  CallZomeRequest,
+  AppAuthenticationToken,
+  AgentPubKeyB64,
+  AgentPubKey,
+  CreateCloneCellRequest,
+  DisableCloneCellRequest,
+  EnableCloneCellRequest,
+  InstalledAppId,
+  TransportStats,
 } from '@holochain/client';
-import {Type} from "@sinclair/typebox";
+import { Type } from '@sinclair/typebox';
 
 export type AppletHash = EntryHash;
 export type AppletId = EntryHashB64;
@@ -33,7 +34,7 @@ export type HrlB64 = [DnaHashB64, ActionHashB64 | EntryHashB64];
 export type OpenAssetMode = 'side' | 'window';
 
 /**
- * String of the format weave-0.15://
+ * String of the format weave-<protocol version>://, e.g. weave-0.16://
  */
 export type WeaveUrl = string;
 
@@ -138,10 +139,8 @@ export type NotificationCount = {
 
 export interface OpenViews {
   openAppletMain(appletHash: EntryHash, wal?: WAL): void;
-  openAppletBlock(appletHash: EntryHash, block: string, context: any): void;
   openWal(wal: WAL): void;
-  openCrossGroupMain(appletBundleId: string): void;
-  openCrossGroupBlock(appletBundleId: string, block: string, context: any): void;
+  openCrossGroupMain(toolCompatibilityId: string): void;
 }
 
 export type AssetLocationAndInfo = {
@@ -166,8 +165,7 @@ export type AppletClients = {
 };
 
 export type AppletView =
-  | { type: 'main' ; wal?: WAL; }
-  | { type: 'block'; block: string; context: any }
+  | { type: 'main'; wal?: WAL }
   | {
       type: 'asset';
       /**
@@ -198,15 +196,9 @@ export type AppletView =
       cancel: () => Promise<void>;
     };
 
-export type CrossGroupView =
-  | {
-      type: 'main';
-    }
-  | {
-      type: 'block';
-      block: string;
-      context: any;
-    };
+export type CrossGroupView = {
+  type: 'main';
+};
 
 export type CreatableType = {
   /**
@@ -236,13 +228,17 @@ export type CreatableResult =
       error: any;
     };
 
-export type BlockType = {
-  label: string;
-  icon_src: string;
-  view: 'applet-view' | 'cross-group-view';
-};
-
-export type BlockName = string;
+/**
+ * Indicates where/how an applet view is being rendered by Moss. Lets an applet
+ * adapt its behavior to the surface it is shown on — e.g. avoid eagerly joining
+ * a room when merely embedded inline in a dashboard.
+ *
+ * - 'main':     the applet's main view (full applet UI)
+ * - 'embedded': an asset embedded inline (e.g. a dashboard tile / attachment)
+ * - 'side':     the side-panel asset viewer
+ * - 'window':   a dedicated standalone window
+ */
+export type RenderLocation = 'main' | 'embedded' | 'side' | 'window';
 
 export type RenderInfo =
   | {
@@ -260,6 +256,11 @@ export type RenderInfo =
        */
       groupProfiles: GroupProfile[];
       groupHash: DnaHash | null;
+      /**
+       * Where/how this view is being rendered by Moss, if known. Undefined when
+       * the Moss host predates the Weave protocol version that introduced it.
+       */
+      renderLocation?: RenderLocation;
     }
   | {
       type: 'cross-group-view';
@@ -284,9 +285,6 @@ export type ParentToAppletMessage =
       recordInfo?: RecordInfo;
     }
   | {
-      type: 'get-block-types';
-    }
-  | {
       type: 'search';
       filter: string;
     }
@@ -295,9 +293,9 @@ export type ParentToAppletMessage =
       payload: PeerStatusUpdate;
     }
   | {
-    type: 'network-stats-update';
-    payload: TransportStats;
-  }
+      type: 'network-stats-update';
+      payload: TransportStats;
+    }
   | {
       type: 'on-before-unload';
     }
@@ -317,6 +315,13 @@ export type ParentToAppletMessage =
   | {
       type: 'locale-change';
       locale: string;
+    }
+  // ── Local ASR (sessionId-routed events from main → applet iframe) ──
+  | {
+      type: 'asr-event';
+      event:
+        | (AsrFinalEvent & { sessionId: string; eventType: 'final' })
+        | { sessionId: string; eventType: 'error'; error: string };
     };
 
 export type IframeKind =
@@ -355,7 +360,7 @@ export type AppletToParentRequest =
       // to be able to send messages to it
       type: 'get-iframe-config';
       id: string;
-      subType: 'main' | 'asset' | 'block' | 'creatable';
+      subType: 'main' | 'asset' | 'creatable';
     }
   | {
       type: 'unregister-iframe';
@@ -389,15 +394,15 @@ export type AppletToParentRequest =
       type: 'get-applet-info';
       appletHash: AppletHash;
     }
-    | {
-    type: 'get-tool-installer';
-    appletHash: AppletHash;
-    groupHash: DnaHash | undefined;
-  }
-    | {
-    type: 'get-bootstrap-urls';
-    groupHash: DnaHash | undefined;
-  }
+  | {
+      type: 'get-tool-installer';
+      appletHash: AppletHash;
+      groupHash: DnaHash | undefined;
+    }
+  | {
+      type: 'get-bootstrap-urls';
+      groupHash: DnaHash | undefined;
+    }
   | {
       type: 'get-group-profile';
       groupHash: DnaHash;
@@ -410,6 +415,14 @@ export type AppletToParentRequest =
     }
   | {
       type: 'user-select-screen';
+    }
+  | {
+      /**
+       * Ask the host for audio playing on the user's machine. The host shows its
+       * own picker. Reply: an `AudioSourceRequestReply`; a grant has a
+       * MessagePort of 20 ms mono 48 kHz Int16 frames transferred alongside.
+       */
+      type: 'request-audio-sources';
     }
   | {
       type: 'toggle-pocket';
@@ -513,7 +526,123 @@ export type AppletToParentRequest =
   | {
       type: 'unsubscribe-from-asset-store';
       wal: WAL;
+    }
+  // ── Local ASR (whisper.cpp sidecar via WeaveClient.localModels.asr) ──
+  | {
+      type: 'asr-capabilities';
+    }
+  | {
+      type: 'asr-warm-up';
+    }
+  | {
+      type: 'asr-status';
+    }
+  | {
+      type: 'asr-open-session';
+      opts?: AsrSessionOptions;
+    }
+  | {
+      type: 'asr-push-audio';
+      sessionId: string;
+      /** PCM16 mono bytes (Int16Array.buffer view), little-endian. */
+      pcm: Uint8Array;
+      endOfUtterance?: boolean;
+    }
+  | {
+      type: 'asr-close-session';
+      sessionId: string;
     };
+
+export interface AsrSessionOptions {
+  /** ISO 639-1 code, or omit for auto-detect. */
+  language?: string;
+  /** Sample rate of pushed PCM. Defaults to 16000. */
+  sampleRate?: number;
+  channels?: 1 | 2;
+  /** Force-flush threshold for unbounded pushes. Default 30_000 ms. */
+  maxBufferMs?: number;
+  /**
+   * Enable Moss-side silence-based VAD. When true (default), the
+   * session commits an utterance whenever it sees `vadSilenceMs` of
+   * continuous silence after at least one speech chunk. When false,
+   * only `endOfUtterance` on `pushAudio` and `maxBufferMs` trigger
+   * commits — caller is fully in control.
+   *
+   * While VAD is on and no speech has been detected yet, Moss keeps
+   * only a short pre-roll of audio (about two seconds) and never sends
+   * pure silence to the model. Tools whose audio may sit below
+   * `vadSilenceRms` (very quiet voices, heavily attenuated input) and
+   * that segment utterances themselves should set `vad: false` so
+   * every pushed sample reaches the model.
+   */
+  vad?: boolean;
+  /**
+   * Silence threshold as RMS in normalized [-1, 1]. Audio chunks with
+   * RMS below this are treated as silence. Default 0.01 — typical
+   * room noise sits 0.001–0.005, normal speech sits 0.05–0.3. Bump
+   * higher in noisy environments; lower for quiet voices.
+   */
+  vadSilenceRms?: number;
+  /**
+   * How much continuous post-speech silence (ms) triggers a commit.
+   * Default 500 — roughly the inter-sentence pause in conversational
+   * English. Lower for more, smaller finals (better for long
+   * continuous speech where whisper drops content in long decode
+   * windows); raise to coalesce into larger utterances.
+   */
+  vadSilenceMs?: number;
+}
+
+/**
+ * Introspection result for `WeaveClient.localModels.capabilities()`.
+ * Tools call this once before deciding whether to offer transcription-
+ * dependent UI. The shape is intentionally small; richer telemetry
+ * (benchmark numbers, memory footprint) can slot in later without
+ * breaking changes.
+ */
+export interface LocalModelCapabilities {
+  asr: LocalAsrCapabilities;
+}
+
+export interface LocalAsrCapabilities {
+  /**
+   * True when the host has a model configured. False means the applet
+   * should not attempt `openSession()` — it will reject. Note that
+   * `weaveClient.localModels` may itself be undefined when the applet
+   * lacks the permission; this field only flips false when the host is
+   * present but unconfigured.
+   */
+  available: boolean;
+  /** ISO 639-1 codes the loaded model can transcribe. */
+  languages: string[];
+  /**
+   * True if the runtime emits partials mid-utterance. v1 is false —
+   * whisper.cpp is batch; Moss presents a streaming-shaped session by
+   * emitting one final per VAD-committed utterance.
+   */
+  streaming: boolean;
+  /** Tool-facing model identifier, for telemetry / UI only. Moss is authoritative. */
+  model: string;
+  /**
+   * Rough perf tier on this user's hardware + model combo. Tools use
+   * this to decide whether to offer latency-sensitive features (live
+   * captions) or only offline use (post-hoc transcript). Not a
+   * benchmark — configured per Moss install, defaults to 'ok'.
+   */
+  latencyTier: 'fast' | 'ok' | 'slow';
+}
+
+/** Whether the host's speech model is down, coming up, or serving. */
+export type AsrHostStatus = 'idle' | 'starting' | 'ready';
+
+export interface AsrFinalEvent {
+  text: string;
+  /** ms from session start */
+  tStart: number;
+  tEnd: number;
+  confidence?: number;
+  lang?: string;
+}
 
 export type OpenViewRequest =
   | {
@@ -524,18 +653,6 @@ export type OpenViewRequest =
   | {
       type: 'cross-group-main';
       appletBundleId: string;
-    }
-  | {
-      type: 'applet-block';
-      appletHash: EntryHash;
-      block: string;
-      context: any;
-    }
-  | {
-      type: 'cross-group-block';
-      appletBundleId: string;
-      block: string;
-      context: any;
     }
   | {
       type: 'asset';
@@ -563,6 +680,13 @@ export type IframeConfig =
       groupProfiles: GroupProfile[];
       groupHash: DnaHash | null;
       zomeCallLogging: boolean;
+      /**
+       * The host's Audio Sources service is switched on, read at iframe load.
+       * The applet iframe exposes `captureAudioSources` only when true. The
+       * capture backend is not probed here; a host that cannot capture
+       * refuses the request itself.
+       */
+      audioCaptureAvailable: boolean;
     }
   | {
       type: 'cross-group';
@@ -579,6 +703,13 @@ export type IframeConfig =
       locale: string;
       applets: Record<EntryHashB64, [AppAuthenticationToken, ProfilesLocation]>;
       zomeCallLogging: boolean;
+      /**
+       * The host's Audio Sources service is switched on, read at iframe load.
+       * The applet iframe exposes `captureAudioSources` only when true. The
+       * capture backend is not probed here; a host that cannot capture
+       * refuses the request itself.
+       */
+      audioCaptureAvailable: boolean;
     }
   | {
       type: 'not-installed';
@@ -632,25 +763,42 @@ export enum MossPrivilege {
 }
 
 export type GroupRole = {
-  name: string,
+  name: string;
   defaultMandateDuration: number; // in ms since Unix epoch time ; 0 == forever
   privileges: MossPrivilege[];
-}
+};
 
 /** MossRole is a typed Enum of GroupRoles */
 export const MossRole = {
   Member: { name: 'Member', mandateDuration: 0, privileges: [] },
-  Steward: { name: 'Steward', mandateDuration: 0, privileges: [MossPrivilege.AddTool, MossPrivilege.ChangeGroupProperties, MossPrivilege.MakeSteward] },
-  Progenitor: { name: 'Progenitor', mandateDuration: 0, privileges: [MossPrivilege.AddTool, MossPrivilege.ChangeGroupProperties, MossPrivilege.ArchiveTool, MossPrivilege.MakeSteward]},
+  Steward: {
+    name: 'Steward',
+    mandateDuration: 0,
+    privileges: [
+      MossPrivilege.AddTool,
+      MossPrivilege.ChangeGroupProperties,
+      MossPrivilege.MakeSteward,
+    ],
+  },
+  Progenitor: {
+    name: 'Progenitor',
+    mandateDuration: 0,
+    privileges: [
+      MossPrivilege.AddTool,
+      MossPrivilege.ChangeGroupProperties,
+      MossPrivilege.ArchiveTool,
+      MossPrivilege.MakeSteward,
+    ],
+  },
 } as const;
-export type MossRole = typeof MossRole[keyof typeof MossRole];
+export type MossRole = (typeof MossRole)[keyof typeof MossRole];
 
 export type MossAccountability = {
-  role: MossRole,
-  startDate: number, // in ms since Unix epoch time
-  duration?: number, // use role's defaultMandateDuration if not specified
+  role: MossRole;
+  startDate: number; // in ms since Unix epoch time
+  duration?: number; // use role's defaultMandateDuration if not specified
   // expiry() // = startDate + mandateDuration
-}
+};
 
 export type WalRelationAndTags = {
   relationHash: EntryHash;

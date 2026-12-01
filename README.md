@@ -8,7 +8,7 @@ _Moss_ used to be called _We_, and you can read about it's early instantiation i
 
 ## Installation
 
-You can download the latest public release [here](https://theweave.social/moss/#download).
+You can download the latest public release [here](https://moss.social/download).
 
 If you want to install an unstable dev release, you can pick one on [the releases page](https://github.com/lightningrodlabs/moss/releases).
 
@@ -45,12 +45,12 @@ This command will
 
 #### Development
 
-The following commands build the example applet and then run we in "applet-dev" mode based on the `we.dev.config.example.ts` file.
+The following commands build the example applet and then run we in "tool-dev" mode based on the `we.dev.config.example.ts` file.
 
 ```bash
 yarn build
 yarn build:example-applet
-yarn applet-dev-example
+yarn tool-dev-example
 ```
 
 Moss will start up 2 agents each with the same group and 3 applets installed. One of the applets will be in hot-reloading mode, i.e. you can modify the code in the `example/ui/` directory and should see the changes immediately. You should also see changes applied to the `src/renderer/src` directory immediately reflected.
@@ -81,7 +81,7 @@ To release Moss or update it to use a new version of holochain, follow the [Rele
 
 [![License: CAL 1.0](https://img.shields.io/badge/License-CAL%201.0-blue.svg)](https://github.com/holochain/cryptographic-autonomy-license)
 
-Copyright (C) 2021-2024, Harris-Braun Enterprises, LLC
+Copyright (C) 2021-2026, Harris-Braun Enterprises, LLC
 
 This program is free software: you can redistribute it and/or modify it under the terms of the license
 provided in the LICENSE file (CAL-1.0). This program is distributed in the hope that it will be useful,

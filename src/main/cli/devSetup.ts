@@ -26,10 +26,12 @@ import {
   encodeHashToBase64,
   Record as HolochainRecord,
   ProvisionedCell,
+  RoleSettingsMap,
 } from '@holochain/client';
 import { decode } from '@msgpack/msgpack';
 import { type WeRustHandler } from '@lightningrodlabs/we-rust-utils';
-import { signZomeCall } from '../utils';
+import { decompressHapp, signZomeCall } from '../utils';
+import { encodeRoleOverrides } from './devProperties';
 import { MossFileSystem } from '../filesystem';
 import { net } from 'electron';
 import { nanoid } from 'nanoid';
@@ -37,18 +39,20 @@ import * as childProcess from 'child_process';
 import split from 'split';
 import { AgentProfile, AppletConfig, GroupConfig, WebHappLocation } from '@theweave/moss-types';
 import { EntryRecord } from '@holochain-open-dev/utils';
+import { ProfilesClient } from '@holochain-open-dev/profiles/dist/profiles-client.js';
 import { KITSUNE2_BOOTSTRAP_SRV_BINARY } from '../const';
 import {
   appIdFromAppletHash,
   deriveToolCompatibilityId,
   globalPubKeyFromListAppsResponse,
+  rolesSettingsFor,
   toolCompatibilityIdFromDistInfo,
 } from '@theweave/utils';
 import { readIcon } from '../utils';
 import { AppletHash } from '@theweave/api';
 const rustUtils = require('@lightningrodlabs/we-rust-utils');
 
-export function readLocalServices(): [string, string, string] {
+export function readLocalServices(): [string, string] {
   if (!fs.existsSync('.kitsune2_bootstrap_srv')) {
     throw new Error(
       'No .kitsune2_bootstrap_srv file found. Make sure agent with agentIdx 1 is running before you start additional agents.',
@@ -56,15 +60,16 @@ export function readLocalServices(): [string, string, string] {
   }
   const localServicesString = fs.readFileSync('.kitsune2_bootstrap_srv', 'utf-8');
   try {
-    const { bootstrapUrl, signalingUrl, relayUrl } = JSON.parse(localServicesString);
-    return [bootstrapUrl, signalingUrl, relayUrl];
+    const { bootstrapUrl, relayUrl } = JSON.parse(localServicesString);
+    return [bootstrapUrl, relayUrl];
   } catch (e) {
     throw new Error('Failed to parse content of .kitsune2_bootstrap_srv');
   }
 }
 
-export async function startLocalServices()
-  : Promise<[string, string, string, childProcess.ChildProcessWithoutNullStreams]> {
+export async function startLocalServices(): Promise<
+  [string, string, childProcess.ChildProcessWithoutNullStreams]
+> {
   if (fs.existsSync('.hc_local_services')) {
     fs.rmSync('.hc_local_services');
   }
@@ -81,27 +86,23 @@ export async function startLocalServices()
   const localServicesHandle = childProcess.spawn(bootstrapSrvBinary);
   return new Promise((resolve) => {
     let bootstrapUrl;
-    let signalingUrl;
     let relayUrl;
     let bootstrapRunning = false;
-    let signalRunning = false;
     localServicesHandle.stdout.pipe(split()).on('data', async (line: string) => {
       console.log(`[weave-cli] | [kitsune2-bootstrap-srv]: ${line}`);
       if (line.includes('#kitsune2_bootstrap_srv#listening#')) {
         const hostAndPort = line.split('#kitsune2_bootstrap_srv#listening#')[1].split('#')[0];
         bootstrapUrl = `http://${hostAndPort}`;
-        signalingUrl = `ws://${hostAndPort}`;
         // As of kitsune2_bootstrap_srv 0.4.0-dev.7, the relay is served
         // at the /relay route of the bootstrap server itself.
         relayUrl = `http://${hostAndPort}/relay`;
       }
       if (line.includes('#kitsune2_bootstrap_srv#running#')) {
         bootstrapRunning = true;
-        signalRunning = true;
       }
-      fs.writeFileSync('.kitsune2_bootstrap_srv', JSON.stringify({ bootstrapUrl, signalingUrl, relayUrl }));
-      if (bootstrapRunning && signalRunning && bootstrapUrl) {
-        resolve([bootstrapUrl, signalingUrl, relayUrl, localServicesHandle]);
+      fs.writeFileSync('.kitsune2_bootstrap_srv', JSON.stringify({ bootstrapUrl, relayUrl }));
+      if (bootstrapRunning && bootstrapUrl) {
+        resolve([bootstrapUrl, relayUrl, localServicesHandle]);
       }
     });
     localServicesHandle.stderr.pipe(split()).on('data', async (line: string) => {
@@ -192,7 +193,12 @@ export async function devSetup(
 
     if (agentProfile) {
       logDevSetup(`Installing group '${group.name}'...`);
-      const groupWebsocket = await joinGroup(holochainManager, group, agentProfile, callZomeTransform);
+      const groupWebsocket = await joinGroup(
+        holochainManager,
+        group,
+        agentProfile,
+        callZomeTransform,
+      );
       if (isCreatingAgent) {
         logDevSetup(`Creating group profile for group '${group.name}'...`);
         const icon_src = await readIcon(group.icon);
@@ -281,19 +287,19 @@ export async function devSetup(
           const appHashes: AppHashes =
             maybeUiHash && maybeWebHappHash
               ? {
-                type: 'webhapp',
-                sha256: maybeWebHappHash,
-                happ: {
-                  sha256: happHash,
-                },
-                ui: {
-                  sha256: maybeUiHash,
-                },
-              }
+                  type: 'webhapp',
+                  sha256: maybeWebHappHash,
+                  happ: {
+                    sha256: happHash,
+                  },
+                  ui: {
+                    sha256: maybeUiHash,
+                  },
+                }
               : {
-                type: 'happ',
-                sha256: happHash,
-              };
+                  type: 'happ',
+                  sha256: happHash,
+                };
 
           let distributionInfo: DistributionInfo;
 
@@ -344,6 +350,7 @@ export async function devSetup(
           }
 
           const networkSeed = randomUUID();
+          const manifestDefaults = await decompressHapp(fs.readFileSync(happPath));
           const applet: Applet = {
             custom_name: appletInstallConfig.instanceName,
             description: appletConfig.description,
@@ -354,7 +361,7 @@ export async function devSetup(
             distribution_info: JSON.stringify(distributionInfo),
             meta_data: undefined,
             network_seed: networkSeed,
-            properties: {},
+            properties: encodeRoleOverrides(manifestDefaults, appletInstallConfig.properties),
           };
           const appletHash = await groupWebsocket.callZome<AppletHash>({
             role_name: 'group',
@@ -366,60 +373,16 @@ export async function devSetup(
           const appId = appIdFromAppletHash(appletHash);
           const appletPubKey = groupWebsocket.myPubKey;
           logDevSetup(`Installing applet instance '${appletInstallConfig.instanceName}'...`);
-          await installHapp(holochainManager, appId, networkSeed, appletPubKey, happPath);
-          if (distributionInfo.type === 'web2-tool-list') {
-            const appletIcon = await readIcon(appletConfig.icon);
-            mossFileSystem.storeToolIconIfNecessary(
-              toolCompatibilityIdFromDistInfo(distributionInfo),
-              appletIcon,
-            );
-          }
-          storeAppAssetsInfo(
-            appletConfig,
-            appId,
-            mossFileSystem,
-            distributionInfo,
-            happPath,
-            happHash,
-            maybeWebHappPath,
-            maybeWebHappHash,
-            maybeUiHash,
-          );
-          logDevSetup(`Registering applet instance '${appletInstallConfig.instanceName}'...`);
-          await groupWebsocket.callZome({
-            role_name: 'group',
-            zome_name: 'group',
-            fn_name: 'register_and_join_applet',
-            payload: {
-              applet,
-              joining_pubkey: appletPubKey,
-            },
-          });
-        } else if (isJoiningAgent) {
-          const maybeUnjoinedApplet = unjoinedApplets.find(
-            ([_entryHash, applet]) => applet.custom_name === appletInstallConfig.instanceName,
-          );
-
-          if (maybeUnjoinedApplet) {
-            logDevSetup(`Joining applet instance ${appletInstallConfig.instanceName} ...`);
-
-            const [appletHash, applet] = maybeUnjoinedApplet;
-
-            const appId = appIdFromAppletHash(appletHash);
-
-            const [happPath, happHash, maybeUiHash, maybeWebHappHash, maybeWebHappPath] =
-              installableApplets[appletInstallConfig.name];
-
-            const appletPubKey = groupWebsocket.myPubKey;
-
+          try {
             await installHapp(
               holochainManager,
               appId,
-              applet.network_seed!,
+              networkSeed,
               appletPubKey,
               happPath,
+              rolesSettingsFor(applet.properties),
             );
-            const distributionInfo: DistributionInfo = JSON.parse(applet.distribution_info);
+
             if (distributionInfo.type === 'web2-tool-list') {
               const appletIcon = await readIcon(appletConfig.icon);
               mossFileSystem.storeToolIconIfNecessary(
@@ -438,15 +401,75 @@ export async function devSetup(
               maybeWebHappHash,
               maybeUiHash,
             );
+            logDevSetup(`Registering applet instance '${appletInstallConfig.instanceName}'...`);
             await groupWebsocket.callZome({
               role_name: 'group',
               zome_name: 'group',
-              fn_name: 'join_applet',
+              fn_name: 'register_and_join_applet',
               payload: {
                 applet,
                 joining_pubkey: appletPubKey,
               },
             });
+          } catch (e) {
+            console.error(`[weave-cli] | [Agent ${config.agentIdx}]: ${e}`);
+          }
+        } else if (isJoiningAgent) {
+          const maybeUnjoinedApplet = unjoinedApplets.find(
+            ([_entryHash, applet]) => applet.custom_name === appletInstallConfig.instanceName,
+          );
+
+          if (maybeUnjoinedApplet) {
+            logDevSetup(`Joining applet instance ${appletInstallConfig.instanceName} ...`);
+
+            const [appletHash, applet] = maybeUnjoinedApplet;
+
+            const appId = appIdFromAppletHash(appletHash);
+
+            const [happPath, happHash, maybeUiHash, maybeWebHappHash, maybeWebHappPath] =
+              installableApplets[appletInstallConfig.name];
+
+            const appletPubKey = groupWebsocket.myPubKey;
+            try {
+              await installHapp(
+                holochainManager,
+                appId,
+                applet.network_seed!,
+                appletPubKey,
+                happPath,
+                rolesSettingsFor(applet.properties),
+              );
+              const distributionInfo: DistributionInfo = JSON.parse(applet.distribution_info);
+              if (distributionInfo.type === 'web2-tool-list') {
+                const appletIcon = await readIcon(appletConfig.icon);
+                mossFileSystem.storeToolIconIfNecessary(
+                  toolCompatibilityIdFromDistInfo(distributionInfo),
+                  appletIcon,
+                );
+              }
+              storeAppAssetsInfo(
+                appletConfig,
+                appId,
+                mossFileSystem,
+                distributionInfo,
+                happPath,
+                happHash,
+                maybeWebHappPath,
+                maybeWebHappHash,
+                maybeUiHash,
+              );
+              await groupWebsocket.callZome({
+                role_name: 'group',
+                zome_name: 'group',
+                fn_name: 'join_applet',
+                payload: {
+                  applet,
+                  joining_pubkey: appletPubKey,
+                },
+              });
+            } catch (e) {
+              console.error(`[weave-cli] | [Agent ${config.agentIdx}]: ${e}`);
+            }
           }
         }
       }
@@ -484,14 +507,10 @@ async function joinGroup(
   const avatarSrc = agentProfile.avatar ? await readIcon(agentProfile.avatar) : undefined;
   console.log('Creating profile....');
 
-  await groupWebsocket.callZome({
-    role_name: 'group',
-    zome_name: 'profiles',
-    fn_name: 'create_profile',
-    payload: {
-      nickname: agentProfile.nickname,
-      fields: avatarSrc ? { avatar: avatarSrc } : {},
-    },
+  const profilesClient = new ProfilesClient(groupWebsocket, 'group');
+  await profilesClient.createProfile({
+    nickname: agentProfile.nickname,
+    fields: avatarSrc ? { avatar: avatarSrc } : {},
   });
   console.log('profile created.');
 
@@ -608,6 +627,7 @@ async function installHapp(
   networkSeed: string,
   pubKey: AgentPubKey,
   happPath: string,
+  rolesSettings?: RoleSettingsMap,
 ): Promise<void> {
   await holochainManager.adminWebsocket.installApp({
     source: {
@@ -617,6 +637,7 @@ async function installHapp(
     installed_app_id: appId,
     agent_key: pubKey,
     network_seed: networkSeed,
+    roles_settings: rolesSettings,
   });
   await holochainManager.adminWebsocket.enableApp({ installed_app_id: appId });
 }
@@ -715,29 +736,10 @@ function storeAppAssetsInfo(
   const appAssetsInfo: AppAssetsInfo =
     appletConfig.source.type === 'localhost'
       ? {
-        type: 'webhapp',
-        assetSource: {
-          type: 'https',
-          url: `file://${happPath}`,
-        },
-        distributionInfo,
-        happ: {
-          sha256: happHash,
-        },
-        ui: {
-          location: {
-            type: 'localhost',
-            port: appletConfig.source.uiPort,
-          },
-        },
-      }
-      : maybeWebHappHash
-        ? {
           type: 'webhapp',
-          sha256: maybeWebHappHash,
           assetSource: {
             type: 'https',
-            url: `file://${maybeWebHappPath}`,
+            url: `file://${happPath}`,
           },
           distributionInfo,
           happ: {
@@ -745,20 +747,39 @@ function storeAppAssetsInfo(
           },
           ui: {
             location: {
-              type: 'filesystem',
-              sha256: maybeUiHash!,
+              type: 'localhost',
+              port: appletConfig.source.uiPort,
             },
           },
         }
+      : maybeWebHappHash
+        ? {
+            type: 'webhapp',
+            sha256: maybeWebHappHash,
+            assetSource: {
+              type: 'https',
+              url: `file://${maybeWebHappPath}`,
+            },
+            distributionInfo,
+            happ: {
+              sha256: happHash,
+            },
+            ui: {
+              location: {
+                type: 'filesystem',
+                sha256: maybeUiHash!,
+              },
+            },
+          }
         : {
-          type: 'happ',
-          sha256: happHash,
-          assetSource: {
-            type: 'https',
-            url: `file://${happPath}`,
-          },
-          distributionInfo,
-        };
+            type: 'happ',
+            sha256: happHash,
+            assetSource: {
+              type: 'https',
+              url: `file://${happPath}`,
+            },
+            distributionInfo,
+          };
 
   mossFileSystem.storeAppAssetsInfo(appId, appAssetsInfo);
 }

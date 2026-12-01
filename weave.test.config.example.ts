@@ -3,7 +3,7 @@ import { defineConfig } from './cli/defineConfig';
 export default defineConfig({
   toolCurations: [
     {
-      url: 'https://raw.githubusercontent.com/lightningrodlabs/weave-tool-curation/refs/heads/test-0.15/0.15/lists/curations-0.15.json',
+      url: 'https://raw.githubusercontent.com/lightningrodlabs/weave-tool-curation/refs/heads/test-0.16/0.16/lists/curations-0.16.json',
       useLists: ['default'],
     },
   ],
@@ -37,7 +37,7 @@ export default defineConfig({
           },
         },
       ],
-      applets: [
+      tools: [
         {
           name: 'Example Applet',
           instanceName: 'Example Applet',
@@ -59,7 +59,7 @@ export default defineConfig({
       ],
     },
   ],
-  applets: [
+  tools: [
     {
       name: 'Example Applet',
       subtitle: 'Just an Example',
@@ -97,7 +97,7 @@ export default defineConfig({
       },
       source: {
         type: 'https',
-        url: 'https://github.com/lightningrodlabs/vines/releases/download/we-applet-rc/vines-we_applet-1.22.3.webhapp',
+        url: 'https://github.com/lightningrodlabs/vines/releases/download/we-applet-rc/vines-we_applet-1.28.1.webhapp',
       },
     },
   ],

@@ -19,14 +19,11 @@ import { ALWAYS_ONLINE_TAG, Applet, GroupAppletsMetaData } from '@theweave/group
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
-import {
-  dnaHashForCell,
-  getCellNetworkSeed,
-  getProvisionedCells,
-} from '../../utils.js';
+import { dnaHashForCell, getCellNetworkSeed, getProvisionedCells } from '../../utils.js';
 import { StoreSubscriber, lazyLoadAndPoll } from '@holochain-open-dev/stores';
 import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
+import { amIPrivileged, canArchive, myStewardPermissionHash } from '../accountability-utils.js';
 import { appIdFromAppletHash, isAppRunning } from '@theweave/utils';
 import {
   selectDevUiWebhapp,
@@ -106,36 +103,20 @@ export class AppletDetailCard extends LitElement {
   @state()
   _devOverrideLoading = false;
 
-  // TODO: Use MossPrivilege instead
-  amIPrivileged() {
-    if (this.myAccountabilities.value.status !== 'complete') {
-      return false;
-    }
-    for (const acc of this.myAccountabilities.value.value) {
-      if (acc.type === 'Steward' || acc.type == 'Progenitor') {
-        return true;
-      }
-    }
-    return false;
+  amIPrivileged(): boolean {
+    return (
+      this.myAccountabilities.value.status === 'complete' &&
+      amIPrivileged(this.myAccountabilities.value.value)
+    );
   }
 
-  // TODO: Use MossPrivilege instead
-  canIArchive() {
-    // added by me
-    if (!!this.addedBy
-      && encodeHashToBase64(this.addedBy) === encodeHashToBase64(this.groupStore.groupClient.myPubKey)) {
-        return true;
-    }
-    // progenitor
-    if (this.myAccountabilities.value.status !== 'complete') {
-      return false;
-    }
-    for (const acc of this.myAccountabilities.value.value) {
-      if (acc.type == 'Progenitor') {
-        return true;
-      }
-    }
-    return false;
+  canIArchive(): boolean {
+    const accountabilities = this.myAccountabilities.value;
+    return canArchive(
+      accountabilities.status === 'complete' ? accountabilities.value : [],
+      this.addedBy,
+      this.groupStore.groupClient.myPubKey,
+    );
   }
 
   archiveState(): 'archived' | 'notArchived' | undefined {
@@ -167,7 +148,7 @@ export class AppletDetailCard extends LitElement {
     this.appInfo = await appletClient.appInfo();
     const appletRecord = await this.groupStore.groupClient.getPublicApplet(this.appletHash);
     if (appletRecord) {
-      this.addedBy = appletRecord.action.author;
+      this.addedBy = appletRecord.action.header.author;
     }
     try {
       const result = await getDevUiOverride(appId);
@@ -190,7 +171,11 @@ export class AppletDetailCard extends LitElement {
       const result = await setDevUiOverride(appId, webhappPath);
 
       if (!result.happHashMatch) {
-        notify(msg('Warning: The DNA in this .webhapp differs from the installed version. The UI may not work correctly.'));
+        notify(
+          msg(
+            'Warning: The DNA in this .webhapp differs from the installed version. The UI may not work correctly.',
+          ),
+        );
       }
 
       this._hasDevOverride = true;
@@ -248,15 +233,10 @@ export class AppletDetailCard extends LitElement {
     }
   }
 
-  // TODO: use MossPrivilege instead
   async toggleAlwaysOnlineNodesSetting() {
     console.log('this.groupAppletsMetaData.value', this.groupAppletsMetaData.value);
     console.log('amIPrivileged: ', this.amIPrivileged());
-    if (
-      this.groupAppletsMetaData.value.status !== 'complete'
-      || !this.amIPrivileged()
-    )
-      return;
+    if (this.groupAppletsMetaData.value.status !== 'complete' || !this.amIPrivileged()) return;
     console.log('Changing setting.');
     const groupAppletsMetaData = this.groupAppletsMetaData.value.value || {};
     const appletId = encodeHashToBase64(this.appletHash);
@@ -275,22 +255,18 @@ export class AppletDetailCard extends LitElement {
 
     groupAppletsMetaData[appletId] = appletMetaData;
     const myPermissionHash = this.getMyPermissionHash();
-    await this.groupStore.groupClient.setGroupAppletsMetaData(myPermissionHash, groupAppletsMetaData);
+    await this.groupStore.groupClient.setGroupAppletsMetaData(
+      myPermissionHash,
+      groupAppletsMetaData,
+    );
     notify(message);
     await this.groupStore.groupAppletsMetaData.reload();
   }
 
-  // TODO: use MossPrivilege instead
   getMyPermissionHash(): ActionHash | undefined {
-    if (this.myAccountabilities.value.status !== 'complete') {
-      return undefined;
-    }
-    for (const acc of this.myAccountabilities.value.value) {
-      if (acc.type === 'Steward') {
-        return acc.content.permission_hash;
-      }
-    }
-    return undefined;
+    return this.myAccountabilities.value.status === 'complete'
+      ? myStewardPermissionHash(this.myAccountabilities.value.value)
+      : undefined;
   }
 
   toolVersion() {
@@ -315,19 +291,19 @@ export class AppletDetailCard extends LitElement {
           'Failed to get members that joined the applet: ',
           this._joinedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':
         return html`
           ${this._joinedMembers.value.value.map(
-          (appletAgent) => html`
+            (appletAgent) => html`
               <agent-avatar
                 style="margin-left: 5px;"
                 .agentPubKey=${appletAgent.group_pubkey}
               ></agent-avatar>
             `,
-        )}
+          )}
         `;
     }
   }
@@ -339,7 +315,7 @@ export class AppletDetailCard extends LitElement {
           'Failed to get members that abandoned the applet: ',
           this._abandonedMembers.value.error,
         );
-        return html`ERROR: See console for details.`;
+        return html`${msg('ERROR: See console for details.')}`;
       case 'pending':
         return html`<sl-spinner></sl-spinner>`;
       case 'complete':
@@ -348,13 +324,13 @@ export class AppletDetailCard extends LitElement {
           <div class="row" style="align-items: center; margin-top: 4px;">
             <span><b>${msg('abandoned by:')}&nbsp;</b></span>
             ${this._abandonedMembers.value.value.map(
-          (appletAgent) => html`
+              (appletAgent) => html`
                 <agent-avatar
                   style="margin-left: 5px;"
                   .agentPubKey=${appletAgent.group_pubkey}
                 ></agent-avatar>
               `,
-        )}
+            )}
           </div>
         `;
     }
@@ -376,22 +352,21 @@ export class AppletDetailCard extends LitElement {
                   size="small"
                   style="margin-left: 8px;"
                   @click=${() => this.applyDevUiOverride()}
-                >${msg('Replace')}</sl-button>
+                  >${msg('Replace')}</sl-button
+                >
                 <sl-button
                   variant="neutral"
                   size="small"
                   style="margin-left: 8px;"
                   @click=${() => this.removeDevUiOverride()}
-                >${msg('Clear Override')}</sl-button>
+                  >${msg('Clear Override')}</sl-button
+                >
               `
             : html`
-                <sl-button
-                  variant="neutral"
-                  size="small"
-                  @click=${() => this.applyDevUiOverride()}
-                >${msg('Override from .webhapp')}</sl-button>
-              `
-        }
+                <sl-button variant="neutral" size="small" @click=${() => this.applyDevUiOverride()}
+                  >${msg('Override from .webhapp')}</sl-button
+                >
+              `}
       </div>
     `;
   }
@@ -400,7 +375,8 @@ export class AppletDetailCard extends LitElement {
     if (this.groupAppletsMetaData.value.status === 'error') {
       console.log('Failed to get group applets metadata: ', this.groupAppletsMetaData.value.error);
     }
-    if (this.groupAppletsMetaData.value.status !== 'complete' || !this.amIPrivileged()) return html``;
+    if (this.groupAppletsMetaData.value.status !== 'complete' || !this.amIPrivileged())
+      return html``;
     return html`
       <div class="column meta-settings">
         <div class="font-bold">${msg('Advanced Settings')}</div>
@@ -425,20 +401,16 @@ export class AppletDetailCard extends LitElement {
     switch (this.archiveState()) {
       case 'notArchived':
         return html`
-          <sl-tooltip
-            content=${msg(
-          'Deprecating will hide tool for activation by new members',
-        )}
-          >
+          <sl-tooltip content=${msg('Deprecating will hide tool for activation by new members')}>
             <sl-button
               variant="warning"
               style="margin-right: 5px;"
               @click=${() => this.archiveApplet()}
               @keypress=${async (e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              this.archiveApplet();
-            }
-          }}
+                if (e.key === 'Enter') {
+                  this.archiveApplet();
+                }
+              }}
             >
               <div class="row center-content">
                 <sl-icon
@@ -453,19 +425,17 @@ export class AppletDetailCard extends LitElement {
       case 'archived':
         return html`
           <sl-tooltip
-            content=${msg(
-          'Undeprecate this Tool for it to show up again for new members',
-        )}
+            content=${msg('Undeprecate this Tool for it to show up again for new members')}
           >
             <sl-button
               variant="neutral"
               style="margin-right: 5px;"
               @click=${() => this.unArchiveApplet()}
               @keypress=${async (e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              this.unArchiveApplet();
-            }
-          }}
+                if (e.key === 'Enter') {
+                  this.unArchiveApplet();
+                }
+              }}
             >
               <div class="row center-content">
                 <sl-icon
@@ -490,10 +460,10 @@ export class AppletDetailCard extends LitElement {
         style="position: relative; ${this.archiveState() === 'archived' ? 'opacity: 0.6' : ''}"
       >
         ${this.archiveState() === 'archived'
-        ? html`<span class="font-bold" style="position: absolute; top: 11px; right: 16px;"
+          ? html`<span class="font-bold" style="position: absolute; top: 11px; right: 16px;"
               >${msg('ARCHIVED')}</span
             > `
-        : html``}
+          : html``}
 
         <div class="column" style="flex: 1;">
           <div class="row" style="flex: 1; align-items: center">
@@ -508,8 +478,8 @@ export class AppletDetailCard extends LitElement {
             </span>
             <sl-tooltip
               .content=${this.appInfo && isAppRunning(this.appInfo)
-        ? msg('Disable the app for yourself')
-        : msg('Enable')}
+                ? msg('Disable the app for yourself')
+                : msg('Enable')}
             >
               <sl-switch
                 style="--sl-color-primary-600: #35bf20; margin-bottom: 5px;"
@@ -517,42 +487,47 @@ export class AppletDetailCard extends LitElement {
                 ?checked=${this.appInfo && isAppRunning(this.appInfo)}
                 ?disabled=${!this.appInfo}
                 @sl-change=${async () => {
-        if (this.appInfo && isAppRunning(this.appInfo)) {
-          await this.mossStore.disableApplet(this.appletHash);
-          this.dispatchEvent(
-            new CustomEvent('applets-disabled', {
-              detail: [this.appletHash],
-              bubbles: true,
-              composed: true,
-            }),
-          );
-          notify(msg('Tool disabled.'));
-        } else if (this.appInfo && !isAppRunning(this.appInfo)) {
-          await this.mossStore.enableApplet(this.appletHash);
-          notify(msg('Tool enabled.'));
-        }
-      }}
+                  if (this.appInfo && isAppRunning(this.appInfo)) {
+                    await this.mossStore.disableApplet(this.appletHash);
+                    this.dispatchEvent(
+                      new CustomEvent('applets-disabled', {
+                        detail: [this.appletHash],
+                        bubbles: true,
+                        composed: true,
+                      }),
+                    );
+                    notify(msg('Tool disabled.'));
+                  } else if (this.appInfo && !isAppRunning(this.appInfo)) {
+                    await this.mossStore.enableApplet(this.appletHash);
+                    notify(msg('Tool enabled.'));
+                  }
+                  // Refresh local appInfo so the switch reflects the new state.
+                  const [appletClient] = await this.mossStore.getAppClient(
+                    appIdFromAppletHash(this.appletHash),
+                  );
+                  this.appInfo = await appletClient.appInfo();
+                }}
               >
               </sl-switch>
             </sl-tooltip>
           </div>
           <div class="row" style="margin-top: 15px; align-items: center;">
-            <span><b>appletHash:&nbsp;</b></span
+            <span><b>${msg('Tool hash:')}&nbsp;</b></span
             ><span>${encodeHashToBase64(this.appletHash)}</span>
             <span style="flex: 1;"></span>
 
             <div class="row" style="align-items: center;">
-              <span><b>added by&nbsp;</b></span>
+              <span><b>${msg('added by')}&nbsp;</b></span>
               ${this.addedBy
-        ? html`<agent-avatar
+                ? html`<agent-avatar
                     style="margin-left: 5px;"
                     .agentPubKey=${this.addedBy}
                   ></agent-avatar>`
-        : html`unknown`}
+                : html`${msg('unknown')}`}
             </div>
           </div>
           <div class="row" style="align-items: center; margin-top: 4px;">
-            <span><b>joined by:&nbsp;</b></span>
+            <span><b>${msg('joined by:')}&nbsp;</b></span>
             ${this.renderJoinedMembers()}
           </div>
 
@@ -562,8 +537,8 @@ export class AppletDetailCard extends LitElement {
             <div class="row">
               <button
                 @click=${() => {
-        this.showAdvanced = !this.showAdvanced;
-      }}
+                  this.showAdvanced = !this.showAdvanced;
+                }}
                 style="all: unset; cursor: pointer;"
               >
                 ${this.showAdvanced ? msg('Hide Advanced Settings') : msg('Show Advanced Settings')}
@@ -577,10 +552,10 @@ export class AppletDetailCard extends LitElement {
                 variant="danger"
                 @click=${() => this.uninstallApplet()}
                 @keypress=${(e: KeyboardEvent) => {
-        if (e.key === 'Enter') {
-          this.uninstallApplet();
-        }
-      }}
+                  if (e.key === 'Enter') {
+                    this.uninstallApplet();
+                  }
+                }}
               >
                 <div class="row center-content">
                   <sl-icon
@@ -594,7 +569,7 @@ export class AppletDetailCard extends LitElement {
           </div>
 
           ${this.showAdvanced
-        ? html`
+            ? html`
                 ${this.renderMetaSettings()}
                 <!-- Cells -->
                 <div style="margin-top: 5px; margin-bottom: 3px;font-size: 20px;">
@@ -602,8 +577,8 @@ export class AppletDetailCard extends LitElement {
                 </div>
                 <div>
                   ${this.appInfo
-            ? getProvisionedCells(this.appInfo).map(
-              ([roleName, cellInfo]) => html`
+                    ? getProvisionedCells(this.appInfo).map(
+                        ([roleName, cellInfo]) => html`
                           <div class="column cell-card">
                             <div class="row" style="justify-content: flex-end;">
                               <span><b>${roleName} </b></span><br />
@@ -616,11 +591,11 @@ export class AppletDetailCard extends LitElement {
                             </div>
                           </div>
                         `,
-            )
-            : html``}
+                      )
+                    : html``}
                 </div>
               `
-        : html``}
+            : html``}
         </div>
       </sl-card>
     `;

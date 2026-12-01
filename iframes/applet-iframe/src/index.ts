@@ -14,7 +14,9 @@ import {
   EntryHashMap,
   HoloHashMap,
   decodeHashFromBase64,
-  encodeHashToBase64, TransportStats, DnaHash,
+  encodeHashToBase64,
+  TransportStats,
+  DnaHash,
 } from '@holochain/client';
 import { decode } from '@msgpack/msgpack';
 import { toUint8Array } from 'js-base64';
@@ -26,6 +28,7 @@ import {
   FrameNotification,
   RenderView,
   RenderInfo,
+  RenderLocation,
   AppletToParentMessage,
   ParentToAppletMessage,
   AppletHash,
@@ -43,6 +46,21 @@ import {
   AssetStoreContent,
   stringifyWal,
   IframeKind,
+  createAudioSourceCapture,
+  deliveryFromAudioSourceReply,
+  CaptureAudioSourcesOptions,
+  AudioSourceCapture,
+  AudioSourceRequestReply,
+  AsrIncomingEvent,
+  AsrSession,
+  AsrSessionOptions,
+  AsrTransport,
+  LocalModelCapabilities,
+  LocalModelsApi,
+  fetchAsrCapabilities,
+  fetchAsrStatus,
+  openAsrSession,
+  warmUpAsr,
 } from '@theweave/api';
 import { AsyncStatus, readable } from '@holochain-open-dev/stores';
 import { createAppWebsocket, instrumentZomeCallLogging, toOriginalCaseB64 } from '@theweave/utils';
@@ -75,15 +93,45 @@ declare global {
     }>;
     'remote-signal-received': CustomEvent<Uint8Array>;
     'locale-change': CustomEvent<string>;
+    'asr-event': CustomEvent<AsrIncomingEvent>;
   }
 }
 
+/**
+ * Cache of asset stores keyed by stringified WAL. Each entry's readable is
+ * shared by all callers of weaveApi.assets.assetStore(wal) for that WAL; the
+ * entry is evicted when the last subscriber detaches so a fresh one will be
+ * created on the next call.
+ */
+const assetStoreCache = new Map<
+  string,
+  ReturnType<typeof readable<AsyncStatus<AssetStoreContent>>>
+>();
+
+/**
+ * The `captureAudioSources` entry of `weaveApi`. Attached only once the
+ * iframe config reports `audioCaptureAvailable`, which reads the host's Audio
+ * Sources switch at iframe load. The host's capture backend is first touched
+ * by the request itself, so a host that cannot capture answers that request
+ * with a refusal the Tool can tell from a user cancel. Attached before
+ * `applet-iframe-ready`, which is what `WeaveClient.connect` waits for.
+ */
+const captureAudioSources = async (
+  opts?: CaptureAudioSourcesOptions,
+): Promise<AudioSourceCapture | null> => {
+  const { result, ports } = await postMessageWithPorts({ type: 'request-audio-sources' });
+  const delivery = deliveryFromAudioSourceReply(result as AudioSourceRequestReply, ports);
+  if (!delivery) return null;
+  return createAudioSourceCapture(delivery, opts);
+};
+
 /** All weaveApi functions shoot an event to parent */
 const weaveApi: WeaveServices = {
-  bootstrapUrls: (groupHash?: DnaHash) => postMessage({
-    type: 'get-bootstrap-urls',
-    groupHash,
-  }),
+  bootstrapUrls: (groupHash?: DnaHash) =>
+    postMessage({
+      type: 'get-bootstrap-urls',
+      groupHash,
+    }),
   assets: {
     assetInfo: (wal: WAL) =>
       postMessage({
@@ -151,46 +199,47 @@ const weaveApi: WeaveServices = {
         crossGroup,
       }),
     assetStore: (wal) => {
-      const readableStore = readable<AsyncStatus<AssetStoreContent>>(
-        { status: 'pending' },
-        (set) => {
-          const listener = (
-            e: CustomEvent<{
-              type: 'asset-store-update';
-              walStringified: string;
-              value: AsyncStatus<AssetStoreContent>;
-            }>,
-          ) => {
-            // Check whether the WAL is meant for the given store
-            if (stringifyWal(wal) === e.detail.walStringified) {
-              console.log(
-                '@applet-iframe: got asset-store-update event for the correct wal and resetting the store.',
-              );
-              set(e.detail.value);
-            }
-          };
-          window.addEventListener('asset-store-update', listener);
-          return () => {
-            // TODO verify that this does not remove the event listener for other
-            // subscribers to the same WAL
-            window.removeEventListener('asset-store-update', listener);
-            console.log('@applet-iframe: UNSUBSCRIBING from assetStore of wal ', stringifyWal(wal));
-            setTimeout(async () => {
-              await postMessage({
-                type: 'unsubscribe-from-asset-store',
-                wal,
-              });
-            });
-          };
-        },
-      );
-      setTimeout(async () => {
-        await postMessage({
-          type: 'subscribe-to-asset-store',
-          wal,
+      // Share one readable per WAL so repeated calls (e.g. from components that
+      // recreate the store on each render) don't each open their own host
+      // subscription. start/stop fire only on the 0↔1 subscriber transition,
+      // so subscribe/unsubscribe to the host happen at most once per WAL until
+      // every consumer has detached.
+      const walKey = stringifyWal(wal);
+      const cached = assetStoreCache.get(walKey);
+      if (cached) return cached;
+
+      const store = readable<AsyncStatus<AssetStoreContent>>({ status: 'pending' }, (set) => {
+        const listener = (
+          e: CustomEvent<{
+            type: 'asset-store-update';
+            walStringified: string;
+            value: AsyncStatus<AssetStoreContent>;
+          }>,
+        ) => {
+          if (walKey === e.detail.walStringified) {
+            set(e.detail.value);
+          }
+        };
+        window.addEventListener('asset-store-update', listener);
+        setTimeout(async () => {
+          await postMessage({
+            type: 'subscribe-to-asset-store',
+            wal,
+          });
         });
+        return () => {
+          window.removeEventListener('asset-store-update', listener);
+          assetStoreCache.delete(walKey);
+          setTimeout(async () => {
+            await postMessage({
+              type: 'unsubscribe-from-asset-store',
+              wal,
+            });
+          });
+        };
       });
-      return readableStore;
+      assetStoreCache.set(walKey, store);
+      return store;
     },
   },
 
@@ -215,9 +264,9 @@ const weaveApi: WeaveServices = {
   },
 
   onNetworkStatsUpdate: (callback: (payload: TransportStats) => any) => {
-      const listener = (e: CustomEvent<TransportStats>) => callback(e.detail);
-      window.addEventListener('network-stats-update', listener);
-      return () => window.removeEventListener('network-stats-update', listener);
+    const listener = (e: CustomEvent<TransportStats>) => callback(e.detail);
+    window.addEventListener('network-stats-update', listener);
+    return () => window.removeEventListener('network-stats-update', listener);
   },
 
   onBeforeUnload: (callback: () => void) => {
@@ -257,34 +306,12 @@ const weaveApi: WeaveServices = {
       },
     }),
 
-  openAppletBlock: async (appletHash, block: string, context: any): Promise<void> =>
-    postMessage({
-      type: 'open-view',
-      request: {
-        type: 'applet-block',
-        appletHash,
-        block,
-        context,
-      },
-    }),
-
-  openCrossGroupMain: (appletBundleId: string): Promise<void> =>
+  openCrossGroupMain: (toolCompatibilityId: string): Promise<void> =>
     postMessage({
       type: 'open-view',
       request: {
         type: 'cross-group-main',
-        appletBundleId,
-      },
-    }),
-
-  openCrossGroupBlock: (appletBundleId: string, block: string, context: any): Promise<void> =>
-    postMessage({
-      type: 'open-view',
-      request: {
-        type: 'cross-group-block',
-        appletBundleId,
-        block,
-        context,
+        appletBundleId: toolCompatibilityId,
       },
     }),
 
@@ -374,6 +401,30 @@ const weaveApi: WeaveServices = {
       type: 'disable-clone-cell',
       req,
     }),
+
+  // Local on-device models. Backed by Moss main process's ASR broker
+  // via postMessage → renderer → IPC. See libs/api/src/asr.ts for the
+  // session shape; the transport here is just a thin adapter from
+  // AsrTransport to applet-iframe's postMessage + window CustomEvents.
+  localModels: ((): LocalModelsApi => {
+    const transport: AsrTransport = {
+      send: (request) => postMessage(request),
+      subscribe: (callback) => {
+        const listener = (e: CustomEvent<AsrIncomingEvent>) => callback(e.detail);
+        window.addEventListener('asr-event', listener as EventListener);
+        return () => window.removeEventListener('asr-event', listener as EventListener);
+      },
+    };
+    return {
+      capabilities: (): Promise<LocalModelCapabilities> => fetchAsrCapabilities(transport),
+      asr: {
+        openSession: (opts?: AsrSessionOptions): Promise<AsrSession> =>
+          openAsrSession(transport, opts),
+        warmUp: (): Promise<void> => warmUpAsr(transport),
+        status: () => fetchAsrStatus(transport),
+      },
+    };
+  })(),
 };
 
 (async () => {
@@ -405,6 +456,7 @@ const weaveApi: WeaveServices = {
   }
 
   window.__ZOME_CALL_LOGGING_ENABLED__ = iframeConfig.zomeCallLogging;
+  if (iframeConfig.audioCaptureAvailable) weaveApi.captureAudioSources = captureAudioSources;
 
   // Message handler for ParentToApplet messages.
   // This one is registered early here for any type of iframe
@@ -423,7 +475,7 @@ const weaveApi: WeaveServices = {
       // Send the result if truthy, indicating that the message was actually handled.
       // Otherwise, the `handleParentMessageGeneral` message handler will be ignored.
       if (result && m.ports.length > 0) {
-          m.ports[0].postMessage({ type: 'success', result });
+        m.ports[0].postMessage({ type: 'success', result });
       }
     } catch (e) {
       console.error('postMessage Failed\nError:', e, '\nMessage: ', m);
@@ -506,6 +558,7 @@ const weaveApi: WeaveServices = {
       appletHash,
       groupProfiles: iframeConfig.groupProfiles,
       groupHash: iframeConfig.groupHash,
+      renderLocation: getRenderLocation(),
     };
 
     window.addEventListener('weave-client-connected', async () => {
@@ -556,6 +609,12 @@ const weaveApi: WeaveServices = {
   } else {
     throw new Error('Bad RenderView type.');
   }
+
+  // Report to the host that this iframe is now able to answer ParentToApplet
+  // messages. window.postMessage does not queue for listeners that do not exist
+  // yet, so anything the host sends before this point is discarded silently.
+  await postMessage({ type: 'ready' });
+
   window.dispatchEvent(new CustomEvent('applet-iframe-ready'));
 })();
 
@@ -580,7 +639,7 @@ const handleParentMessageAppletView = async (message: ParentToAppletMessage) => 
       );
       // return 1 to indicate that the message has been handled.
       return 1;
-      case 'locale-change':
+    case 'locale-change':
       window.__WEAVE_LOCALE__ = message.locale;
       window.dispatchEvent(
         new CustomEvent('locale-change', {
@@ -589,7 +648,7 @@ const handleParentMessageAppletView = async (message: ParentToAppletMessage) => 
       );
       // return 1 to indicate that the message has been handled.
       return 1;
-      default:
+    default:
       // return 0 to indicate that the message has not been handled.
       return 0;
   }
@@ -608,8 +667,6 @@ const handleParentMessageGeneral = async (
         message.wal,
         message.recordInfo,
       );
-    case 'get-block-types':
-      return window.__WEAVE_APPLET_SERVICES__.blockTypes;
     case 'search':
       return window.__WEAVE_APPLET_SERVICES__.search(
         appletClient,
@@ -624,17 +681,26 @@ const handleParentMessageGeneral = async (
         }),
       );
       break;
-      case 'network-stats-update':
-          window.dispatchEvent(
-              new CustomEvent('network-stats-update', {
-                  detail: message.payload,
-              }),
-          );
-          break;
+    case 'network-stats-update':
+      window.dispatchEvent(
+        new CustomEvent('network-stats-update', {
+          detail: message.payload,
+        }),
+      );
+      break;
     case 'asset-store-update':
       window.dispatchEvent(
         new CustomEvent('asset-store-update', {
           detail: message,
+        }),
+      );
+      break;
+    case 'asr-event':
+      // Re-emit as a window CustomEvent. The AsrSession instance(s)
+      // listen for this and filter by sessionId.
+      window.dispatchEvent(
+        new CustomEvent('asr-event', {
+          detail: message.event,
         }),
       );
       break;
@@ -644,6 +710,7 @@ const handleParentMessageGeneral = async (
           detail: message.payload,
         }),
       );
+      break;
     }
     case 'on-before-unload': {
       // This case is handled in handleParentMessageAppletView
@@ -660,9 +727,14 @@ const handleParentMessageGeneral = async (
   }
 };
 
-
-/** Send a message to Parent */
-async function postMessage(request: AppletToParentRequest): Promise<any> {
+/**
+ * Sends a request to the host and resolves with the reply and any ports the
+ * host transferred alongside it. Every request goes through here; only
+ * `request-audio-sources` carries a port today.
+ */
+async function postMessageWithPorts(
+  request: AppletToParentRequest,
+): Promise<{ result: any; ports: readonly MessagePort[] }> {
   return new Promise((resolve, reject) => {
     const channel = new MessageChannel();
 
@@ -691,12 +763,17 @@ async function postMessage(request: AppletToParentRequest): Promise<any> {
 
     channel.port1.onmessage = (m) => {
       if (m.data.type === 'success') {
-        resolve(m.data.result);
+        resolve({ result: m.data.result, ports: m.ports });
       } else if (m.data.type === 'error') {
         reject(m.data.error);
       }
     };
   });
+}
+
+/** Send a message to Parent */
+async function postMessage(request: AppletToParentRequest): Promise<any> {
+  return (await postMessageWithPorts(request)).result;
 }
 
 async function setupAppClient(appPort: number, token: AppAuthenticationToken) {
@@ -809,12 +886,24 @@ async function getRenderView(): Promise<RenderView | undefined> {
   return queryStringToRenderView(queryString);
 }
 
+/**
+ * Read the render location stamped into the query string by Moss. Parsed
+ * key-based (not positionally) so it is robust to the order of other params.
+ * Returns undefined if absent or not a recognized value.
+ */
+function getRenderLocation(): RenderLocation | undefined {
+  const value = new URLSearchParams(window.location.search).get('view-location');
+  if (value === 'main' || value === 'embedded' || value === 'side' || value === 'window') {
+    return value;
+  }
+  return undefined;
+}
+
 async function queryStringToRenderView(s: string): Promise<RenderView> {
   const args = s.split('&');
 
   const view = args[0].split('=')[1] as 'applet-view' | 'cross-group-view';
   let viewType: string | undefined;
-  let block: string | undefined;
   let hrl: Hrl | undefined;
   let context: any | undefined;
   let creatableName: string | undefined;
@@ -824,9 +913,6 @@ async function queryStringToRenderView(s: string): Promise<RenderView> {
     viewType = args[1].split('=')[1];
   }
 
-  if (args[2] && args[2].split('=')[0] === 'block') {
-    block = args[2].split('=')[1];
-  }
   if (args[2] && args[2].split('=')[0] === 'hrl') {
     hrl = parseHrl(args[2].split('=')[1]);
   }
@@ -847,25 +933,12 @@ async function queryStringToRenderView(s: string): Promise<RenderView> {
       if (view !== 'applet-view' && view !== 'cross-group-view') {
         throw new Error(`invalid query string: ${s}.`);
       }
-      const wal = hrl? { hrl, context } : undefined;
+      const wal = hrl ? { hrl, context } : undefined;
       return {
         type: view,
         view: {
           type: 'main',
           wal,
-        },
-      };
-    case 'block':
-      if (view !== 'applet-view' && view !== 'cross-group-view') {
-        throw new Error(`invalid query string: ${s}.`);
-      }
-      if (!block) throw new Error(`Invalid query string: ${s}. Missing block name.`);
-      return {
-        type: view,
-        view: {
-          type: 'block',
-          block,
-          context,
         },
       };
     case 'asset':

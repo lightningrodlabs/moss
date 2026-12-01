@@ -1,21 +1,20 @@
 import {
-    AgentPubKey,
-    AppClient,
-    CreateCloneCellRequest,
-    CreateCloneCellResponse,
-    DisableCloneCellRequest,
-    DnaHash,
-    EnableCloneCellRequest,
-    EntryHash,
-    decodeHashFromBase64,
-    encodeHashToBase64, TransportStats,
+  AgentPubKey,
+  AppClient,
+  CreateCloneCellRequest,
+  CreateCloneCellResponse,
+  DisableCloneCellRequest,
+  DnaHash,
+  EnableCloneCellRequest,
+  EntryHash,
+  decodeHashFromBase64,
+  encodeHashToBase64,
+  TransportStats,
 } from '@holochain/client';
 import {
-  BlockType,
   AssetInfo,
   WAL,
   RenderInfo,
-  BlockName,
   AppletHash,
   AppletInfo,
   AssetLocationAndInfo,
@@ -32,8 +31,10 @@ import {
   MossAccountability,
 } from './types';
 import { postMessage } from './utils.js';
+import type { LocalModelsApi } from './asr.js';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
+import type { AudioSourceCapture, CaptureAudioSourcesOptions } from './audio-source-capture.js';
 
 declare global {
   interface Window {
@@ -171,10 +172,9 @@ export const initializeHotReload = async () => {
 
 export class AppletServices {
   constructor() {
-    (this.creatables = {}),
-      (this.blockTypes = {}),
+    ((this.creatables = {}),
       (this.search = async (_appletClient, _appletHash, _weaveServices, _searchFilter) => []),
-      (this.getAssetInfo = async (_appletClient, _wal, _recordInfo) => undefined);
+      (this.getAssetInfo = async (_appletClient, _wal, _recordInfo) => undefined));
   }
 
   /**
@@ -182,10 +182,6 @@ export class AppletServices {
    */
   creatables: Record<CreatableName, CreatableType>;
 
-  /**
-   * Render block types that this Applet offers
-   */
-  blockTypes: Record<BlockName, BlockType>;
   /**
    * Get info about the specified entry of this Applet
    */
@@ -236,7 +232,9 @@ export interface AssetServices {
    * @param from (optional) source of the WAL
    * @returns
    */
-  userSelectAsset: (from?: 'search' | 'pocket' | 'create' | 'pocket-no-create') => Promise<WAL | undefined>;
+  userSelectAsset: (
+    from?: 'search' | 'pocket' | 'create' | 'pocket-no-create',
+  ) => Promise<WAL | undefined>;
   /**
    * Prompts the user with a dialog to select an asset relation tag.
    * Returns the associated tag as a string as soon as the user has
@@ -319,6 +317,14 @@ export interface AssetServices {
 export interface WeaveServices {
   assets: AssetServices;
   /**
+   * On-device model access. Optional — undefined when the host has
+   * no local models configured or when the applet doesn't have the
+   * (future) `localModels` permission. Currently only ASR is exposed;
+   * additional sub-namespaces (translation, embeddings) may be added
+   * later without breaking changes.
+   */
+  localModels?: LocalModelsApi;
+  /**
    *
    * @returns Version of Moss within which this method is being called in
    */
@@ -367,27 +373,11 @@ export interface WeaveServices {
    */
   openAppletMain: (appletHash: EntryHash, wal?: WAL) => Promise<void>;
   /**
-   * Open the specified block view of the specified Applet
-   * @param appletHash
-   * @param block
-   * @param context
+   * Open the cross-group main view of the specified Tool class.
+   * @param toolCompatibilityId
    * @returns
    */
-  openAppletBlock: (appletHash, block: string, context: any) => Promise<void>;
-  /**
-   * Open the cross-group main view of the specified Applet Type.
-   * @param appletBundleId
-   * @returns
-   */
-  openCrossGroupMain: (appletBundleId: string) => Promise<void>;
-  /**
-   * Open the specified block view of the specified Applet Type
-   * @param appletBundleId
-   * @param block
-   * @param context
-   * @returns
-   */
-  openCrossGroupBlock: (appletBundleId: string, block: string, context: any) => Promise<void>;
+  openCrossGroupMain: (toolCompatibilityId: string) => Promise<void>;
   /**
    * Open the asset associated to the specified WAL
    * @param wal
@@ -431,6 +421,16 @@ export interface WeaveServices {
    * for screen sharing applications.
    */
   userSelectScreen: () => Promise<string>;
+  /**
+   * Asks the host for audio playing on the user's machine. The host shows its
+   * own picker. Resolves `null` when the user declines. Rejects with an
+   * `AudioSourceUnavailableError` when the host cannot capture: its backend
+   * is unsupported on this machine, or its Audio Sources service is off.
+   * Absent on hosts without the feature and on hosts whose Audio Sources
+   * service was off when the Tool loaded — feature-detect with
+   * `client.captureAudioSources?.`.
+   */
+  captureAudioSources?: (opts?: CaptureAudioSourcesOptions) => Promise<AudioSourceCapture | null>;
   /**
    * Requests to close the containing window. Will only work if the applet is being run in its
    * own window
@@ -492,13 +492,25 @@ export class WeaveClient implements WeaveServices {
 
   private constructor() {}
 
+  /**
+   * A client carrying the optional features this host offers. `captureAudioSources`
+   * is only present when the host exposes it, so Tools feature-detect it on the
+   * client rather than on the host object.
+   */
+  private static fromHost(): WeaveClient {
+    const client = new WeaveClient();
+    const hostCapture = window.__WEAVE_API__?.captureAudioSources;
+    if (hostCapture) client.captureAudioSources = (opts) => hostCapture(opts);
+    return client;
+  }
+
   static async connect(appletServices?: AppletServices): Promise<WeaveClient> {
     if (window.__WEAVE_RENDER_INFO__) {
       if (appletServices) {
         window.__WEAVE_APPLET_SERVICES__ = appletServices;
       }
       window.dispatchEvent(new CustomEvent('weave-client-connected'));
-      return new WeaveClient();
+      return WeaveClient.fromHost();
     } else {
       await new Promise((resolve, _reject) => {
         const listener = () => {
@@ -511,7 +523,7 @@ export class WeaveClient implements WeaveServices {
         window.__WEAVE_APPLET_SERVICES__ = appletServices;
       }
       window.dispatchEvent(new CustomEvent('weave-client-connected'));
-      return new WeaveClient();
+      return WeaveClient.fromHost();
     }
   }
 
@@ -529,7 +541,7 @@ export class WeaveClient implements WeaveServices {
     window.__WEAVE_API__.onPeerStatusUpdate(callback);
 
   onNetworkStatsUpdate = (callback: (payload: TransportStats) => any): UnsubscribeFunction =>
-        window.__WEAVE_API__.onNetworkStatsUpdate(callback);
+    window.__WEAVE_API__.onNetworkStatsUpdate(callback);
 
   onBeforeUnload = (callback: () => any): UnsubscribeFunction =>
     window.__WEAVE_API__.onBeforeUnload(callback);
@@ -537,14 +549,8 @@ export class WeaveClient implements WeaveServices {
   openAppletMain = async (appletHash: EntryHash, wal?: WAL): Promise<void> =>
     window.__WEAVE_API__.openAppletMain(appletHash, wal);
 
-  openAppletBlock = async (appletHash, block: string, context: any): Promise<void> =>
-    window.__WEAVE_API__.openAppletBlock(appletHash, block, context);
-
-  openCrossGroupMain = (appletBundleId: string): Promise<void> =>
-    window.__WEAVE_API__.openCrossGroupMain(appletBundleId);
-
-  openCrossGroupBlock = (appletBundleId: string, block: string, context: any): Promise<void> =>
-    window.__WEAVE_API__.openCrossGroupBlock(appletBundleId, block, context);
+  openCrossGroupMain = (toolCompatibilityId: string): Promise<void> =>
+    window.__WEAVE_API__.openCrossGroupMain(toolCompatibilityId);
 
   openAsset = (wal: WAL, mode?: OpenAssetMode): Promise<void> =>
     window.__WEAVE_API__.openAsset(wal, mode);
@@ -574,18 +580,27 @@ export class WeaveClient implements WeaveServices {
   };
 
   toolInstaller = (appletHash: AppletHash, groupHash?: DnaHash) => {
-    // If groupHash not provided, use the groupHash from the current applet instance
-    const effectiveGroupHash = groupHash ?? (
-      this.renderInfo.type === 'applet-view'
-        ? this.renderInfo.groupHash
-        : undefined
-    );
+    // The installer is a property of an applet within a single group, so the
+    // question is not answerable from a cross-group view unless the caller
+    // disambiguates by passing an explicit groupHash. Resolve to undefined in
+    // that case so shared code paths can call this without try/catch noise.
+    const effectiveGroupHash =
+      groupHash ?? (this.renderInfo.type === 'applet-view' ? this.renderInfo.groupHash : undefined);
     if (!effectiveGroupHash) {
-      throw new Error('groupHash is required but was not provided and could not be determined from renderInfo. Please pass groupHash explicitly to toolInstaller() or ensure the applet iframe has a valid groupHash.');
+      return Promise.resolve(undefined);
     }
     return window.__WEAVE_API__.toolInstaller(appletHash, effectiveGroupHash);
   };
 
+  /**
+   * Local on-device models. Reads through to the host implementation
+   * set up in the applet iframe, which proxies over postMessage to
+   * Moss main. Undefined when the host has no localModels surface
+   * configured.
+   */
+  get localModels(): LocalModelsApi | undefined {
+    return window.__WEAVE_API__.localModels;
+  }
 
   bootstrapUrls = (groupHash?: DnaHash) => window.__WEAVE_API__.bootstrapUrls(groupHash);
 
@@ -597,6 +612,9 @@ export class WeaveClient implements WeaveServices {
     window.__WEAVE_API__.notifyFrame(notifications);
 
   userSelectScreen = () => window.__WEAVE_API__.userSelectScreen();
+
+  /** Present only when the host offers audio-source capture; a refusal at request time is an `AudioSourceUnavailableError`. */
+  captureAudioSources?: (opts?: CaptureAudioSourcesOptions) => Promise<AudioSourceCapture | null>;
 
   requestClose = () => window.__WEAVE_API__.requestClose();
 

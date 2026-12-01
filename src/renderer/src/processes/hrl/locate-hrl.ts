@@ -41,7 +41,10 @@ export async function locateHrl(
       fn_name: HRL_LOCATOR_GET_FN_NAME,
     });
   } catch (e) {
-    console.warn('Call to locate_hrl() zome function failed. Attempting to install zome. Error:', e);
+    console.warn(
+      'Call to locate_hrl() zome function failed. Attempting to install zome. Error:',
+      e,
+    );
     await adminWebsocket.updateCoordinators({
       source: await hrlLocatorZome(),
       cell_id: [hrl[0], dnaLocation.appInfo.agent_pub_key],
@@ -54,6 +57,12 @@ export async function locateHrl(
       fn_name: HRL_LOCATOR_GET_FN_NAME,
     });
   }
+
+  // The zome returns null when the entry can't be found in the local cell —
+  // typical right after a fresh Tool activation, before DHT gossip has filled
+  // in the referenced entry. Surface as undefined so callers fall back to
+  // "Asset not found" (and the embed's Retry can pick it up later).
+  if (!location) return undefined;
 
   const integrity_zome = location.integrity_zome;
   const entryDefIndex = location.entry_def_index;

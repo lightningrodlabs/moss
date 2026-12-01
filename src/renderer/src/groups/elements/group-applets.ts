@@ -18,7 +18,7 @@ import { appIdFromAppletHash } from '@theweave/utils';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@shoelace-style/shoelace/dist/components/skeleton/skeleton.js';
 
-import '../../elements/navigation/sidebar-button.js';
+import '../../app/navigation/sidebar-button.js';
 import '../../applets/elements/applet-logo.js';
 
 import { groupStoreContext } from '../context.js';
@@ -44,7 +44,10 @@ export class GroupApplets extends LitElement {
     () =>
       joinAsync([
         pipe(this._groupStore.customViewsStore.allCustomViews, (allCustomViews) =>
-          sliceAndJoin(this._groupStore.customViewsStore.customViews as GetonlyMap<any, any>, allCustomViews),
+          sliceAndJoin(
+            this._groupStore.customViewsStore.customViews as GetonlyMap<any, any>,
+            allCustomViews,
+          ),
         ),
         pipe(this._groupStore.allMyRunningApplets, (myRunningApplets) =>
           sliceAndJoin(this.mossStore.appletStores as GetonlyMap<any, any>, myRunningApplets),
@@ -91,10 +94,9 @@ export class GroupApplets extends LitElement {
           <span
             class="placeholder"
             style="margin: 24px; max-width: 600px; text-align: center; font-size: 20px;"
-            >${msg(
-              "This group doesn't have any applets installed yet. Go to the applet library (the ",
-            )} <sl-icon .src=${wrapPathInSvg(mdiToyBrickPlus)}></sl-icon>${msg(
-              ' icon above) to install applets to this group.',
+            >${msg("This group doesn't have any Tools installed yet. Go to the Tool Library (the ")}
+            <sl-icon .src=${wrapPathInSvg(mdiToyBrickPlus)}></sl-icon>${msg(
+              ' icon above) to install Tools to this group.',
             )}
           </span>
         </div>

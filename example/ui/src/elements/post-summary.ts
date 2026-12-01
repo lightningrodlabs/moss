@@ -40,7 +40,7 @@ export class PostSummary extends LitElement {
   _post = new StoreSubscriber(
     this,
     () => this.postsStore.posts.get(this.postHash)!,
-    () => [this.postHash]
+    () => [this.postHash],
   );
 
   renderSummary(entryRecord: EntryRecord<Post>) {
@@ -55,19 +55,19 @@ export class PostSummary extends LitElement {
     if (!knownPosts.includes(actionHashB64)) {
       const notification: FrameNotification = {
         title: 'New Post',
-        body: `Heyho: ${encodeHashToBase64(entryRecord.action.author)} created a new Post: "${
+        body: `Heyho: ${encodeHashToBase64(entryRecord.action.header.author)} created a new Post: "${
           entryRecord.entry.title
         }"`,
         notification_type: 'new post',
         icon_src: 'https://static-00.iconduck.com/assets.00/duckduckgo-icon-512x512-zp12dd1l.png',
         urgency: 'high',
-        timestamp: entryRecord.action.timestamp,
+        timestamp: entryRecord.action.header.timestamp,
       };
       this.dispatchEvent(
         new CustomEvent('notification', {
           detail: [notification],
           bubbles: true,
-        })
+        }),
       );
       knownPosts.push(actionHashB64);
       window.localStorage.setItem('knownPosts', JSON.stringify(knownPosts));
@@ -122,7 +122,7 @@ export class PostSummary extends LitElement {
             detail: {
               postHash: this.postHash,
             },
-          })
+          }),
         )}
       @keypress=${(e: KeyboardEvent) => {
         if (e.key === 'Enter') {
@@ -133,7 +133,7 @@ export class PostSummary extends LitElement {
               detail: {
                 postHash: this.postHash,
               },
-            })
+            }),
           );
         }
       }}
@@ -144,7 +144,7 @@ export class PostSummary extends LitElement {
             detail: this.postHash,
             bubbles: true,
             composed: true,
-          })
+          }),
         );
       }}
     >

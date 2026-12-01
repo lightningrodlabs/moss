@@ -16,7 +16,7 @@ import {
   Writable,
   writable,
 } from '@holochain-open-dev/stores';
-import { GetonlyMap, pickBy, slice, } from '@holochain-open-dev/utils';
+import { GetonlyMap, pickBy, slice } from '@holochain-open-dev/utils';
 import {
   ActionHash,
   AdminWebsocket,
@@ -36,6 +36,8 @@ import {
   InstalledAppId,
   LazyHoloHashMap,
   ProvisionedCell,
+  RoleSettingsMap,
+  WsClient,
 } from '@holochain/client';
 import {
   AppletHash,
@@ -70,16 +72,22 @@ import {
 } from './electron-api.js';
 import {
   devModeToolLibraryFromDevConfig,
+  encodeAndStringify,
   findAppForDnaHash,
   getNotificationState,
   sortVersionsDescending,
   storeAppletNotifications,
   validateWal,
   onlineDebugLog,
+  safeSetInterval,
 } from './utils.js';
+import { NetworkMetricsPoller } from './network/network-metrics-poller.js';
 import { AppletStore } from './applets/applet-store.js';
+import { toolLibraryFetch } from './tool-library/library-fetch.js';
 import {
   AppHashes,
+  AppletInstallProgress,
+  AssetSource,
   DeveloperCollective,
   DeveloperCollectiveToolList,
   DistributionInfo,
@@ -100,8 +108,9 @@ import {
   instrumentZomeCallLogging,
   isAppDisabled,
   isAppRunning,
+  rolesSettingsFor,
   toolCompatibilityIdFromDistInfo,
-  toolCompatibilityIdFromDistInfoString
+  toolCompatibilityIdFromDistInfoString,
 } from '@theweave/utils';
 import { Value } from '@sinclair/typebox/value';
 import {
@@ -117,7 +126,7 @@ import {
 import { Applet, AssetsClient, GroupClient, GroupProfile } from '@theweave/group-client';
 import { fromUint8Array } from 'js-base64';
 import { encode } from '@msgpack/msgpack';
-import { AssetViewerState, DashboardState } from './elements/main-dashboard.js';
+import { AssetViewerState, DashboardState } from './app/main-dashboard.js';
 import { PersistedStore, SectionReadStates } from './persisted-store.js';
 import { MossCache } from './cache.js';
 import { compareVersions } from 'compare-versions';
@@ -127,7 +136,7 @@ import { notificationAudio } from './services/notification-audio.js';
 export class LazyMap<K, V> implements GetonlyMap<K, V> {
   map = new Map<K, V>();
 
-  constructor(protected newValue: (hash: K) => V) { }
+  constructor(protected newValue: (hash: K) => V) {}
 
   get(hash: K): V {
     if (!this.map.has(hash)) {
@@ -167,7 +176,29 @@ export type DevModeToolLibrary = {
   devCollective: DeveloperCollective;
 };
 
+function getNotificationFeedEntryId({ source, notification }: MossNotification): string {
+  const sourceKey =
+    source.type === 'applet' ? `applet:${source.appletId}` : `group:${source.groupDnaHash}`;
+
+  return `${sourceKey}:${encodeAndStringify(notification)}`;
+}
+
 export class MossStore {
+  /** Shared dumpNetworkMetrics polling for the debugging panel and group sync screens. */
+  networkMetricsPoller = new NetworkMetricsPoller(
+    async (appId) => (await this.getAppClient(appId))[0],
+    (tick, intervalMs) => {
+      const handle = safeSetInterval({
+        name: 'networkMetricsPoller',
+        fn: tick,
+        intervalMs,
+        runImmediately: true,
+      });
+      return () => handle.cancel();
+    },
+    2000,
+  );
+
   constructor(
     public adminWebsocket: AdminWebsocket,
     public conductorInfo: ConductorInfo,
@@ -214,7 +245,8 @@ export class MossStore {
     if (iframeKind.type === 'applet') {
       appletId = encodeHashToBase64(iframeKind.appletHash);
     } else {
-      const applets: Record<EntryHashB64, [AppAuthenticationToken, ProfilesLocation]> = await toPromise(this.appletsForToolId.get(iframeKind.toolCompatibilityId));
+      const applets: Record<EntryHashB64, [AppAuthenticationToken, ProfilesLocation]> =
+        await toPromise(this.appletsForToolId.get(iframeKind.toolCompatibilityId));
       const appletIds = Object.keys(applets);
       if (appletIds.length === 0)
         throw new Error(
@@ -677,7 +709,8 @@ export class MossStore {
       allNotificationsFlattened
         .sort(
           (appletNotification_a, appletNotification_b) =>
-            appletNotification_b.notification.timestamp - appletNotification_a.notification.timestamp,
+            appletNotification_b.notification.timestamp -
+            appletNotification_a.notification.timestamp,
         )
         .slice(0, maxNotifications),
     );
@@ -698,12 +731,29 @@ export class MossStore {
   ): Promise<void> {
     const mainWindowFocused = await window.electronAPI.isMainWindowFocused();
 
-    for (const notification of notifications) {
-      // 1. Persist if requested (tools do this, foyer doesn't)
-      if (options.persist && source.type === 'applet') {
-        storeAppletNotifications([notification], source.appletId, true, this.persistedStore);
-      }
+    // 1. Persist if requested (tools do this, foyer doesn't)
+    if (options.persist && source.type === 'applet') {
+      storeAppletNotifications(notifications, source.appletId, true, this.persistedStore);
+    }
 
+    // Deduplicate incoming notifications against what's already in the feed so that
+    // OS notifications, sounds, and unread counts are not triggered for duplicates.
+    const existingFeedIds = new Set(
+      get(this._notificationFeed).map((entry) => getNotificationFeedEntryId(entry)),
+    );
+    const seenInBatch = new Set<string>();
+    const newNotifications = notifications.filter((notification) => {
+      const id = getNotificationFeedEntryId({
+        source,
+        notification,
+        sourceName: options.sourceName,
+      });
+      if (existingFeedIds.has(id) || seenInBatch.has(id)) return false;
+      seenInBatch.add(id);
+      return true;
+    });
+
+    for (const notification of newNotifications) {
       // 2. Update unread count for sidebar dot
       if (options.updateUnreadCount) {
         if (source.type === 'applet') {
@@ -711,7 +761,9 @@ export class MossStore {
           if (appletStoreReadable) {
             try {
               const appletStore = await toPromise(appletStoreReadable);
-              const unreadNotifications = this.persistedStore.appletNotificationsUnread.value(source.appletId);
+              const unreadNotifications = this.persistedStore.appletNotificationsUnread.value(
+                source.appletId,
+              );
               appletStore.setUnreadNotifications(getNotificationState(unreadNotifications));
             } catch (e) {
               console.warn('Failed to update applet notification count:', e);
@@ -725,16 +777,6 @@ export class MossStore {
             groupStore.incrementUnreadGroupNotifications(notification.urgency);
           }
         }
-      }
-
-      // 3. Add to activity feed
-      if (options.showInFeed) {
-        this._notificationFeed.update((feed) => {
-          const newNotification: MossNotification = { source, notification, sourceName: options.sourceName };
-          return [newNotification, ...feed].sort(
-            (a, b) => b.notification.timestamp - a.notification.timestamp,
-          );
-        });
       }
 
       // 4. Send OS notification if conditions are met
@@ -764,6 +806,19 @@ export class MossStore {
       }
     }
 
+    // 3. Add to activity feed (done once after the loop to avoid O(k*n²))
+    if (options.showInFeed && newNotifications.length > 0) {
+      this._notificationFeed.update((feed) => {
+        const newEntries: MossNotification[] = newNotifications.map((notification) => ({
+          source,
+          notification,
+          sourceName: options.sourceName,
+        }));
+        return [...newEntries, ...feed].sort(
+          (a, b) => b.notification.timestamp - a.notification.timestamp,
+        );
+      });
+    }
   }
 
   /**
@@ -918,7 +973,7 @@ export class MossStore {
     if (!noCache && maybeCachedInfo) return maybeCachedInfo;
     // Fetch latest version of the Tool
     try {
-      const resp = await fetch(toolListUrl, { cache: 'no-cache' });
+      const resp = await toolLibraryFetch.fetch(toolListUrl, { cache: 'no-cache' });
       const toolList: DeveloperCollectiveToolList = await resp.json();
       const toolInfo = toolList.tools.find(
         (tool) => tool.id === toolId && tool.versionBranch === versionBranch,
@@ -1102,9 +1157,9 @@ export class MossStore {
       const groupProfile = await toPromise(groupStore.groupProfile);
       const groupProfilePartial: GroupProfilePartial | undefined = groupProfile
         ? {
-          name: groupProfile?.name,
-          icon_src: groupProfile?.icon_src,
-        }
+            name: groupProfile?.name,
+            icon_src: groupProfile?.icon_src,
+          }
         : undefined;
       if (groupProfilePartial)
         storeGroupProfile(encodeHashToBase64(groupDnaHash), groupProfilePartial);
@@ -1134,6 +1189,9 @@ export class MossStore {
     await this.adminWebsocket.disableApp({
       installed_app_id: appToDisable.installed_app_id,
     });
+    silentExportGroupsData().catch((e) =>
+      console.warn('Auto-export after changing group state failed:', e),
+    );
     // Remove applet iframes
     const applets = await toPromise(groupStore.allMyRunningApplets);
 
@@ -1173,6 +1231,9 @@ export class MossStore {
     });
 
     await this.disabledGroups.reload();
+    silentExportGroupsData().catch((e) =>
+      console.warn('Auto-export after changing group state failed:', e),
+    );
     await this.groupStores.reload();
 
     const groupStore = await this.groupStore(groupDnaHash);
@@ -1186,7 +1247,6 @@ export class MossStore {
     }
   }
 
-
   /** -- Stores -- */
 
   private _previousGroupStores: DnaHashMap<GroupStore> | undefined;
@@ -1195,9 +1255,13 @@ export class MossStore {
     // Clean up old GroupStore instances (intervals + signal handlers) before creating new ones
     if (this._previousGroupStores) {
       const oldCount = Array.from(this._previousGroupStores.entries()).length;
-      console.log(`[OnlineDebug] groupStores.reload(): cleaning up ${oldCount} old GroupStore instances`);
+      console.log(
+        `[OnlineDebug] groupStores.reload(): cleaning up ${oldCount} old GroupStore instances`,
+      );
       for (const [hash, store] of this._previousGroupStores.entries()) {
-        console.log(`[OnlineDebug]   - cleanup group ${encodeHashToBase64(hash).slice(0, 8)} (instance=${store._instanceId})`);
+        console.log(
+          `[OnlineDebug]   - cleanup group ${encodeHashToBase64(hash).slice(0, 8)} (instance=${store._instanceId})`,
+        );
         store.cleanup();
       }
     } else {
@@ -1221,7 +1285,9 @@ export class MossStore {
         );
       }),
     );
-    console.log(`[OnlineDebug] groupStores.reload(): created ${Array.from(groupStores.entries()).length} new GroupStore instances`);
+    console.log(
+      `[OnlineDebug] groupStores.reload(): created ${Array.from(groupStores.entries()).length} new GroupStore instances`,
+    );
     this._previousGroupStores = groupStores;
     return groupStores;
   });
@@ -1291,50 +1357,60 @@ export class MossStore {
    * Actions
    */
 
-  async installApplet(appletHash: EntryHash, applet: Applet): Promise<AppInfo> {
-    console.log('Installing applet with hash: ', encodeHashToBase64(appletHash));
-    const appId = appIdFromAppletHash(appletHash);
-    if (!applet.network_seed) {
-      throw new Error(
-        'Network Seed not defined. Undefined network seed is currently not supported.',
+  /**
+   * Live status of Tool installs in progress, keyed by applet id, so every
+   * surface that starts an install can show the same feedback.
+   */
+  appletInstallProgress: Writable<Record<AppletId, AppletInstallProgress>> = writable({});
+
+  private setInstallProgress(
+    appletId: AppletId,
+    progress: AppletInstallProgress | undefined,
+  ): void {
+    this.appletInstallProgress.update((all) => {
+      const next = { ...all };
+      if (progress) next[appletId] = progress;
+      else delete next[appletId];
+      return next;
+    });
+  }
+
+  /**
+   * Resolves where to download the Tool from and which hashes to verify, using
+   * the developer collective's tool list (or the dev config in applet dev mode).
+   */
+  private async resolveToolLibraryInstall(
+    applet: Applet,
+    distributionInfo: Extract<DistributionInfo, { type: 'web2-tool-list' }>,
+  ): Promise<{ appHashes: AppHashes; happOrWebhappUrl: string; uiPort?: number }> {
+    // In case it's applet dev mode *and* it's a tool from the dev config
+    // then derive the relevant info right here
+    if (this.appletDevConfig && distributionInfo.info.toolListUrl.startsWith('###DEVCONFIG###')) {
+      const toolConfig = this.appletDevConfig.applets.find(
+        (config) => config.name === distributionInfo.info.toolId,
       );
-    }
+      if (!toolConfig) throw new Error('No matching Tool found in the dev config.');
 
-    const distributionInfo: DistributionInfo = JSON.parse(applet.distribution_info);
-    Value.Assert(TDistributionInfo, distributionInfo);
+      let happOrWebhappUrl: string;
+      switch (toolConfig.source.type) {
+        case 'filesystem':
+          happOrWebhappUrl = `file://${toolConfig.source.path}`;
+          break;
+        case 'https':
+          happOrWebhappUrl = toolConfig.source.url;
+          break;
+        case 'localhost':
+          happOrWebhappUrl = `file://${toolConfig.source.happPath}`;
+          break;
+      }
 
-    let appHashes: AppHashes;
-    let happOrWebhappUrl: string;
-    let uiPort: number | undefined;
-
-    if (distributionInfo.type === 'web2-tool-list') {
-      // In case it's applet dev mode *and* it's a tool from the dev config
-      // then derive the relevant info right here
-      if (this.appletDevConfig && distributionInfo.info.toolListUrl.startsWith('###DEVCONFIG###')) {
-        const toolConfig = this.appletDevConfig.applets.find(
-          (config) => config.name === distributionInfo.info.toolId,
-        );
-        if (!toolConfig) throw new Error('No matching Tool found in the dev config.');
-
-        switch (toolConfig.source.type) {
-          case 'filesystem':
-            happOrWebhappUrl = `file://${toolConfig.source.path}`;
-            break;
-          case 'https':
-            happOrWebhappUrl = toolConfig.source.url;
-            break;
-          case 'localhost':
-            happOrWebhappUrl = `file://${toolConfig.source.happPath}`;
-            break;
-        }
-
-        appHashes =
-          toolConfig.source.type === 'localhost'
-            ? {
+      const appHashes: AppHashes =
+        toolConfig.source.type === 'localhost'
+          ? {
               type: 'happ',
               sha256: '###DEVCONFIG###',
             }
-            : {
+          : {
               type: 'webhapp',
               sha256: '###DEVCONFIG###',
               happ: {
@@ -1345,57 +1421,225 @@ export class MossStore {
               },
             };
 
-        const uiPortString = distributionInfo.info.toolListUrl.replace('###DEVCONFIG###', '');
-        if (uiPortString) {
-          uiPort = parseInt(uiPortString);
-        }
-      } else {
-        // Fetch latest version of the Tool
-        const resp = await fetch(distributionInfo.info.toolListUrl, { cache: 'no-cache' });
-        const toolList: DeveloperCollectiveToolList = await resp.json();
+      const uiPortString = distributionInfo.info.toolListUrl.replace('###DEVCONFIG###', '');
+      const uiPort = uiPortString ? parseInt(uiPortString) : undefined;
+      return { appHashes, happOrWebhappUrl, uiPort };
+    }
 
-        // take all apps and add them to the list of all apps
-        const toolInfo = toolList.tools.find((tool) => tool.id === distributionInfo.info.toolId && tool.versionBranch == distributionInfo.info.versionBranch);
-        if (!toolInfo) throw new Error('No tool info found in developer collective.');
-        // Filter by versions that have a valid semver version and the same sha256 as stored in the Applet entry
-        const latestVersion = getLatestVersionFromToolInfo(toolInfo, applet.sha256_happ);
-        if (!latestVersion)
-          throw new Error(
-            'No version found for the Tool with a valid semver version and the correct happ sha256.',
-          );
+    // Fetch latest version of the Tool
+    const resp = await toolLibraryFetch.fetch(distributionInfo.info.toolListUrl, {
+      cache: 'no-cache',
+    });
+    const toolList: DeveloperCollectiveToolList = await resp.json();
 
-        appHashes = {
-          type: 'webhapp',
-          sha256: latestVersion.hashes.webhappSha256, // The sha256 of the happ needs to match the one in the AppletEntry
-          happ: {
-            sha256: applet.sha256_happ,
-          },
-          ui: {
-            sha256: latestVersion.hashes.uiSha256,
-          },
-        };
+    const toolInfo = toolList.tools.find(
+      (tool) =>
+        tool.id === distributionInfo.info.toolId &&
+        tool.versionBranch == distributionInfo.info.versionBranch,
+    );
+    if (!toolInfo) throw new Error('No tool info found in developer collective.');
+    // Filter by versions that have a valid semver version and the same sha256 as stored in the Applet entry
+    const latestVersion = getLatestVersionFromToolInfo(toolInfo, applet.sha256_happ);
+    if (!latestVersion)
+      throw new Error(
+        'No version found for the Tool with a valid semver version and the correct happ sha256.',
+      );
 
-        happOrWebhappUrl = latestVersion.url;
-      }
-    } else {
+    const appHashes: AppHashes = {
+      type: 'webhapp',
+      sha256: latestVersion.hashes.webhappSha256, // The sha256 of the happ needs to match the one in the AppletEntry
+      happ: {
+        sha256: applet.sha256_happ,
+      },
+      ui: {
+        sha256: latestVersion.hashes.uiSha256,
+      },
+    };
+    return { appHashes, happOrWebhappUrl: latestVersion.url };
+  }
+
+  /**
+   * Installs an applet that is registered in a group. The tool library is the
+   * primary source; when a group store is given and the library path fails,
+   * the Tool is fetched from online group members instead.
+   */
+  async installApplet(
+    appletHash: EntryHash,
+    applet: Applet,
+    groupStore?: GroupStore,
+  ): Promise<AppInfo> {
+    console.log('Installing applet with hash: ', encodeHashToBase64(appletHash));
+    const appletId: AppletId = encodeHashToBase64(appletHash);
+    const appId = appIdFromAppletHash(appletHash);
+    if (!applet.network_seed) {
+      throw new Error(
+        'Network Seed not defined. Undefined network seed is currently not supported.',
+      );
+    }
+
+    const distributionInfo: DistributionInfo = JSON.parse(applet.distribution_info);
+    Value.Assert(TDistributionInfo, distributionInfo);
+    if (distributionInfo.type !== 'web2-tool-list') {
       throw new Error(
         "Distribution info types other than 'web2-tool-list' are currently not supported.",
       );
     }
+    const roles_settings = rolesSettingsFor(applet.properties);
 
-    // Only in dev mode AppHashes of type 'happ' are currently allowed
-    if (appHashes.type !== 'webhapp' && !this.isAppletDev)
-      throw new Error(`Got invalid AppHashes type: ${appHashes.type}. AppHashes: ${appHashes}`);
+    try {
+      this.setInstallProgress(appletId, { phase: 'library' });
+      const { appHashes, happOrWebhappUrl, uiPort } = await this.resolveToolLibraryInstall(
+        applet,
+        distributionInfo,
+      );
+      // Only in dev mode AppHashes of type 'happ' are currently allowed
+      if (appHashes.type !== 'webhapp' && !this.isAppletDev) {
+        throw new Error(`Got invalid AppHashes type: ${appHashes.type}. AppHashes: ${appHashes}`);
+      }
+      this.setInstallProgress(appletId, { phase: 'installing' });
+      const appInfo = await window.electronAPI.installAppletBundle(
+        appId,
+        applet.network_seed,
+        happOrWebhappUrl,
+        distributionInfo,
+        appHashes,
+        uiPort,
+        roles_settings,
+      );
+      this.setInstallProgress(appletId, { phase: 'done' });
+      return appInfo;
+    } catch (libraryError) {
+      const libraryMessage =
+        libraryError instanceof Error ? libraryError.message : String(libraryError);
+      console.warn(`Installing from the tool library failed: ${libraryMessage}`);
+      this.setInstallProgress(appletId, { phase: 'library-failed', error: libraryMessage });
+      try {
+        // The bytes may already be here from another group or an earlier
+        // install, in which case neither the library nor a member is needed.
+        const localAppInfo = await this.installAppletFromLocalAssets(
+          appletHash,
+          applet,
+          distributionInfo,
+          roles_settings,
+        );
+        if (localAppInfo) return localAppInfo;
+        if (!groupStore) {
+          throw new Error('The Tool is not on this computer and there is no group to ask.');
+        }
+        return await this.installAppletFromPeers(
+          appletHash,
+          applet,
+          groupStore,
+          distributionInfo,
+          roles_settings,
+        );
+      } catch (fallbackError) {
+        const fallbackMessage =
+          fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
+        this.setInstallProgress(appletId, { phase: 'failed', error: fallbackMessage });
+        throw new Error(`Tool library: ${libraryMessage}. Fallback: ${fallbackMessage}`);
+      }
+    } finally {
+      // Keep the terminal state on screen long enough to be read, then clear it.
+      setTimeout(() => this.setInstallProgress(appletId, undefined), 4000);
+    }
+  }
 
+  private async installAppletFromPeers(
+    appletHash: EntryHash,
+    applet: Applet,
+    groupStore: GroupStore,
+    distributionInfo: DistributionInfo,
+    roles_settings: RoleSettingsMap,
+  ): Promise<AppInfo> {
+    const appletId: AppletId = encodeHashToBase64(appletHash);
+    this.setInstallProgress(appletId, { phase: 'peer-search' });
+    const peers = await groupStore.onlineAppletPeers(appletHash);
+    if (peers.length === 0) {
+      this.setInstallProgress(appletId, { phase: 'peer-none' });
+      throw new Error('No online group member has this Tool.');
+    }
+    await groupStore.fetchToolFromPeers(appletHash, applet, (event) => {
+      const peer = encodeHashToBase64(event.peer);
+      switch (event.type) {
+        case 'requesting':
+          this.setInstallProgress(appletId, { phase: 'peer-request', peer });
+          break;
+        case 'progress':
+          this.setInstallProgress(appletId, {
+            phase: 'peer-download',
+            peer,
+            chunksDone: event.chunksDone,
+            chunksTotal: event.chunksTotal,
+          });
+          break;
+        case 'peer-failed':
+          this.setInstallProgress(appletId, { phase: 'peer-failed', peer, error: event.error });
+          break;
+      }
+    });
+    return this.installFromAppletEntryHashes(appletHash, applet, distributionInfo, roles_settings, {
+      type: 'peer',
+    });
+  }
+
+  /**
+   * Installs from assets already on this computer, or resolves undefined when
+   * they are not all here. Nothing is fetched either way.
+   */
+  private async installAppletFromLocalAssets(
+    appletHash: EntryHash,
+    applet: Applet,
+    distributionInfo: DistributionInfo,
+    roles_settings: RoleSettingsMap,
+  ): Promise<AppInfo | undefined> {
+    if (!applet.sha256_ui || !applet.sha256_webhapp) return undefined;
+    const present = await window.electronAPI.areToolAssetsPresent({
+      happSha256: applet.sha256_happ,
+      uiSha256: applet.sha256_ui,
+      toolCompatibilityId: toolCompatibilityIdFromDistInfoString(applet.distribution_info),
+    });
+    if (!present) return undefined;
+    this.setInstallProgress(encodeHashToBase64(appletHash), { phase: 'local' });
+    return this.installFromAppletEntryHashes(appletHash, applet, distributionInfo, roles_settings, {
+      type: 'local',
+    });
+  }
+
+  /**
+   * Installs the exact happ, UI and webhapp the group's Applet entry names,
+   * from assets already on disk. Used once the tool library is out of the
+   * picture, so no download URL is involved.
+   */
+  private async installFromAppletEntryHashes(
+    appletHash: EntryHash,
+    applet: Applet,
+    distributionInfo: DistributionInfo,
+    roles_settings: RoleSettingsMap,
+    assetSource: AssetSource,
+  ): Promise<AppInfo> {
+    const appletId: AppletId = encodeHashToBase64(appletHash);
+    if (!applet.sha256_ui || !applet.sha256_webhapp) {
+      throw new Error('Applet entry lacks UI or webhapp hashes.');
+    }
+    this.setInstallProgress(appletId, { phase: 'installing' });
+    const appHashes: AppHashes = {
+      type: 'webhapp',
+      sha256: applet.sha256_webhapp,
+      happ: { sha256: applet.sha256_happ },
+      ui: { sha256: applet.sha256_ui },
+    };
     const appInfo = await window.electronAPI.installAppletBundle(
-      appId,
+      appIdFromAppletHash(appletHash),
       applet.network_seed!,
-      happOrWebhappUrl,
+      '',
       distributionInfo,
       appHashes,
-      uiPort,
+      undefined,
+      roles_settings,
+      assetSource,
     );
-
+    this.setInstallProgress(appletId, { phase: 'done' });
     return appInfo;
   }
 
@@ -1421,7 +1665,7 @@ export class MossStore {
     await this.adminWebsocket.disableApp({
       installed_app_id: appIdFromAppletHash(appletHash),
     });
-    await this.reloadManualStores();
+    await this.reloadAfterAppletEnableDisable();
   }
 
   async enableApplet(appletHash: EntryHash) {
@@ -1431,7 +1675,7 @@ export class MossStore {
     await this.adminWebsocket.enableApp({
       installed_app_id: appIdFromAppletHash(appletHash),
     });
-    await this.reloadManualStores();
+    await this.reloadAfterAppletEnableDisable();
   }
 
   /**
@@ -1488,7 +1732,16 @@ export class MossStore {
 
       const token = await this.getAuthenticationToken(appIdFromAppletHash(appletHash));
 
-      set(new AppletStore(appletHash, applet, this.conductorInfo, token, this.isAppletDev));
+      set(
+        new AppletStore(
+          appletHash,
+          applet,
+          this.conductorInfo,
+          token,
+          this.isAppletDev,
+          this.iframeStore,
+        ),
+      );
     }),
   );
 
@@ -1582,7 +1835,7 @@ export class MossStore {
         const appletId = encodeHashToBase64(appletHash);
         const groupDnaHashes = Array.from(appletsByGroup.entries())
           .filter(([_groupDnaHash, appletsHashes]) =>
-            appletsHashes.find((hash) => encodeHashToBase64(hash) === appletId)
+            appletsHashes.find((hash) => encodeHashToBase64(hash) === appletId),
           )
           .map(([groupDnaHash, _]) => groupDnaHash);
         const groupStores = await toPromise(this.groupStores);
@@ -1612,7 +1865,7 @@ export class MossStore {
       }),
     );
     return groupsWithApplet;
-  };
+  }
 
   /**
    * --------------------------------------------------------------------------
@@ -1735,24 +1988,24 @@ export class MossStore {
     return pipe(this.hrlLocations.get(wal.hrl[0])!.get(wal.hrl[1])!, (location) =>
       location
         ? pipe(
-          this.appletStores.get(location.dnaLocation.appletHash)!,
-          (appletStore) => appletStore!.host,
-          (host) =>
-            lazyLoad(() =>
-              host
-                ? host.getAppletAssetInfo(
-                  wal,
-                  location.entryDefLocation
-                    ? {
-                      roleName: location.dnaLocation.roleName,
-                      integrityZomeName: location.entryDefLocation.integrity_zome,
-                      entryType: location.entryDefLocation.entry_def,
-                    }
-                    : undefined,
-                )
-                : Promise.resolve(undefined),
-            ),
-        )
+            this.appletStores.get(location.dnaLocation.appletHash)!,
+            (appletStore) => appletStore!.host,
+            (host) =>
+              lazyLoad(() =>
+                host
+                  ? host.getAppletAssetInfo(
+                      wal,
+                      location.entryDefLocation
+                        ? {
+                            roleName: location.dnaLocation.roleName,
+                            integrityZomeName: location.entryDefLocation.integrity_zome,
+                            entryType: location.entryDefLocation.entry_def,
+                          }
+                        : undefined,
+                    )
+                  : Promise.resolve(undefined),
+              ),
+          )
         : completed(undefined),
     );
   });
@@ -1841,7 +2094,7 @@ export class MossStore {
     const client = this._appClients[appId];
     if (client) {
       try {
-        await client[0].client.close();
+        await (client[0].client as WsClient).close();
       } catch (e) {
         console.warn(`Failed to close WebSocket for ${appId}:`, e);
       }
@@ -1882,18 +2135,33 @@ export class MossStore {
    */
 
   async reloadManualStores() {
-    onlineDebugLog('[OnlineDebug] reloadManualStores() called', new Error().stack?.split('\n').slice(1, 4).join(' <- '));
+    onlineDebugLog(
+      '[OnlineDebug] reloadManualStores() called',
+      new Error().stack?.split('\n').slice(1, 4).join(' <- '),
+    );
     await this.disabledGroups.reload();
     await this.groupStores.reload();
-    // const groupStores = await toPromise(this.groupStores);
-    // await Promise.all(
-    //   Array.from(groupStores.values()).map(async (store) => {
-    //     await store.allMyApplets.reload();
-    //     await store.allMyRunningApplets.reload();
-    //   }),
-    // );
     await this.installedApps.reload();
     await this.allAppAssetInfos.reload();
+  }
+
+  /**
+   * Refresh the stores that go stale when an applet is activated (joined) in a
+   * group: the conductor's installed-app list and the activating group's
+   * joined-applet state.
+   */
+  async reloadAfterAppletActivation(groupStore: GroupStore) {
+    await this.installedApps.reload();
+    await this.allAppAssetInfos.reload();
+    await groupStore.allMyApplets.reload();
+  }
+
+  /**
+   * Refresh the conductor's installed-app list, which is the authority the
+   * per-group applet status stores derive from.
+   */
+  async reloadAfterAppletEnableDisable() {
+    await this.installedApps.reload();
   }
 
   async emitParentToAppletMessage(message: ParentToAppletMessage, forApplets: AppletId[]) {

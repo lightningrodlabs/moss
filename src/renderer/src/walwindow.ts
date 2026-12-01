@@ -13,16 +13,22 @@ import {
   WAL,
 } from '@theweave/api';
 import {
-    CallZomeRequest,
-    CallZomeRequestSigned,
-    decodeHashFromBase64, DnaHash, DnaHashB64,
-    encodeHashToBase64,
+  CallZomeRequest,
+  CallZomeRequestSigned,
+  decodeHashFromBase64,
+  DnaHash,
+  DnaHashB64,
+  encodeHashToBase64,
 } from '@holochain/client';
 import { localized, msg } from '@lit/localize';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import { IframeStore } from './iframe-store';
 import { getIframeKind } from './applets/applet-host';
+import { deriveWalMessageSource, walZomeCallSigning } from './wal-message-source';
+import { replyWithError } from './applets/reply-envelope';
+import { audioSourceGrantsClient, releaseGrantsFor } from './audio-sources/singletons.js';
+import { TransferableReply, audioSourceReply } from './transferable-reply.js';
 
 // import { ipcRenderer } from 'electron';
 
@@ -46,7 +52,7 @@ declare global {
         | {
             iframeSrc: string;
             appletId: AppletId;
-            groupId: DnaHashB64,
+            groupId: DnaHashB64;
             wal: WAL;
           }
         | undefined
@@ -63,7 +69,10 @@ declare global {
       selectScreenOrWindow: () => Promise<string>;
       setMyIcon: (icon: string) => Promise<void>;
       setMyTitle: (title: string) => Promise<void>;
-      signZomeCallApplet: (request: CallZomeRequest) => Promise<CallZomeRequestSigned>;
+      signZomeCallApplet: (
+        request: CallZomeRequest,
+        callerAppletIds: string[],
+      ) => Promise<CallZomeRequestSigned>;
     };
   }
 }
@@ -85,6 +94,9 @@ export class WalWindow extends LitElement {
 
   @state()
   groupHash: DnaHash | undefined;
+
+  @state()
+  appletName: string | undefined;
 
   @state()
   loading: string | undefined = msg('loading...');
@@ -162,26 +174,64 @@ export class WalWindow extends LitElement {
     window.addEventListener('message', async (message: MessageEvent<AppletToParentMessage>) => {
       const request = message.data;
 
+      // The preload relays grant ports into this page with window.postMessage;
+      // those are this window's own messages, never an applet's.
+      if (message.source === window) return;
+
+      // Derive the sender's identity from its iframe origin, never from the
+      // message. Skip without responding while the window is not yet
+      // initialised, and for `default-app://`, which has its own listener.
+      if (this.isAppletDev === undefined) return;
+      // getIframeKind throws for an origin matching none of its branches (e.g. an
+      // embedded remote iframe). Fail closed with an error reply, as the main
+      // window does, so the sender's request rejects instead of waiting forever.
+      let iframeKind: ReturnType<typeof getIframeKind>;
+      try {
+        iframeKind = getIframeKind(message, this.isAppletDev);
+      } catch (e) {
+        console.warn('WAL window: rejecting message from an unrecognized iframe origin.', e);
+        replyWithError(message.ports, e);
+        return;
+      }
+      if (!iframeKind) return;
+
       const handleRequest = async (request: AppletToParentMessage) => {
+        const derivedSource = deriveWalMessageSource(
+          iframeKind,
+          request.source.subType,
+          this.groupHash!,
+        );
+
         const handleDefault = () => {
-          const appletToParentMessage: AppletToParentMessage = {
+          return walWindow.electronAPI.appletMessageToParent({
             request: request.request,
-            source: {
-              type: 'applet',
-              appletHash: this.appletHash!,
-              groupHash: this.groupHash!,
-              subType: request.source.subType,
-            },
-          };
-          // console.log('Sending AppletToParentMessage: ', appletToParentMessage);
-          return walWindow.electronAPI.appletMessageToParent(appletToParentMessage);
+            source: derivedSource,
+          });
         };
         if (request) {
           switch (request.request.type) {
-            case 'sign-zome-call':
-              return window.electronAPI.signZomeCallApplet(request.request.request);
+            case 'sign-zome-call': {
+              const signing = walZomeCallSigning(iframeKind);
+              if (signing.route === 'relay') return handleDefault();
+              return window.electronAPI.signZomeCallApplet(
+                request.request.request,
+                signing.callerAppletIds,
+              );
+            }
             case 'user-select-screen':
               return window.electronAPI.selectScreenOrWindow();
+            // Must resolve locally, never `handleDefault()`: the reply carries a
+            // transferred `MessagePort` (see the TransferableReply below), and a
+            // transferred port cannot cross the IPC hop to the main window.
+            case 'request-audio-sources': {
+              const iframeKey = this.iframeStore.findIframeIdBySource(message.source);
+              const toolName =
+                iframeKind.type === 'applet'
+                  ? (this.appletName ?? encodeHashToBase64(iframeKind.appletHash))
+                  : iframeKind.toolCompatibilityId;
+              const outcome = await audioSourceGrantsClient.request({ iframeKey, toolName });
+              return audioSourceReply(outcome);
+            }
             case 'request-close':
               return walWindow.electronAPI.closeWindow();
             case 'user-select-asset': {
@@ -190,12 +240,7 @@ export class WalWindow extends LitElement {
               let response;
               const appletToParentMessage: AppletToParentMessage = {
                 request: message.data.request,
-                source: {
-                  type: 'applet',
-                  appletHash: this.appletHash!,
-                  groupHash: this.groupHash!,
-                  subType: request.source.subType,
-                },
+                source: derivedSource,
               };
               try {
                 response = await walWindow.electronAPI.appletMessageToParent(appletToParentMessage);
@@ -212,12 +257,7 @@ export class WalWindow extends LitElement {
               let response;
               const appletToParentMessage: AppletToParentMessage = {
                 request: message.data.request,
-                source: {
-                  type: 'applet',
-                  appletHash: this.appletHash!,
-                  groupHash: this.groupHash!,
-                  subType: request.source.subType,
-                },
+                source: derivedSource,
               };
               try {
                 response = await walWindow.electronAPI.appletMessageToParent(appletToParentMessage);
@@ -229,76 +269,42 @@ export class WalWindow extends LitElement {
               return response;
             }
             case 'get-iframe-config': {
-              if (this.isAppletDev === undefined) return;
-              const iframeKind = getIframeKind(message, this.isAppletDev);
-              if (!iframeKind) return;
               if (iframeKind.type === 'cross-group') {
-                this.iframeStore.registerCrossGroupIframe(
-                  iframeKind.toolCompatibilityId,
-                  {
-                    id: request.request.id,
-                    subType: request.request.subType,
-                    source: message.source,
-                  }
-                );
-                return walWindow.electronAPI.appletMessageToParent({
-                  request: request.request,
-                  source: {
-                    type: 'cross-group',
-                    toolCompatibilityId: iframeKind.toolCompatibilityId,
-                    subType: request.source.subType,
-                  },
+                this.iframeStore.registerCrossGroupIframe(iframeKind.toolCompatibilityId, {
+                  id: request.request.id,
+                  subType: request.request.subType,
+                  source: message.source,
                 });
               } else {
-                const appletId = encodeHashToBase64(iframeKind.appletHash);
-                this.iframeStore.registerAppletIframe(
-                  appletId,
-                  {id: request.request.id,
+                this.iframeStore.registerAppletIframe(encodeHashToBase64(iframeKind.appletHash), {
+                  id: request.request.id,
                   subType: request.request.subType,
-                  source: message.source,}
-                );
-                // Use the child iframe's applet identity, not the parent window's
-                return walWindow.electronAPI.appletMessageToParent({
-                  request: request.request,
-                  source: {
-                    type: 'applet',
-                    appletHash: iframeKind.appletHash,
-                    groupHash: iframeKind.groupHash ?? this.groupHash!,
-                    subType: request.source.subType,
-                  },
+                  source: message.source,
                 });
               }
+              // Forward under the child iframe's own identity, not this window's.
+              return walWindow.electronAPI.appletMessageToParent({
+                request: request.request,
+                source: derivedSource,
+              });
             }
             case 'unregister-iframe': {
-              if (this.isAppletDev === undefined) return;
-              const iframeKind = getIframeKind(message, this.isAppletDev);
-              if (!iframeKind) return;
               if (iframeKind.type === 'cross-group') {
                 this.iframeStore.unregisterCrossGroupIframe(
                   iframeKind.toolCompatibilityId,
                   request.request.id,
                 );
-                return walWindow.electronAPI.appletMessageToParent({
-                  request: request.request,
-                  source: {
-                    type: 'cross-group',
-                    toolCompatibilityId: iframeKind.toolCompatibilityId,
-                    subType: request.source.subType,
-                  },
-                });
               } else {
-                const appletId = encodeHashToBase64(iframeKind.appletHash);
-                this.iframeStore.unregisterAppletIframe(appletId, request.request.id);
-                return walWindow.electronAPI.appletMessageToParent({
-                  request: request.request,
-                  source: {
-                    type: 'applet',
-                    appletHash: iframeKind.appletHash,
-                    groupHash: iframeKind.groupHash ?? this.groupHash!,
-                    subType: request.source.subType,
-                  },
-                });
+                this.iframeStore.unregisterAppletIframe(
+                  encodeHashToBase64(iframeKind.appletHash),
+                  request.request.id,
+                );
               }
+              releaseGrantsFor(request.request.id);
+              return walWindow.electronAPI.appletMessageToParent({
+                request: request.request,
+                source: derivedSource,
+              });
             }
 
             default:
@@ -308,7 +314,11 @@ export class WalWindow extends LitElement {
       };
       try {
         const result = await handleRequest(request);
-        message.ports[0].postMessage({ type: 'success', result });
+        if (result instanceof TransferableReply) {
+          message.ports[0].postMessage({ type: 'success', result: result.result }, result.transfer);
+        } else {
+          message.ports[0].postMessage({ type: 'success', result });
+        }
       } catch (e) {
         console.error(
           'Error while handling applet iframe message. Error: ',
@@ -339,6 +349,7 @@ export class WalWindow extends LitElement {
           subType: 'wal-window',
         },
       });
+      this.appletName = appletInfo.appletName;
       let assetLocationAndInfo: AssetLocationAndInfo | undefined;
       console.log('Getting global asset info for WAL: ', appletSrcInfo.wal);
       try {
@@ -413,18 +424,22 @@ export class WalWindow extends LitElement {
           ? html`
               <div class="column items-center" style="margin-top: 50px; max-width: 600px;">
                 <div>
-                  One or more Tools take unusually long to unload. Do you want to force reload?
+                  ${msg(
+                    'One or more Tools take unusually long to unload. Do you want to force reload?',
+                  )}
                 </div>
                 <div style="margin-top: 10px; margin-bottom: 20px;">
-                  (<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                  content)
+                  ${msg(
+                    html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
+                      content)`,
+                  )}
                 </div>
                 <button
                   class="moss-button"
                   @click=${() => this.hardRefresh()}
-                  style="margin-top: 20px; width: 150px;"
+                  style="margin-top: 20px; min-width: 150px;"
                 >
-                  Force Reload
+                  ${msg('Force Reload')}
                 </button>
               </div>
             `
@@ -434,7 +449,7 @@ export class WalWindow extends LitElement {
   }
 
   render() {
-    if (!this.iframeSrc) return html`<div class="center-content">Loading...</div>`;
+    if (!this.iframeSrc) return html`<div class="center-content">${msg('Loading...')}</div>`;
     return html`
       <iframe
         id="wal-iframe"

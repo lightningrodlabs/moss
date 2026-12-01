@@ -40,17 +40,20 @@ export default defineConfig({
           },
         },
       ],
-      applets: [
+      tools: [
         {
           name: 'Forum',
           instanceName: 'Forum',
           registeringAgent: 1,
           joiningAgents: [2],
+          // Optional: DNA properties per role, merged over the happ
+          // manifest's defaults. See "Install Options".
+          // properties: { forum: { stewarded: true } },
         },
       ],
     },
   ],
-  applets: [
+  tools: [
     {
       name: 'Forum',
       subtitle: 'A simple forum app',
@@ -75,8 +78,8 @@ export default defineConfig({
 Now we can add npm scripts to run your Moss Tool in dev mode for 1 or 2 independent agents. In your root level `package.json` file add the following two scripts:
 
 ```json
-    "applet-dev": "concurrently \"UI_PORT=8888 npm run start -w ui\" \"weave --agent-idx 1 --dev-config ./weave.dev.config.ts\" \"sleep 5 && weave --agent-idx 2 --dev-config ./weave.dev.config.ts --sync-time 20000\"",
-    "applet-dev-1": "concurrently \"UI_PORT=8888 npm run start -w ui\" \"weave --agent-idx 1 --dev-config ./weave.dev.config.ts\"",
+    "tool-dev": "concurrently \"UI_PORT=8888 npm run start -w ui\" \"weave --agent-idx 1 --dev-config ./weave.dev.config.ts\" \"sleep 5 && weave --agent-idx 2 --dev-config ./weave.dev.config.ts --sync-time 20000\"",
+    "tool-dev-1": "concurrently \"UI_PORT=8888 npm run start -w ui\" \"weave --agent-idx 1 --dev-config ./weave.dev.config.ts\"",
 ```
 
 ### 3. Run your Tool
@@ -86,7 +89,7 @@ You're all set! 🎉
 You should now be able to run your Tool with the following command:
 
 ```bash
-npm run applet-dev
+npm run tool-dev
 ```
 
 which should spawn two sandboxed instances of Moss for separate agents, each having joined the same Moss group and with your Tool installe in their conductor.
@@ -95,17 +98,17 @@ which should spawn two sandboxed instances of Moss for separate agents, each hav
 
 The `weave` CLI accepts a few additional flags that are useful during Tool development. Run `weave --help` for the full list. The most commonly used ones:
 
-| Flag | Purpose |
-|---|---|
-| `-c, --dev-config <path>` | Path to your `weave.dev.config.ts` |
-| `--agent-idx <n>` | Which agent (from the config) to run as |
-| `--sync-time <ms>` | Time to wait for gossip after installing a new group |
-| `-b, --bootstrap-url <url>` | Use a local bootstrap server instead of production |
-| `-r, --relay-url <url>` | Use a local iroh relay instead of production |
-| `--force-production-urls` | Explicit opt-in to using production bootstrap/relay in dev |
-| `--dev-data-dir <path>` | Persist conductor data across runs (default is a temp dir that gets cleaned up) |
-| `--profile <string>` | Run with a named profile (separate data store) |
-| `--print-holochain-logs` | Stream holochain logs to the terminal |
+| Flag                        | Purpose                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `-c, --dev-config <path>`   | Path to your `weave.dev.config.ts`                                              |
+| `--agent-idx <n>`           | Which agent (from the config) to run as                                         |
+| `--sync-time <ms>`          | Time to wait for gossip after installing a new group                            |
+| `-b, --bootstrap-url <url>` | Use a local bootstrap server instead of production                              |
+| `-r, --relay-url <url>`     | Use a local iroh relay instead of production                                    |
+| `--force-production-urls`   | Explicit opt-in to using production bootstrap/relay in dev                      |
+| `--dev-data-dir <path>`     | Persist conductor data across runs (default is a temp dir that gets cleaned up) |
+| `--profile <string>`        | Run with a named profile (separate data store)                                  |
+| `--print-holochain-logs`    | Stream holochain logs to the terminal                                           |
 
 For local development against your own bootstrap and iroh relay (e.g. via `kitsune2-bootstrap-srv`):
 

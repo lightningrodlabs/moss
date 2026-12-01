@@ -1,3 +1,4 @@
+import { withSigningScopeRefresh } from './signing-scope';
 import { get, toPromise } from '@holochain-open-dev/stores';
 import {
   type AssetInfo,
@@ -6,7 +7,6 @@ import {
   type AppletToParentRequest,
   type ParentToAppletMessage,
   type IframeConfig,
-  type BlockType,
   type WeaveServices,
   type GroupProfile,
   type FrameNotification,
@@ -14,9 +14,16 @@ import {
   type PeerStatusUpdate,
   type IframeKind,
   type AppletToParentMessage,
-  MossAccountability, MossRole,
+  MossAccountability,
+  MossRole,
 } from '@theweave/api';
-import { AgentPubKey, decodeHashFromBase64, DnaHash, encodeHashToBase64, EntryHash } from '@holochain/client';
+import {
+  AgentPubKey,
+  decodeHashFromBase64,
+  DnaHash,
+  encodeHashToBase64,
+  EntryHash,
+} from '@holochain/client';
 
 import { AppOpenViews } from '../layout/types.js';
 import {
@@ -25,6 +32,8 @@ import {
   selectScreenOrWindow,
   signZomeCallApplet,
 } from '../electron-api.js';
+import { audioSourceGrantsClient, releaseGrantsFor } from '../audio-sources/singletons.js';
+import { TransferableReply, audioSourceReply } from '../transferable-reply.js';
 import { MossStore } from '../moss-store.js';
 // import { AppletNotificationSettings } from './types.js';
 import { AppletHash, AppletId, stringifyWal } from '@theweave/api';
@@ -34,9 +43,12 @@ import {
   openWalInWindow,
   validateNotifications,
 } from '../utils.js';
-import { AppletToParentRequest as AppletToParentRequestSchema } from '../validationSchemas.js';
+import { assertValidRequest } from './request-validation.js';
+import { hostTimeoutMessage, type IframeReadiness } from './host-timeout.js';
+import { warmUpRefusal } from '../asr/warm-up-gate.js';
 import { AppletStore } from './applet-store.js';
-import { Value } from '@sinclair/typebox/value';
+import { getAsrRendererBridge, type SessionOrigin } from './asr-bridge.js';
+import { resolveAppletName } from './applet-name.js';
 import { GroupRemoteSignal, Accountability } from '@theweave/group-client';
 import { appIdFromAppletHash, toolCompatibilityIdFromDistInfoString } from '@theweave/utils';
 import { GroupStore } from '../groups/group-store.js';
@@ -86,6 +98,10 @@ export function appletMessageHandler(
 ): (message: MessageEvent<AppletToParentMessage>) => Promise<void> {
   return async (message) => {
     try {
+      // The preload relays grant ports into this page with window.postMessage;
+      // those are this window's own messages, never an applet's.
+      if (message.source === window) return;
+
       let receivedFromSource = getIframeKind(message, mossStore.isAppletDev);
       if (!receivedFromSource) return; // This is the case for the 'default-app://' protocol which needs to be handled elsewhere
 
@@ -96,7 +112,11 @@ export function appletMessageHandler(
         message.data.request,
         message.source,
       );
-      message.ports[0].postMessage({ type: 'success', result });
+      if (result instanceof TransferableReply) {
+        message.ports[0].postMessage({ type: 'success', result: result.result }, result.transfer);
+      } else {
+        message.ports[0].postMessage({ type: 'success', result });
+      }
     } catch (e) {
       console.error('Error while handling applet iframe message. Error: ', e, 'Message: ', message);
       console.log(
@@ -129,7 +149,7 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
       return () => undefined;
     },
     onNetworkStatsUpdate(_) {
-        return () => undefined;
+      return () => undefined;
     },
     onBeforeUnload(_) {
       return () => undefined;
@@ -141,10 +161,27 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
     bootstrapUrls(_groupHash?: DnaHash) {
       return mossStore.conductorInfo.network_info.bootstrap_urls;
     },
+    // why: cast lets us add `isAppletInstalled` here without bloating the
+    // public AssetServices type in @theweave/api. `<wal-embed>` reaches it
+    // via optional chaining on `window.__WEAVE_API__.assets`.
     assets: {
       assetInfo: async (wal: WAL): Promise<AssetLocationAndInfo | undefined> => {
         const maybeCachedInfo = mossStore.mossCache.assetInfo.value(wal);
-        if (maybeCachedInfo) return maybeCachedInfo;
+        if (maybeCachedInfo) {
+          // why: even if cached, inject the dev port when in applet-dev mode
+          // so host-renderer consumers (group-dashboard wal-embed tiles) get
+          // a working http://localhost iframe src instead of `applet://...`
+          // which the main process can't serve for dev-mode applets.
+          if (mossStore.isAppletDev && !maybeCachedInfo.appletDevPort) {
+            try {
+              const port = await getAppletDevPort(appIdFromAppletHash(maybeCachedInfo.appletHash));
+              if (port) maybeCachedInfo.appletDevPort = port;
+            } catch {
+              // ignore — fall back to non-dev URL
+            }
+          }
+          return maybeCachedInfo;
+        }
 
         const dnaHash = wal.hrl[0];
 
@@ -160,6 +197,18 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
             assetInfo,
           };
 
+          // Same dev-port injection on the fresh-fetch path.
+          if (mossStore.isAppletDev) {
+            try {
+              const port = await getAppletDevPort(
+                appIdFromAppletHash(assetAndAppletInfo.appletHash),
+              );
+              if (port) assetAndAppletInfo.appletDevPort = port;
+            } catch {
+              // ignore
+            }
+          }
+
           mossStore.mossCache.assetInfo.set(assetAndAppletInfo, wal);
 
           return assetAndAppletInfo;
@@ -170,6 +219,24 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
             )} with context ${wal.context}: ${e}`,
           );
           return undefined;
+        }
+      },
+      /**
+       * Non-WeaveServices extension used by `<wal-embed>` to disambiguate between
+       * "asset lookup failed because the owning Tool isn't installed locally" and
+       * "asset lookup failed because the entry hasn't gossiped in yet". The embed
+       * needs this to suppress the Activate-this-Tool prompt right after the user
+       * activates a Tool: the applet is now installed but DHT sync may not have
+       * caught up, so the embed should fall back to the generic "Asset not found"
+       * message instead of looping the user back to the Activate flow.
+       */
+      isAppletInstalled: async (appletHashB64: string): Promise<boolean> => {
+        try {
+          const appletHash = decodeHashFromBase64(appletHashB64);
+          return await toPromise(mossStore.isInstalled.get(appletHash)!);
+        } catch (e) {
+          console.warn('[isAppletInstalled] lookup failed:', e);
+          return false;
         }
       },
       userSelectAsset: () => {
@@ -208,26 +275,33 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
       assetStore: (_wal: WAL) => {
         throw new Error('assetStore is not supported in headless WeaveServices.');
       },
-    },
+    } as any,
     async requestClose() {
       throw new Error('Close request is not supported in the headless WeaveClient.');
     },
-    async toolInstaller(appletHash: AppletHash, groupHash?: DnaHash): Promise<AgentPubKey | undefined> {
+    async toolInstaller(
+      appletHash: AppletHash,
+      groupHash?: DnaHash,
+    ): Promise<AgentPubKey | undefined> {
       if (!groupHash) {
-        console.warn("tool installer: missing groupHash argument");
+        console.warn('tool installer: missing groupHash argument');
         return undefined;
       }
       const groupStore = await mossStore.groupStore(groupHash);
       if (!groupStore) {
-        console.warn("tool installer: Failed to find groupStore for " + encodeHashToBase64(groupHash))
+        console.warn(
+          'tool installer: Failed to find groupStore for ' + encodeHashToBase64(groupHash),
+        );
         return undefined;
       }
       const appletRecord = await groupStore.groupClient.getPublicApplet(appletHash);
       if (!appletRecord) {
-        console.warn("tool installer: Failed to find appletRecord for " + encodeHashToBase64(appletHash))
+        console.warn(
+          'tool installer: Failed to find appletRecord for ' + encodeHashToBase64(appletHash),
+        );
         return undefined;
       }
-      return appletRecord.action.author;
+      return appletRecord.action.header.author;
     },
     async groupProfile(groupHash: DnaHash): Promise<GroupProfile | undefined> {
       const groupStore = await mossStore.groupStore(groupHash);
@@ -270,8 +344,6 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
     openAppletMain: async () => {},
     openCrossGroupMain: async () => {},
     openAsset: async () => {},
-    openCrossGroupBlock: async () => {},
-    openAppletBlock: async () => {},
     async userSelectScreen() {
       throw new Error('userSelectScreen is not supported in headless WeaveServices.');
     },
@@ -296,32 +368,21 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
   };
 }
 
-// Needs to be in a separate function, otherwise typescript will be confused
-// in the switch statement
-function validateRequest(request: AppletToParentRequest): boolean {
-  // Validate the format of the iframe message
-  try {
-    Value.Assert(AppletToParentRequestSchema, request);
-    return true;
-  } catch (e) {
-    console.error(
-      'Got invalid AppletToParentRequest format. Got request ',
-      request,
-      '\n\nError: ',
-      e,
-    );
-  }
-  return false;
-}
-
 export async function handleAppletIframeMessage(
   mossStore: MossStore,
   openViews: AppOpenViews,
   source: IframeKind,
   message: AppletToParentRequest,
   eventSource: MessageEventSource | null | 'wal-window',
+  /**
+   * webContents id of the BrowserWindow that originated the request
+   * when it arrived via the WAL-window relay. Undefined for messages
+   * coming directly from a main-window iframe. Used to attach native
+   * dialogs to the correct window.
+   */
+  senderWebContentsId?: number,
 ) {
-  if (!validateRequest(message)) return;
+  assertValidRequest(message);
 
   const weaveServices = buildHeadlessWeaveClient(mossStore);
 
@@ -338,15 +399,13 @@ export async function handleAppletIframeMessage(
           locale: getLocale(),
           applets,
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
+          audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
         };
-        mossStore.iframeStore.registerCrossGroupIframe(
-          source.toolCompatibilityId,
-          {
-            id: message.id,
-            subType: message.subType,
-            source: eventSource,
-          }
-        );
+        mossStore.iframeStore.registerCrossGroupIframe(source.toolCompatibilityId, {
+          id: message.id,
+          subType: message.subType,
+          source: eventSource,
+        });
         return config;
       } else {
         const appletHash = source.appletHash;
@@ -370,7 +429,6 @@ export async function handleAppletIframeMessage(
           (profile) => !!profile,
         ) as GroupProfile[];
 
-
         // TODO: change this when personas and profiles is integrated
         const groupStore = Array.from(groupsStores.values())[0];
         const config: IframeConfig = {
@@ -389,28 +447,130 @@ export async function handleAppletIframeMessage(
           groupProfiles: filteredGroupProfiles,
           groupHash: source.groupHash, // Use the groupHash from the iframe source if any
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
+          audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
         };
 
-        mossStore.iframeStore.registerAppletIframe(
-          encodeHashToBase64(source.appletHash),
-          {id: message.id,
+        mossStore.iframeStore.registerAppletIframe(encodeHashToBase64(source.appletHash), {
+          id: message.id,
           subType: message.subType,
-          source: eventSource,}
-        );
+          source: eventSource,
+        });
 
         return config;
       }
     case 'unregister-iframe':
       if (source.type === 'cross-group') {
         mossStore.iframeStore.unregisterCrossGroupIframe(source.toolCompatibilityId, message.id);
+        releaseGrantsFor(message.id);
         break;
       } else {
         mossStore.iframeStore.unregisterAppletIframe(
           encodeHashToBase64(source.appletHash),
           message.id,
         );
+        releaseGrantsFor(message.id);
+        void getAsrRendererBridge().closeSessionsForIframe(message.id);
         break;
       }
+    // ── Local ASR (whisper.cpp via Moss main) ────────────────────
+    // Open / push / close are forwarded directly to the main IPC
+    // handlers in src/main/asr/ipcHandlers.ts. The renderer-side
+    // bridge tracks sessionId → appletId so that the 'asr-event' IPC
+    // pushed back from main can be routed to the applet that opened
+    // the session, and so push/close can be refused for sessions the
+    // calling applet does not own.
+    case 'asr-capabilities': {
+      const caps = await window.electronAPI.asrCapabilities();
+      // Fold the renderer-side global enable switch into `available`,
+      // so a tool that calls `capabilities()` gets one authoritative
+      // answer for "can I call openSession right now?". Other fields
+      // (model, languages, latencyTier) still reflect what IS configured,
+      // useful for UX that wants to tell the user "enable Transcription in
+      // Moss settings to use transcription."
+      if (!mossStore.persistedStore.localAiEnabled.value()) {
+        return { asr: { ...caps.asr, available: false } };
+      }
+      return caps;
+    }
+    case 'asr-warm-up': {
+      // Warming loads the model on the tool's behalf. Consent is never asked
+      // here, only read: a tool earns the right to warm up by having opened a
+      // session the user approved, so an idle tool cannot keep the model
+      // resident on a machine whose user never agreed to transcription.
+      if (source.type !== 'applet') {
+        throw new Error('Local ASR is only available from applet iframes');
+      }
+      const refusal = warmUpRefusal({
+        transcriptionEnabled: mossStore.persistedStore.localAiEnabled.value(),
+        consent: mossStore.persistedStore.appletAsrConsent.value(
+          encodeHashToBase64(source.appletHash),
+        ),
+      });
+      if (refusal) throw new Error(refusal);
+      await window.electronAPI.asrWarmUp();
+      return undefined;
+    }
+    case 'asr-status': {
+      if (!mossStore.persistedStore.localAiEnabled.value()) {
+        return { status: 'idle' };
+      }
+      return { status: await window.electronAPI.asrStatus() };
+    }
+    case 'asr-open-session': {
+      // Gate order: global Transcription switch first, then per-tool consent.
+      // Capability checks (`capabilities()`) are intentionally not gated —
+      // advertising what Moss can do is not the same as giving a tool
+      // permission to actually use it.
+      if (!mossStore.persistedStore.localAiEnabled.value()) {
+        throw new Error('Transcription is disabled in Moss settings');
+      }
+      if (source.type !== 'applet') {
+        throw new Error('Local ASR is only available from applet iframes');
+      }
+      const appletId = encodeHashToBase64(source.appletHash);
+      let decision = mossStore.persistedStore.appletAsrConsent.value(appletId);
+      if (decision === undefined) {
+        const appletName = await resolveAppletName(mossStore, source.appletHash);
+        // Native dialog — the main process attaches it to the
+        // BrowserWindow that initiated the request (a WAL window if
+        // the call came from one). That way it isn't hidden behind
+        // whatever the user is actually looking at.
+        decision = await window.electronAPI.asrRequestConsent({
+          appletName,
+          senderWebContentsId,
+        });
+        mossStore.persistedStore.appletAsrConsent.set(decision, appletId);
+      }
+      if (decision === 'denied') {
+        throw new Error('Local ASR access denied by user');
+      }
+      const result = await window.electronAPI.asrOpenSession(message.opts ?? {});
+      // Register the session with its applet, for event routing and
+      // ownership checks, and with the view that opened it, so the
+      // session is released when that iframe or WAL window goes away
+      // even if the tool never calls close().
+      const origin: SessionOrigin =
+        eventSource === 'wal-window'
+          ? { walWebContentsId: senderWebContentsId }
+          : { iframeId: mossStore.iframeStore.findIframeIdBySource(eventSource) };
+      getAsrRendererBridge().registerSession(result.sessionId, appletId, origin);
+      return result;
+    }
+    case 'asr-push-audio': {
+      assertAsrSessionOwner(source, message.sessionId);
+      await window.electronAPI.asrPushAudio({
+        sessionId: message.sessionId,
+        pcm: message.pcm,
+        endOfUtterance: message.endOfUtterance,
+      });
+      return undefined;
+    }
+    case 'asr-close-session': {
+      assertAsrSessionOwner(source, message.sessionId);
+      await window.electronAPI.asrCloseSession({ sessionId: message.sessionId });
+      getAsrRendererBridge().unregisterSession(message.sessionId);
+      return undefined;
+    }
     case 'get-record-info': {
       const location = await toPromise(
         mossStore.hrlLocations.get(message.hrl[0])!.get(message.hrl[1])!,
@@ -428,20 +588,8 @@ export async function handleAppletIframeMessage(
       switch (message.request.type) {
         case 'applet-main':
           return openViews.openAppletMain(message.request.appletHash, message.request.wal);
-        case 'applet-block':
-          return openViews.openAppletBlock(
-            message.request.appletHash,
-            message.request.block,
-            message.request.context,
-          );
         case 'cross-group-main':
           return openViews.openCrossGroupMain(message.request.appletBundleId);
-        case 'cross-group-block':
-          return openViews.openCrossGroupBlock(
-            message.request.appletBundleId,
-            message.request.block,
-            message.request.context,
-          );
         case 'asset':
           if (message.request.mode === 'window') {
             return openWalInWindow(message.request.wal, mossStore);
@@ -451,6 +599,18 @@ export async function handleAppletIframeMessage(
       }
     case 'user-select-screen':
       return selectScreenOrWindow();
+    case 'request-audio-sources': {
+      const iframeKey = mossStore.iframeStore.findIframeIdBySource(eventSource);
+      let toolName: string;
+      if (source.type === 'applet') {
+        const appletStore = await toPromise(mossStore.appletStores.get(source.appletHash)!);
+        toolName = appletStore?.applet.custom_name ?? encodeHashToBase64(source.appletHash);
+      } else {
+        toolName = source.toolCompatibilityId;
+      }
+      const outcome = await audioSourceGrantsClient.request({ iframeKey, toolName });
+      return audioSourceReply(outcome);
+    }
     case 'toggle-pocket':
       return openViews.toggleClipboard();
     case 'notify-frame': {
@@ -491,18 +651,14 @@ export async function handleAppletIframeMessage(
       validateNotifications(notifications);
 
       // Use the unified notification handler
-      await mossStore.handleNotification(
-        { type: 'applet', appletId, appletHash },
-        notifications,
-        {
-          persist: true,
-          showInFeed: true,
-          updateUnreadCount: !ignoreNotification,
-          sendOSNotification: !mainWindowFocused,
-          playSound: !ignoreNotification,
-          sourceName: appletStore?.applet.custom_name,
-        },
-      );
+      await mossStore.handleNotification({ type: 'applet', appletId, appletHash }, notifications, {
+        persist: true,
+        showInFeed: true,
+        updateUnreadCount: !ignoreNotification,
+        sendOSNotification: !mainWindowFocused,
+        playSound: !ignoreNotification,
+        sourceName: appletStore?.applet.custom_name,
+      });
       return;
     }
     case 'get-applet-info': {
@@ -514,7 +670,9 @@ export async function handleAppletIframeMessage(
           try {
             const callerStore = await toPromise(mossStore.appletStores.get(source.appletHash)!);
             callerName = `"${callerStore.applet.custom_name}" (${callerName})`;
-          } catch (_) { /* use hash only */ }
+          } catch (_) {
+            /* use hash only */
+          }
           callerDesc = callerName;
         } else {
           let toolName = source.toolCompatibilityId;
@@ -529,7 +687,9 @@ export async function handleAppletIframeMessage(
                 break;
               }
             }
-          } catch (_) { /* use id only */ }
+          } catch (_) {
+            /* use id only */
+          }
           callerDesc = `cross-group view ${toolName}`;
         }
         console.warn(
@@ -546,18 +706,23 @@ export async function handleAppletIframeMessage(
         throw new Error('Tool installer not defined for cross-group views.');
       }
       console.debug('get-tool-installer: ', message, source);
-      const groupHash = message.groupHash? message.groupHash : source.groupHash;
+      const groupHash = message.groupHash ? message.groupHash : source.groupHash;
       if (!groupHash) throw new Error('No groupHash provided for get-tool-installer.');
       const groupStores = await toPromise(mossStore.groupsForApplet.get(message.appletHash)!);
-      if (groupStores.size === 0) throw new Error('No group store found for applet (get-tool-installer).');
+      if (groupStores.size === 0)
+        throw new Error('No group store found for applet (get-tool-installer).');
       const groupStore = groupStores.get(groupHash);
-      if (!groupStore) throw new Error('Requested group store not found for applet (get-tool-installer).');
+      if (!groupStore)
+        throw new Error('Requested group store not found for applet (get-tool-installer).');
       const appletRecord = await groupStore.groupClient.getPublicApplet(message.appletHash);
       if (!appletRecord) {
-        console.warn("get-tool-installer: Failed to find appletRecord for " + encodeHashToBase64(message.appletHash))
+        console.warn(
+          'get-tool-installer: Failed to find appletRecord for ' +
+            encodeHashToBase64(message.appletHash),
+        );
         return undefined;
       }
-      return appletRecord.action.author;
+      return appletRecord.action.header.author;
     }
     case 'get-group-profile':
       return weaveServices.groupProfile(message.groupHash);
@@ -584,9 +749,12 @@ export async function handleAppletIframeMessage(
           const mossAccountabilities = accs.map((acc: Accountability) => {
             // Convert 'Accountability' (Zome-defined) to 'MossAccountability' (UI-defined)
             switch (acc.type) {
-              case 'Member': return { role: MossRole.Member, startDate: 0 };
-              case 'Progenitor': return { role: MossRole.Progenitor, startDate: 0 };
-              case 'Steward': return { role: MossRole.Steward, startDate: 0 };
+              case 'Member':
+                return { role: MossRole.Member, startDate: 0 };
+              case 'Progenitor':
+                return { role: MossRole.Progenitor, startDate: 0 };
+              case 'Steward':
+                return { role: MossRole.Steward, startDate: 0 };
             }
           });
           accountabilitiesPerGroup.push([store!.groupDnaHash, mossAccountabilities]);
@@ -634,8 +802,20 @@ export async function handleAppletIframeMessage(
       const appletAgents = await groupStore!.groupClient.getJoinedAppletAgents(appletHash);
       return appletAgents.map((appletAgent) => appletAgent.applet_pubkey);
     }
-    case 'sign-zome-call':
-      return signZomeCallApplet(message.request);
+    case 'sign-zome-call': {
+      // Scope signing to the requesting iframe's real identity (derived from its
+      // origin, above). An applet may sign for its own cells; a cross-group view
+      // may sign for any applet of the tool it aggregates. The host refuses
+      // anything else, so the group app token an applet holds cannot be used to
+      // drive the group/custom_views/foyer/assets zomes.
+      const callerAppletIds =
+        source.type === 'applet'
+          ? [encodeHashToBase64(source.appletHash)]
+          : Object.keys(
+              await toPromise(mossStore.appletsForToolId.get(source.toolCompatibilityId)),
+            );
+      return signZomeCallApplet(message.request, callerAppletIds);
+    }
     case 'log-zome-call':
       mossStore.logZomeCall({
         info: {
@@ -713,7 +893,10 @@ export async function handleAppletIframeMessage(
       if (groupStores.size === 0) throw new Error('No group store found.');
       // Install the clone in the group
       const [appletClient, _] = await mossStore.getAppClient(appIdFromAppletHash(appletHash));
-      const clonedCell = await appletClient.createCloneCell(message.req);
+      const clonedCell = await withSigningScopeRefresh(
+        () => appletClient.createCloneCell(message.req),
+        () => window.electronAPI.refreshAppletSigningScope(),
+      );
       // Register the clone in the group dna(s) if it's supposed to be public
       if (message.publicToGroupMembers) {
         await Promise.all(
@@ -738,7 +921,10 @@ export async function handleAppletIframeMessage(
       }
       const appletHash = source.appletHash;
       const [appletClient, _] = await mossStore.getAppClient(appIdFromAppletHash(appletHash));
-      const clonedCell = await appletClient.enableCloneCell(message.req);
+      const clonedCell = await withSigningScopeRefresh(
+        () => appletClient.enableCloneCell(message.req),
+        () => window.electronAPI.refreshAppletSigningScope(),
+      );
       return clonedCell;
     }
     case 'disable-clone-cell': {
@@ -749,7 +935,10 @@ export async function handleAppletIframeMessage(
       }
       const appletHash = source.appletHash;
       const [appletClient, _] = await mossStore.getAppClient(appIdFromAppletHash(appletHash));
-      return appletClient.disableCloneCell(message.req);
+      return withSigningScopeRefresh(
+        () => appletClient.disableCloneCell(message.req),
+        () => window.electronAPI.refreshAppletSigningScope(),
+      );
     }
     /**
      * Asset related messages
@@ -925,7 +1114,9 @@ export async function handleAppletIframeMessage(
         groupStores = Array.from(groupStoresMap.values());
       } else {
         const groupStoresMap = await toPromise(mossStore.groupsForApplet.get(source.appletHash)!);
-        groupStores = Array.from(groupStoresMap.values()).filter((store): store is GroupStore => store !== undefined);
+        groupStores = Array.from(groupStoresMap.values()).filter(
+          (store): store is GroupStore => store !== undefined,
+        );
         if (groupStores.length === 0) {
           throw new Error('No associated group found for the provided WAL.');
         }
@@ -975,17 +1166,46 @@ export async function handleAppletIframeMessage(
       groupStore.unsubscribeFromAssetStore(message.wal, encodeHashToBase64(source.appletHash));
       return;
     }
-    default:
+    case 'ready':
+      // The iframe reports readiness once its ParentToApplet handlers are
+      // registered, so the host can avoid posting into a window that is unable
+      // to answer yet.
+      if (eventSource) {
+        if (source.type === 'cross-group') {
+          mossStore.iframeStore.markCrossGroupIframeReady(source.toolCompatibilityId, eventSource);
+        } else {
+          mossStore.iframeStore.markAppletIframeReady(
+            encodeHashToBase64(source.appletHash),
+            eventSource,
+          );
+        }
+      }
+      return;
+    case 'search':
+      // Declared in AppletToParentRequest but not sent by any current applet, so
+      // the host has no handler for it. Kept as an explicit case so the
+      // exhaustiveness guard holds; wire a real handler here if an applet starts
+      // sending one.
       throw Error(`Got unsupported message type: '${message.type}'`);
+    default:
+      // Exhaustiveness guard: every AppletToParentRequest variant must have a
+      // case above, so a new variant makes `message` non-`never` here and fails
+      // the build.
+      return assertNever(message);
   }
+}
+
+function assertNever(message: never): never {
+  throw Error(`Got unsupported message type: '${(message as AppletToParentRequest).type}'`);
 }
 
 export class AppletHost {
   appletId: AppletId;
 
   constructor(
-    public iframe: HTMLIFrameElement,
+    public source: MessageEventSource,
     appletId: AppletId,
+    public readiness: IframeReadiness,
   ) {
     this.appletId = appletId;
   }
@@ -1005,12 +1225,6 @@ export class AppletHost {
     });
   }
 
-  getBlocks(): Promise<Record<string, BlockType>> {
-    return this.postMessage({
-      type: 'get-block-types',
-    });
-  }
-
   peerStatusUpdate(payload: PeerStatusUpdate) {
     return this.postMessage({
       type: 'peer-status-update',
@@ -1018,17 +1232,18 @@ export class AppletHost {
     });
   }
 
-  async postMessage<T>(message: ParentToAppletMessage) {
+  async postMessage<T>(message: ParentToAppletMessage, timeoutMs = 20000) {
     return new Promise<T>((resolve, reject) => {
       const { port1, port2 } = new MessageChannel();
 
-      const timeoutMs = 60000;
       const timeout = setTimeout(() => {
         port1.close();
-        reject(new Error(`postMessage to applet timed out after ${timeoutMs}ms`));
+        reject(
+          new Error(hostTimeoutMessage(message.type, this.appletId, timeoutMs, this.readiness)),
+        );
       }, timeoutMs);
 
-      this.iframe.contentWindow!.postMessage(message, '*', [port2]);
+      this.source.postMessage(message, { targetOrigin: '*', transfer: [port2] });
 
       port1.onmessage = (m) => {
         clearTimeout(timeout);
@@ -1054,4 +1269,20 @@ async function getFirstGroupStoreForHrl(
     return undefined;
   }
   return Array.from(groupsForApplet.values())[0];
+}
+
+/**
+ * Only the applet that opened an ASR session may push audio to it or
+ * close it; session ids are opaque strings that any iframe could guess
+ * or observe, so ownership is checked here rather than trusted.
+ */
+function assertAsrSessionOwner(source: IframeKind, sessionId: string): void {
+  const owner = getAsrRendererBridge().appletIdForSession(sessionId);
+  if (
+    source.type !== 'applet' ||
+    owner === undefined ||
+    owner !== encodeHashToBase64(source.appletHash)
+  ) {
+    throw new Error('ASR session not owned by this applet');
+  }
 }

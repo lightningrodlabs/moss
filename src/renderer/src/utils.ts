@@ -17,10 +17,10 @@ import {
   Hrl,
   WAL,
   RenderView,
+  RenderLocation,
   FrameNotification,
   AppletHash,
   AppletId,
-  ParentToAppletMessage,
   IframeKind,
 } from '@theweave/api';
 import { GroupDnaProperties } from '@theweave/group-client';
@@ -29,8 +29,12 @@ import { Base64, fromUint8Array, toUint8Array } from 'js-base64';
 import isEqual from 'lodash-es/isEqual.js';
 
 import { AppletNotificationSettings, NotificationSettings } from './applets/types.js';
-import { MessageContentPart, ToolAndCurationInfo, UnifiedToolEntry, VersionBranchInfo } from './types.js';
-import { notifyError } from '@holochain-open-dev/elements';
+import {
+  MessageContentPart,
+  ToolAndCurationInfo,
+  UnifiedToolEntry,
+  VersionBranchInfo,
+} from './types.js';
 import { PersistedStore } from './persisted-store.js';
 import {
   AsyncReadable,
@@ -41,16 +45,23 @@ import {
 } from '@holochain-open-dev/stores';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { THREAD_MARKDOWN_SANITIZE } from './app/design-feedback/thread-sanitize.js';
 import { MossStore } from './moss-store.js';
 import { getAppletDevPort } from './electron-api.js';
 import {
   appIdFromAppletId,
   appletIdFromAppId,
-  deriveToolCompatibilityId, getCellId,
+  deriveToolCompatibilityId,
+  getCellId,
   toLowerCaseB64,
-  toOriginalCaseB64
+  toOriginalCaseB64,
 } from '@theweave/utils';
-import { DeveloperCollective, ToolCompatibilityId, ToolVersionInfo, WeaveDevConfig } from '@theweave/moss-types';
+import {
+  DeveloperCollective,
+  ToolCompatibilityId,
+  ToolVersionInfo,
+  WeaveDevConfig,
+} from '@theweave/moss-types';
 import { compareVersions, validate as validateSemver } from 'compare-versions';
 import { Md5 } from 'ts-md5';
 
@@ -58,7 +69,10 @@ import { Md5 } from 'ts-md5';
  * Custom comparison for pre-release identifiers
  * "rc" is considered later than "dev"
  */
-function comparePreReleaseIdentifiers(prereleaseA: string | null, prereleaseB: string | null): number {
+function comparePreReleaseIdentifiers(
+  prereleaseA: string | null,
+  prereleaseB: string | null,
+): number {
   if (!prereleaseA && !prereleaseB) return 0;
   if (!prereleaseA) return 1; // No prerelease is later
   if (!prereleaseB) return -1; // No prerelease is later
@@ -118,10 +132,7 @@ export function sortVersionsDescending(versions: ToolVersionInfo[]): ToolVersion
     const vB = version_b.version;
 
     // First compare the main version parts (without prerelease)
-    const mainCompare = compareVersions(
-      vB.split('-')[0],
-      vA.split('-')[0]
-    );
+    const mainCompare = compareVersions(vB.split('-')[0], vA.split('-')[0]);
 
     if (mainCompare !== 0) {
       return mainCompare;
@@ -236,11 +247,20 @@ export function groupToolsByBaseId(
         curationInfos: [...tool.curationInfos],
         versionBranches: new Map(),
         deprecation: tool.toolInfoAndVersions.deprecation,
+        onlyOnThisComputer: !!tool.onlyOnThisComputer,
+        installedOnThisComputer: !!tool.installedOnThisComputer,
       };
       grouped.set(baseId, unifiedEntry);
     } else {
       // Merge curation info
       unifiedEntry.curationInfos.push(...tool.curationInfos);
+      // Only wholly local Tools are presented as such: one branch offered by a
+      // reachable list means the Tool is in the library. Having any one branch
+      // on disk, by contrast, is enough to say the Tool is here.
+      unifiedEntry.onlyOnThisComputer =
+        unifiedEntry.onlyOnThisComputer && !!tool.onlyOnThisComputer;
+      unifiedEntry.installedOnThisComputer =
+        unifiedEntry.installedOnThisComputer || !!tool.installedOnThisComputer;
 
       // Update metadata if this version branch is newer (use latest version branch's metadata)
       // Prefer non-deprecated branches
@@ -257,6 +277,8 @@ export function groupToolsByBaseId(
       latestVersion: tool.latestVersion,
       allVersions: tool.toolInfoAndVersions.versions,
       curationInfos: tool.curationInfos,
+      onlyOnThisComputer: !!tool.onlyOnThisComputer,
+      installedOnThisComputer: !!tool.installedOnThisComputer,
     });
   }
 
@@ -274,9 +296,7 @@ export function getPrimaryVersionBranch(
   const branches = Array.from(unifiedEntry.versionBranches.values());
 
   // Filter out deprecated branches
-  const nonDeprecated = branches.filter(
-    (branch) => !branch.toolInfoAndVersions.deprecation,
-  );
+  const nonDeprecated = branches.filter((branch) => !branch.toolInfoAndVersions.deprecation);
 
   const candidates = nonDeprecated.length > 0 ? nonDeprecated : branches;
 
@@ -483,7 +503,9 @@ export function storeAppletNotifications(
     const existingStrings = notificationsOfSameDate.map((n) => encodeAndStringify(n));
     const newString = encodeAndStringify(notification);
     const dedupedStrings = [...new Set([...existingStrings, newString])];
-    const dedupedNotifications = dedupedStrings.map((s) => destringifyAndDecode<FrameNotification>(s));
+    const dedupedNotifications = dedupedStrings.map((s) =>
+      destringifyAndDecode<FrameNotification>(s),
+    );
     persistedStore.appletNotifications.set(dedupedNotifications, appletId, daysSinceEpoch);
   });
 
@@ -614,20 +636,22 @@ export function renderViewToQueryString(
   renderView:
     | RenderView
     | { type: 'applet-view'; view: { type: 'creatable'; creatableName: string; dialogId: string } },
+  location?: RenderLocation,
 ): string {
   let base = `view=${renderView.type}`;
 
   if (renderView.view) {
     base = `view=${renderView.type}&view-type=${renderView.view.type}`;
-    if (renderView.type === 'applet-view' && renderView.view.type === 'main' && renderView.view.wal) {
+    if (
+      renderView.type === 'applet-view' &&
+      renderView.view.type === 'main' &&
+      renderView.view.wal
+    ) {
       base = `${base}&hrl=${stringifyHrl(renderView.view.wal.hrl)}`;
       if (renderView.view.wal.context) {
-         const b64context = fromUint8Array(encode(renderView.view.wal.context), true);
-         base = `${base}&context=${b64context}`;
+        const b64context = fromUint8Array(encode(renderView.view.wal.context), true);
+        base = `${base}&context=${b64context}`;
       }
-    }
-    if (renderView.view.type === 'block') {
-      base = `${base}&block=${renderView.view.block}`;
     }
     if (renderView.view.type === 'asset') {
       const wal = renderView.view.wal;
@@ -647,13 +671,19 @@ export function renderViewToQueryString(
     }
   }
 
+  // Stamp the render location so the applet can tell where it is being shown.
+  // Appended last and read key-based on the iframe side, so it never shifts the
+  // positionally-parsed params above.
+  if (location) {
+    base = `${base}&view-location=${location}`;
+  }
+
   return base;
 }
 
 export function stringifyHrl(hrl: Hrl): string {
   return `hrl://${encodeHashToBase64(hrl[0])}/${encodeHashToBase64(hrl[1])}`;
 }
-
 
 /**
  * Fetches an image, crops it to 300x300px, compresses it to max 200KB and
@@ -775,11 +805,6 @@ export function urlFromAppletHash(appletHash: AppletHash): string {
   return lowerCaseAppletId.replaceAll('$', '%24');
 }
 
-export function notifyAndThrow(message: string) {
-  notifyError(message);
-  throw new Error(message);
-}
-
 export function validateWal(wal: WAL): WAL {
   if (!wal.hrl) throw new Error(`Got invalid WAL: ${JSON.stringify(wal)}`);
   if (wal.hrl.length !== 2 || wal.hrl[0].length !== 39 || wal.hrl[1].length !== 39)
@@ -852,11 +877,6 @@ export function progenitorFromProperties(properties: Uint8Array): AgentPubKeyB64
   return groupDnaProperties.progenitor;
 }
 
-export function modifiersToInviteUrl(modifiers: DnaModifiers) {
-  const groupDnaProperties = decode(modifiers.properties) as GroupDnaProperties;
-  return `https://theweave.social/wal?weave-0.15://invite/${modifiers.network_seed}&progenitor=${groupDnaProperties.progenitor}`;
-}
-
 export async function groupModifiersToAppId(modifiers: DnaModifiers): Promise<InstalledAppId> {
   const hashBuffer = await crypto.subtle.digest(
     'SHA-256',
@@ -869,9 +889,38 @@ export async function groupModifiersToAppId(modifiers: DnaModifiers): Promise<In
   return `group#${hashedSeed}#${groupDnaProperties.progenitor ? groupDnaProperties.progenitor : null}`;
 }
 
+// Allow weave schemes of any protocol version in addition to DOMPurify's default URI
+// schemes, so that weave links survive sanitization and reach setWindowOpenHandler --
+// including links from another Moss version, which the handler explains rather than
+// dropping silently.
+const MARKDOWN_ALLOWED_URI_REGEXP =
+  /^(?:(?:https?|ftps?|mailto|tel|callto|sms|cid|xmpp|weave-\d+\.\d+):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
+
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A') {
+    node.setAttribute('target', '_blank');
+    node.setAttribute('rel', 'noopener noreferrer');
+  }
+});
+
 export function markdownParseSafe(input: string) {
   const markedData = marked.parse(input) as string;
-  return DOMPurify.sanitize(markedData);
+  return DOMPurify.sanitize(markedData, { ALLOWED_URI_REGEXP: MARKDOWN_ALLOWED_URI_REGEXP });
+}
+
+export { THREAD_MARKDOWN_SANITIZE };
+
+/**
+ * Markdown for feedback threads: only the tags and the href attribute in
+ * THREAD_MARKDOWN_SANITIZE are kept, and link hrefs must match the usual URI
+ * schemes. The global hook still opens links in a new window.
+ */
+export function markdownParseNoImages(input: string): string {
+  const markedData = marked.parse(input) as string;
+  return DOMPurify.sanitize(markedData, {
+    ...THREAD_MARKDOWN_SANITIZE,
+    ALLOWED_URI_REGEXP: MARKDOWN_ALLOWED_URI_REGEXP,
+  });
 }
 
 export function lazyReloadableStore<T>(
@@ -1041,10 +1090,10 @@ export async function openWalInWindow(wal: WAL, mossStore: MossStore) {
       wal,
       recordInfo: location.entryDefLocation
         ? {
-          roleName: location.dnaLocation.roleName,
-          integrityZomeName: location.entryDefLocation.integrity_zome,
-          entryType: location.entryDefLocation.entry_def,
-        }
+            roleName: location.dnaLocation.roleName,
+            integrityZomeName: location.entryDefLocation.integrity_zome,
+            entryType: location.entryDefLocation.entry_def,
+          }
         : undefined,
     },
   };
@@ -1067,11 +1116,17 @@ export async function openWalInWindow(wal: WAL, mossStore: MossStore) {
       };
       const iframeSrc = `http://localhost:${appletDevPort}?${renderViewToQueryString(
         renderView,
+        'window',
       )}#${fromUint8Array(encode(iframeKind))}`;
-      return window.electronAPI.openWalWindow(iframeSrc, appletId, encodeHashToBase64(groupHash), wal);
+      return window.electronAPI.openWalWindow(
+        iframeSrc,
+        appletId,
+        encodeHashToBase64(groupHash),
+        wal,
+      );
     }
   }
-  const iframeSrc = `${iframeOrigin({ type: 'applet', appletHash, groupHash, subType: 'asset' })}?${renderViewToQueryString(renderView)}`;
+  const iframeSrc = `${iframeOrigin({ type: 'applet', appletHash, groupHash, subType: 'asset' })}?${renderViewToQueryString(renderView, 'window')}`;
   return window.electronAPI.openWalWindow(iframeSrc, appletId, encodeHashToBase64(groupHash), wal);
 }
 
@@ -1112,27 +1167,6 @@ export function localTimeFromUtcOffset(offsetMinutes: number, ampm: boolean = tr
 
   // Format the time in HH:MM format
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}${ampm ? (pm ? ' p.m.' : ' a.m.') : ''}`;
-}
-
-export async function postMessageToIframe<T>(
-  iframe: HTMLIFrameElement,
-  message: ParentToAppletMessage,
-) {
-  return new Promise<T>((resolve, reject) => {
-    const { port1, port2 } = new MessageChannel();
-
-    if (iframe.contentWindow) {
-      iframe.contentWindow!.postMessage(message, '*', [port2]);
-
-      port1.onmessage = (m) => {
-        if (m.data.type === 'success') {
-          resolve(m.data.result);
-        } else if (m.data.type === 'error') {
-          reject(m.data.error);
-        }
-      };
-    }
-  });
 }
 
 /**

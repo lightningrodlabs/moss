@@ -1,9 +1,10 @@
 {
-  "holochain": "0.6.1-rc.7",
+  "holochain": "0.7.1",
   "groupHapp": {
-    "version": "0.15.0-rc.7",
-    "sha256": "3b1a10f4f0c29d402a45ff17c3cc70dce82467ef066b7b480409c8ddfea65ad5"
+    "version": "0.16.0",
+    "sha256": "1652a22e2eeda45d31fdb86adae9277f145877f6e40ed3ca4b0bb209f655b93e"
   },
-  "binariesAppendix": "moss-0.15",
+  "whisperServer": "1.8.4",
+  "binariesAppendix": "moss-0.16",
   "feedbackWorkerUrl": "https://moss-design-feedback.eric-114.workers.dev"
 }

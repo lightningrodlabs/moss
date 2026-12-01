@@ -7,25 +7,13 @@ import { DnaHashB64, InstalledAppId } from '@holochain/client';
 import { ToolUserPreferences } from './sharedTypes';
 import { app, dialog, session, shell } from 'electron';
 import { platform } from '@electron-toolkit/utils';
-import { AppAssetsInfo, DistributionInfo } from '@theweave/moss-types';
+import { AppAssetsInfo, AssetSource, DistributionInfo } from '@theweave/moss-types';
 import AdmZip from 'adm-zip';
 import { GroupProfile } from '@theweave/api';
 import { toolCompatibilityIdFromDistInfo } from '@theweave/utils';
 
 export type Profile = string;
 export type UiIdentifier = string;
-
-export type AssetSource =
-  | {
-      type: 'https';
-      url: string;
-    }
-  | {
-      type: 'filesystem'; // Installed from filesystem
-    }
-  | {
-      type: 'default-app'; // Shipped with the We executable by default
-    };
 
 export class MossFileSystem {
   public profileDataDir: string;
@@ -45,6 +33,7 @@ export class MossFileSystem {
   public uisDir: string;
   public iconsDir: string;
   public feedbackDir: string;
+  public modelsDir: string;
 
   constructor(profileDataDir: string, profileConfigDir: string, profileLogsDir: string) {
     this.profileDataDir = profileDataDir;
@@ -60,6 +49,7 @@ export class MossFileSystem {
     this.uisDir = path.join(profileDataDir, 'uis');
     this.iconsDir = path.join(profileDataDir, 'icons');
     this.feedbackDir = path.join(profileDataDir, 'feedback');
+    this.modelsDir = path.join(profileDataDir, 'models');
 
     createDirIfNotExists(this.conductorDir);
     createDirIfNotExists(this.keystoreDir);
@@ -70,6 +60,7 @@ export class MossFileSystem {
     createDirIfNotExists(this.uisDir);
     createDirIfNotExists(this.iconsDir);
     createDirIfNotExists(this.feedbackDir);
+    createDirIfNotExists(this.modelsDir);
   }
 
   static connect(app: Electron.App, profile?: Profile, tempDir?: string) {
@@ -227,7 +218,9 @@ export class MossFileSystem {
     try {
       fs.copyFileSync(currentPath, originalPath);
     } catch (e) {
-      throw new Error(`Failed to backup original app assets info for app Id '${installedAppId}': ${e}`);
+      throw new Error(
+        `Failed to backup original app assets info for app Id '${installedAppId}': ${e}`,
+      );
     }
   }
 
@@ -241,7 +234,9 @@ export class MossFileSystem {
       fs.copyFileSync(originalPath, currentPath);
       fs.rmSync(originalPath);
     } catch (e) {
-      throw new Error(`Failed to restore original app assets info for app Id '${installedAppId}': ${e}`);
+      throw new Error(
+        `Failed to restore original app assets info for app Id '${installedAppId}': ${e}`,
+      );
     }
   }
 
@@ -547,7 +542,7 @@ export class MossFileSystem {
   /**
    * Persist the primary agent pubkey to the keystore dir.
    * Only writes if the file doesn't already exist so the original key is preserved.
-   * Stored as a base64 string so future Moss versions can read it via findLegacyProfiles.
+   * Stored as a base64 string so future Moss versions can find it via scanLegacyProfiles.
    */
   persistAgentPubKeyIfMissing(keyB64: string): void {
     const dest = path.join(this.keystoreDir, 'moss-agent-pubkey.txt');
@@ -677,15 +672,13 @@ export function deriveAppAssetsInfo(
   sha256Webhapp?: string,
   sha256Ui?: string,
   uiPort?: number,
+  assetSource: AssetSource = { type: 'https', url: happOrWebHappUrl },
 ): AppAssetsInfo {
   return sha256Webhapp
     ? {
         type: 'webhapp',
         sha256: sha256Webhapp,
-        assetSource: {
-          type: 'https',
-          url: happOrWebHappUrl,
-        },
+        assetSource,
         distributionInfo,
         happ: {
           sha256: sha256Happ,
@@ -700,10 +693,7 @@ export function deriveAppAssetsInfo(
     : uiPort
       ? {
           type: 'webhapp',
-          assetSource: {
-            type: 'https',
-            url: happOrWebHappUrl,
-          },
+          assetSource,
           distributionInfo,
           happ: {
             sha256: sha256Happ,
@@ -718,10 +708,7 @@ export function deriveAppAssetsInfo(
       : {
           type: 'happ',
           sha256: sha256Happ,
-          assetSource: {
-            type: 'https',
-            url: happOrWebHappUrl,
-          },
+          assetSource,
           distributionInfo,
         };
 }
@@ -756,12 +743,14 @@ export function breakingAppVersion(app: Electron.App): string {
  * method replaces them with the full contents from the legacy profile.
  *
  * @param mossFileSystem - the current (new) profile's filesystem
- * @param legacyKeystorePath - keystorePath from LegacyProfileInfo
+ * @param legacyKeystorePath - keystorePath from LegacyProfileInfo (see legacyProfiles.ts)
+ * @returns which parts of the legacy profile were found and copied
  */
 export function importLegacyProfileData(
   mossFileSystem: MossFileSystem,
   legacyKeystorePath: string,
-): void {
+): LegacyProfileCopyResult {
+  const copied: LegacyProfileCopyResult = { identity: false, groups: false };
   const legacyDataDir = path.dirname(legacyKeystorePath);
 
   // Skip socket files left behind by a previous lair/conductor run
@@ -786,8 +775,13 @@ export function importLegacyProfileData(
     if (fs.existsSync(mossFileSystem.keystoreDir)) {
       fs.rmSync(mossFileSystem.keystoreDir, { recursive: true });
     }
-    fs.cpSync(legacyKeystorePath, mossFileSystem.keystoreDir, { recursive: true, filter: skipSockets });
-    console.log(`Copied legacy keystore from ${legacyKeystorePath} to ${mossFileSystem.keystoreDir}`);
+    fs.cpSync(legacyKeystorePath, mossFileSystem.keystoreDir, {
+      recursive: true,
+      filter: skipSockets,
+    });
+    console.log(
+      `Copied legacy keystore from ${legacyKeystorePath} to ${mossFileSystem.keystoreDir}`,
+    );
 
     // Fix the copied lair-keystore-config.yaml paths and normalize line continuations.
     normalizeLairKeystoreConfig(mossFileSystem.keystoreDir);
@@ -804,10 +798,11 @@ export function importLegacyProfileData(
       );
       console.log(`Set preferred agent pubkey from legacy profile: ${keyB64}`);
     }
+    copied.identity = true;
   } else {
     console.warn(
       `No .pw file found in legacy profile at ${legacyPwPath}; skipping keystore copy.` +
-      ` A fresh agent identity will be generated. Groups data will still be imported if available.`,
+        ` A fresh agent identity will be generated. Groups data will still be imported if available.`,
     );
   }
 
@@ -820,7 +815,16 @@ export function importLegacyProfileData(
       path.join(mossFileSystem.profileDataDir, 'moss-pending-groups-import.json'),
     );
     console.log(`Copied legacy groups export for auto-import on first launch`);
+    copied.groups = true;
   }
+  return copied;
+}
+
+export interface LegacyProfileCopyResult {
+  /** The keystore was copied, so the earlier identity is kept */
+  identity: boolean;
+  /** A groups export was found and queued for import */
+  groups: boolean;
 }
 
 /**
@@ -864,119 +868,6 @@ export function normalizeLairKeystoreConfig(keystoreDir: string): void {
   }
   fs.writeFileSync(lairConfigPath, normalized.join('\n'), 'utf-8');
   console.log(`Updated lair config paths in ${lairConfigPath}`);
-}
-
-export interface LegacyProfileInfo {
-  /** App name */
-  appName: string;
-  /** Breaking version string, e.g. "0.13.x" */
-  versionString: string;
-  /** Profile name, e.g. "default" */
-  profileName: string;
-  /** Absolute path to the legacy keystore directory */
-  keystorePath: string;
-  /** Lair binary version that created this keystore, if recorded */
-  lairVersion: string | undefined;
-}
-
-/**
- * Searches sibling app-data directories for Moss profiles that have an
- * initialized lair keystore. Returns all found candidates so the UI can offer
- * an import prompt.
- *
- * The Electron userData path after MossFileSystem.connect() is:
- *   <rootDir>/<appFolderName>/<versionString>/<profile>
- * so we walk three levels up to reach <rootDir> and then inspect known legacy
- * app folder names.
- *
- * @param app - Electron app (after MossFileSystem.connect() has been called)
- * @param currentVersionString - the breaking version of the running app (to exclude self)
- */
-export function findLegacyProfiles(app: Electron.App): LegacyProfileInfo[] {
-  const currentProfileDir = app.getPath('userData');
-  const currentVersionDir = path.dirname(currentProfileDir);
-  const currentAppDir = path.dirname(currentVersionDir);
-  const rootDir = path.dirname(currentAppDir);
-
-  const currentAppFolderName = path.basename(currentAppDir);
-  const currentVersionString = path.basename(currentVersionDir);
-  const currentProfileName = path.basename(currentProfileDir);
-
-  // Scan rootDir for any app folder matching the Moss naming pattern.
-  let legacyAppFolderNames: string[];
-  try {
-    legacyAppFolderNames = fs.readdirSync(rootDir).filter((name) => {
-      if (!name.startsWith('org.lightningrodlabs.moss-')) return false;
-      try {
-        return fs.statSync(path.join(rootDir, name)).isDirectory();
-      } catch {
-        return false;
-      }
-    });
-  } catch {
-    legacyAppFolderNames = [];
-  }
-
-  const results: LegacyProfileInfo[] = [];
-
-  for (const appFolderName of legacyAppFolderNames) {
-    const appDir = path.join(rootDir, appFolderName);
-    if (!fs.existsSync(appDir)) {
-      continue;
-    }
-
-    let versionDirs: string[];
-    try {
-      versionDirs = fs.readdirSync(appDir).filter((name) => {
-        try {
-          return fs.statSync(path.join(appDir, name)).isDirectory();
-        } catch {
-          return false;
-        }
-      });
-    } catch {
-      continue;
-    }
-
-    for (const versionString of versionDirs) {
-      const versionDir = path.join(appDir, versionString);
-      let profileDirs: string[];
-      try {
-        profileDirs = fs.readdirSync(versionDir).filter((name) => {
-          try {
-            return fs.statSync(path.join(versionDir, name)).isDirectory();
-          } catch {
-            return false;
-          }
-        });
-      } catch {
-        continue;
-      }
-
-      for (const profileName of profileDirs) {
-        // Exclude only the exact profile currently running — not all profiles of this app
-        if (
-          appFolderName === currentAppFolderName &&
-          versionString === currentVersionString &&
-          profileName === currentProfileName
-        ) {
-          continue;
-        }
-        const keystorePath = path.join(versionDir, profileName, 'data', 'keystore');
-        const lairConfig = path.join(keystorePath, 'lair-keystore-config.yaml');
-        const pwFile = path.join(versionDir, profileName, 'data', 'keystore', 'moss-agent-pubkey.txt');
-        if (fs.existsSync(lairConfig) && fs.existsSync(pwFile)) {
-          const lairVersionFile = path.join(keystorePath, 'moss-lair-version.txt');
-          const lairVersion = fs.existsSync(lairVersionFile)
-            ? fs.readFileSync(lairVersionFile, 'utf-8').trim()
-            : undefined;
-          results.push({ appName: appFolderName, versionString, profileName, keystorePath, lairVersion });
-        }
-      }
-    }
-  }
-
-  return results;
 }
 
 /**

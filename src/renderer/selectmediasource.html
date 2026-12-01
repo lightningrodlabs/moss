@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
   <head>
     <meta charset="UTF-8" />
@@ -14,6 +14,20 @@
   </head>
   <body>
     <script type="module" src="/src/selectmediasource.ts"></script>
+    <script type="module">
+      // Use the language chosen in Moss, stored by PersistedStore in localStorage.
+      // The window's components are @localized, so they re-render once it loads.
+      import { setLocale, isSupportedLocale } from './src/locales/localization.ts';
+      import { destringifyAndDecode } from './src/utils.ts';
+
+      try {
+        const stored = window.localStorage.getItem('locale');
+        const locale = stored ? destringifyAndDecode(stored) : undefined;
+        if (typeof locale === 'string' && isSupportedLocale(locale)) await setLocale(locale);
+      } catch (e) {
+        console.warn('Failed to set locale:', e);
+      }
+    </script>
     <select-media-source></select-media-source>
   </body>
 </html>

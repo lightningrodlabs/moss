@@ -1,6 +1,11 @@
 {
   "name": "@theweave/moss-types",
-  "version": "0.5.3",
+  "version": "0.7.0-rc.4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lightningrodlabs/moss.git",
+    "directory": "shared/types"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "license": "MIT",
@@ -13,12 +18,13 @@
   ],
   "scripts": {
     "build": "tsc",
-    "build:watch": "tsc --watch --preserveWatchOutput"
+    "build:watch": "tsc --watch --preserveWatchOutput",
+    "prepublishOnly": "node ../../scripts/publish-staleness.mjs"
   },
   "type": "module",
   "dependencies": {
-    "@holochain/client": "=0.20.4-rc.0",
-    "@theweave/api": "^0.6.6",
+    "@holochain/client": "^0.21.1",
+    "@theweave/api": "^0.7.0-rc.1",
     "@sinclair/typebox": "0.33.12"
   },
   "devDependencies": {

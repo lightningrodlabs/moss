@@ -1,9 +1,8 @@
 import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { localized, msg } from '@lit/localize';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import {
-  ActionHash,
   AgentPubKey,
   DnaModifiers,
   EntryHash,
@@ -29,60 +28,50 @@ import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon-button/icon-button.js';
 import '@shoelace-style/shoelace/dist/components/tab-group/tab-group.js';
+import '@shoelace-style/shoelace/dist/components/tab-panel/tab-panel.js';
 import '@shoelace-style/shoelace/dist/components/tab/tab.js';
 import '@shoelace-style/shoelace/dist/components/alert/alert.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
 import '@shoelace-style/shoelace/dist/components/divider/divider.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
-import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 
 import './group-peers-status.js';
+import './applet-install-progress.js';
 import './group-applets.js';
-import './group-applets-settings.js';
-import './stewards-settings.js';
-import './your-settings.js';
 import './looking-for-peers.js';
-import './edit-group-profile.js';
 import '../../custom-views/elements/all-custom-views.js';
-import './create-custom-group-view.js';
-import './edit-custom-group-view.js';
-import '../../elements/reusable/tab-group.js';
+import '../../ui/tab-group.js';
 import './foyer-stream.js';
 import './agent-permission.js';
-import '../../elements/_new_design/group-settings.js';
-import '../../elements/_new_design/moss-dialog.js';
-import '../../elements/_new_design/profile/moss-profile-detail.js';
-import '../../elements/_new_design/copy-hash.js';
-import '../../elements/_new_design/invite-people-dialog.js';
+import './settings/group-settings.js';
+import '../../ui/moss-dialog.js';
+import '../../self/profile/moss-profile-detail.js';
+import '../../ui/copy-hash.js';
+import './invite/invite-people-dialog.js';
+import './group-dashboard.js';
+import './dna-properties-view.js';
 
 import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
+import { amIPrivileged } from '../accountability-utils.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStoreContext } from '../../context.js';
 import { mossStyles } from '../../shared-styles.js';
-import {
-  DistributionInfo,
-  TDistributionInfo,
-  ToolInfoAndVersions,
-} from '@theweave/moss-types';
+import { DistributionInfo, TDistributionInfo, ToolInfoAndVersions } from '@theweave/moss-types';
 import { Applet, AppletAgent } from '../../../../../shared/group-client/dist/index.js';
-import { markdownParseSafe } from '../../utils.js';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { appIdFromAppletHash } from '@theweave/utils';
-import { GroupSettings } from '../../elements/_new_design/group-settings.js';
-import { MossDialog } from '../../elements/_new_design/moss-dialog.js';
-import { editIcon, closeIcon, saveIcon, personPlusIcon } from '../../elements/_new_design/icons.js';
+import { GroupSettings } from './settings/group-settings.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
+import { personPlusIcon, editIcon, saveIcon, closeIcon } from '../../ui/icons.js';
+import type { GroupDashboardEl } from './group-dashboard.js';
+import type { LookingForPeers } from './looking-for-peers.js';
+import { nextSyncOverlay, ProfileState } from '../sync-final-sequence.js';
+import type { GroupContextAction } from '../../app/navigation/group-context-menu-items.js';
 
-type View =
-  | {
-    view: 'main';
-  }
-  | { view: 'create-custom-view' }
-  | {
-    view: 'edit-custom-view';
-    customViewHash: ActionHash;
-  };
+type View = {
+  view: 'main';
+};
 
 @localized()
 @customElement('group-home')
@@ -120,8 +109,26 @@ export class GroupHome extends LitElement {
   @query('#uninstall-confirm-dialog')
   _uninstallDialog!: MossDialog;
 
+  @query('#dna-properties-dialog')
+  _dnaPropertiesDialog!: MossDialog;
+
   @query('invite-people-dialog')
   inviteMemberDialog: any;
+
+  @query('looking-for-peers')
+  _lookingForPeers: LookingForPeers | undefined;
+
+  @query('#group-header-icon')
+  private _headerIcon!: HTMLElement | null;
+
+  /**
+   * The waiting screen is up, either alone or over the group view while it
+   * closes. Derived while rendering, so it is not reactive state.
+   */
+  private _syncOverlay = false;
+
+  /** The waiting screen has started its morph, so the group view may fade in. */
+  private _syncMorphing = false;
 
   @state()
   _peerStatusLoading = true;
@@ -136,13 +143,42 @@ export class GroupHome extends LitElement {
   _selectedTab: 'home' | 'unjoined tools' = 'home';
 
   @state()
-  _editGroupDescription = false;
-
-  @state()
-  _loadingDescription = false;
-
-  @state()
   _settingsDialogOpen = false;
+
+  /**
+   * Mirrors group-dashboard's edit-mode flag so the header can render the
+   * right set of toolbar buttons (pencil in read mode; +Add tile / Save /
+   * Cancel in edit mode). Updated via the dashboard's `editing-changed`
+   * CustomEvent.
+   */
+  @state()
+  private _dashEditing = false;
+
+  /**
+   * Live foyer-enabled override set by the dashboard palette's Foyer toggle
+   * during editing (so it shows/hides immediately, before Save). `undefined`
+   * means "use the persisted dashboard value". Cleared when edit mode ends.
+   */
+  @state()
+  private _foyerEnabledOverride: boolean | undefined = undefined;
+
+  @query('group-dashboard')
+  private _dashboardEl: GroupDashboardEl | undefined;
+
+  _groupDashboard = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupDashboard,
+    () => [this._groupStore],
+  );
+
+  /** Whether the foyer panel should render: live override if editing, else the
+   * persisted dashboard value (default on when unset / no dashboard). */
+  private get _foyerEnabled(): boolean {
+    if (this._foyerEnabledOverride !== undefined) return this._foyerEnabledOverride;
+    const v = this._groupDashboard.value;
+    if (v.status === 'complete' && v.value) return v.value.foyerEnabled !== false;
+    return true;
+  }
 
   @state()
   _showingInactiveTools = false;
@@ -171,62 +207,59 @@ export class GroupHome extends LitElement {
   }> | null = null;
   private _cachedAppletsKey: string | null = null;
 
-  _groupDescription = new StoreSubscriber(
-    this,
-    () => this._groupStore.groupDescription,
-    () => [this._groupStore],
-  );
-
   _unjoinedApplets = new StoreSubscriber(
     this,
     () =>
       pipe(this._groupStore.unjoinedApplets, async (appletsAndKeys) =>
         Promise.all(
-          Array.from(appletsAndKeys.entries()).map(
-            async ([appletHash, [agentKey, timestamp]]) => {
-              let appletEntry: Applet | undefined;
-              try {
-                appletEntry = await toPromise(this._groupStore.applets.get(appletHash)!);
-              } catch (e) {
-                console.warn('@group-home @unjoined-applets: Failed to get appletEntry: ', e);
-              }
-              let toolInfoAndVersions: ToolInfoAndVersions | undefined;
-              if (appletEntry) {
-                const distributionInfo: DistributionInfo = JSON.parse(
-                  appletEntry.distribution_info,
-                );
-                Value.Assert(TDistributionInfo, distributionInfo);
-                if (distributionInfo.type === 'web2-tool-list') {
+          Array.from(appletsAndKeys.entries()).map(async ([appletHash, [agentKey, timestamp]]) => {
+            let appletEntry: Applet | undefined;
+            try {
+              appletEntry = await toPromise(this._groupStore.applets.get(appletHash)!);
+            } catch (e) {
+              console.warn('@group-home @unjoined-applets: Failed to get appletEntry: ', e);
+            }
+            let toolInfoAndVersions: ToolInfoAndVersions | undefined;
+            if (appletEntry) {
+              const distributionInfo: DistributionInfo = JSON.parse(appletEntry.distribution_info);
+              Value.Assert(TDistributionInfo, distributionInfo);
+              if (distributionInfo.type === 'web2-tool-list') {
+                // The tool library only decorates the card (title, icon, subtitle).
+                // Without it the card still renders from the Applet entry, so an
+                // unreachable library must not keep the applet from being listed.
+                try {
                   toolInfoAndVersions = await this.mossStore.toolInfoFromRemote(
                     distributionInfo.info.toolListUrl,
                     distributionInfo.info.toolId,
                     distributionInfo.info.versionBranch,
                   );
+                } catch (e) {
+                  console.warn('@group-home @unjoined-applets: tool library unavailable: ', e);
                 }
               }
-              let joinedMembers: AppletAgent[] = [];
-              try {
-                joinedMembers = await toPromise(this._groupStore.joinedAppletAgents.get(appletHash)!);
-              } catch (e) {
-                console.warn('@group-home: Failed to get joined members: ', e);
-              }
-              return [
-                appletHash,
-                appletEntry,
-                toolInfoAndVersions,
-                agentKey,
-                timestamp,
-                joinedMembers,
-              ] as [
-                  AppletHash,
-                  Applet | undefined,
-                  ToolInfoAndVersions | undefined,
-                  AgentPubKey,
-                  number,
-                  AppletAgent[],
-                ];
-            },
-          ),
+            }
+            let joinedMembers: AppletAgent[] = [];
+            try {
+              joinedMembers = await toPromise(this._groupStore.joinedAppletAgents.get(appletHash)!);
+            } catch (e) {
+              console.warn('@group-home: Failed to get joined members: ', e);
+            }
+            return [
+              appletHash,
+              appletEntry,
+              toolInfoAndVersions,
+              agentKey,
+              timestamp,
+              joinedMembers,
+            ] as [
+              AppletHash,
+              Applet | undefined,
+              ToolInfoAndVersions | undefined,
+              AgentPubKey,
+              number,
+              AppletAgent[],
+            ];
+          }),
         ),
       ),
     () => [this._groupStore, this.mossStore],
@@ -240,6 +273,9 @@ export class GroupHome extends LitElement {
 
   @state()
   _appletToUninstall: { hash: AppletHash; name: string; version: string } | undefined;
+
+  @state()
+  _appletToViewDna: Applet | undefined;
 
   @state()
   _uninstalling = false;
@@ -262,7 +298,6 @@ export class GroupHome extends LitElement {
   private _lastGroupDnaHash: string | null = null;
 
   async firstUpdated() {
-    await this._groupStore.groupDescription.reload();
     this._loadFoyerWidth();
   }
 
@@ -275,10 +310,31 @@ export class GroupHome extends LitElement {
   }
 
   willUpdate(_changedProperties: Map<string, unknown>) {
-    // Reload foyer width when group changes
     if (this._groupStore && this.mossStore) {
+      // A waiting screen belongs to the group it was waiting for
+      const groupDnaHashB64 = encodeHashToBase64(this._groupStore.groupDnaHash);
+      if (this._lastGroupDnaHash !== null && this._lastGroupDnaHash !== groupDnaHashB64) {
+        this._syncOverlay = false;
+      }
+      // Reload foyer width when group changes
       this._loadFoyerWidth();
     }
+  }
+
+  private profileState(): ProfileState {
+    const profile = this.groupProfile.value;
+    if (profile.status !== 'complete') return profile.status;
+    return profile.value[0] ? 'known' : 'missing';
+  }
+
+  /**
+   * Decides whether the waiting screen is up for the profile being rendered.
+   * It runs during render because the profile subscriber takes its value
+   * between willUpdate and render.
+   */
+  private updateSyncOverlay(): void {
+    this._syncOverlay = nextSyncOverlay(this._syncOverlay, this.profileState());
+    if (!this._syncOverlay) this._syncMorphing = false;
   }
 
   private _startFoyerResize(e: MouseEvent) {
@@ -330,6 +386,40 @@ export class GroupHome extends LitElement {
     this._selectedTab = tab;
   }
 
+  /**
+   * Closes any dialog that a context menu action may have opened, except the
+   * one for `keep`, which is about to be shown and must not race its own
+   * hide animation.
+   */
+  public closeGroupActionDialogs(keep?: GroupContextAction): void {
+    if (keep !== 'settings' && this._settingsDialogOpen) {
+      this._settingsDialogOpen = false;
+      this.groupSettingsDialog?.hide();
+    }
+    if (keep !== 'invite') this.inviteMemberDialog?.hide();
+    if (keep !== 'leave') this._lookingForPeers?.hideLeaveDialog();
+  }
+
+  /** Opens the dialog behind an action picked in the groups sidebar's context menu. */
+  public async requestGroupAction(action: GroupContextAction): Promise<void> {
+    await this.updateComplete;
+    switch (action) {
+      case 'settings':
+        this._settingsDialogOpen = true;
+        this.groupSettingsDialog?.show();
+        break;
+      case 'invite':
+        this.inviteMemberDialog?.show();
+        break;
+      case 'leave':
+        this._lookingForPeers?.showLeaveDialog();
+        break;
+      case 'enable':
+        // An enabled group's home is showing, so there is nothing to enable.
+        break;
+    }
+  }
+
   public openInactiveTools() {
     this._settingsDialogOpen = true;
     this._showingInactiveTools = true;
@@ -361,10 +451,10 @@ export class GroupHome extends LitElement {
         width="490px"
         headerAlign="center"
         @sl-request-close=${(e) => {
-        if (this._uninstalling) {
-          e.preventDefault();
-        }
-      }}
+          if (this._uninstalling) {
+            e.preventDefault();
+          }
+        }}
       >
         <span slot="header"
           >${msg('Uninstalling')} ${this._appletToUninstall.name}
@@ -377,8 +467,8 @@ export class GroupHome extends LitElement {
 
           <div style="font-size: 14px; color: #C35C1D; margin-bottom: 15px; max-width: 400px;">
             ${msg(
-        'You will not be able to use this app anymore, but your group will keep using it until a Steward deprecates it for everyone.',
-      )}
+              'You will not be able to use this app anymore, but your group will keep using it until a Steward deprecates it for everyone.',
+            )}
           </div>
 
           <div style="font-size: 16px; margin-bottom: 30px;">
@@ -406,6 +496,33 @@ export class GroupHome extends LitElement {
         </div>
       </moss-dialog>
     `;
+  }
+
+  renderDnaPropertiesDialog() {
+    if (!this._appletToViewDna) return html``;
+    return html`
+      <moss-dialog id="dna-properties-dialog" width="590px" headerAlign="center">
+        <div slot="header">
+          <div>${msg('Custom DNA Properties')}</div>
+          <div style="margin-top:10px">"${this._appletToViewDna.custom_name}"</div>
+        </div>
+        <div slot="content" class="column" style="align-items: center; text-align: center;">
+          <dna-properties-view
+            .properties=${this._appletToViewDna.properties}
+          ></dna-properties-view>
+        </div>
+      </moss-dialog>
+    `;
+  }
+
+  async viewDnaProperties(appletHash: AppletHash) {
+    console.log('viewDnaProperties', appletHash);
+    // Get applet info for dialog
+    const applet = await toPromise(this._groupStore.applets.get(appletHash)!);
+    if (!applet) return;
+    this._appletToViewDna = applet;
+    await this.updateComplete;
+    this._dnaPropertiesDialog.show();
   }
 
   async uninstallApplet(e: CustomEvent) {
@@ -494,7 +611,7 @@ export class GroupHome extends LitElement {
     this._joiningNewApplet = encodeHashToBase64(appletHash);
     try {
       await this._groupStore.installApplet(appletHash);
-      await this.mossStore.reloadManualStores();
+      await this.mossStore.reloadAfterAppletActivation(this._groupStore);
       this.dispatchEvent(
         new CustomEvent('applet-installed', {
           detail: {
@@ -509,7 +626,7 @@ export class GroupHome extends LitElement {
       this._recentlyJoined.push(encodeHashToBase64(appletHash));
       this._showIgnoredApplets = false;
     } catch (e) {
-      notifyError(`Failed to activate Tool (See console for details).`);
+      notifyError(msg(`Failed to activate Tool (See console for details).`));
       console.error(e);
     }
     this._joiningNewApplet = undefined;
@@ -558,26 +675,16 @@ export class GroupHome extends LitElement {
 
     // Process and cache
     const filteredApplets = this._unjoinedApplets.value.value
-      .filter(
-        ([appletHash, _]) => !this._recentlyJoined.includes(encodeHashToBase64(appletHash)),
-      )
+      .filter(([appletHash, _]) => !this._recentlyJoined.includes(encodeHashToBase64(appletHash)))
       .map(
-        ([
+        ([appletHash, appletEntry, toolInfoAndVersions, agentKey, timestamp, joinedMembers]) => ({
           appletHash,
           appletEntry,
           toolInfoAndVersions,
           agentKey,
           timestamp,
           joinedMembers,
-        ]) => ({
-          appletHash,
-          appletEntry,
-          toolInfoAndVersions,
-          agentKey,
-          timestamp,
-          joinedMembers,
-          isIgnored:
-            !!ignoredApplets && ignoredApplets.includes(encodeHashToBase64(appletHash)),
+          isIgnored: !!ignoredApplets && ignoredApplets.includes(encodeHashToBase64(appletHash)),
         }),
       )
       .filter((info) => (info.isIgnored ? this._showIgnoredApplets : true))
@@ -608,7 +715,7 @@ export class GroupHome extends LitElement {
       case 'error':
         console.error('Failed to get unjoined applets: ', this._unjoinedApplets.value.error);
         return html`<div class="column center-content">
-          <h3>Error: Failed to fetch unjoined Applets</h3>
+          <h3>${msg('Error: Failed to fetch unjoined Tools')}</h3>
           <span>${this._unjoinedApplets.value.error}</span>
         </div> `;
       case 'complete':
@@ -639,9 +746,12 @@ export class GroupHome extends LitElement {
                 </div>
               `
             : html`
-                <div class="row" style="flex-wrap: wrap; max-height: calc(100vh - 207px); overflow-y: auto;">
+                <div
+                  class="row"
+                  style="flex-wrap: wrap; max-height: calc(100vh - 207px); overflow-y: auto;"
+                >
                   ${filteredApplets.map(
-              (info) => html`
+                    (info) => html`
                       <sl-card class="applet-card">
                         <div class="column" style="flex: 1;">
                           <div class="card-header">
@@ -654,12 +764,12 @@ export class GroupHome extends LitElement {
                               <span>${msg('added an instance of ')}</span>
                               <span
                                 style="margin-left: 5px; font-weight: bold; ${info
-                  .toolInfoAndVersions?.title
-                  ? ''
-                  : 'opacity: 0.6;'}"
-                                >${info.toolInfoAndVersions
-                  ? info.toolInfoAndVersions.title
-                  : 'unknown'}&nbsp;
+                                  .toolInfoAndVersions?.title
+                                  ? ''
+                                  : 'opacity: 0.6;'}"
+                                >${info.toolInfoAndVersions?.title ??
+                                info.appletEntry?.custom_name ??
+                                msg('unknown Tool')}&nbsp;
                               </span>
                             </div>
                             <div
@@ -674,12 +784,12 @@ export class GroupHome extends LitElement {
                               content="${info.toolInfoAndVersions?.subtitle}"
                             >
                               ${info.toolInfoAndVersions?.icon
-                  ? html`<img
+                                ? html`<img
                                     src=${info.toolInfoAndVersions.icon}
-                                    alt="Applet logo"
+                                    alt=${msg('Tool logo')}
                                     style="height: 80px; margin-right: 10px;"
                                   />`
-                  : html``}
+                                : html``}
                             </sl-tooltip>
                             <span style="font-weight: bold; font-size: 24px;"
                               >${info.appletEntry ? info.appletEntry.custom_name : 'unknown'}</span
@@ -688,26 +798,26 @@ export class GroupHome extends LitElement {
                           <div class="card-footer" style="align-items: center; margin-top: 20px;">
                             <span style="margin-right: 5px;"><b>${msg('Participants ')}</b></span>
                             ${info.joinedMembers.map(
-                    (appletAgent) => html`
+                              (appletAgent) => html`
                                 <agent-avatar
                                   style="margin-left: 5px;"
                                   .agentPubKey=${appletAgent.group_pubkey}
                                 ></agent-avatar>
                               `,
-                  )}
+                            )}
                             <span style="display: flex; flex: 1;"></span>
                             <sl-button
                               style="margin-left: 20px;"
                               .loading=${this._joiningNewApplet ===
-                encodeHashToBase64(info.appletHash)}
+                              encodeHashToBase64(info.appletHash)}
                               .disabled=${!!this._joiningNewApplet}
                               variant="success"
                               @click=${() => this.joinNewApplet(info.appletHash)}
                               >${msg('Activate')}</sl-button
                             >
                             ${info.isIgnored
-                  ? html``
-                  : html`
+                              ? html``
+                              : html`
                                   <sl-button
                                     style="margin-left: 5px;"
                                     variant="warning"
@@ -716,10 +826,17 @@ export class GroupHome extends LitElement {
                                   >
                                 `}
                           </div>
+                          ${this._joiningNewApplet === encodeHashToBase64(info.appletHash)
+                            ? html`<applet-install-progress
+                                style="margin-top: 10px;"
+                                .appletHash=${info.appletHash}
+                                .groupStore=${this._groupStore}
+                              ></applet-install-progress>`
+                            : html``}
                         </div>
                       </sl-card>
                     `,
-            )}
+                  )}
                 </div>
               `}`;
       default:
@@ -727,154 +844,74 @@ export class GroupHome extends LitElement {
     }
   }
 
-
-  // TODO: use MossPrivilege instead
-  getMyPermissionHash(): ActionHash | undefined {
-    if (this.myAccountabilities.value.status !== 'complete') {
-      return undefined;
-    }
-    for (const acc of this.myAccountabilities.value.value) {
-      if (acc.type === 'Steward') {
-        return acc.content.permission_hash;
-      }
-    }
-    return undefined;
-  }
-
-  // TODO: use MossPrivilege instead
-  amIPrivileged() {
-    if (this.myAccountabilities.value.status !== 'complete') {
-      return false;
-    }
-    for (const acc of this.myAccountabilities.value.value) {
-      if (acc.type === 'Steward' || acc.type == 'Progenitor') {
-        return true;
-      }
-    }
-    return false;
+  amIPrivileged(): boolean {
+    return (
+      this.myAccountabilities.value.status === 'complete' &&
+      amIPrivileged(this.myAccountabilities.value.value)
+    );
   }
 
   renderHomeContent() {
-    switch (this._groupDescription.value.status) {
-      case 'pending':
-        return html` <div class="column center-content" style="flex: 1;">Loading...</div> `;
-      case 'error':
-        console.error(this._groupDescription.value.error);
-        return html`
-          <div class="column center-content" style="flex: 1;">
-            Error. Failed to fetch group description.
-          </div>
-        `;
-      case 'complete':
-        if (this._editGroupDescription) {
-          return html`
-            <div class="row" style="justify-content: flex-end; align-items: center;">
-              <sl-tooltip content="Cancel">
-                <button
-                  class="moss-button"
-                  style="margin-right: 8px; padding: 8px; border-radius: 6px;"
-                  @click=${() => {
-              this._editGroupDescription = false;
-            }}
-                >
-                  <div class="column center-content" style="padding-top: 2px;">${closeIcon(18)}</div>
-                </button>
-              </sl-tooltip>
-              <sl-tooltip content="Save">
-                <button
-                  class="moss-button"
-                  style="padding: 8px; border-radius: 6px;"
-                  @click=${async () => {
-              const descriptionInput = this.shadowRoot!.getElementById(
-                'group-description-input',
-              ) as HTMLTextAreaElement;
-              // TODO: use MossPrivilege instead
-              if (!this.amIPrivileged()) {
-                this._editGroupDescription = false;
-                notifyError('No permission to edit group profile.');
-                return;
-              } else {
-                console.log('Saving description...');
-                console.log('Value: ', descriptionInput.value);
-                const result = await this._groupStore.groupClient.setGroupDescription(
-                  this.getMyPermissionHash(),
-                  descriptionInput.value,
-                );
+    return html`<group-dashboard
+      @editing-changed=${(e: CustomEvent<{ editing: boolean }>) => {
+        this._dashEditing = e.detail.editing;
+        // leaving edit mode: drop the live override and fall back to the
+        // persisted dashboard value (save already wrote it; cancel reverts).
+        if (!e.detail.editing) this._foyerEnabledOverride = undefined;
+      }}
+      @foyer-toggled=${(e: CustomEvent<{ enabled: boolean }>) => {
+        this._foyerEnabledOverride = e.detail.enabled;
+      }}
+    ></group-dashboard>`;
+  }
 
-                console.log('description saved: ', result.entry);
-
-                await this._groupStore.groupDescription.reload();
-                this._editGroupDescription = false;
-              }
-            }}
-                >
-                  <div class="column center-content" style="padding-top: 2px;">${saveIcon(18)}</div>
-                </button>
-              </sl-tooltip>
-            </div>
-
-            <sl-textarea
-              id="group-description-input"
-              size="large"
-              rows="15"
-              value=${this._groupDescription.value.value?.data}
-            ></sl-textarea>
-          `;
-        }
-        if (!this._groupDescription.value.value || !this._groupDescription.value.value.data?.trim()) {
-          return html`
-            <div class="column center-content" style="flex: 1; padding: 40px 0;">
-              ${msg('No group description.')}
-              <button
-                class="moss-button"
-                style="margin-top: 30px; padding-top: 10px; padding-bottom: 10px;${this.amIPrivileged()
-              ? ''
-              : 'display: none;'}"
-                @click=${() => {
-              this._editGroupDescription = true;
-            }}
-              >
-                ${msg('+ Add Description')}
-              </button>
-            </div>
-          `;
-        } else {
-          return html`
-            <div class="column" style="position: relative;">
-              <sl-tooltip content=${msg('Edit Description')}>
-                <button
-                  class="moss-button"
-                  style="${this.amIPrivileged() ? '' : 'display: none;'} position: absolute; top: 0; right: 0; padding: 8px; border-radius: 6px; z-index: 10;"
-                  @click=${async () => {
-              this._loadingDescription = true;
-              // Reload group description in case another Steward has edited it in the meantime
-              try {
-                await this._groupStore.groupDescription.reload();
-              } catch (e) {
-                console.warn('Failed to load description: ', e);
-              }
-              this._loadingDescription = false;
-              this._editGroupDescription = true;
-            }}
-                  ?disabled=${this._loadingDescription}
-                >
-                  <div class="column center-content" style="padding-top: 2px;">
-                    ${this._loadingDescription ? '...' : editIcon(18)}
-                  </div>
-                </button>
-              </sl-tooltip>
-              <div class="group-description">
-                ${unsafeHTML(markdownParseSafe(this._groupDescription.value.value.data))}
-              </div>
-            </div>
-          `;
-        }
+  /**
+   * Render the dashboard toolbar buttons inline in the group header row.
+   * In read mode: a single pencil that asks the dashboard to enter edit mode.
+   * In edit mode: +Add tile (dropdown), Save, Cancel — each delegating to a
+   * public method on group-dashboard via @query ref.
+   */
+  renderDashboardHeaderButtons() {
+    if (!this._dashEditing) {
+      return html`
+        <sl-tooltip content=${msg('Edit group home')}>
+          <button
+            class="moss-button-icon"
+            aria-label=${msg('Edit group home')}
+            @click=${() => this._dashboardEl?.enterEdit()}
+          >
+            ${editIcon(18)}
+          </button>
+        </sl-tooltip>
+      `;
     }
+    // Add-tile now happens by dragging chips from the dashboard's edit-mode
+    // palette rail, so the header only needs Save / Cancel.
+    return html`
+      <sl-tooltip content=${msg('Save')}>
+        <button
+          class="moss-button-icon"
+          aria-label=${msg('Save')}
+          @click=${() => this._dashboardEl?.save()}
+        >
+          ${saveIcon(18)}
+        </button>
+      </sl-tooltip>
+      <sl-tooltip content=${msg('Cancel')}>
+        <button
+          class="moss-button-icon"
+          aria-label=${msg('Cancel')}
+          @click=${() => this._dashboardEl?.cancelEdit()}
+        >
+          ${closeIcon(18)}
+        </button>
+      </sl-tooltip>
+    `;
   }
 
   renderFoyer() {
     return html`
-      <div class="foyer-panel" style="display: flex; flex: 1;">
+      <div class="foyer-panel" style="display: flex; flex: 1; min-width: 0;">
         <foyer-stream style="display: flex; flex: 1;"></foyer-stream>
       </div>
     `;
@@ -887,20 +924,32 @@ export class GroupHome extends LitElement {
           <div class="main-panel-content" style="display:flex; flex: 1; overflow-y: hidden;">
             <div class="flex-scrollable-parent" style="flex: 1; min-width: 0;">
               <div class="flex-scrollable-container">
-                <div class="flex-scrollable-y">
+                <!-- why height:100%: the shared .flex-scrollable-y only sets
+                     max-height:100% (no height), so it collapses to content.
+                     The dashboard needs a full-height scroll viewport so
+                     fill-height tiles have real space to fill and don't
+                     overflow a content-sized scroller (which produced a
+                     persistent scrollbar). -->
+                <div class="flex-scrollable-y" style="height: 100%;">
                   <div class="home-panel">${this.renderHomeContent()}</div>
                 </div>
               </div>
             </div>
-            <div
-              class="foyer-resize-handle ${this._isResizingFoyer ? 'resizing' : ''}"
-              @mousedown=${(e: MouseEvent) => this._startFoyerResize(e)}
-            ></div>
-            <div style="position: relative; width: ${this._foyerWidth}px; flex-shrink: 0;">
-              <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex;">
-                ${this.renderFoyer()}
-              </div>
-            </div>
+            ${this._foyerEnabled
+              ? html`
+                  <div
+                    class="foyer-resize-handle ${this._isResizingFoyer ? 'resizing' : ''}"
+                    @mousedown=${(e: MouseEvent) => this._startFoyerResize(e)}
+                  ></div>
+                  <div style="position: relative; width: ${this._foyerWidth}px; flex-shrink: 0;">
+                    <div
+                      style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex;"
+                    >
+                      ${this.renderFoyer()}
+                    </div>
+                  </div>
+                `
+              : nothing}
           </div>
         `;
       case 'unjoined tools':
@@ -914,9 +963,9 @@ export class GroupHome extends LitElement {
     return html`
       <span
         @click=${async () => {
-        await navigator.clipboard.writeText(hashB64);
-        notify(msg('Hash copied to clipboard.'));
-      }}
+          await navigator.clipboard.writeText(hashB64);
+          notify(msg('Hash copied to clipboard.'));
+        }}
         title=${hashB64}
         class="copyable-hash"
         >${text}: ${hashText}</span
@@ -931,21 +980,23 @@ export class GroupHome extends LitElement {
         .modifiers=${modifiers}
       ></invite-people-dialog>
 
-      <moss-dialog id="group-settings-dialog"
+      <moss-dialog
+        id="group-settings-dialog"
         @sl-after-hide=${() => {
-        this._settingsDialogOpen = false;
-        this._showingInactiveTools = false;
-      }}
+          this._settingsDialogOpen = false;
+          this._showingInactiveTools = false;
+        }}
       >
         <span slot="header"> ${msg('Group Settings')}</span>
-        <group-settings slot="content"
-            id="group-settings"
-            @uninstall-applet=${async (e) => this.uninstallApplet(e)}
+        <group-settings
+          slot="content"
+          id="group-settings"
+          @uninstall-applet=${async (e) => this.uninstallApplet(e)}
+          @view-dna-properties=${async (e) => this.viewDnaProperties(e.detail)}
         ></group-settings>
-
       </moss-dialog>
 
-      ${this.renderUninstallConfirmDialog()}
+      ${this.renderDnaPropertiesDialog()} ${this.renderUninstallConfirmDialog()}
 
       <div class="row" style="flex: 1;">
         <div
@@ -958,9 +1009,14 @@ export class GroupHome extends LitElement {
 
           <!-- Top Row -->
 
-          <div class="row" style="align-items: center;padding-bottom: 6px; border-bottom: solid 1px var(--moss-main-green);">
+          <div
+            class="row"
+            style="align-items: center;padding-bottom: 6px; border-bottom: solid 1px var(--moss-main-green);"
+          >
             <div class="row" style="align-items: center; flex: 1;">
               <div
+                id="group-header-icon"
+                class="header-icon"
                 style="background: linear-gradient(rgb(178, 200, 90) 0%, rgb(102, 157, 90) 62.38%, rgb(127, 111, 82) 92.41%); width: 64px; height: 64px; border-radius: 50%; margin-right: 20px;"
               >
                 <img
@@ -973,32 +1029,40 @@ export class GroupHome extends LitElement {
             </div>
 
             <div class="row items-center" style="gap: 8px;">
+              ${this._selectedTab === 'home' && this.amIPrivileged()
+                ? this.renderDashboardHeaderButtons()
+                : html``}
               ${this.amIPrivileged()
-        ? html`
+                ? html`
                     <button
                       class="moss-button"
                       style="padding: 10px 16px;"
                       @click=${() => {
-            this.inviteMemberDialog?.show();
-          }}
+                        this.inviteMemberDialog?.show();
+                      }}
                     >
                       <div class="row center-content items-center;">
                         <div class="column" style="color: white;">${personPlusIcon(20)}</div>
-                        <div style="font-size: 16px; margin-left: 8px;">${msg('Invite People')}</div>
+                        <div style="font-size: 16px; margin-left: 8px;">
+                          ${msg('Invite People')}
+                        </div>
                       </div>
                     </button>
                   `
-        : html``}
+                : html``}
               <button
                 class="moss-button"
                 style="padding: 10px 16px;"
                 @click=${() => {
-        this._settingsDialogOpen = true;
-        this.groupSettingsDialog?.show();
-      }}
+                  this._settingsDialogOpen = true;
+                  this.groupSettingsDialog?.show();
+                }}
               >
                 <div class="row center-content items-center;">
-                  <sl-icon .src=${wrapPathInSvg(mdiCog)} style="font-size: 20px; color: white;"></sl-icon>
+                  <sl-icon
+                    .src=${wrapPathInSvg(mdiCog)}
+                    style="font-size: 20px; color: white;"
+                  ></sl-icon>
                   <div style="font-size: 16px; margin-left: 8px;">${msg('Settings')}</div>
                 </div>
               </button>
@@ -1011,11 +1075,11 @@ export class GroupHome extends LitElement {
               tabindex="0"
               class="tab ${this._selectedTab === 'home' ? 'tab-selected' : ''}"
               @click=${() => {
-        this._selectedTab = 'home';
-      }}
+                this._selectedTab = 'home';
+              }}
               @keypress=${(e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') this._selectedTab = 'home';
-      }}
+                if (e.key === 'Enter' || e.key === ' ') this._selectedTab = 'home';
+              }}
             >
               <sl-icon
                 style="margin-left: -10px; font-size: 1.8rem;"
@@ -1028,21 +1092,21 @@ export class GroupHome extends LitElement {
               class="row tab ${this._selectedTab === 'unjoined tools' ? 'tab-selected' : ''}"
               style="position: relative;"
               @click=${() => {
-        this._selectedTab = 'unjoined tools';
-      }}
+                this._selectedTab = 'unjoined tools';
+              }}
               @keypress=${(e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') this._selectedTab = 'unjoined tools';
-      }}
+                if (e.key === 'Enter' || e.key === ' ') this._selectedTab = 'unjoined tools';
+              }}
             >
               ${this.newAppletsAvailable()
-        ? html`<div
+                ? html`<div
                     class="row center-content indicator ${this.newAppletsAvailable() > 9
-            ? 'padded'
-            : ''}"
+                      ? 'padded'
+                      : ''}"
                   >
                     ${this.newAppletsAvailable()}
                   </div>`
-        : html``}
+                : html``}
               ${msg('Unactivated Tools')}
             </div>
           </div>
@@ -1052,47 +1116,15 @@ export class GroupHome extends LitElement {
     `;
   }
 
-  renderCreateCustomView() {
-    return html`<div class="column" style="flex: 1">
-      <create-custom-group-view
-        style="flex: 1"
-        @create-cancelled=${() => {
-        this.view = { view: 'main' };
-      }}
-        @custom-view-created=${() => {
-        this.view = { view: 'main' };
-      }}
-      ></create-custom-group-view>
-    </div>`;
-  }
-
-  renderEditCustomView(customViewHash: EntryHash) {
-    return html`<div class="column" style="flex: 1">
-      <edit-custom-group-view
-        .customViewHash=${customViewHash}
-        style="flex: 1"
-        @edit-cancelled=${() => {
-        this.view = { view: 'main' };
-      }}
-        @custom-view-updated=${() => {
-        this.view = { view: 'main' };
-      }}
-      ></edit-custom-group-view>
-    </div>`;
-  }
-
   renderContentInner(groupProfile: GroupProfile, modifiers: DnaModifiers) {
     switch (this.view.view) {
       case 'main':
         return this.renderMain(groupProfile, modifiers);
-      case 'create-custom-view':
-        return this.renderCreateCustomView();
-      case 'edit-custom-view':
-        return this.renderEditCustomView(this.view.customViewHash);
     }
   }
 
   renderContent() {
+    this.updateSyncOverlay();
     switch (this.groupProfile.value.status) {
       case 'pending':
         return html`<div class="row center-content" style="flex: 1">
@@ -1102,13 +1134,31 @@ export class GroupHome extends LitElement {
         const groupProfile = this.groupProfile.value.value[0];
         const modifiers = this.groupProfile.value.value[1];
 
-        if (!groupProfile)
-          return html`<looking-for-peers style="display: flex; flex: 1;"></looking-for-peers>`;
-
+        // The waiting screen keeps one place in the template, so the instance
+        // that showed the sync stages is the one that plays the closing sequence.
         return html`
-          <moss-profile-prompt>
-            ${this.renderContentInner(groupProfile, modifiers)}
-          </moss-profile-prompt>
+          ${groupProfile
+            ? html`<moss-profile-prompt
+                class=${this._syncMorphing ? 'arriving' : this._syncOverlay ? 'behind-sync' : ''}
+              >
+                ${this.renderContentInner(groupProfile, modifiers)}
+              </moss-profile-prompt>`
+            : ''}
+          ${this._syncOverlay
+            ? html`<looking-for-peers
+                class="sync-screen"
+                ?synced=${!!groupProfile}
+                .morphTarget=${this._resolveHeaderIcon}
+                @sync-screen-morph=${() => {
+                  this._syncMorphing = true;
+                  this.requestUpdate();
+                }}
+                @sync-screen-done=${() => {
+                  this._syncOverlay = false;
+                  this.requestUpdate();
+                }}
+              ></looking-for-peers>`
+            : ''}
         `;
       case 'error':
         return html`<display-error
@@ -1118,6 +1168,8 @@ export class GroupHome extends LitElement {
     }
   }
 
+  private _resolveHeaderIcon = () => this._headerIcon;
+
   render() {
     return html` ${this.renderContent()} `;
   }
@@ -1125,6 +1177,48 @@ export class GroupHome extends LitElement {
   static styles = [
     mossStyles,
     css`
+      :host {
+        position: relative;
+      }
+      /* Fills the content box of the host, on top of the group view once that exists */
+      looking-for-peers.sync-screen {
+        position: absolute;
+        inset: 8px;
+        z-index: 2;
+      }
+      /* The group view stays unseen under the waiting screen until the morph starts */
+      moss-profile-prompt.behind-sync {
+        opacity: 0;
+      }
+      moss-profile-prompt.arriving {
+        opacity: 0;
+        animation: arrive 360ms ease 240ms forwards;
+      }
+      moss-profile-prompt.arriving .header-icon {
+        animation: pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 240ms both;
+      }
+      @keyframes arrive {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.6);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        moss-profile-prompt.arriving,
+        moss-profile-prompt.arriving .header-icon {
+          animation-duration: 1ms;
+        }
+      }
+
       .settings-btn {
         color: white;
         cursor: pointer;
@@ -1199,7 +1293,12 @@ export class GroupHome extends LitElement {
       }
 
       .home-panel {
-        padding: 20px;
+        padding: 10px 5px 10px 0;
+        /* fill the scroll viewport so the dashboard (and its floating,
+           bottom-anchored palette) spans the full visible board, not just the
+           short grid content. box-sizing so padding doesn't overflow. */
+        height: 100%;
+        box-sizing: border-box;
       }
 
       #group-description-input {

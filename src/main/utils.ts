@@ -1,7 +1,6 @@
 import { BrowserWindow, app, net, shell } from 'electron';
 import fs from 'fs';
 import mime from 'mime';
-import semver from 'semver';
 import os from 'os';
 import { breakingAppVersion } from './filesystem';
 import {
@@ -10,16 +9,71 @@ import {
   getNonceExpiration,
   randomNonce,
 } from '@holochain/client';
-import { encode } from '@msgpack/msgpack';
+import { decode, encode } from '@msgpack/msgpack';
 import { WeRustHandler } from '@lightningrodlabs/we-rust-utils';
-import { ResourceLocation, ToolVersionInfo, WeaveDevConfig } from '@theweave/moss-types';
+import {
+  ResourceLocation,
+  RoleProperties,
+  ToolVersionInfo,
+  WeaveDevConfig,
+} from '@theweave/moss-types';
+import { isWeaveUrl } from '@theweave/utils';
 import { sha512 } from 'js-sha512';
 import { WeEmitter } from './weEmitter';
 import { compareVersions, validate as validateSemver } from 'compare-versions';
+import zlib from 'zlib';
+import { promisify } from 'util';
+
+const gunzip = promisify(zlib.gunzip);
 
 export const isMac = process.platform === 'darwin';
 export const isWindows = process.platform === 'win32';
 export const isLinux = process.platform === 'linux';
+
+export async function decompressHapp(compressedData: Uint8Array): Promise<RoleProperties> {
+  //console.log("Decompressing file...");
+  try {
+    const decompressedData = await gunzip(compressedData);
+    // Convert Buffer to string (assuming UTF-8 data from Rust)
+    //console.log(decompressedData.length);
+    const raw: any = decode(decompressedData);
+    //console.log(raw.manifest);
+    //console.log(JSON.stringify(raw.manifest));
+    const result: RoleProperties = {};
+    for (const roleSettings of raw.manifest.roles) {
+      //console.log("\n\nRole:", roleSettings.name);
+      //console.log("Modifiers:", JSON.stringify(roleSettings.dna?.modifiers?.properties));
+      result[roleSettings.name] = roleSettings.dna?.modifiers?.properties;
+    }
+    return result;
+  } catch (err) {
+    console.error('Decompression failed:', err);
+    return Promise.reject('Decompression failed: ' + err);
+  }
+}
+
+/**
+ * Fetches a Tool's `weave.config.json` from its UI dev server, for Tools
+ * whose UI is served from localhost instead of bundled in a webhapp.
+ * Returns the parsed JSON, unchecked, or `undefined` when the server does
+ * not answer within 2 seconds or does not serve the file.
+ */
+export async function fetchWeaveConfigFromPort(uiPort: number): Promise<unknown | undefined> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2000);
+  try {
+    const response = await net.fetch(`http://localhost:${uiPort}/weave.config.json`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) return undefined;
+    return await response.json();
+  } catch (e) {
+    console.warn(`Could not fetch weave.config.json from localhost:${uiPort}:`, e);
+    return undefined;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 export function setLinkOpenHandlers(browserWindow: BrowserWindow): void {
   // links in happ windows should open in the system default application
@@ -29,7 +83,7 @@ export function setLinkOpenHandlers(browserWindow: BrowserWindow): void {
       // ignore vite routing in dev mode
       return;
     }
-    if (e.url.startsWith('weave-0.15://')) {
+    if (isWeaveUrl(e.url)) {
       e.preventDefault();
       // This event is emitted to allow the window to prevent the
       // beforeunload event to execute
@@ -58,7 +112,7 @@ export function setLinkOpenHandlers(browserWindow: BrowserWindow): void {
       // ignore vite routing in dev mode
       return;
     }
-    if (e.url.startsWith('weave-0.15://')) {
+    if (isWeaveUrl(e.url)) {
       emitToWindow(browserWindow, 'deep-link-received', e.url);
       e.preventDefault();
       return;
@@ -80,7 +134,7 @@ export function setLinkOpenHandlers(browserWindow: BrowserWindow): void {
   // happ windows are not allowed to spawn new electron windows
   browserWindow.webContents.setWindowOpenHandler((details) => {
     // console.log('GOT NEW WINDOW EVENT: ', details);
-    if (details.url.startsWith('weave-0.15://')) {
+    if (isWeaveUrl(details.url)) {
       emitToWindow(browserWindow, 'deep-link-received', details.url);
     }
     if (details.url.startsWith('http://') || details.url.startsWith('https://')) {
@@ -108,26 +162,7 @@ export function formatUpdaterArg(arg: unknown): string {
   }
 }
 
-export function breakingVersion(version: string): string {
-  if (!semver.valid(version)) {
-    throw new Error('App has an invalid version number.');
-  }
-  const prerelease = semver.prerelease(version);
-  if (prerelease) {
-    return `${semver.major(version)}.${semver.minor(version)}.${semver.patch(version)}-${prerelease[0]}`;
-  }
-  switch (semver.major(version)) {
-    case 0:
-      switch (semver.minor(version)) {
-        case 0:
-          return `0.0.${semver.patch(version)}`;
-        default:
-          return `0.${semver.minor(version)}.x`;
-      }
-    default:
-      return `${semver.major(version)}.x.x`;
-  }
-}
+export { breakingVersion } from './breakingVersion';
 
 export function defaultAppNetworkSeed(devConfig?: WeaveDevConfig): string {
   return devConfig || !app.isPackaged

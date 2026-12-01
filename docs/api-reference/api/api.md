@@ -76,6 +76,17 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[createAudioSourceCapture(delivery, opts)](./api.createaudiosourcecapture.md)
+
+
+</td><td>
+
+Turns a host-delivered grant port into a live `MediaStreamTrack`<!-- -->. The returned capture may already be ended: a host end-of-grant message that arrives while the worklet module is still loading resolves with `track.readyState === 'ended'` and `endedReason` set, and `onended` still fires once, asynchronously, even though the Tool could not have assigned it before this promise resolved.
+
+
+</td></tr>
+<tr><td>
+
 [decodeContext(contextStringified)](./api.decodecontext.md)
 
 
@@ -103,6 +114,28 @@ Description
 </td></tr>
 <tr><td>
 
+[fetchAsrCapabilities(transport)](./api.fetchasrcapabilities.md)
+
+
+</td><td>
+
+Introspection fetch: asks the host what ASR capabilities are wired up. Used by applet-iframe to back `weaveClient.localModels.capabilities()`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[fetchAsrStatus(transport)](./api.fetchasrstatus.md)
+
+
+</td><td>
+
+Ask the host whether the speech model is down, coming up, or serving.
+
+
+</td></tr>
+<tr><td>
+
 [initializeHotReload()](./api.initializehotreload.md)
 
 
@@ -121,6 +154,28 @@ Description
 </td></tr>
 <tr><td>
 
+[openAsrSession(transport, opts)](./api.openasrsession.md)
+
+
+</td><td>
+
+Factory: open a session via the supplied transport and return a fully-wired AsrSession. Used by applet-iframe to back `weaveClient.localModels.asr.openSession()`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[selectContext(preferred, create)](./api.selectcontext.md)
+
+
+</td><td>
+
+Picks the context the audio graph lives in. Host frames are 48 kHz samples, so a context at any other rate would play them at the wrong pitch; a track built in a private 48 kHz context is still consumable from the Tool's own context. A closed context keeps its `sampleRate`<!-- -->, so the rate alone is not enough to accept one: nothing can be built in it, and a private context is used instead.
+
+
+</td></tr>
+<tr><td>
+
 [stringifyHrl(hrl)](./api.stringifyhrl.md)
 
 
@@ -134,6 +189,17 @@ Description
 
 
 </td><td>
+
+
+</td></tr>
+<tr><td>
+
+[warmUpAsr(transport)](./api.warmupasr.md)
+
+
+</td><td>
+
+Ask the host to start the speech model; resolves once it is serving.
 
 
 </td></tr>
@@ -190,7 +256,134 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[AsrApi](./api.asrapi.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrFinalEvent](./api.asrfinalevent.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrPartialEvent](./api.asrpartialevent.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrSession](./api.asrsession.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrSessionOptions](./api.asrsessionoptions.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrTransport](./api.asrtransport.md)
+
+
+</td><td>
+
+Transport seam for AsrSession. The applet-iframe wires this with real postMessage + parent-event-dispatch; tests pass a fake.
+
+
+</td></tr>
+<tr><td>
+
 [AssetServices](./api.assetservices.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AudioSourceCapture](./api.audiosourcecapture.md)
+
+
+</td><td>
+
+A capture of audio playing on the user's machine, granted by the host after the user chose the sources in the host's own picker. `track` is a live mono audio track that ends when the grant ends.
+
+
+</td></tr>
+<tr><td>
+
+[AudioSourceCaptureStats](./api.audiosourcecapturestats.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[AudioSourceDelivery](./api.audiosourcedelivery.md)
+
+
+</td><td>
+
+What the host hands over on a successful `request-audio-sources`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[CaptureAudioSourcesOptions](./api.captureaudiosourcesoptions.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[LocalAsrCapabilities](./api.localasrcapabilities.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[LocalModelCapabilities](./api.localmodelcapabilities.md)
+
+
+</td><td>
+
+Introspection result for `WeaveClient.localModels.capabilities()`<!-- -->. Tools call this once before deciding whether to offer transcription- dependent UI. The shape is intentionally small; richer telemetry (benchmark numbers, memory footprint) can slot in later without breaking changes.
+
+
+</td></tr>
+<tr><td>
+
+[LocalModelsApi](./api.localmodelsapi.md)
 
 
 </td><td>
@@ -232,6 +425,17 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[AUDIO\_SOURCE\_SAMPLE\_RATE](./api.audio_source_sample_rate.md)
+
+
+</td><td>
+
+The host's frame format is fixed at mono 48 kHz.
+
+
+</td></tr>
+<tr><td>
+
 [MossRole](./api.mossrole.md)
 
 
@@ -249,6 +453,27 @@ MossRole is a typed Enum of GroupRoles
 </td><td>
 
 The null hash is used in case a WAL is to address a DNA only, not specific DHT content. It starts with the prefix of an EntryHash, followed by zeroes
+
+
+</td></tr>
+<tr><td>
+
+[WORKLET\_PROCESSOR\_NAME](./api.worklet_processor_name.md)
+
+
+</td><td>
+
+
+
+</td></tr>
+<tr><td>
+
+[WORKLET\_SOURCE](./api.worklet_source.md)
+
+
+</td><td>
+
+The worklet module this package loads into an `AudioContext`<!-- -->.
 
 
 </td></tr>
@@ -332,6 +557,35 @@ Description
 </td></tr>
 <tr><td>
 
+[AsrHostStatus](./api.asrhoststatus.md)
+
+
+</td><td>
+
+Whether the host's speech model is down, coming up, or serving.
+
+
+</td></tr>
+<tr><td>
+
+[AsrIncomingEvent](./api.asrincomingevent.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AsrSessionRequest](./api.asrsessionrequest.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
 [AssetInfo](./api.assetinfo.md)
 
 
@@ -369,24 +623,6 @@ Description
 <tr><td>
 
 [AsyncStatus](./api.asyncstatus.md)
-
-
-</td><td>
-
-
-</td></tr>
-<tr><td>
-
-[BlockName](./api.blockname.md)
-
-
-</td><td>
-
-
-</td></tr>
-<tr><td>
-
-[BlockType](./api.blocktype.md)
 
 
 </td><td>
@@ -624,7 +860,29 @@ Hash of HoloHash length but all zeroes
 </td></tr>
 <tr><td>
 
+[RenderLocation](./api.renderlocation.md)
+
+
+</td><td>
+
+Indicates where/how an applet view is being rendered by Moss. Lets an applet adapt its behavior to the surface it is shown on — e.g. avoid eagerly joining a room when merely embedded inline in a dashboard.
+
+- 'main': the applet's main view (full applet UI) - 'embedded': an asset embedded inline (e.g. a dashboard tile / attachment) - 'side': the side-panel asset viewer - 'window': a dedicated standalone window
+
+
+</td></tr>
+<tr><td>
+
 [RenderView](./api.renderview.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[UnsubscribeFn](./api.unsubscribefn.md)
 
 
 </td><td>
@@ -676,7 +934,7 @@ Events
 
 </td><td>
 
-String of the format weave-0.15://
+String of the format weave-<!-- -->&lt;<!-- -->protocol version<!-- -->&gt;<!-- -->://, e.g. weave-0.16://
 
 
 </td></tr>

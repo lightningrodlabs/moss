@@ -27,11 +27,11 @@ vi.mock('../../../wdocker/src/filesystem.js', async () => {
   return {
     ...actual,
     WDockerFilesystem: class {
-      constructor() { }
+      constructor() {}
       conductorExists() {
         return true;
       }
-      setConductorId() { }
+      setConductorId() {}
       get conductorDataDir() {
         return '/tmp/conductor';
       }

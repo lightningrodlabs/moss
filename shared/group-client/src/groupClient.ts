@@ -8,7 +8,8 @@ import {
   InstalledAppId,
   AppAuthenticationToken,
   ActionHash,
-  RoleNameCallZomeRequest, Timestamp
+  RoleNameCallZomeRequest,
+  Timestamp,
 } from '@holochain/client';
 import { AppletHash, UnsubscribeFunction } from '@theweave/api';
 import { encode } from '@msgpack/msgpack';
@@ -17,8 +18,11 @@ import {
   Applet,
   AppletAgent,
   GROUP_APPLETS_META_DATA_NAME,
+  GROUP_DASHBOARD_NAME,
+  GROUP_DASHBOARD_SCHEMA_VERSION,
   GROUP_DESCRIPTION_NAME,
   GroupAppletsMetaData,
+  GroupDashboard,
   GroupMetaData,
   JoinAppletInput,
   AppletEntryPrivate,
@@ -26,7 +30,8 @@ import {
   AppletClonedCell,
   GroupRemoteSignal,
   SignalPayloadGroup,
-  GroupProfile, Accountability
+  GroupProfile,
+  Accountability,
 } from './types.js';
 
 export class GroupClient {
@@ -35,7 +40,7 @@ export class GroupClient {
     public authenticationToken: AppAuthenticationToken,
     public roleName: string,
     public zomeName: string = 'group',
-  ) { }
+  ) {}
 
   get myPubKey(): AgentPubKey {
     return this.appClient.myPubKey;
@@ -139,7 +144,9 @@ export class GroupClient {
    * @param local Whether to use GetStrategy::Local or not
    * @returns
    */
-  async getUnjoinedApplets(local: boolean = true): Promise<Array<[EntryHash, AgentPubKey, number]>> {
+  async getUnjoinedApplets(
+    local: boolean = true,
+  ): Promise<Array<[EntryHash, AgentPubKey, number]>> {
     return this.callZome('get_unjoined_applets', { input: null, local });
   }
 
@@ -189,7 +196,10 @@ export class GroupClient {
    * @param local Whether to use GetStrategy::Local or not
    * @returns
    */
-  async getJoinedAppletAgents(appletHash: EntryHash, local: boolean = true): Promise<Array<AppletAgent>> {
+  async getJoinedAppletAgents(
+    appletHash: EntryHash,
+    local: boolean = true,
+  ): Promise<Array<AppletAgent>> {
     return this.callZome('get_joined_applet_agents', { input: appletHash, local });
   }
 
@@ -307,7 +317,7 @@ export class GroupClient {
    * @returns
    */
   async getMyAccountabilities(ts?: Timestamp, local: boolean = true): Promise<Accountability[]> {
-    let timestamp = ts? ts : Date.now();
+    let timestamp = ts ? ts : Date.now();
     return this.callZome('get_my_accountabilities', { input: timestamp * 1000, local });
   }
 
@@ -318,8 +328,12 @@ export class GroupClient {
    * @param local Whether to use GetStrategy::Local or not
    * @returns
    */
-  async getAgentAccountabilities(agent: AgentPubKey, ts?: Timestamp, local: boolean = true): Promise<Accountability[]> {
-    let timestamp = ts? ts : Date.now();
+  async getAgentAccountabilities(
+    agent: AgentPubKey,
+    ts?: Timestamp,
+    local: boolean = true,
+  ): Promise<Accountability[]> {
+    let timestamp = ts ? ts : Date.now();
     return this.callZome('get_agent_accountabilities', { input: [agent, timestamp], local });
   }
 
@@ -332,7 +346,7 @@ export class GroupClient {
     ts?: Timestamp,
     local: boolean = true,
   ): Promise<Array<[AgentPubKey, Accountability]> | undefined> {
-    let timestamp = ts? ts : Date.now();
+    let timestamp = ts ? ts : Date.now();
     return this.callZome('get_all_agents_accountabilities', { input: timestamp, local });
   }
 
@@ -358,7 +372,9 @@ export class GroupClient {
    * @param local Whether to use GetStrategy::Local or not
    * @returns
    */
-  async getGroupDescription(local: boolean = true): Promise<EntryRecord<GroupMetaData> | undefined> {
+  async getGroupDescription(
+    local: boolean = true,
+  ): Promise<EntryRecord<GroupMetaData> | undefined> {
     return this.getGroupMetaData(GROUP_DESCRIPTION_NAME, local);
   }
 
@@ -383,6 +399,34 @@ export class GroupClient {
     const maybeAppletsMetadata = metaDataRecord?.entry.data;
     if (!maybeAppletsMetadata) return undefined;
     return JSON.parse(maybeAppletsMetadata);
+  }
+
+  async setGroupDashboard(
+    permissionHash: ActionHash | undefined,
+    dashboard: GroupDashboard,
+  ): Promise<EntryRecord<GroupMetaData>> {
+    return this.setGroupMetaData({
+      permission_hash: permissionHash,
+      name: GROUP_DASHBOARD_NAME,
+      data: JSON.stringify({ ...dashboard, schemaVersion: GROUP_DASHBOARD_SCHEMA_VERSION }),
+    });
+  }
+
+  /**
+   * Returns `undefined` if no dashboard has been published yet — callers should
+   * fall back to rendering the legacy group description in that case.
+   *
+   * Entries written before schema versioning have no `schemaVersion`; they are
+   * normalized to literal version 1 (NOT the current constant) so that when
+   * the constant is later bumped to drive a migration, a `schemaVersion < N`
+   * check still catches these legacy entries instead of seeing them stamped
+   * with the newest version on read.
+   */
+  async getGroupDashboard(local: boolean = true): Promise<GroupDashboard | undefined> {
+    const record = await this.getGroupMetaData(GROUP_DASHBOARD_NAME, local);
+    if (!record?.entry.data) return undefined;
+    const dashboard = JSON.parse(record.entry.data) as GroupDashboard;
+    return { ...dashboard, schemaVersion: dashboard.schemaVersion ?? 1 };
   }
 
   async getGroupMetaData(

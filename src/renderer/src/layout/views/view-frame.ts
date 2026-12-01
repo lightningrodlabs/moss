@@ -2,7 +2,7 @@ import { css, html, LitElement, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { encodeHashToBase64 } from '@holochain/client';
 import { consume } from '@lit/context';
-import { IframeKind, RenderView } from '@theweave/api';
+import { IframeKind, RenderLocation, RenderView } from '@theweave/api';
 
 import { mossStyles } from '../../shared-styles.js';
 import { iframeOrigin, renderViewToQueryString } from '../../utils.js';
@@ -29,6 +29,10 @@ export class ViewFrame extends LitElement {
 
   @property()
   reloading = false;
+
+  /** Where this frame is being rendered, surfaced to the applet as renderInfo.renderLocation. */
+  @property()
+  location: RenderLocation | undefined;
 
   @state()
   appletDevPort: number | undefined;
@@ -84,17 +88,21 @@ export class ViewFrame extends LitElement {
         ${this.slowLoading
           ? html`
               <div class="column items-center" style="margin-top: 50px; max-width: 600px;">
-                <div>This Tool takes unusually long to reload. Do you want to force reload?</div>
+                <div>
+                  ${msg('This Tool takes unusually long to reload. Do you want to force reload?')}
+                </div>
                 <div style="margin-top: 10px; margin-bottom: 20px;">
-                  (<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
-                  content)
+                  ${msg(
+                    html`(<b>Warning:</b> Force reloading may interrupt the Tool from saving unsaved
+                      content)`,
+                  )}
                 </div>
                 <button
                   class="moss-button"
                   @click=${() => this.hardRefresh()}
-                  style="margin-top: 20px; width: 150px;"
+                  style="margin-top: 20px; min-width: 150px;"
                 >
-                  Force Reload
+                  ${msg('Force Reload')}
                 </button>
               </div>
             `
@@ -105,10 +113,11 @@ export class ViewFrame extends LitElement {
 
   renderProductionFrame() {
     // Add groupHash to query string if available
-    const queryString = renderViewToQueryString(this.renderView);
-    const groupHashParam = this.iframeKind.type === 'applet' && this.iframeKind.groupHash
-      ? `&group-hash=${encodeHashToBase64(this.iframeKind.groupHash)}`
-      : '';
+    const queryString = renderViewToQueryString(this.renderView, this.location);
+    const groupHashParam =
+      this.iframeKind.type === 'applet' && this.iframeKind.groupHash
+        ? `&group-hash=${encodeHashToBase64(this.iframeKind.groupHash)}`
+        : '';
 
     return html`<iframe
         frameborder="0"
@@ -138,6 +147,7 @@ export class ViewFrame extends LitElement {
         }
         const iframeSrc = `http://localhost:${this.appletDevPort}?${renderViewToQueryString(
           this.renderView,
+          this.location,
         )}#${fromUint8Array(encode(this.iframeKind))}`;
         return html`<iframe
             frameborder="0"

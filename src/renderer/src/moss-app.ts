@@ -1,3 +1,4 @@
+import { importCurationUrls } from './tool-library/fetch-unified-tools.js';
 import { provide } from '@lit/context';
 import { state, customElement } from 'lit/decorators.js';
 import { AdminWebsocket, DnaHash, ProvisionedCell } from '@holochain/client';
@@ -10,28 +11,46 @@ import '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import '@shoelace-style/shoelace/dist/components/radio/radio.js';
 
-import './elements/main-dashboard.js';
+import './app/main-dashboard.js';
 import { mossStyles } from './shared-styles.js';
 import { mossStoreContext } from './context.js';
 import { MossStore } from './moss-store.js';
-import { appletDevConfig, getConductorInfo, ImportGroupsProgress } from './electron-api.js';
-import { LegacyProfileInfo } from './electron-api.js';
+import {
+  appletDevConfig,
+  getConductorInfo,
+  GroupImportResult,
+  ImportGroupsProgress,
+} from './electron-api.js';
+import { LegacyImportOffer, LegacyProfileCopyResult, LegacyProfileInfo } from './electron-api.js';
+import './app/legacy-import-card.js';
+import './app/legacy-import-summary.js';
 import { localized, msg } from '@lit/localize';
-import { arrowLeftShortIcon, createGroupIcon, mossIcon } from './elements/_new_design/icons.js';
-import './elements/_new_design/moss-select-avatar.js';
-import './elements/_new_design/moss-select-avatar-fancy.js';
-import { defaultIcons } from './elements/_new_design/defaultIcons.js';
+import { arrowLeftShortIcon, createGroupIcon, mossIcon } from './ui/icons.js';
+import './ui/moss-select-avatar.js';
+import './ui/moss-select-avatar-fancy.js';
+import { defaultIcons } from './ui/defaultIcons.js';
 // import { GroupProfile } from '@theweave/api';
 import SlInput from '@shoelace-style/shoelace/dist/components/input/input.js';
-import { partialModifiersFromInviteLink } from '@theweave/utils';
-import { notifyError } from '@holochain-open-dev/elements';
+import './app/dialogs/local-network-join.js';
+import './ui/language-picker.js';
+import { partialModifiersFromInviteString } from '@theweave/utils';
+import { inviteErrorMessage } from './invite-error.js';
+import { notify, notifyError } from '@holochain-open-dev/elements';
 import { safeSetInterval, SafeIntervalHandle } from './utils.js';
+import { buildHeadlessWeaveClient } from './applets/applet-host.js';
+import { FEEDBACK_EMAIL } from './app/design-feedback/feedback-email.js';
 import SlRadioGroup from '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
-import {PartialModifiers} from "@theweave/moss-types";
+import {
+  PartialModifiers,
+  WEAVE_PROTOCOL_VERSION,
+  WEAVE_URL_PREFIX,
+  WEAVE_WEB_PREFIX,
+} from '@theweave/moss-types';
 
 enum MossAppState {
   Loading,
   LegacyKeystoreImport,
+  LegacyImportSummary,
   InitialSetup,
   CreateGroupStep1,
   CreateGroupStep2,
@@ -70,6 +89,23 @@ export class MossApp extends LitElement {
   private inviteLink: string = '';
 
   /**
+   * Which way in the visitor is looking at. The local-network pane is only
+   * rendered while it is chosen, so nothing binds a socket — and on macOS
+   * nothing asks for local network permission — until someone picks it.
+   */
+  @state()
+  private _setupPane: 'invite' | 'network' | 'create' = 'invite';
+
+  /**
+   * Whether the local-network answer has been opened. It stays mounted after
+   * that, hidden behind the other answers: someone who has announced themselves
+   * and then looks at another answer should still be announced when they come
+   * back, and should still see the same countdown.
+   */
+  @state()
+  private _networkVisited = false;
+
+  /**
    * Used if group is created as part of initial setup
    */
   @state()
@@ -102,17 +138,22 @@ export class MossApp extends LitElement {
   @state()
   private loadingText = msg('loading...');
 
+  /** Why the last launch failed, shown on the error page until the user acts. */
+  @state()
+  private launchError: string | undefined;
+
   private _happMessageListener: ((event: MessageEvent) => void) | undefined;
 
   private _legacyKeystoreResolve: (() => void) | undefined;
 
   @state()
-  private _legacyProfiles: LegacyProfileInfo[] = [];
+  private _legacyImportOffer: LegacyImportOffer | undefined;
 
-  private _currentLairVersion: string | undefined;
+  private _legacyImportResults: GroupImportResult = [];
 
-  @state()
-  private _selectedLegacyProfile: LegacyProfileInfo | undefined;
+  private _legacyProfileCopied: LegacyProfileCopyResult = { identity: false, groups: false };
+
+  private _legacyImportSummaryResolve: (() => void) | undefined;
 
   @state()
   private _importGroupsProgress: ImportGroupsProgress | undefined = undefined;
@@ -124,7 +165,7 @@ export class MossApp extends LitElement {
     // to avoid flash of untranslated content
 
     this.loadingText = msg('loading...');
-    window.window.__WEAVE_PROTOCOL_VERSION__ = '0.15';
+    window.window.__WEAVE_PROTOCOL_VERSION__ = WEAVE_PROTOCOL_VERSION;
     window.__ZOME_CALL_LOGGING_ENABLED__ = !!window.sessionStorage.getItem(
       '__ZOME_CALL_LOGGING_ENABLED__',
     );
@@ -138,6 +179,13 @@ export class MossApp extends LitElement {
     window.addEventListener('message', this._happMessageListener);
 
     if (this._mossStore) {
+      // why: <wal-embed> (from @theweave/elements) reads window.__WEAVE_API__
+      // directly in firstUpdated() instead of taking a client via context. In
+      // applet iframes the iframe bootstrap sets that global, but in the host
+      // renderer it's undefined, so any host-side wal-embed mount throws and
+      // the tile renders "invalid URL." Install the headless client globally
+      // so wal-embed works wherever it's used in the host (group dashboard).
+      window.__WEAVE_API__ = buildHeadlessWeaveClient(this._mossStore) as any;
       await this._mossStore.checkForUiUpdates();
       // Check once every hour or on page refresh
       // Uses safeSetInterval to prevent call stacking
@@ -162,6 +210,14 @@ export class MossApp extends LitElement {
     }
   }
 
+  // why: e2e tests synchronize on app state via this DOM attribute rather than
+  // inspecting view internals. Keep it reflective of MossAppState by name.
+  updated(changed: Map<string | number | symbol, unknown>) {
+    if (changed.has('state')) {
+      this.setAttribute('data-state', MossAppState[this.state]);
+    }
+  }
+
   async connect() {
     this.state = MossAppState.Loading;
     let isFirstLaunch = await window.electronAPI.lairSetupRequired();
@@ -173,14 +229,9 @@ export class MossApp extends LitElement {
     }
 
     if (isFirstLaunch) {
-      const [legacyProfiles, currentLairVersion] = await Promise.all([
-        window.electronAPI.findLegacyProfiles(),
-        window.electronAPI.getLairBinaryVersion(),
-      ]);
-      this._currentLairVersion = currentLairVersion;
-      if (legacyProfiles.length > 0) {
-        this._legacyProfiles = legacyProfiles;
-        this._selectedLegacyProfile = legacyProfiles[0];
+      const offer = await window.electronAPI.findLegacyImportOffer();
+      if (offer && offer.profiles.length > 0) {
+        this._legacyImportOffer = offer;
         await new Promise<void>((resolve) => {
           this._legacyKeystoreResolve = resolve;
           this.state = MossAppState.LegacyKeystoreImport;
@@ -204,12 +255,27 @@ export class MossApp extends LitElement {
           window.electronAPI.onImportGroupsProgress((_e, payload) => {
             this._importGroupsProgress = payload;
           });
-          await window.electronAPI.consumePendingGroupsImport().catch((e) =>
-            console.warn('Auto-import of groups from legacy profile failed:', e),
-          );
+          const importResults = await window.electronAPI
+            .consumePendingGroupsImport(await importCurationUrls())
+            .catch((e) => {
+              console.warn('Auto-import of groups from legacy profile failed:', e);
+              return null;
+            });
           this._importGroupsProgress = undefined;
+          this.loadingText = msg('Opening Moss...');
+          // Show what was carried over before Moss opens, so nothing is skipped silently.
+          if (this._didImportLegacyProfile) {
+            this._legacyImportResults = importResults ?? [];
+            await new Promise<void>((resolve) => {
+              this._legacyImportSummaryResolve = resolve;
+              this.state = MossAppState.LegacyImportSummary;
+            });
+            this.state = MossAppState.Loading;
+          }
         }
       } catch (e) {
+        // The IPC wrapper prefix says nothing the user can use.
+        this.launchError = String(e).replace(/^Error invoking remote method 'launch': /, '');
         this.state = MossAppState.Error;
         return;
       }
@@ -239,7 +305,7 @@ export class MossApp extends LitElement {
 
     isFirstLaunch = !!window.localStorage.getItem('isFirstLaunch');
     const isDev = await window.electronAPI.isDevModeEnabled();
-    console.debug("isDevModeEnabled", isDev);
+    console.debug('isDevModeEnabled', isDev);
 
     // Listen for general activity to set the latest activity timestamp
     document.addEventListener('mousemove', () => {
@@ -286,10 +352,10 @@ export class MossApp extends LitElement {
     this.creatingGroup = true;
     let modifiers: PartialModifiers;
     try {
-      modifiers = partialModifiersFromInviteLink(this.inviteLink);
+      modifiers = partialModifiersFromInviteString(this.inviteLink);
     } catch (e) {
-      notifyError(`Invalid invite link: ${e}`);
-      console.error('Error: Failed to join group: Invite link is invalid: ', e);
+      notifyError(inviteErrorMessage(e));
+      console.error('Error: Failed to join group: Invite is invalid: ', e);
       this.creatingGroup = false;
       return;
     }
@@ -326,8 +392,8 @@ export class MossApp extends LitElement {
             class="moss-hover-icon-button"
             style="margin-left: -8px; margin-top: -8px;"
             @click=${() => {
-        this.state = MossAppState.InitialSetup;
-      }}
+              this.state = MossAppState.InitialSetup;
+            }}
           >
             <div class="row items-center">
               <div class="moss-hover-icon-button-icon" style="margin-right: 10px;">
@@ -353,11 +419,11 @@ export class MossApp extends LitElement {
               required
               autofocus
               @input=${() => {
-        const groupNameInput = this.shadowRoot?.getElementById(
-          'group-name-input',
-        ) as unknown as SlInput;
-        this.groupName = groupNameInput.value;
-      }}
+                const groupNameInput = this.shadowRoot?.getElementById(
+                  'group-name-input',
+                ) as unknown as SlInput;
+                this.groupName = groupNameInput.value;
+              }}
             >
             </sl-input>
 
@@ -367,8 +433,8 @@ export class MossApp extends LitElement {
               label=""
               .required=${true}
               @avatar-selected=${(e) => {
-        this.groupIcon = e.detail.avatar;
-      }}
+                this.groupIcon = e.detail.avatar;
+              }}
             ></moss-select-avatar-fancy>
 
             <button
@@ -376,14 +442,14 @@ export class MossApp extends LitElement {
               style="width: 310px; margin-bottom: 56px;"
               ?disabled=${!this.groupIcon || !this.groupName || this.creatingGroup}
               @click=${() => {
-        this.state = MossAppState.CreateGroupStep2;
-      }}
+                this.state = MossAppState.CreateGroupStep2;
+              }}
             >
               ${this.creatingGroup
-        ? html`<div class="column center-content">
+                ? html`<div class="column center-content">
                     <div class="dot-carousel" style="margin: 5px 0;"></div>
                   </div>`
-        : html`${msg('Create group space')}`}
+                : html`${msg('Create group space')}`}
             </button>
 
             <div class="row">
@@ -407,8 +473,8 @@ export class MossApp extends LitElement {
             class="moss-hover-icon-button"
             style="margin-left: -8px; margin-top: -8px;"
             @click=${() => {
-        this.state = MossAppState.CreateGroupStep1;
-      }}
+              this.state = MossAppState.CreateGroupStep1;
+            }}
           >
             <div class="row items-center">
               <div class="moss-hover-icon-button-icon" style="margin-right: 10px;">
@@ -429,15 +495,16 @@ export class MossApp extends LitElement {
               value="1"
             >
               <sl-radio style="margin-top: 5px;" value="1"
-                ><b>${msg('Stewarded')} (default)</b><br /><span
+                ><b>${msg('Stewarded')} ${msg('(default)')}</b><br /><span
                   style="opacity: 0.8; font-size: 0.9rem;"
-                  >The group creator (you) is the initial Steward. Only Stewards can edit the group
-                  profile, add and remove Tools and add additional Stewards.</span
+                  >${msg(
+                    'The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.',
+                  )}</span
                 ></sl-radio
               >
               <sl-radio style="margin-top: 5px;" value="0"
                 ><b>${msg('Unstewarded')}</b><br /><span style="opacity: 0.8; font-size: 0.9rem;"
-                  >All members have full permissions.</span
+                  >${msg('All members have full permissions.')}</span
                 ></sl-radio
               >
             </sl-radio-group>
@@ -449,18 +516,18 @@ export class MossApp extends LitElement {
               style="width: 310px; margin-bottom: 56px;"
               ?disabled=${!this.groupIcon || !this.groupName || this.creatingGroup}
               @click=${() => {
-        const groupTypeRadio = this.shadowRoot?.getElementById(
-          'group-type-radio',
-        ) as SlRadioGroup;
-        this.useProgenitor = groupTypeRadio.value === '1' ? true : false;
-        this.createGroupAndHeadToMain();
-      }}
+                const groupTypeRadio = this.shadowRoot?.getElementById(
+                  'group-type-radio',
+                ) as SlRadioGroup;
+                this.useProgenitor = groupTypeRadio.value === '1' ? true : false;
+                this.createGroupAndHeadToMain();
+              }}
             >
               ${this.creatingGroup
-        ? html`<div class="column center-content">
+                ? html`<div class="column center-content">
                     <div class="dot-carousel" style="margin: 5px 0;"></div>
                   </div>`
-        : html`${msg('Create group space')}`}
+                : html`${msg('Create group space')}`}
             </button>
 
             <div class="row">
@@ -564,161 +631,188 @@ export class MossApp extends LitElement {
     `;
   }
 
+  /** Logo and greeting shown at the top of every first-launch page. */
+  private renderWelcomeHeader() {
+    return html`
+      <div style="margin-bottom: 20px;">${mossIcon(58)}</div>
+      <div class="dialog-title">${msg('Welcome to Moss.')}</div>
+    `;
+  }
+
   renderLegacyKeystoreImport() {
     return html`
-      <div class="column center-content flex-1 launch-bg">
-        <div class="moss-card column items-center" style="width: 630px; padding: 48px;">
-          <div class="dialog-title" style="margin-bottom: 16px;">
-            ${msg('Import existing data?')}
-          </div>
-          <div style="text-align: center; color: var(--moss-hint-green); margin-bottom: 32px; max-width: 440px;">
-            ${msg(
-              'Moss data from previous version(s) found. You can import to keep your previous identity and groups, or start fresh.',
-            )}
-          </div>
-          <div class="column" style="width: 100%; margin-bottom: 24px; gap: 8px; max-height: calc(100vh - 400px); overflow-x: scroll;">
-            ${this._legacyProfiles.map((p) => {
-                const readableAppName = p.appName.replace("org.lightningrodlabs.moss-", "Moss ");
-                const versionMismatch =
-                  p.lairVersion !== undefined &&
-                  this._currentLairVersion !== undefined &&
-                  p.lairVersion !== this._currentLairVersion;
-                return html`
-                <button
-                  class="moss-button"
-                  style=${
-                    this._selectedLegacyProfile === p
-                      ? 'justify-content: flex-start; padding: 10px 16px; background: var(--moss-medium-green);'
-                      : 'justify-content: flex-start; padding: 10px 16px; background: transparent; border: 1px solid var(--moss-medium-green); color: var(--moss-medium-green);'
-                  }
-                  @click=${() => {
-                    this._selectedLegacyProfile = p;
-                  }}
-                >
-                  <span style="flex: 1; text-align: left;">
-                    ${readableAppName} ${p.versionString} &mdash; ${p.profileName}
-                    ${p.lairVersion ? html`<span style="opacity: 0.7; font-size: 0.85em;"> (lair: ${p.lairVersion})</span>` : nothing}
-                  </span>
-                  ${versionMismatch
-                    ? html`<span style="color: #f5a623; font-size: 0.8em; margin-left: 8px;">&#9888; version mismatch</span>`
-                    : nothing}
-                </button>
-              `;
-              })}
-          </div>
-          <div class="row" style="gap: 16px;">
-            <button
-              class="moss-button"
-              ?disabled=${!this._selectedLegacyProfile}
-              @click=${async () => {
-                this._didImportLegacyProfile = true;
-                await window.electronAPI.copyLegacyProfile(
-                  this._selectedLegacyProfile!.keystorePath,
-                );
-                // Clear isFirstLaunch so subsequent startups don't show the group setup screen
-                window.localStorage.removeItem('isFirstLaunch');
-                this._legacyKeystoreResolve?.();
-              }}
-            >
-              ${msg('Import data')}
-            </button>
-            <button
-              class="moss-button"
-              style="background: transparent; border: 1px solid var(--moss-medium-green); color: var(--moss-medium-green);"
-              @click=${() => {
-                this._selectedLegacyProfile = undefined;
-                this._legacyKeystoreResolve?.();
-              }}
-            >
-              ${msg('Start fresh')}
-            </button>
-          </div>
+      <div class="column items-center flex-1 launch-bg setup-page">
+        <div class="column items-center" style="margin-bottom: 28px;">
+          ${this.renderWelcomeHeader()}
         </div>
+        <legacy-import-card
+          .offer=${this._legacyImportOffer!}
+          @import-profile=${async (e: CustomEvent<LegacyProfileInfo>) => {
+            this._didImportLegacyProfile = true;
+            this._legacyProfileCopied = await window.electronAPI.copyLegacyProfile(
+              e.detail.keystorePath,
+            );
+            // Clear isFirstLaunch so subsequent startups don't show the group setup screen
+            window.localStorage.removeItem('isFirstLaunch');
+            this._legacyKeystoreResolve?.();
+          }}
+          @start-fresh=${() => this._legacyKeystoreResolve?.()}
+        ></legacy-import-card>
       </div>
     `;
   }
 
+  private renderSetupSwitch() {
+    const tab = (pane: 'invite' | 'network' | 'create', label: string) => html`
+      <button
+        type="button"
+        class="mode ${this._setupPane === pane ? 'selected' : ''}"
+        @click=${() => {
+          this._setupPane = pane;
+          if (pane === 'network') this._networkVisited = true;
+        }}
+      >
+        ${label}
+      </button>
+    `;
+    return html`
+      <div class="row mode-switch" style="margin-bottom: 20px;">
+        ${tab('invite', msg('Invitation'))}${tab('network', msg('Local Network'))}${tab(
+          'create',
+          msg('Start a Group'),
+        )}
+      </div>
+    `;
+  }
+
+  /** The title of the answer now showing. */
+  private setupTitle(): string {
+    switch (this._setupPane) {
+      case 'network':
+        return msg('I want to join a group on the local network');
+      case 'create':
+        return msg('I want to start a space for my group');
+      default:
+        return msg('I have an invite to join a group');
+    }
+  }
+
+  /** The body of the answer now showing. It brings content, never layout. */
+  private setupBody() {
+    switch (this._setupPane) {
+      case 'network':
+        // Rendered outside this switch, so that it survives a change of answer.
+        return html``;
+      case 'create':
+        return html`
+          <button
+            class="moss-button"
+            style="align-self: center;"
+            ?disabled=${this.creatingGroup}
+            @click=${() => {
+              this.state = MossAppState.CreateGroupStep1;
+            }}
+          >
+            <div class="row center-content">
+              ${createGroupIcon(20)}
+              <div style="margin-left: 10px;">${msg('Create new group space')}</div>
+            </div>
+          </button>
+        `;
+      default:
+        return html`
+          <div class="column center-content hint" style="margin-bottom: 16px; align-self: center;">
+            <div style="margin-bottom: 3px;">${msg('An invite looks like:')}</div>
+            <div class="">${WEAVE_WEB_PREFIX}${WEAVE_URL_PREFIX}invite...</div>
+            <div class="">${msg('or')} moss-${WEAVE_PROTOCOL_VERSION}-...</div>
+          </div>
+
+          <div class="row items-center">
+            <sl-input
+              class="moss-input"
+              id="invite-link-input"
+              placeholder=${msg('paste invite link or code here')}
+              label=${msg('invite')}
+              style="margin-right: 12px; flex: 1;"
+              @input=${() => {
+                const inviteLinkInput = this.shadowRoot?.getElementById(
+                  'invite-link-input',
+                ) as HTMLInputElement;
+                this.inviteLink = inviteLinkInput.value;
+              }}
+            ></sl-input>
+            <button
+              id="join-group-btn"
+              class="moss-button"
+              ?disabled=${this.inviteLink === '' || this.creatingGroup}
+              @click=${() => this.joinGroupAndHeadToMain()}
+              style="width: 80px;"
+            >
+              ${this.creatingGroup
+                ? html`<div class="column center-content">
+                    <div class="dot-carousel" style="margin: 5px 0;"></div>
+                  </div>`
+                : html`${msg('Join')}`}
+            </button>
+          </div>
+        `;
+    }
+  }
+
   renderInitialSetup() {
     return html`
-      <div class="column center-content flex-1 launch-bg">
-        <div class="column items-center" style="margin-bottom: 52px;">
-          <div style="margin-bottom: 28px;">${mossIcon(58)}</div>
-          <div class="dialog-title">${msg('Welcome to Moss.')}</div>
+      <div class="column items-center flex-1 launch-bg setup-page">
+        <div class="column items-center" style="margin-bottom: 28px;">
+          ${this.renderWelcomeHeader()}
           <div class="dialog-title">${msg('What brought you here today?')}</div>
         </div>
 
-        <div class="row">
-          <div class="moss-card column items-center" style="margin: 6px; width: 430px;">
-            <div class="dialog-title" style="width: 300px; margin-bottom: 28px; margin-top: 40px;">
-              ${msg('I have an invite link to join a group')}
-            </div>
+        ${this.renderSetupSwitch()}
 
-            <div class="column center-content hint" style="margin-bottom: 12px;">
-              <div style="margin-bottom: 3px;">${msg('An invite link looks like:')}</div>
-              <div class="">https://theweave.social/wal?weave-0.15://invite...</div>
-            </div>
-
-            <div class="row items-center justify-center" style="margin-bottom: 28px;">
-              <sl-input
-                class="moss-input"
-                id="invite-link-input"
-                placeholder=${msg('paste invite link here')}
-                label=${msg('invite link')}
-                style="margin-right: 12px; width: 258px;"
-                @input=${() => {
-        const inviteLinkInput = this.shadowRoot?.getElementById(
-          'invite-link-input',
-        ) as HTMLInputElement;
-        this.inviteLink = inviteLinkInput.value;
-      }}
-              ></sl-input>
-              <button
-                id="join-group-btn"
-                class="moss-button"
-                ?disabled=${this.inviteLink === '' || this.creatingGroup}
-                @click=${() => this.joinGroupAndHeadToMain()}
-                style="width: 40px;"
-              >
-                ${this.creatingGroup
-        ? html`<div class="column center-content">
-                      <div class="dot-carousel" style="margin: 5px 0;"></div>
-                    </div>`
-        : html`${msg('Join')}`}
-              </button>
-            </div>
-          </div>
-
-          <div class="moss-card column items-center" style="margin: 6px; width: 430px;">
-            <div class="dialog-title" style="width: 300px; margin-top: 40px;">
-              ${msg('I want to start a space for my group')}
-            </div>
-            <span class="flex flex-1"></span>
-            <button
-              class="moss-button"
-              style="width: 310px; margin-bottom: 28px;"
-              ?disabled=${this.creatingGroup}
-              @click=${() => {
-        this.state = MossAppState.CreateGroupStep1;
-      }}
-            >
-              <div class="row center-content">
-                ${createGroupIcon(20)}
-                <div style="margin-left: 10px;">${msg('Create new group space')}</div>
-              </div>
-            </button>
+        <div class="setup-card column">
+          <div class="dialog-title setup-card-header">${this.setupTitle()}</div>
+          <div class="setup-card-body column">
+            ${this.setupBody()}
+            ${this._networkVisited
+              ? html`<local-network-join
+                  ?hidden=${this._setupPane !== 'network'}
+                  @local-invite-received=${(
+                    e: CustomEvent<{ code: string; groupName: string }>,
+                  ) => {
+                    this.inviteLink = e.detail.code;
+                    void this.joinGroupAndHeadToMain();
+                  }}
+                ></local-network-join>`
+              : html``}
           </div>
         </div>
 
-        <button
-          @click=${() => {
-        window.localStorage.removeItem('isFirstLaunch');
-        this.state = MossAppState.Running;
-      }}
-          class="skip-button"
-          style="position: absolute; bottom: 10px;"
-        >
-          ${msg('Skip Setup')}
-        </button>
+        <div class="row items-center" style="margin-top: 16px; gap: 12px;">
+          <button
+            @click=${() => {
+              const pane = this.shadowRoot?.querySelector('local-network-join') as {
+                announcing: boolean;
+              } | null;
+              if (pane?.announcing) {
+                notify(msg('You are no longer announcing yourself on this network.'));
+              }
+              window.localStorage.removeItem('isFirstLaunch');
+              this.state = MossAppState.Running;
+            }}
+            class="skip-button"
+          >
+            ${msg('Skip Setup')}
+          </button>
+          <language-picker
+            @locale-changed=${() => {
+              // @localized() should redraw this page on its own when the locale
+              // changes. Asking for it explicitly costs nothing and means the
+              // page cannot be left in the old language if that subscription
+              // ever misses.
+              this.requestUpdate();
+            }}
+          ></language-picker>
+        </div>
       </div>
     `;
   }
@@ -729,15 +823,31 @@ export class MossApp extends LitElement {
         <div class="dialog-title" style="margin-bottom: 30px;">
           ${msg('Holochain failed to start up and crashed :(')}
         </div>
+        ${this.launchError ? html`<div class="launch-error">${this.launchError}</div>` : html``}
         <div style="max-width: 600px; text-align: center; margin-bottom: 40px;">
           <span
             >${msg(
-      'If you want to support us in finding the problem, please export the logs and send them to ',
-    )}</span
+              'If you want to support us in finding the problem, please export the logs and send them to ',
+            )}</span
           >
-          <a href="mailto:moss.0.15.feedback@theweave.social">moss.0.15.feedback@theweave.social</a>
+          <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>
         </div>
         <div class="row items-center">
+          <button
+            class="moss-button"
+            style="margin: 0 4px;"
+            @click=${async () => {
+              try {
+                await window.electronAPI.stopLeftoverProcesses();
+              } catch (e) {
+                this.launchError = `${msg('Could not stop leftover processes.')} ${e}`;
+                return;
+              }
+              window.location.reload();
+            }}
+          >
+            ${msg('Stop leftover processes and retry')}
+          </button>
           <button
             class="moss-button"
             style="margin: 0 4px;"
@@ -770,24 +880,50 @@ export class MossApp extends LitElement {
         return html`<div class="column center-content launch-bg" style="flex: 1;">
           <img src="loading_animation.svg" />
           <div>${this.loadingText}</div>
-          ${this._importGroupsProgress ? html`
-            <div style="margin-top: 16px; font-size: 13px; color: var(--moss-hint-green); text-align: center; max-width: 400px;">
-              <div style="margin-bottom: 4px;">
-                ${msg('Group')} ${this._importGroupsProgress.current} / ${this._importGroupsProgress.total}:
-                <b>${this._importGroupsProgress.groupName ?? ''}</b>
-              </div>
-              <div>
-                ${this._importGroupsProgress.step === 'installing' ? msg('Installing group...') :
-                  this._importGroupsProgress.step === 'waiting-for-sync' ? html`${msg('Waiting for peers...')} (${this._importGroupsProgress.secondsLeft}s)` :
-                  this._importGroupsProgress.step === 'setting-profile' ? msg('Setting group profile...') :
-                  this._importGroupsProgress.step === 'installing-tool' ? html`${msg('Installing tool')} "${this._importGroupsProgress.toolName}" (${this._importGroupsProgress.toolIndex}/${this._importGroupsProgress.toolTotal})` :
-                  this._importGroupsProgress.step === 'done' ? msg('Done.') : ''}
-              </div>
-            </div>
-          ` : nothing}
+          ${this._importGroupsProgress
+            ? html`
+                <div
+                  style="margin-top: 16px; font-size: 13px; color: var(--moss-hint-green); text-align: center; max-width: 400px;"
+                >
+                  <div style="margin-bottom: 4px;">
+                    ${msg('Group')} ${this._importGroupsProgress.current} /
+                    ${this._importGroupsProgress.total}:
+                    <b>${this._importGroupsProgress.groupName ?? ''}</b>
+                  </div>
+                  <div>
+                    ${this._importGroupsProgress.step === 'installing'
+                      ? msg('Installing group...')
+                      : this._importGroupsProgress.step === 'waiting-for-sync'
+                        ? html`${msg('Waiting for peers...')}
+                          (${this._importGroupsProgress.secondsLeft}s)`
+                        : this._importGroupsProgress.step === 'setting-profile'
+                          ? msg('Setting group profile...')
+                          : this._importGroupsProgress.step === 'installing-tool'
+                            ? html`${msg('Installing tool')}
+                              "${this._importGroupsProgress.toolName}"
+                              (${this._importGroupsProgress.toolIndex}/${this._importGroupsProgress
+                                .toolTotal})`
+                            : this._importGroupsProgress.step === 'done'
+                              ? msg('Done.')
+                              : ''}
+                  </div>
+                </div>
+              `
+            : nothing}
         </div>`;
       case MossAppState.LegacyKeystoreImport:
         return this.renderLegacyKeystoreImport();
+      case MossAppState.LegacyImportSummary:
+        return html`<div class="column items-center flex-1 launch-bg setup-page">
+          <div class="column items-center" style="margin-bottom: 28px;">
+            ${this.renderWelcomeHeader()}
+          </div>
+          <legacy-import-summary
+            .copied=${this._legacyProfileCopied}
+            .results=${this._legacyImportResults}
+            @continue=${() => this._legacyImportSummaryResolve?.()}
+          ></legacy-import-summary>
+        </div>`;
       case MossAppState.InitialSetup:
         return this.renderInitialSetup();
       case MossAppState.CreateGroupStep1:
@@ -822,6 +958,39 @@ export class MossApp extends LitElement {
           display: flex;
         }
 
+        /* The welcome page. One card, one header, one body: an answer supplies
+           content and never layout, so nothing about the page can differ
+           between the three of them. */
+
+        .setup-page {
+          padding-top: 100px;
+          padding-bottom: 40px;
+          overflow-y: auto;
+          /* Reserve the scrollbar's width always, or a taller answer brings one
+             in and shifts the whole centred page sideways. */
+          scrollbar-gutter: stable both-edges;
+        }
+
+        .setup-card {
+          width: 560px;
+          min-height: 220px;
+          flex-shrink: 0;
+          box-sizing: border-box;
+          background: white;
+          border-radius: 20px;
+        }
+
+        .setup-card-header {
+          padding: 32px 32px 0;
+          text-align: center;
+        }
+
+        .setup-card-body {
+          padding: 24px 42px 32px;
+          gap: 12px;
+          align-items: stretch;
+        }
+
         .hint {
           font-size: 12px;
           color: var(--moss-hint-green);
@@ -830,6 +999,16 @@ export class MossApp extends LitElement {
           padding: 10px 20px;
           width: 310px;
           font-weight: 500;
+        }
+
+        .launch-error {
+          max-width: 600px;
+          margin-bottom: 30px;
+          padding: 12px 16px;
+          border-radius: 8px;
+          background: #ffdede;
+          color: #7a0000;
+          text-align: center;
         }
 
         .launch-bg {

@@ -1,5 +1,4 @@
 import {
-  PartialModifiers,
   DistributionInfo,
   TDistributionInfo,
   ToolCompatibilityId,
@@ -7,58 +6,23 @@ import {
   ToolVersionInfo,
 } from '@theweave/moss-types';
 import {
-  AgentPubKey, AppInfo, CellId, CellInfo, CellType,
+  AgentPubKey,
+  AppInfo,
+  CellId,
+  CellInfo,
+  CellType,
   decodeHashFromBase64,
   encodeHashToBase64,
   HoloHashB64,
-  ListAppsResponse
+  ListAppsResponse,
+  RoleSettings,
+  RoleSettingsMap,
 } from '@holochain/client';
+import { decode } from '@msgpack/msgpack';
 import { AppletId, AppletHash } from '@theweave/api';
 import { Value } from '@sinclair/typebox/value';
 import { Md5 } from 'ts-md5';
 import { compareVersions, validate as validateSemver } from 'compare-versions';
-
-export function invitePropsToPartialModifiers(props: string): PartialModifiers {
-  const [networkSeed, progenitorString] = props.split('&progenitor=');
-  if (!progenitorString) throw new Error('Invite string does not contain progenitor.');
-  let progenitor;
-  if (progenitorString === 'null') {
-    progenitor = null;
-  } else {
-    try {
-      const rawKey = decodeHashFromBase64(progenitorString);
-      if (rawKey.length !== 39) {
-        throw new Error(`Progenitor key is not a valid agent key. Got ${progenitorString}`);
-      }
-    } catch (e) {
-      throw new Error(`Progenitor key is not a valid agent key. Got ${progenitorString}`);
-    }
-    if (!progenitorString.startsWith('uhCAk')) {
-      throw new Error(`Progenitor key is not a valid agent key. Got ${progenitorString}`);
-    }
-    progenitor = progenitorString;
-  }
-  return {
-    networkSeed,
-    progenitor,
-  };
-}
-
-export function partialModifiersFromInviteLink(inviteLink: string): PartialModifiers {
-  try {
-    const split = inviteLink.trim().split('://');
-    const split2 = inviteLink.startsWith('https')
-      ? split[2].split('/') // link contains the web prefix, i.e. https://theweave.social/wal/weave-0.15://invite/aljsfkajsf
-      : split[1].split('/'); // link does not contain the web prefix, i.e. weave-0.15://invite/aljsfkajsf
-    if (split2[0] === 'invite') {
-      return invitePropsToPartialModifiers(split2[1]);
-    } else {
-      throw new Error('Invalid invite link: Invite link is of the wrong format');
-    }
-  } catch (e) {
-    throw new Error('Invalid invite link: Failed to parse invite link.');
-  }
-}
 
 export function appIdFromAppletHash(appletHash: AppletHash): string {
   return `applet#${toLowerCaseB64(encodeHashToBase64(appletHash))}`;
@@ -131,6 +95,16 @@ export function getLatestVersionFromToolInfo(
     .sort((version_a, version_b) => compareVersions(version_b.version, version_a.version))[0];
 }
 
+/**
+ * Whether a conductor error says the cell for a call is not running, which is
+ * what a zome call against a disabled applet returns. Holochain 0.7.1 reports
+ * this as `CellNotRunning`; 0.7.0 reported it as `CellDisabled`.
+ */
+export function isCellNotRunningError(error: unknown): boolean {
+  if (error === undefined || error === null) return false;
+  const text = typeof error === 'string' ? error : String(error);
+  return text.includes('CellNotRunning') || text.includes('CellDisabled');
+}
 
 export function getAppStatus(app: AppInfo): string {
   if (isAppRunning(app)) {
@@ -162,4 +136,21 @@ export function getCellId(cellInfo: CellInfo): CellId | undefined {
     return cellInfo.value.cell_id;
   }
   return undefined;
+}
+
+/**
+ * Turns the msgpack-encoded per-role properties stored in a group's Applet
+ * entry into the role settings a conductor install takes, so every member
+ * installs the instance with the properties the installer chose.
+ */
+export function rolesSettingsFor(properties: Record<string, Uint8Array>): RoleSettingsMap {
+  return Object.fromEntries(
+    Object.entries(properties).map(([roleName, bytes]) => {
+      const settings: RoleSettings = {
+        type: 'provisioned',
+        value: { modifiers: { properties: decode(bytes) } },
+      };
+      return [roleName, settings];
+    }),
+  );
 }

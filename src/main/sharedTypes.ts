@@ -27,7 +27,6 @@ export type DeveloperCollective = {
 // CHANGE ALSO IN src/renderer/src/electron-api.ts
 export interface NetworkInfo {
   bootstrap_urls: string[];
-  signal_urls: string[];
   relay_urls: string[];
 }
 // CHANGE ALSO IN src/renderer/src/electron-api.ts
@@ -39,12 +38,26 @@ export interface ConductorInfo {
   network_info: NetworkInfo;
 }
 
-export type ToolWeaveConfig = {
-  crossGroupView: boolean;
-};
-
 export type ToolUserPreferences = {
   cameraAccessGranted?: boolean;
   microphoneAccessGranted?: boolean;
   fullMediaAccessGranted?: boolean;
 };
+
+// CHANGE ALSO IN src/renderer/src/types.ts
+/**
+ * Reply envelope the main renderer sends back for an AppletToParentRequest
+ * relayed from a WAL window. Carrying the error explicitly lets the
+ * relaying side reject right away instead of waiting out its timeout.
+ */
+export type AppletHostResponse =
+  | { type: 'success'; result: unknown }
+  | { type: 'error'; error: string };
+
+/** Runtime check for an envelope that crossed IPC as an untyped value. */
+export function isAppletHostResponse(value: unknown): value is AppletHostResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as { type?: unknown; error?: unknown };
+  if (v.type === 'success') return 'result' in v;
+  return v.type === 'error' && typeof v.error === 'string';
+}

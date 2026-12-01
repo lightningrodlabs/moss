@@ -1,6 +1,7 @@
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
+import { msg } from '@lit/localize';
 import { customElement, property } from 'lit/decorators.js';
 import { encodeHashToBase64 } from '@holochain/client';
 
@@ -32,7 +33,7 @@ export class EntryTitle extends LitElement {
   );
 
   renderName(info: AssetInfo | undefined) {
-    if (!info) return html`[Unknown]`;
+    if (!info) return html`[${msg('Unknown')}]`;
 
     return html`
       <div class="row" style="align-items: center;">
@@ -65,7 +66,7 @@ export class EntryTitle extends LitElement {
             encodeHashToBase64(hash),
           )} and context ${JSON.stringify(this.wal.context)}': ${this.assetInfo.value.error}`,
         );
-        return html`[Unknown]`;
+        return html`[${msg('Unknown')}]`;
     }
   }
 

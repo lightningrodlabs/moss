@@ -2,7 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { nanoid } from 'nanoid';
-import { AppletConfig, GroupConfig, WeaveDevConfig } from '@theweave/moss-types';
+import {
+  GroupConfig,
+  ToolConfig,
+  WeaveDevConfig,
+  WeaveDevConfigInput,
+  normalizeDevConfig,
+} from '@theweave/moss-types';
 import tsNode from 'ts-node';
 import { defaultAppNetworkSeed } from '../utils';
 import { WeAppletDevInfo } from '@theweave/moss-types';
@@ -12,20 +18,15 @@ const SUPPORTED_APPLET_SOURCE_TYPES = ['localhost', 'filesystem', 'https'];
 // here since there is a check to prevent accidental use of a production bootstrap server in development
 // mode
 export const PRODUCTION_BOOTSTRAP_URLS = [
-  'https://bootstrap.moss.social',
+  'https://bootstrap-relay.moss.social',
   'https://dev-test-bootstrap2.holochain.org',
 ];
-// The first one will be picked by default. But all production signaling servers should be listed
-// here since there is a check to prevent accidental use of a production signaling server in development
-// mode
-export const PRODUCTION_SIGNALING_URLS = [
-  'wss://bootstrap.moss.social',
-  'wss://dev-test-bootstrap2.holochain.org',
-];
-// The first one will be picked by default.
+// The first one will be picked by default. Holochain 0.7 serves the iroh relay
+// from the same kitsune2-bootstrap-srv node as the bootstrap server; the
+// trailing-dot FQDN is the iroh relay URL convention.
 export const PRODUCTION_RELAY_URLS = [
-  "https://iroh-relay.moss.social./",
-  "https://use1-1.relay.n0.iroh-canary.iroh.link./",
+  'https://bootstrap-relay.moss.social./',
+  'https://use1-1.relay.n0.iroh.link./',
 ];
 export const DEFAULT_ICE_URLS = ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'];
 
@@ -33,6 +34,8 @@ export const APPLET_DEV_TMP_FOLDER_PREFIX = 'moss-applet-dev';
 
 export interface CliOpts {
   profile?: string;
+  fork?: string;
+  update?: boolean;
   devConfig?: string | undefined;
   devDataDir?: string | undefined;
   agentIdx?: number | undefined;
@@ -45,19 +48,21 @@ export interface CliOpts {
   holochainWasmLog?: string | undefined;
   lairRustLog?: string | undefined;
   bootstrapUrl?: string;
-  signalingUrl?: string;
   relayUrl?: string;
   iceUrls?: string;
   forceProductionUrls?: boolean;
   printHolochainLogs?: boolean;
+  toolCurationUrl?: string;
+  disableMdns?: boolean;
 }
 
 export interface RunOptions {
   profile: string | undefined;
+  fork: string | undefined;
+  update: boolean;
   appstoreNetworkSeed: string;
   devInfo: WeAppletDevInfo | undefined;
   bootstrapUrl: string | undefined;
-  signalingUrl: string | undefined;
   relayUrl: string | undefined;
   iceUrls: string[];
   customBinary: string | undefined;
@@ -67,9 +72,20 @@ export interface RunOptions {
   printHolochainLogs: boolean;
   disableOsNotifications: boolean;
   dev: boolean;
+  toolCurationUrl: string | undefined;
+  /** Whether this launch was started with --disable-mdns. */
+  mdnsDisabledByFlag: boolean;
+  /**
+   * Whether the conductor should discover peers on the local network over mDNS.
+   * Resolved at startup, once the profile is known, from the saved Local
+   * Discovery setting and --disable-mdns (see resolveMdnsEnabled).
+   */
+  mdnsEnabled: boolean;
 }
 
 export function validateArgs(args: CliOpts): RunOptions {
+  const fork = args.fork;
+
   // validate --profile argument
   const allowedProfilePattern = /^[0-9a-zA-Z-]+$/;
   if (args.profile && !allowedProfilePattern.test(args.profile)) {
@@ -104,7 +120,7 @@ export function validateArgs(args: CliOpts): RunOptions {
   )
     throw new Error('--sync-time argument must be of type number.');
 
-  // validate bootstarp and signaling urls
+  // validate bootstrap url
   if (args.devConfig) {
     if (
       args.bootstrapUrl &&
@@ -112,19 +128,22 @@ export function validateArgs(args: CliOpts): RunOptions {
       !args.forceProductionUrls
     )
       throw new Error(
-        'The production bootstrap server should not be used in development. Instead, you can spin up a local bootstrap and signaling server with kitsune2-bootstrap-srv. If you explicitly want to use the production server, you need to provide the --force-production-urls flag.',
-      );
-    if (
-      args.signalingUrl &&
-      PRODUCTION_SIGNALING_URLS.includes(args.signalingUrl) &&
-      !args.forceProductionUrls
-    )
-      throw new Error(
-        'The production signaling server should not be used in development. Instead, you can spin up a local bootstrap and signaling server with kitsune2-bootstrap-srv. If you explicitly want to use the production server, you need to provide the --force-production-urls flag.',
+        'The production bootstrap server should not be used in development. Instead, you can spin up a local bootstrap server with kitsune2-bootstrap-srv. If you explicitly want to use the production server, you need to provide the --force-production-urls flag.',
       );
   }
   if (args.holochainPath && typeof args.holochainPath !== 'string') {
     throw new Error('The --holochain-path argument must be of type string.');
+  }
+  if (fork && typeof fork !== 'string') {
+    throw new Error('The --fork argument must be of type string.');
+  }
+  // A value starting with a dash is almost always the next flag, swallowed because
+  // --fork was given without its suffix.
+  if (fork && fork.startsWith('-')) {
+    throw new Error(`The --fork argument needs a suffix value but got '${fork}'.`);
+  }
+  if (fork && args.update) {
+    throw new Error('The --fork and --update arguments cannot be used together.');
   }
   if (args.holochainRustLog && typeof args.holochainRustLog !== 'string') {
     throw new Error('The --holochain-rust-log argument must be of type string.');
@@ -158,9 +177,9 @@ export function validateArgs(args: CliOpts): RunOptions {
       config: devConfig,
       tempDir: args.devDataDir
         ? path.join(
-          args.devDataDir,
-          `${APPLET_DEV_TMP_FOLDER_PREFIX}-agent-${agentIdx}-${nanoid(8)}`,
-        )
+            args.devDataDir,
+            `${APPLET_DEV_TMP_FOLDER_PREFIX}-agent-${agentIdx}-${nanoid(8)}`,
+          )
         : path.join(os.tmpdir(), `${APPLET_DEV_TMP_FOLDER_PREFIX}-agent-${agentIdx}-${nanoid(8)}`),
       tempDirRoot: args.devDataDir ? args.devDataDir : os.tmpdir(),
       agentIdx,
@@ -176,10 +195,11 @@ export function validateArgs(args: CliOpts): RunOptions {
 
   return {
     profile,
+    fork: fork ? fork : undefined, // coerce '' to undefined so an empty --fork is a no-op
+    update: args.update ? true : false,
     appstoreNetworkSeed,
     devInfo,
     bootstrapUrl: args.bootstrapUrl,
-    signalingUrl: args.signalingUrl,
     relayUrl: args.relayUrl,
     iceUrls: args.iceUrls ? args.iceUrls.split(',') : DEFAULT_ICE_URLS,
     customBinary: args.holochainPath ? args.holochainPath : undefined,
@@ -189,6 +209,9 @@ export function validateArgs(args: CliOpts): RunOptions {
     printHolochainLogs: args.printHolochainLogs ? true : false,
     disableOsNotifications: args.disableOsNotifications ? true : false,
     dev: args.dev ? true : false,
+    toolCurationUrl: args.toolCurationUrl,
+    mdnsDisabledByFlag: !!args.disableMdns,
+    mdnsEnabled: false,
   };
 }
 
@@ -204,25 +227,26 @@ function readAndValidateDevConfig(
     );
   }
 
-  let configObject: WeaveDevConfig | undefined;
+  let configInput: WeaveDevConfigInput | undefined;
   if (configPath.endsWith('.ts')) {
     tsNode.register();
-    configObject = require(path.join(process.cwd(), configPath)).default;
+    configInput = require(path.join(process.cwd(), configPath)).default;
   } else {
     const configString = fs.readFileSync(path.join(configPath), 'utf-8');
     try {
-      const parseResult: WeaveDevConfig = JSON.parse(configString);
-      configObject = parseResult;
+      const parseResult: WeaveDevConfigInput = JSON.parse(configString);
+      configInput = parseResult;
     } catch (e) {
       throw new Error("Failed to parse config file. Make sure it's valid JSON.");
     }
   }
-  if (!configObject) {
+  if (!configInput) {
     throw new Error('Failed to read config object.');
   }
+  const configObject: WeaveDevConfig = normalizeDevConfig(configInput);
 
-  const groups: GroupConfig[] = configObject!.groups ? configObject!.groups : [];
-  const applets: AppletConfig[] = configObject!.applets ? configObject!.applets : [];
+  const groups: GroupConfig[] = configObject.groups;
+  const applets: ToolConfig[] = configObject.applets;
 
   // validate groups field
   groups.forEach((group) => {
@@ -274,28 +298,23 @@ function readAndValidateDevConfig(
         );
     });
 
-    if (!group.applets)
-      throw new Error(
-        `Invalid We dev config: no "applets" field of type array provided for group '${group.name}'. Add at least an empty array [].`,
-      );
-
     group.applets.forEach((applet) => {
       if (!applet.name || typeof applet.name !== 'string')
         throw new Error(
-          `Invalid We dev config: Applets in the "groups.applets" field must have a "name" property of type string. The "name" property refers to the corresponding applet in the appstore.  The error occurred in group ${group.name}`,
+          `Invalid We dev config: Tools in the "groups.tools" field must have a "name" property of type string. The "name" property refers to the corresponding Tool in the top-level "tools" field.  The error occurred in group ${group.name}`,
         );
       // make sure that the applet has an applet config
       if (!applets.map((appletConfig) => appletConfig.name).includes(applet.name))
         throw new Error(
-          'Invalid We dev config: Can only add applets to groups that are also defined in the root level "applets" field.',
+          'Invalid We dev config: Can only add Tools to groups that are also defined in the top-level "tools" field.',
         );
       if (!applet.instanceName || typeof applet.instanceName !== 'string')
         throw new Error(
-          `Invalid We dev config: Applets in the "groups.applets" field must have an "instanceName" property of type string. The "instanceName" property defines the custom name of this applet instance used for installation. The error occurred in group ${group.name}`,
+          `Invalid We dev config: Tools in the "groups.tools" field must have an "instanceName" property of type string. The "instanceName" property defines the custom name of this Tool instance used for installation. The error occurred in group ${group.name}`,
         );
       if (!applet.registeringAgent || typeof applet.registeringAgent !== 'number')
         throw new Error(
-          `Invalid We dev config: Applets in the "groups.applets" field must have a "registeringAgent" property of type number. The error occurred in group ${group.name}`,
+          `Invalid We dev config: Tools in the "groups.tools" field must have a "registeringAgent" property of type number. The error occurred in group ${group.name}`,
         );
       const joiningAgents = applet.joiningAgents ? applet.joiningAgents : [];
       joiningAgents.forEach((agent) => {
@@ -312,28 +331,28 @@ function readAndValidateDevConfig(
     const uniqueAppletInstanceNames = new Set(appletInstanceNames);
     if (uniqueAppletInstanceNames.size !== appletInstanceNames.length)
       throw new Error(
-        `Invalid We dev config: The "instanceName" fields of applets in the "groups.applets" field in the we dev config must be unique per group. The error occurred in group ${group.name}`,
+        `Invalid We dev config: The "instanceName" fields of Tools in the "groups.tools" field in the dev config must be unique per group. The error occurred in group ${group.name}`,
       );
   });
 
   const allGroupNetworkSeeds = groups.map((group) => group.networkSeed);
   const uniqueGroupNetworkSeeds = new Set(allGroupNetworkSeeds);
   if (uniqueGroupNetworkSeeds.size !== allGroupNetworkSeeds.length) {
-      throw new Error(`Invalid We dev config: Group network seeds must all be unique.`);
+    throw new Error(`Invalid We dev config: Group network seeds must all be unique.`);
   }
   // validate applets
   applets.forEach((applet) => {
     if (!applet.name || typeof applet.name !== 'string')
       throw new Error(
-        `Invalid We dev config: Applets in the "applets" field must have a "name" property of type string. The "name" property refers to the corresponding applet in the appstore.`,
+        `Invalid We dev config: Tools in the "tools" field must have a "name" property of type string. The "name" property is the name shown in the Tool library.`,
       );
     if (!applet.subtitle || typeof applet.subtitle !== 'string')
       throw new Error(
-        `Invalid We dev config: Applets in the "applets" field must have a "subtitle" property of type string. The "subtitle" property refers to the subtitle that the applet will have in the appstore.`,
+        `Invalid We dev config: Tools in the "tools" field must have a "subtitle" property of type string. The "subtitle" property refers to the subtitle that the Tool will have in the Tool library.`,
       );
     if (!applet.description || typeof applet.description !== 'string')
       throw new Error(
-        `Invalid We dev config: Applets in the "applets" field must have a "description" property of type string. The "description" property refers to the description that the applet will have in the appstore.`,
+        `Invalid We dev config: Tools in the "tools" field must have a "description" property of type string. The "description" property refers to the description that the Tool will have in the Tool library.`,
       );
     if (!applet.icon)
       throw new Error(
@@ -341,7 +360,7 @@ function readAndValidateDevConfig(
       );
     if (!applet.source)
       throw new Error(
-        `Invalid We dev config: Applets in the "applets" field of the we dev config mandatorily require a "source" attribute.`,
+        `Invalid We dev config: Tools in the "tools" field of the dev config require a "source" attribute.`,
       );
     if (!SUPPORTED_APPLET_SOURCE_TYPES.includes(applet.source.type))
       throw new Error(
@@ -389,14 +408,14 @@ function readAndValidateDevConfig(
   });
 
   if (configObject && !configObject.toolCurations) {
-      configObject.toolCurations = [];
+    configObject.toolCurations = [];
   }
 
   const allAppletNames = applets.map((applet) => applet.name);
   const uniqueAppletNames = new Set(allAppletNames);
   if (uniqueAppletNames.size !== allAppletNames.length)
     throw new Error(
-      'Invalid We dev config: Names of applets in the "applets" field of the we dev config file must be unique.',
+      'Invalid We dev config: Names of Tools in the "tools" field of the dev config file must be unique.',
     );
 
   return configObject;

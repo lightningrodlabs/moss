@@ -3,6 +3,7 @@ import { hashProperty } from '@holochain-open-dev/elements';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { html, LitElement } from 'lit';
+import { msg } from '@lit/localize';
 import { customElement, property } from 'lit/decorators.js';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
@@ -30,21 +31,21 @@ export class AgentPermission extends LitElement {
 
   renderAccountabilities(accs: Accountability[]) {
     console.log('Got accountabilities: ', accs);
-    if (accs.length == 0) return html`Member`;
+    if (accs.length == 0) return html`${msg('Member')}`;
     // Dedup and concat types
-    const str = [...new Set(accs.map(a => a.type))].join(',');
+    const str = [...new Set(accs.map((a) => a.type))].join(',');
     return html`${str}`;
   }
 
   render() {
     switch (this.accountabilities.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         return this.renderAccountabilities(this.accountabilities.value.value);
       case 'error':
         console.error('Failed to get agent accountabilities: ', this.accountabilities.value.error);
-        return html`ERROR`;
+        return html`${msg('ERROR')}`;
     }
   }
 

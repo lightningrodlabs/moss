@@ -2,6 +2,7 @@
 import {
   app,
   BrowserWindow,
+  crashReporter,
   ipcMain,
   IpcMainInvokeEvent,
   net,
@@ -15,11 +16,19 @@ import {
   Notification,
   systemPreferences,
   MediaAccessPermissionRequest,
+  MessageChannelMain,
+  MessagePortMain,
+  webContents,
+  safeStorage,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import url from 'url';
+import { validateMediaUrl, MediaUrlResult } from './mediaUrlProbe';
+import { installCrashReporting } from './crashReporting';
+import { pipewireClientConfigEnv } from './pipewireEnv';
+import { isMossUiMicrophoneRequest } from './mossUiMediaPolicy';
 import mime from 'mime';
 import * as childProcess from 'child_process';
 import { createHash } from 'crypto';
@@ -28,9 +37,46 @@ import { is } from '@electron-toolkit/utils';
 import contextMenu from 'electron-context-menu';
 import semver from 'semver';
 
-import { MossFileSystem, deriveAppAssetsInfo, findLegacyProfiles, importLegacyProfileData, LegacyProfileInfo } from './filesystem';
-import { LAIR_BINARY } from './const';
-import { MOSS_CONFIG } from './mossConfig';
+import {
+  MossFileSystem,
+  deriveAppAssetsInfo,
+  importLegacyProfileData,
+  LegacyProfileCopyResult,
+} from './filesystem';
+import {
+  findLegacyImportOffer,
+  isFromOlderVersion,
+  LegacyImportOffer,
+  legacyImportMode,
+} from './legacyProfiles';
+import { CuratedTool, curatedToolsFromCuration, resolveImportedTool } from './importedTools';
+import { resolveMdnsEnabled } from './conductorNetworkConfig';
+import { readLanDiscoverySetting, writeLanDiscoverySetting } from './lanDiscoverySetting';
+import { listLocalTools } from './localTools';
+import {
+  readToolAssetsChunk,
+  readToolAssetsManifest,
+  toolAssetsPresent,
+  storeToolAssetsFromPeer,
+  ToolAssetDirs,
+} from './peerToolAssets';
+import { BINARIES_DIRECTORY, RESOURCES_DIRECTORY } from './const';
+import { registerAsrIpc } from './asr/wireUp';
+import { relayTimeoutMs } from './appletRelayPolicy';
+import { MOSS_CONFIG, feedbackWorkerUrl } from './mossConfig';
+import {
+  FeedbackRecordStore,
+  feedbackThreadSync,
+  loadOrCreateReporterSeed,
+  registerFeedbackIpc,
+  reporterKeyFromSeed,
+  startFeedbackSync,
+  type FeedbackSyncDeps,
+  type ReporterKey,
+  type SeedCipher,
+} from './feedback';
+import { registerAboutIpc } from './aboutWindow';
+import { createLanBeaconService, type BeaconDiagnostics } from './lanBeacon';
 // import { AdminWebsocket } from '@holochain/client';
 import { SCREEN_OR_WINDOW_SELECTED, WeEmitter } from './weEmitter';
 import { HolochainManager } from './holochainManager';
@@ -38,6 +84,7 @@ import { setupLogs } from './logs';
 import { DEFAULT_APPS_DIRECTORY, ICONS_DIRECTORY } from './paths';
 import {
   breakingVersion,
+  decompressHapp,
   emitToWindow,
   formatUpdaterArg,
   logIf,
@@ -46,27 +93,49 @@ import {
   setLinkOpenHandlers,
   signZomeCall,
 } from './utils';
+import { exportedGroupDisabled, importGroupDisabled } from './groupsImport';
 import { createWalWindow } from './windows';
-import { ConductorInfo, NetworkInfo, ToolWeaveConfig } from './sharedTypes';
+import { AudioCaptureBackend, loadAudioCapture, probeAudioCapabilities } from './audioCapture';
+import { AudioSourceGrants } from './audioSourceGrants';
+import { InWindowAudioSourcePicker } from './audioSourcePicker';
+import { pickerWindowFor, registerAudioSourceIpc } from './audioSourcesIpc';
+import { registerDeepLinkSchemes } from './deepLinkRegistration';
+import { repairLinuxHtmlDefault } from './linuxMimeapps';
+import {
+  AppletHostResponse,
+  ConductorInfo,
+  NetworkInfo,
+  isAppletHostResponse,
+} from './sharedTypes';
 import {
   AppAssetsInfo,
   AppHashes,
+  AssetSource,
   DeveloperCollectiveToolList,
   DistributionInfo,
+  HappOrWebhappInspection,
+  LocalToolInfo,
   ResourceLocation,
+  SUPERSEDED_URL_SCHEMES,
   ToolCompatibilityId,
   ToolInfoAndVersions,
+  ToolTransferManifest,
+  ToolTransferRequest,
+  WEAVE_PROTOCOL_VERSION,
+  WEAVE_URL_SCHEME,
   WeaveDevConfig,
 } from '@theweave/moss-types';
 import { nanoid } from 'nanoid';
 import {
   APPLET_DEV_TMP_FOLDER_PREFIX,
   PRODUCTION_BOOTSTRAP_URLS,
-  PRODUCTION_SIGNALING_URLS,
   PRODUCTION_RELAY_URLS,
   validateArgs,
 } from './cli/cli';
 import { launch } from './launch';
+import { findLiveOwner, killLeftovers, readChildRegistry } from './childProcessRegistry';
+import { systemProbe } from './processProbe';
+import { singleFlight } from './singleFlight';
 import {
   AgentPubKeyB64,
   AppInfo,
@@ -79,6 +148,7 @@ import {
   AgentPubKey,
   decodeHashFromBase64,
   encodeHashToBase64,
+  RoleSettingsMap,
 } from '@holochain/client';
 import { decode } from '@msgpack/msgpack';
 import { v4 as uuidv4 } from 'uuid';
@@ -89,6 +159,7 @@ import {
   FrameNotification,
   GroupProfile,
   ParentToAppletMessage,
+  ToolWeaveConfig,
   WAL,
   WeaveLocation,
 } from '@theweave/api';
@@ -100,28 +171,86 @@ import {
   appletIdFromAppId,
   deriveToolCompatibilityId,
   globalPubKeyFromListAppsResponse,
+  isWeaveUrl,
   toLowerCaseB64,
   toolCompatibilityIdFromDistInfo,
   toOriginalCaseB64,
 } from '@theweave/utils';
-import { sortVersionsDescending } from './utils';
+import { AppletZomeCallAuthorizer } from './appletZomeCallAuthorizer';
+import { fetchWeaveConfigFromPort, sortVersionsDescending } from './utils';
+import { happFromBundle, readWebhappBundle, weaveConfigFromBundle } from './webhappWeaveConfig';
 import { Profile as AgentProfile } from '@holochain-open-dev/profiles';
+import { ProfilesClient } from '@holochain-open-dev/profiles/dist/profiles-client.js';
 import { Jimp } from 'jimp';
 
 const rustUtils = require('@lightningrodlabs/we-rust-utils');
+
+/**
+ * Saves a downloaded happ/webhapp and ensures the resulting file lives at
+ * `{happsDir}/{expectedHappSha256}.happ`. The bytes we-rust-utils writes are
+ * the unpack/repack of the download under the current holochain_types
+ * schema, whose sha256 may differ from the published hash (see
+ * `verifyHappSha256`); subsequent Moss code paths look up the happ file by
+ * the published hash, so we rename to match.
+ */
+async function saveHappAtCanonicalPath(
+  webHappPath: string,
+  happsDir: string,
+  uisDir: string,
+  expectedHappSha256: string,
+): Promise<string> {
+  const { happPath } = await rustUtils.saveHappOrWebhapp(webHappPath, happsDir, uisDir);
+  const canonicalPath = path.join(happsDir, `${expectedHappSha256}.happ`);
+  if (happPath !== canonicalPath) {
+    try {
+      fs.renameSync(happPath, canonicalPath);
+    } catch (e) {
+      fs.copyFileSync(happPath, canonicalPath);
+      try {
+        fs.unlinkSync(happPath);
+      } catch (_) {}
+    }
+  }
+  return canonicalPath;
+}
+
+/**
+ * Verifies that a downloaded happ matches the expected sha256. If the current
+ * unpack/repack hash mismatches, falls back to the "legacy" hash computed
+ * against the holochain_types@0.6.0-dev.28 manifest schema used by Moss 0.15.6
+ * to publish tools — bundles in the existing 0.15 curation list were hashed
+ * under that schema and would otherwise fail verification after the
+ * relay_url / bootstrap_url manifest changes in holochain 0.6.1.
+ */
+async function verifyHappSha256(
+  expected: string,
+  got: string,
+  assetBytes: number[],
+): Promise<void> {
+  if (got === expected) return;
+  const legacy = await rustUtils.legacyHappSha256FromBytes(assetBytes);
+  if (legacy === expected) {
+    console.log(`happ hash matched via legacy (Moss 0.15.x) schema: ${expected}`);
+    return;
+  }
+  throw new Error(`happ hash mismatch: expected ${expected}, got ${got} (legacy: ${legacy})`);
+}
 
 let appVersion = app.getVersion();
 console.log('MOSS VERSION: ', appVersion);
 
 // console.log('process.argv: ', process.argv);
 
-// Set as default protocol client for weave-0.15 deep links
-if (process.defaultApp) {
-  if (process.argv.length >= 2) {
-    app.setAsDefaultProtocolClient('weave-0.15', process.execPath, [path.resolve(process.argv[1])]);
-  }
-} else {
-  app.setAsDefaultProtocolClient('weave-0.15');
+registerDeepLinkSchemes(app, {
+  platform: process.platform,
+  scheme: WEAVE_URL_SCHEME,
+  supersededSchemes: SUPERSEDED_URL_SCHEMES,
+  defaultApp: !!process.defaultApp,
+  execPath: process.execPath,
+  argv: process.argv,
+});
+if (process.platform === 'linux') {
+  repairLinuxHtmlDefault(process.env, os.homedir());
 }
 
 const ranViaCli = process.argv[3] && process.argv[3].endsWith('weave');
@@ -133,6 +262,33 @@ if (ranViaCli) {
 }
 
 let RUNNING_WITH_COMMAND = true;
+
+// Truncate a network seed for log output. Seeds are stored in plaintext on
+// disk anyway (moss-groups-export.json, conductor config), so this is not
+// access control — it just keeps full seeds out of logs, which are the
+// artifact users tend to share in bug reports.
+function redactSeed(seed: string | undefined): string {
+  if (!seed) return '<none>';
+  return seed.length <= 8 ? '********' : `${seed.slice(0, 8)}…`;
+}
+
+// Optionally fork an imported network seed by appending the --fork suffix.
+//
+// NOTE: a network seed is hashed into the DNA/cell identity, so changing it
+// does NOT merely fork the source chain — it places the imported group/tool
+// into an entirely separate, isolated DHT network that will not sync with the
+// original group's peers. This is intended for running multiple profiles of
+// the same Moss version on one machine without source-chain forking; a forked
+// profile is deliberately disconnected from the real shared network.
+function forkImportedSeed(seed: string | undefined, fork: string | undefined): string | undefined {
+  if (!fork) return seed; // normal, unforked import — leave the seed untouched
+  if (!seed) {
+    console.warn('No seed provided. Skipping seed forking.');
+    return undefined;
+  }
+  console.log(`Forking imported seed "${redactSeed(seed)}" with fork "${fork}"`);
+  return `${seed}${fork}`;
+}
 
 // CLI command to compute the sha256 of a webhapp
 const hashWebhapp = new Command();
@@ -156,9 +312,9 @@ hashWebhapp
       version: versionNumber,
       url: pathOrUrl,
       hashes,
-      changelog: "FIXME",
+      changelog: 'FIXME',
       releasedAt: Date.now(),
-    }
+    };
     console.log(JSON.stringify(version, undefined, 4));
 
     app.quit();
@@ -176,6 +332,14 @@ program
   .option(
     '-p, --profile <string>',
     'Runs Moss with a custom profile with its own dedicated data store.',
+  )
+  .option(
+    '--fork <string>',
+    'Offers to import any existing profile as a copy, appending this suffix to all imported network seeds.',
+  )
+  .option(
+    '--update',
+    'Offers to import older Moss versions of the --profile being launched, as a plain launch does for the default profile.',
   )
   .option(
     '-n, --network-seed <string>',
@@ -201,10 +365,6 @@ program
     'URL of the bootstrap server to use (not persisted across restarts).',
   )
   .option(
-    '-s, --signaling-url <url>',
-    'URL of the signaling server to use (not persisted across restarts).',
-  )
-  .option(
     '-r, --relay-url <url>',
     'URL of the relay server to use (not persisted across restarts).',
   )
@@ -221,6 +381,14 @@ program
     'Print holochain logs directly to the terminal (they will be still written to the logfile as well)',
   )
   .option('--disable-os-notifications', 'Disables all notifications to the Operating System')
+  .option(
+    '--disable-mdns',
+    'Disables discovery of peers on the local network via mDNS for this launch, even if Local Discovery is turned on in Settings > Services. The saved setting is left unchanged.',
+  )
+  .option(
+    '--tool-curation-url <url>',
+    'Override the default tool curation list URL. Used by the E2E test harness to point at a local curation fixture; not persisted across restarts.',
+  )
   .addOption(
     new Option(
       '--agent-idx <number>',
@@ -234,6 +402,11 @@ program
     ).argParser(parseInt),
   )
   .addCommand(hashWebhapp);
+
+// why: Electron may forward its own flags (e.g. --inspect=0, --remote-debugging-port=0
+// when launched by Playwright) into argv. Those aren't Moss CLI options, so allow
+// unknowns rather than aborting startup.
+program.allowUnknownOption(true);
 
 program.parseAsync();
 
@@ -298,27 +471,41 @@ if (!RUNNING_WITH_COMMAND) {
   if (app.isPackaged) {
     // Single instance and deep link logic
     // ------------------------------------------------------------------------------------------
+    // One lock for the whole app, so a deep link opened from the OS (which never
+    // carries --profile) reaches whichever instance is running. A second
+    // instance with an explicit --profile is let through here; one-instance-per-
+    // profile is enforced by the registry owner check in whenReady below.
     const isFirstInstance = app.requestSingleInstanceLock({ profile: RUN_OPTIONS.profile });
 
     if (!isFirstInstance && RUN_OPTIONS.profile === undefined) {
-      app.quit();
+      // Leave at once: nothing is spawned yet, and running on to the splash
+      // screen would let this instance act on the registry of the live one.
+      app.exit(0);
     } else {
       // https://github.com/electron/electron/issues/40173
       if (process.platform !== 'darwin') {
-        CACHED_DEEP_LINK = process.argv.find((arg) => arg.startsWith('weave-0.15://'));
+        // Accept any protocol version here, matching the running-instance paths below,
+        // so a link from another Moss version is explained rather than dropped.
+        CACHED_DEEP_LINK = process.argv.find((arg) => isWeaveUrl(arg));
       }
 
-      // This event will always be triggered in the first instance, no matter with which profile
-      // it is being run. On Linux and Windows it is also how deeplinks get in.
+      // Fires in the instance that holds the lock, whatever profile either side
+      // runs. On Linux and Windows it is also how deeplinks get in.
       app.on('second-instance', (_event, argv, _cwd, additionalData: any) => {
         if (!isAppQuitting) {
           console.log('second-instance event triggered. argv: ', argv);
           console.log('additionalData: ', additionalData);
           if (process.platform !== 'darwin') {
-            console.log('Option 3');
-
-            // deeplink case
-            const url = argv.pop();
+            // Only a weave URL is a deep link; the rest of argv is the other
+            // instance's own flags (--profile ...), not something to open.
+            const url = argv.find((arg) => isWeaveUrl(arg));
+            if (!url) {
+              // A plain relaunch of this profile: bring the window forward.
+              if (additionalData?.profile === RUN_OPTIONS.profile && MAIN_WINDOW) {
+                createOrShowMainWindow();
+              }
+              return;
+            }
             if (SPLASH_SCREEN_WINDOW) {
               CACHED_DEEP_LINK = url;
               SPLASH_SCREEN_WINDOW.show();
@@ -383,6 +570,16 @@ if (!RUNNING_WITH_COMMAND) {
 
   setupLogs(WE_EMITTER, WE_FILE_SYSTEM, RUN_OPTIONS.printHolochainLogs);
 
+  installCrashReporting({
+    start: (options) => crashReporter.start(options),
+    crashDumpsDir: app.getPath('crashDumps'),
+    onChildProcessGone: (listener) =>
+      app.on('child-process-gone', (_e, details) => listener(details)),
+    log: (line) => WE_EMITTER.emitMossLog(line),
+  });
+  // Set before any native audio code can load the PipeWire client library.
+  Object.assign(process.env, pipewireClientConfigEnv(process.env, process.platform));
+
   protocol.registerSchemesAsPrivileged([
     {
       scheme: 'applet',
@@ -415,7 +612,14 @@ if (!RUNNING_WITH_COMMAND) {
   let SYSTRAY_ICON_STATE: 'high' | 'medium' | undefined = undefined;
   let SYSTRAY: Tray | undefined = undefined;
   let isAppQuitting = false;
+  let feedbackSync: ReturnType<typeof startFeedbackSync> | undefined;
   let LOCAL_SERVICES_HANDLE: childProcess.ChildProcessWithoutNullStreams | undefined;
+  const LAN_BEACON = createLanBeaconService();
+  // Which import offer (if any) a first launch shows; see legacyImportMode.
+  const LEGACY_IMPORT_MODE = legacyImportMode(RUN_OPTIONS);
+  // Set when the profile copied on this first launch comes from an earlier Moss
+  // version, whose Tools must be replaced by versions this Moss can run.
+  let LEGACY_IMPORT_FROM_OLDER_VERSION = false;
   const WAL_WINDOWS: Record<
     string,
     {
@@ -427,10 +631,10 @@ if (!RUNNING_WITH_COMMAND) {
   > = {};
   let UPDATE_AVAILABLE:
     | {
-      version: string;
-      releaseDate: string;
-      releaseNotes: string | undefined;
-    }
+        version: string;
+        releaseDate: string;
+        releaseNotes: string | undefined;
+      }
     | undefined;
 
   // icons
@@ -453,8 +657,40 @@ if (!RUNNING_WITH_COMMAND) {
     return signZomeCall(zomeCall, WE_RUST_HANDLER, WE_EMITTER);
   };
 
-  const handleSignZomeCallApplet = (_e: IpcMainInvokeEvent, zomeCall: CallZomeRequest) => {
+  // Scopes applet-requested signing to each applet's own cells + group profiles.
+  // Reads live app info lazily via the admin websocket (set during launch); its
+  // cache is invalidated on app enable/uninstall so a just-installed cell is
+  // grantable at once and a gone cell is never granted.
+  const appletZomeCallAuthorizer = new AppletZomeCallAuthorizer(() =>
+    HOLOCHAIN_MANAGER!.adminWebsocket.listApps({}),
+  );
+
+  // Enable an app and refresh the signing scope in one step: enabling widens the
+  // set of callable cells, so the authorizer must re-resolve. Routing every
+  // IPC-reachable enable through here keeps the pairing in one place. (The
+  // install-app handler invalidates directly, since HolochainManager.installApp
+  // enables internally.)
+  const enableAppAndInvalidate = async (installedAppId: string): Promise<void> => {
+    await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: installedAppId });
+    appletZomeCallAuthorizer.invalidate();
+  };
+
+  const handleSignZomeCallApplet = async (
+    _e: IpcMainInvokeEvent,
+    zomeCall: CallZomeRequest,
+    callerAppletIds: AppletId[],
+  ) => {
     if (!WE_RUST_HANDLER) throw Error('Rust handler is not ready');
+    if (!HOLOCHAIN_MANAGER) throw Error('Holochain manager is not ready');
+    if (!Array.isArray(callerAppletIds) || callerAppletIds.length === 0)
+      throw Error('sign-zome-call-applet requires the requesting applet id(s).');
+
+    const decision = await appletZomeCallAuthorizer.authorize(callerAppletIds, zomeCall);
+    if (!decision.sign) {
+      throw Error(
+        `Refusing to sign zome call for applet(s) ${callerAppletIds.join(', ')}: ${decision.reason}. An applet may only sign calls to its own cells and to the profiles zome of a group cell.`,
+      );
+    }
     return signZomeCall(zomeCall, WE_RUST_HANDLER, WE_EMITTER);
   };
 
@@ -474,24 +710,24 @@ if (!RUNNING_WITH_COMMAND) {
    * Determine the URLs for the network services
    * In production return run options or hardcoded production urls
    * In dev return run options or local services urls
-   * @returns [bootstrapUrl[], signalingUrl[], relayUrl[]]
+   * @returns [bootstrapUrl[], relayUrl[]]
    */
   const getNetworkUrls = (): NetworkInfo => {
     // Production
     if (!RUN_OPTIONS.devInfo) {
       return {
-        bootstrap_urls: RUN_OPTIONS.bootstrapUrl ? [RUN_OPTIONS.bootstrapUrl] : PRODUCTION_BOOTSTRAP_URLS,
-        signal_urls: RUN_OPTIONS.signalingUrl ? [RUN_OPTIONS.signalingUrl] : PRODUCTION_SIGNALING_URLS,
-        relay_urls: RUN_OPTIONS.relayUrl ? [RUN_OPTIONS.relayUrl] : PRODUCTION_RELAY_URLS
+        bootstrap_urls: RUN_OPTIONS.bootstrapUrl
+          ? [RUN_OPTIONS.bootstrapUrl]
+          : PRODUCTION_BOOTSTRAP_URLS,
+        relay_urls: RUN_OPTIONS.relayUrl ? [RUN_OPTIONS.relayUrl] : PRODUCTION_RELAY_URLS,
       };
     }
-    const [bootstrapUrl, signalingUrl, relayUrl] = readLocalServices();
+    const [bootstrapUrl, relayUrl] = readLocalServices();
     return {
       bootstrap_urls: [RUN_OPTIONS.bootstrapUrl ?? bootstrapUrl],
-      signal_urls: [RUN_OPTIONS.signalingUrl ?? signalingUrl],
       relay_urls: [RUN_OPTIONS.relayUrl ?? relayUrl],
-    }
-  }
+    };
+  };
 
   const createOrShowMainWindow = (): BrowserWindow => {
     if (MAIN_WINDOW) {
@@ -551,7 +787,14 @@ if (!RUNNING_WITH_COMMAND) {
     });
 
     // Open the DevTools.
-    if (!app.isPackaged || (app.isPackaged && !!RUN_OPTIONS.devInfo)) {
+    // why: gate on MOSS_DISABLE_DEVTOOLS so the Playwright e2e fixture can
+    // suppress devtools in test runs. With devtools open, Playwright's CDP
+    // sometimes tracks the devtools window instead of the admin window and
+    // electron.launch never resolves — see plans/ui-testing-and-cruft-cleanup.md.
+    if (
+      (!app.isPackaged || (app.isPackaged && !!RUN_OPTIONS.devInfo)) &&
+      !process.env.MOSS_DISABLE_DEVTOOLS
+    ) {
       console.log('OPENING DEV TOOLS');
       mainWindow.webContents.openDevTools();
     }
@@ -660,6 +903,47 @@ if (!RUNNING_WITH_COMMAND) {
   app.whenReady().then(async () => {
     console.log('BEING RUN IN __dirnmane: ', __dirname);
 
+    // Two Moss instances cannot share a profile: the second lair cannot open the
+    // keystore and the second conductor cannot open the database. The registry
+    // says which process owns this profile right now (start-time identity, so a
+    // reused pid never counts). A live owner is either a healthy instance the
+    // user started twice, or one that hung on quit; the user decides which.
+    const registry = readChildRegistry(WE_FILE_SYSTEM.profileDataDir);
+    const liveOwner = registry ? findLiveOwner(registry, systemProbe, process.pid) : undefined;
+    if (liveOwner) {
+      const profileName = RUN_OPTIONS.profile ?? 'default';
+      WE_EMITTER.emitMossLog(
+        `Profile "${profileName}" is owned by running moss process ${liveOwner.pid}; asking the user`,
+      );
+      // The synchronous dialog returns on the click. The promise form can sit
+      // unresolved for tens of seconds on Linux while the app has no window to
+      // keep the event loop awake, and nothing else runs here meanwhile.
+      const response = dialog.showMessageBoxSync({
+        type: 'warning',
+        title: 'Moss is already running',
+        message: `Moss is already running for profile "${profileName}" (process ${liveOwner.pid}).`,
+        detail:
+          'Use the running Moss, or stop it and continue here. Stop it only if that Moss is stuck; stopping a healthy one loses unsaved work.',
+        buttons: ['Use the running Moss', 'Stop it and continue'],
+        defaultId: 0,
+        cancelId: 0,
+      });
+      WE_EMITTER.emitMossLog(
+        `User chose to ${response === 0 ? 'use the running Moss' : 'stop it and continue'}`,
+      );
+      if (response === 0) {
+        app.exit(0);
+        return;
+      }
+      for (const stopped of killLeftovers(WE_FILE_SYSTEM.profileDataDir, systemProbe, process.pid, {
+        stopLiveOwner: true,
+      })) {
+        WE_EMITTER.emitMossLog(
+          `Stopped running ${stopped.name} process ${stopped.pid} (${stopped.binary}) on user request`,
+        );
+      }
+    }
+
     session.defaultSession.protocol.handle('moss', (request) => {
       const uriWithoutProtocol = request.url.slice('moss://'.length);
       const filePathComponents = uriWithoutProtocol.split('/').slice(1);
@@ -766,6 +1050,21 @@ if (!RUNNING_WITH_COMMAND) {
             }
           }
 
+          // A Moss control asked for the microphone because the user pressed
+          // it; that press is the consent (see mossUiMediaPolicy).
+          if (
+            MAIN_WINDOW &&
+            isMossUiMicrophoneRequest({
+              fromMainWindow: requestingWindow === MAIN_WINDOW,
+              requestingUrl: details.requestingUrl,
+              mainWindowUrl: MAIN_WINDOW.webContents.getURL(),
+              mediaTypes: (details as MediaAccessPermissionRequest).mediaTypes,
+            })
+          ) {
+            callback(true);
+            return;
+          }
+
           // Check existing settings and only show dialog if necessary
           if (toolId) {
             const toolPreferences = WE_FILE_SYSTEM.toolUserPreferences(toolId);
@@ -798,10 +1097,11 @@ if (!RUNNING_WITH_COMMAND) {
             }
           }
 
-          let messageContent = `A Tool wants to access the following:${(details as MediaAccessPermissionRequest).mediaTypes?.includes('video')
-            ? '\n* camera'
-            : ''
-            }${(details as MediaAccessPermissionRequest).mediaTypes?.includes('audio') ? '\n* microphone' : ''}`;
+          let messageContent = `A Tool wants to access the following:${
+            (details as MediaAccessPermissionRequest).mediaTypes?.includes('video')
+              ? '\n* camera'
+              : ''
+          }${(details as MediaAccessPermissionRequest).mediaTypes?.includes('audio') ? '\n* microphone' : ''}`;
           if (unknownRequested) {
             messageContent =
               'A Tool wants to access either or all of the following:\n* camera\n* microphone\n* screen share';
@@ -840,7 +1140,7 @@ if (!RUNNING_WITH_COMMAND) {
     );
 
     SYSTRAY = new Tray(SYSTRAY_ICON_DEFAULT);
-    SYSTRAY.setToolTip('Moss (0.15)');
+    SYSTRAY.setToolTip(`Moss (${semver.major(appVersion)}.${semver.minor(appVersion)})`);
 
     const notificationIcon = nativeImage.createFromPath(path.join(ICONS_DIRECTORY, '128x128.png'));
 
@@ -887,38 +1187,51 @@ if (!RUNNING_WITH_COMMAND) {
 
     SYSTRAY.setContextMenu(contextMenu);
 
-    if (!RUN_OPTIONS.bootstrapUrl || !RUN_OPTIONS.signalingUrl || !RUN_OPTIONS.relayUrl) {
+    if (!RUN_OPTIONS.bootstrapUrl || !RUN_OPTIONS.relayUrl) {
       // in dev mode
       if (RUN_OPTIONS.devInfo) {
-        const [bootstrapUrl, signalingUrl, relayUrl, localServicesHandle] =
-          RUN_OPTIONS.devInfo.agentIdx === 1
-            ? await startLocalServices()
-            : readLocalServices();
+        const [bootstrapUrl, relayUrl, localServicesHandle] =
+          RUN_OPTIONS.devInfo.agentIdx === 1 ? await startLocalServices() : readLocalServices();
         RUN_OPTIONS.bootstrapUrl = RUN_OPTIONS.bootstrapUrl
           ? RUN_OPTIONS.bootstrapUrl
           : bootstrapUrl;
-        RUN_OPTIONS.signalingUrl = RUN_OPTIONS.signalingUrl
-          ? RUN_OPTIONS.signalingUrl
-          : signalingUrl;
-        RUN_OPTIONS.relayUrl = RUN_OPTIONS.relayUrl
-          ? RUN_OPTIONS.relayUrl
-          : relayUrl;
+        RUN_OPTIONS.relayUrl = RUN_OPTIONS.relayUrl ? RUN_OPTIONS.relayUrl : relayUrl;
         LOCAL_SERVICES_HANDLE = localServicesHandle;
       } else {
         const networkOverrides = WE_FILE_SYSTEM.getNetworkOverrides();
         RUN_OPTIONS.bootstrapUrl = RUN_OPTIONS.bootstrapUrl
           ? RUN_OPTIONS.bootstrapUrl
-          : networkOverrides.bootstrapUrl ?? PRODUCTION_BOOTSTRAP_URLS[0];
-        RUN_OPTIONS.signalingUrl = RUN_OPTIONS.signalingUrl
-          ? RUN_OPTIONS.signalingUrl
-          : PRODUCTION_SIGNALING_URLS[0];
+          : (networkOverrides.bootstrapUrl ?? PRODUCTION_BOOTSTRAP_URLS[0]);
         RUN_OPTIONS.relayUrl = RUN_OPTIONS.relayUrl
           ? RUN_OPTIONS.relayUrl
-          : networkOverrides.relayUrl ?? PRODUCTION_RELAY_URLS[0];
+          : (networkOverrides.relayUrl ?? PRODUCTION_RELAY_URLS[0]);
       }
     }
 
+    RUN_OPTIONS.mdnsEnabled = resolveMdnsEnabled({
+      saved: readLanDiscoverySetting(WE_FILE_SYSTEM.profileConfigDir),
+      disabledByFlag: RUN_OPTIONS.mdnsDisabledByFlag,
+    });
+
     registerIPCHandlers(notificationIcon);
+
+    // Local ASR (whisper.cpp sidecar). Lazy — sidecar doesn't actually
+    // launch until an applet opens its first AsrSession. See
+    // plans/local-models-asr.md for context. Sidecar output goes through
+    // WE_EMITTER so it lands in the same log file as lair and holochain.
+    registerAsrIpc({
+      binariesDir: BINARIES_DIRECTORY,
+      resourcesPath: RESOURCES_DIRECTORY,
+      whisperServerVersion: MOSS_CONFIG.whisperServer,
+      modelsDir: WE_FILE_SYSTEM.modelsDir,
+      configDir: WE_FILE_SYSTEM.profileConfigDir,
+      repoRoot: app.getAppPath(),
+      onLog: (stream, chunk) => {
+        const line = `[whisper-server] ${chunk.trimEnd()}`;
+        if (stream === 'stderr') WE_EMITTER.emitMossError(line);
+        else WE_EMITTER.emitMossLog(line);
+      },
+    });
 
     WE_EMITTER.emitMossLog(`RUN_OPTIONS on startup: ${formatUpdaterArg(RUN_OPTIONS)}`);
 
@@ -955,7 +1268,7 @@ if (!RUNNING_WITH_COMMAND) {
       });
       autoUpdater.setFeedURL({
         provider: 'generic',
-        url: 'https://github.com/lightningrodlabs/moss/releases/latest/download'
+        url: 'https://github.com/lightningrodlabs/moss/releases/latest/download',
       });
 
       // Check for dev update config (for local testing)
@@ -1018,13 +1331,73 @@ if (!RUNNING_WITH_COMMAND) {
    * -------------------------------------------------------
    */
 
+  /**
+   * Close every window, stop lair and the conductor, and start Moss again with
+   * the same arguments. Used when a setting only takes effect at launch.
+   */
+  function shutDownAndRelaunch() {
+    if (MAIN_WINDOW) MAIN_WINDOW.close();
+    if (SPLASH_SCREEN_WINDOW) SPLASH_SCREEN_WINDOW.close();
+    for (const window of Object.values(WAL_WINDOWS)) {
+      window.window.close();
+    }
+    if (LAIR_HANDLE) LAIR_HANDLE.kill();
+    if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.shutdown();
+    const options: Electron.RelaunchOptions = { args: process.argv };
+    // https://github.com/electron-userland/electron-builder/issues/1727#issuecomment-769896927
+    if (process.env.APPIMAGE) {
+      options.args!.unshift('--appimage-extract-and-run');
+      options.execPath = process.env.APPIMAGE;
+    }
+    app.relaunch(options);
+    app.quit();
+  }
+
   function registerIPCHandlers(notificationIcon: Electron.NativeImage) {
     ipcMain.handle('exit', () => {
+      // app.exit(0) skips the before-quit handler, so stop the subprocesses here
+      // or they survive as orphans holding the admin port and keystore. (Anything
+      // still unassigned during the launch window can't be stopped from here.)
+      if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.shutdown();
+      if (LAIR_HANDLE) LAIR_HANDLE.kill();
+      if (LOCAL_SERVICES_HANDLE) LOCAL_SERVICES_HANDLE.kill();
       app.exit(0);
     });
     ipcMain.handle('open-logs', async () => WE_FILE_SYSTEM.openLogs());
+    // Splash-screen recovery for a keystore held by an earlier session of this
+    // profile. Scoped to this profile's registry, so other profiles are untouched.
+    ipcMain.handle('stop-leftover-processes', async (): Promise<number> => {
+      const stopped = killLeftovers(WE_FILE_SYSTEM.profileDataDir, systemProbe, process.pid, {
+        stopLiveOwner: false,
+      });
+      for (const leftover of stopped) {
+        WE_EMITTER.emitMossLog(
+          `Stopped leftover ${leftover.name} process ${leftover.pid} (${leftover.binary}) on user request`,
+        );
+      }
+      return stopped.length;
+    });
     ipcMain.handle('export-logs', async () => WE_FILE_SYSTEM.exportLogs());
-    ipcMain.handle('factory-reset', async () => {
+    /**
+     * Probe a URL from the main process (no CORS) and return the content-type
+     * so the renderer can decide whether to allow embedding an image or an
+     * iframe pointing at it. Returns `{ ok: false, reason }` on any failure
+     * (bad URL, non-http(s), private/loopback host, network error/timeout,
+     * HTTP error, missing/unexpected content-type, blocked X-Frame-Options or
+     * CSP frame-ancestors for iframe kind).
+     *
+     * This is an advisory UX check only, not an enforcement boundary: a URL
+     * that validates here can serve different content (or become unreachable)
+     * later, and the persisted value is rendered as-is on every load. Its only
+     * job is to give the steward immediate feedback when a URL obviously won't
+     * embed.
+     */
+    ipcMain.handle(
+      'validate-media-url',
+      async (_e, rawUrl: string, kind: 'image' | 'iframe'): Promise<MediaUrlResult> =>
+        validateMediaUrl(rawUrl, kind),
+    );
+    (ipcMain.handle('factory-reset', async () => {
       const userDecision = await dialog.showMessageBox({
         title: 'Factory Reset',
         type: 'warning',
@@ -1042,7 +1415,7 @@ if (!RUNNING_WITH_COMMAND) {
         }
         // Kill holochain and lair
         if (LAIR_HANDLE) LAIR_HANDLE.kill();
-        if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.processHandle.kill();
+        if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.shutdown();
         // Remove all data
         await WE_FILE_SYSTEM.factoryReset();
         // restart Moss
@@ -1059,58 +1432,49 @@ if (!RUNNING_WITH_COMMAND) {
         app.quit();
       }
     }),
-    ipcMain.handle('get-network-overrides', () => {
-      const overrides = WE_FILE_SYSTEM.getNetworkOverrides();
-      const networkUrls = getNetworkUrls();
-      return {
-        overrides,
-        defaults: {
-          bootstrapUrl: PRODUCTION_BOOTSTRAP_URLS[0],
-          relayUrl: PRODUCTION_RELAY_URLS[0],
-        },
-        current: {
-          bootstrapUrl: networkUrls.bootstrap_urls[0],
-          relayUrl: networkUrls.relay_urls[0],
-        },
-      };
-    });
-    ipcMain.handle('set-network-overrides', async (_e, overrides: { bootstrapUrl?: string; relayUrl?: string }) => {
-      WE_FILE_SYSTEM.setNetworkOverrides(overrides);
-      // Relaunch Moss
-      if (MAIN_WINDOW) MAIN_WINDOW.close();
-      if (SPLASH_SCREEN_WINDOW) SPLASH_SCREEN_WINDOW.close();
-      for (const window of Object.values(WAL_WINDOWS)) {
-        window.window.close();
-      }
-      if (LAIR_HANDLE) LAIR_HANDLE.kill();
-      if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.processHandle.kill();
-      const options: Electron.RelaunchOptions = { args: process.argv };
-      if (process.env.APPIMAGE) {
-        options.args!.unshift('--appimage-extract-and-run');
-        options.execPath = process.env.APPIMAGE;
-      }
-      app.relaunch(options);
-      app.quit();
-    });
+      ipcMain.handle('get-network-overrides', () => {
+        const overrides = WE_FILE_SYSTEM.getNetworkOverrides();
+        const networkUrls = getNetworkUrls();
+        return {
+          overrides,
+          defaults: {
+            bootstrapUrl: PRODUCTION_BOOTSTRAP_URLS[0],
+            relayUrl: PRODUCTION_RELAY_URLS[0],
+          },
+          current: {
+            bootstrapUrl: networkUrls.bootstrap_urls[0],
+            relayUrl: networkUrls.relay_urls[0],
+          },
+        };
+      }));
+    ipcMain.handle(
+      'set-network-overrides',
+      async (_e, overrides: { bootstrapUrl?: string; relayUrl?: string }) => {
+        WE_FILE_SYSTEM.setNetworkOverrides(overrides);
+        shutDownAndRelaunch();
+      },
+    );
     ipcMain.handle('clear-network-overrides', async () => {
       WE_FILE_SYSTEM.clearNetworkOverrides();
-      // Relaunch Moss
-      if (MAIN_WINDOW) MAIN_WINDOW.close();
-      if (SPLASH_SCREEN_WINDOW) SPLASH_SCREEN_WINDOW.close();
-      for (const window of Object.values(WAL_WINDOWS)) {
-        window.window.close();
-      }
-      if (LAIR_HANDLE) LAIR_HANDLE.kill();
-      if (HOLOCHAIN_MANAGER) HOLOCHAIN_MANAGER.processHandle.kill();
-      const options: Electron.RelaunchOptions = { args: process.argv };
-      if (process.env.APPIMAGE) {
-        options.args!.unshift('--appimage-extract-and-run');
-        options.execPath = process.env.APPIMAGE;
-      }
-      app.relaunch(options);
-      app.quit();
+      shutDownAndRelaunch();
     });
-      ipcMain.handle('is-main-window-focused', (): boolean | undefined => MAIN_WINDOW?.isFocused());
+    ipcMain.handle(
+      'get-lan-discovery',
+      (): { saved: boolean; running: boolean; disabledByFlag: boolean } => ({
+        saved: resolveMdnsEnabled({
+          saved: readLanDiscoverySetting(WE_FILE_SYSTEM.profileConfigDir),
+          disabledByFlag: false,
+        }),
+        running: RUN_OPTIONS.mdnsEnabled,
+        disabledByFlag: RUN_OPTIONS.mdnsDisabledByFlag,
+      }),
+    );
+    ipcMain.handle('set-lan-discovery', (_e, enabled: unknown) => {
+      if (typeof enabled !== 'boolean') throw new Error('set-lan-discovery expects a boolean');
+      writeLanDiscoverySetting(WE_FILE_SYSTEM.profileConfigDir, enabled);
+    });
+    ipcMain.handle('relaunch-moss', () => shutDownAndRelaunch());
+    ipcMain.handle('is-main-window-focused', (): boolean | undefined => MAIN_WINDOW?.isFocused());
     ipcMain.handle(
       'notification',
       (
@@ -1152,32 +1516,85 @@ if (!RUNNING_WITH_COMMAND) {
     );
     // Forward the message to the main window with a unique nano id and waits for the response
     // that should get sent via IPC ('applet-message-to-parent-response')
-    ipcMain.handle('applet-message-to-parent', (_e, message: AppletToParentMessage) => {
+    ipcMain.handle('applet-message-to-parent', (e, message: AppletToParentMessage) => {
       if (!MAIN_WINDOW) throw new Error('Main window does not exists.');
       const messageId = nanoid(5);
       if (message.request.type === 'open-view') {
         MAIN_WINDOW.show();
       }
+      // Include the sender's webContents id so the main renderer can
+      // route UI that needs to attach to the originating window (e.g.
+      // the native ASR consent dialog) back to that WAL window.
       emitToWindow(MAIN_WINDOW!, 'applet-to-parent-message', {
         message,
         id: messageId,
+        senderWebContentsId: e.sender.id,
       });
       return new Promise((resolve, reject) => {
-        const timeoutMs = 60000;
-        const onResponse = (response: any) => {
-          clearTimeout(timeout);
-          return resolve(response);
+        const timeoutMs = relayTimeoutMs(message.request.type);
+        // The main renderer answers with an AppletHostResponse envelope
+        // so a handler failure rejects the WAL window's request right
+        // away instead of surfacing as a timeout.
+        const onResponse = (response: unknown) => {
+          if (timeout !== null) clearTimeout(timeout);
+          if (!isAppletHostResponse(response)) {
+            return reject(new Error('Malformed applet-host response envelope'));
+          }
+          if (response.type === 'error') {
+            return reject(new Error(response.error));
+          }
+          return resolve(response.result);
         };
-        const timeout = setTimeout(() => {
-          WE_EMITTER.off(messageId, onResponse);
-          return reject(`Cross-window AppletToParentRequest timed out in ${timeoutMs}ms`);
-        }, timeoutMs);
+        const timeout =
+          timeoutMs === null
+            ? null
+            : setTimeout(() => {
+                WE_EMITTER.off(messageId, onResponse);
+                return reject(`Cross-window AppletToParentRequest timed out in ${timeoutMs}ms`);
+              }, timeoutMs);
         WE_EMITTER.once(messageId, onResponse);
       });
     });
-    ipcMain.handle('applet-message-to-parent-response', (_e, response: any, id: string) => {
-      WE_EMITTER.emit(id, response);
-    });
+    ipcMain.handle(
+      'applet-message-to-parent-response',
+      (_e, response: AppletHostResponse, id: string) => {
+        WE_EMITTER.emit(id, response);
+      },
+    );
+    // Native first-use consent dialog for the local ASR feature. Shown
+    // attached to the BrowserWindow that actually initiated the request
+    // (WAL windows have their own window; applet iframes live inside
+    // the main window) so it can't hide behind another surface.
+    ipcMain.handle(
+      'asr-request-consent',
+      async (
+        _e,
+        { appletName, senderWebContentsId }: { appletName: string; senderWebContentsId?: number },
+      ): Promise<'granted' | 'denied'> => {
+        let targetWindow: BrowserWindow | null = null;
+        if (typeof senderWebContentsId === 'number') {
+          const wc = webContents.fromId(senderWebContentsId);
+          if (wc && !wc.isDestroyed()) {
+            targetWindow = BrowserWindow.fromWebContents(wc);
+          }
+        }
+        if (!targetWindow) targetWindow = MAIN_WINDOW!;
+        const { response } = await dialog.showMessageBox(targetWindow, {
+          type: 'question',
+          title: 'Allow local transcription?',
+          message: `${appletName} wants to transcribe audio locally`,
+          detail:
+            'Moss will run the on-device speech-to-text model for this tool. ' +
+            'Audio stays on this device and is never sent to an external service. ' +
+            'You can revoke this permission later from Settings → Services → Transcription.',
+          buttons: ['Deny', 'Allow'],
+          defaultId: 1,
+          cancelId: 0,
+          noLink: true,
+        });
+        return response === 1 ? 'granted' : 'denied';
+      },
+    );
     ipcMain.handle(
       'parent-to-applet-message',
       (_e, message: ParentToAppletMessage, forApplets: AppletId[]) => {
@@ -1209,6 +1626,10 @@ if (!RUNNING_WITH_COMMAND) {
         }
       },
     );
+    registerAboutIpc(() => ({
+      mossVersion: appVersion,
+      holochainVersion: MOSS_CONFIG.holochain,
+    }));
     ipcMain.handle('get-media-sources', async () => {
       const sources = await desktopCapturer.getSources({ types: ['window', 'screen'] });
       return sources.map((source) => {
@@ -1220,6 +1641,58 @@ if (!RUNNING_WITH_COMMAND) {
         };
       });
     });
+    // The addon dlopens `libpipewire-0.3.so.0` (and its platform equivalents)
+    // at require time, so it is loaded on the first request that needs it
+    // rather than during startup. The flag keeps that to one attempt: a host
+    // without the native library warns once, not on every request.
+    let audioBackend: AudioCaptureBackend | undefined;
+    let audioBackendLoaded = false;
+    const audioBackendThunk = (): AudioCaptureBackend | undefined => {
+      if (!audioBackendLoaded) {
+        audioBackend = loadAudioCapture();
+        audioBackendLoaded = true;
+      }
+      return audioBackend;
+    };
+    const audioSourcePicker = new InWindowAudioSourcePicker({
+      lookup: pickerWindowFor,
+      newId: () => nanoid(8),
+    });
+    const audioSourceGrants = new AudioSourceGrants({
+      backend: audioBackendThunk,
+      platform: process.platform,
+      picker: (rows, requester) => audioSourcePicker.open(rows, requester),
+      excludePids: () => app.getAppMetrics().map((m) => m.pid),
+      openChannel: () => new MessageChannelMain(),
+      deliverPort: (targetId, payload, port2) => {
+        const target = webContents.fromId(targetId);
+        if (!target || target.isDestroyed()) return false;
+        // A disposed frame can still throw on postMessage even past the
+        // isDestroyed() check above, and postMessage after the far end is
+        // gone is otherwise silent — the grant engine's pump has no other
+        // way to learn the delivery failed.
+        try {
+          target.postMessage('audio-source-port', payload, [port2 as MessagePortMain]);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      scheduler: {
+        setInterval: (fn, ms) => setInterval(fn, ms),
+        clearInterval: (handle) => clearInterval(handle as NodeJS.Timeout),
+      },
+      now: () => Date.now(),
+      monotonicNow: () => performance.now(),
+      newId: () => nanoid(8),
+      onGrantsChanged: (list) => {
+        if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed())
+          emitToWindow(MAIN_WINDOW, 'audio-source-grants-changed', list);
+      },
+    });
+    registerAudioSourceIpc(audioSourceGrants, audioSourcePicker, () =>
+      probeAudioCapabilities(audioBackendThunk(), process.platform),
+    );
     ipcMain.handle('select-screen-or-window', async () => {
       if (SELECT_SCREEN_OR_WINDOW_WINDOW)
         return Promise.reject('Cannot select multiple screens/windows at once.');
@@ -1233,91 +1706,102 @@ if (!RUNNING_WITH_COMMAND) {
       const image = await focusedWindow.capturePage();
       return image.toDataURL();
     });
-    ipcMain.handle('get-feedback-worker-url', () => {
-      return MOSS_CONFIG.feedbackWorkerUrl || '';
-    });
-    ipcMain.handle(
-      'save-feedback',
-      async (
-        _e,
-        feedback: {
-          text: string;
-          screenshot: string;
-          mossVersion: string;
-          os: string;
-          timestamp: number;
-          issueUrl?: string;
-        },
-      ) => {
-        const id = `${feedback.timestamp}-${Math.random().toString(36).substring(2, 8)}`;
-        const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-        fs.writeFileSync(filePath, JSON.stringify({ id, ...feedback }, null, 2));
-        return id;
-      },
-    );
-    ipcMain.handle('list-feedback', async () => {
-      const files = fs.readdirSync(WE_FILE_SYSTEM.feedbackDir).filter((f) => f.endsWith('.json'));
-      return files
-        .map((f) => {
-          const content = JSON.parse(
-            fs.readFileSync(path.join(WE_FILE_SYSTEM.feedbackDir, f), 'utf-8'),
-          );
-          // Return without screenshot to keep payload small
-          const { screenshot: _, ...rest } = content;
-          return rest;
+    let reporterKey: ReporterKey | undefined;
+    const getReporterKey = async (): Promise<ReporterKey | undefined> => {
+      if (reporterKey) return reporterKey;
+      const seedCipher: SeedCipher = {
+        isEncryptionAvailable: () => safeStorage.isEncryptionAvailable(),
+        encrypt: (plain) => safeStorage.encryptString(plain.toString('base64')),
+        decrypt: (cipher) => Buffer.from(safeStorage.decryptString(cipher), 'base64'),
+      };
+      reporterKey = reporterKeyFromSeed(
+        loadOrCreateReporterSeed(
+          path.join(WE_FILE_SYSTEM.feedbackDir, 'reporter-seed.json'),
+          seedCipher,
+        ),
+      );
+      return reporterKey;
+    };
+    const notifyNewTeamReplies = (n: number): void => {
+      if (RUN_OPTIONS.disableOsNotifications || MAIN_WINDOW?.isFocused()) return;
+      new Notification({
+        title: 'Moss feedback',
+        body:
+          n === 1
+            ? 'The team replied to your feedback.'
+            : `The team posted ${n} replies to your feedback.`,
+        icon: notificationIcon,
+      })
+        .on('click', () => {
+          createOrShowMainWindow();
+          if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed())
+            emitToWindow(MAIN_WINDOW, 'open-feedback-settings', null);
         })
-        .sort(
-          (a: { timestamp: number }, b: { timestamp: number }) => b.timestamp - a.timestamp,
-        );
-    });
-    ipcMain.handle('get-feedback', async (_e, id: string) => {
-      const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-      if (!fs.existsSync(filePath)) return null;
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    });
-    ipcMain.handle('update-feedback-issue-url', async (_e, id: string, issueUrl: string) => {
-      const filePath = path.join(WE_FILE_SYSTEM.feedbackDir, `${id}.json`);
-      if (!fs.existsSync(filePath)) return;
-      const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      content.issueUrl = issueUrl;
-      fs.writeFileSync(filePath, JSON.stringify(content, null, 2));
+        .show();
+    };
+    const feedbackSyncDeps: FeedbackSyncDeps = {
+      store: new FeedbackRecordStore(WE_FILE_SYSTEM.feedbackDir),
+      workerUrl: feedbackWorkerUrl,
+      getReporterKey,
+      scheduler: {
+        setInterval: (fn, ms) => setInterval(fn, ms),
+        clearInterval: (handle) => clearInterval(handle as NodeJS.Timeout),
+      },
+      onUnreadChanged: (count) => {
+        if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed())
+          emitToWindow(MAIN_WINDOW, 'feedback-unread-changed', count);
+      },
+      onNewTeamReplies: notifyNewTeamReplies,
+    };
+    registerFeedbackIpc(ipcMain, {
+      ...feedbackSyncDeps,
+      sync: feedbackThreadSync(feedbackSyncDeps),
     });
     ipcMain.handle('source-selected', (_e, id: string) =>
       WE_EMITTER.emitScreenOrWindowSelected(id),
     );
     ipcMain.handle('sign-zome-call', handleSignZomeCall);
     ipcMain.handle('sign-zome-call-applet', handleSignZomeCallApplet);
-    ipcMain.handle('open-wal-window', (_e, src: string, appletId: AppletId, groupId: DnaHashB64, wal: WAL) => {
-      const maybeExistingWindowInfo = WAL_WINDOWS[src];
-      if (maybeExistingWindowInfo) {
-        maybeExistingWindowInfo.window.show();
-        return;
-      }
-      const newWalWindow = createWalWindow();
-      // on-before-unload (added here for searchability of event-related code)
-      // This event is forwarded to the window in order to discern in the
-      // onbeforeunload callback between reloading and closing of the window
-      newWalWindow.on('close', () => {
-        // on-before-unload
-        // closing may be prevented by the beforeunload event listener in the window
-        // the first time. The window should however be hidden already anyway.
-        newWalWindow.hide();
-        emitToWindow(newWalWindow, 'window-closing', null);
-      });
-      newWalWindow.on('closed', () => {
-        delete WAL_WINDOWS[src];
-      });
-      WAL_WINDOWS[src] = {
-        window: newWalWindow,
-        appletId,
-        groupId,
-        wal,
-      };
-    });
+    ipcMain.handle(
+      'open-wal-window',
+      (_e, src: string, appletId: AppletId, groupId: DnaHashB64, wal: WAL) => {
+        const maybeExistingWindowInfo = WAL_WINDOWS[src];
+        if (maybeExistingWindowInfo) {
+          maybeExistingWindowInfo.window.show();
+          return;
+        }
+        const newWalWindow = createWalWindow();
+        // on-before-unload (added here for searchability of event-related code)
+        // This event is forwarded to the window in order to discern in the
+        // onbeforeunload callback between reloading and closing of the window
+        newWalWindow.on('close', () => {
+          // on-before-unload
+          // closing may be prevented by the beforeunload event listener in the window
+          // the first time. The window should however be hidden already anyway.
+          newWalWindow.hide();
+          emitToWindow(newWalWindow, 'window-closing', null);
+        });
+        // The main renderer owns the ASR sessions this window's applet
+        // opened through the relay; it needs to hear the window is gone.
+        const walWebContentsId = newWalWindow.webContents.id;
+        newWalWindow.on('closed', () => {
+          delete WAL_WINDOWS[src];
+          if (MAIN_WINDOW && !MAIN_WINDOW.isDestroyed()) {
+            emitToWindow(MAIN_WINDOW, 'wal-window-closed', { webContentsId: walWebContentsId });
+          }
+        });
+        WAL_WINDOWS[src] = {
+          window: newWalWindow,
+          appletId,
+          groupId,
+          wal,
+        };
+      },
+    );
     // To be called by WAL windows to find out which src the iframe is supposed to use
     ipcMain.handle(
       'get-my-src',
-      (e): { iframeSrc: string; appletId: AppletId; groupId: DnaHashB64, wal: WAL } | undefined => {
+      (e): { iframeSrc: string; appletId: AppletId; groupId: DnaHashB64; wal: WAL } | undefined => {
         console.log();
         const walAndWindowInfo = Object.entries(WAL_WINDOWS).find(
           ([_src, window]) => window.window.webContents.id === e.sender.id,
@@ -1374,18 +1858,30 @@ if (!RUNNING_WITH_COMMAND) {
     ipcMain.handle(
       'install-app',
       async (_e, filePath: string, appId: string, networkSeed: string): Promise<void> => {
-        if (filePath === '#####REQUESTED_KANDO_INSTALLATION#####') {
-          console.log('Got request to install KanDo.');
-          filePath = path.join(DEFAULT_APPS_DIRECTORY, 'kando.webhapp');
-        }
         if (!appId || appId === '') {
           throw new Error('No app id provided.');
         }
+        // installApp enables internally, and appId is arbitrary — refresh the
+        // signing scope in case it is an applet.
         await HOLOCHAIN_MANAGER!.installApp(filePath, appId, networkSeed);
+        appletZomeCallAuthorizer.invalidate();
       },
     );
+    // Applet clone cells are created, enabled and disabled from the renderer over
+    // the applet's own app websocket, so the main process learns of them only
+    // through this call; the applet's next signing request must see the new cell.
+    ipcMain.handle('refresh-applet-signing-scope', (): void => {
+      appletZomeCallAuthorizer.invalidate();
+    });
     ipcMain.handle('is-dev-mode-enabled', (_e): boolean => !app.isPackaged || RUN_OPTIONS.dev);
     ipcMain.handle('is-applet-dev', (_e): boolean => !!RUN_OPTIONS.devInfo);
+    // why: lets the renderer's tool-library override the default production
+    // curation URL with one passed on the command line. Used by the E2E
+    // harness to point at a locally-served fixture curation.
+    ipcMain.handle(
+      'get-tool-curation-override',
+      (_e): string | undefined => RUN_OPTIONS.toolCurationUrl,
+    );
     ipcMain.handle(
       'applet-dev-config',
       (_e): WeaveDevConfig | undefined => RUN_OPTIONS.devInfo?.config,
@@ -1483,19 +1979,21 @@ if (!RUNNING_WITH_COMMAND) {
         }, 5000);
       }
       /** Grab Network Urls */
-      let network_info: NetworkInfo = { bootstrap_urls: [], signal_urls: [], relay_urls: [] };
+      let network_info: NetworkInfo = { bootstrap_urls: [], relay_urls: [] };
       try {
         network_info = getNetworkUrls();
-      } catch (e) {console.error('Failed to get network urls', e)}
+      } catch (e) {
+        console.error('Failed to get network urls', e);
+      }
       /** */
       return HOLOCHAIN_MANAGER
         ? {
-          app_port: HOLOCHAIN_MANAGER.appPort,
-          admin_port: HOLOCHAIN_MANAGER.adminPort,
-          moss_version: app.getVersion(),
-          weave_protocol_version: '0.15',
-          network_info,
-        }
+            app_port: HOLOCHAIN_MANAGER.appPort,
+            admin_port: HOLOCHAIN_MANAGER.adminPort,
+            moss_version: app.getVersion(),
+            weave_protocol_version: WEAVE_PROTOCOL_VERSION,
+            network_info,
+          }
         : undefined;
     });
     ipcMain.handle(
@@ -1526,15 +2024,13 @@ if (!RUNNING_WITH_COMMAND) {
     ipcMain.handle('lair-setup-required', (): boolean => {
       return !WE_FILE_SYSTEM.keystoreInitialized();
     });
-    ipcMain.handle('find-legacy-profiles', (): LegacyProfileInfo[] => {
-      return findLegacyProfiles(app);
+    ipcMain.handle('find-legacy-profiles', (): LegacyImportOffer | undefined => {
+      if (!LEGACY_IMPORT_MODE) return undefined;
+      return findLegacyImportOffer(app.getPath('userData'), LEGACY_IMPORT_MODE);
     });
-    ipcMain.handle('get-lair-binary-version', (): string => {
-      const result = childProcess.spawnSync(LAIR_BINARY, ['--version']);
-      return result.stdout ? result.stdout.toString().trim() : 'unknown';
-    });
-    ipcMain.handle('import-legacy-profile', (_e, keystorePath: string): void => {
-      importLegacyProfileData(WE_FILE_SYSTEM, keystorePath);
+    ipcMain.handle('import-legacy-profile', (_e, keystorePath: string): LegacyProfileCopyResult => {
+      LEGACY_IMPORT_FROM_OLDER_VERSION = isFromOlderVersion(keystorePath, app.getPath('userData'));
+      return importLegacyProfileData(WE_FILE_SYSTEM, keystorePath);
     });
 
     // Helper: return the primary agent pubkey, preferring one imported from a legacy
@@ -1552,79 +2048,92 @@ if (!RUNNING_WITH_COMMAND) {
       return key;
     };
 
-    ipcMain.handle('install-group-happ', async (_e, withProgenitor: boolean, customGroupSeed: string | undefined = undefined): Promise<AppInfo> => {
-      const apps = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
-      let agentPubKey = globalPubKeyFromListAppsResponse(apps);
-      if (!agentPubKey) {
-        agentPubKey = await getOrCreateAgentPubKey();
-      }
+    ipcMain.handle(
+      'install-group-happ',
+      async (
+        _e,
+        withProgenitor: boolean,
+        customGroupSeed: string | undefined = undefined,
+      ): Promise<AppInfo> => {
+        const apps = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
+        let agentPubKey = globalPubKeyFromListAppsResponse(apps);
+        if (!agentPubKey) {
+          agentPubKey = await getOrCreateAgentPubKey();
+        }
 
-      // generate random network seed
-      const networkSeed = customGroupSeed || uuidv4();
-      const hash = createHash('sha256');
-      hash.update(networkSeed);
-      const hashedSeed = hash.digest('base64');
-      const appId = `group#${hashedSeed}#${withProgenitor ? encodeHashToBase64(agentPubKey) : null}`;
-      console.log('Determined appId for group: ', appId);
+        // generate random network seed
+        const networkSeed = customGroupSeed || uuidv4();
+        const hash = createHash('sha256');
+        hash.update(networkSeed);
+        const hashedSeed = hash.digest('base64');
+        const appId = `group#${hashedSeed}#${withProgenitor ? encodeHashToBase64(agentPubKey) : null}`;
+        console.log('Determined appId for group: ', appId);
 
-      const groupHappPath = path.join(DEFAULT_APPS_DIRECTORY, 'group.happ');
+        const groupHappPath = path.join(DEFAULT_APPS_DIRECTORY, 'group.happ');
 
-      const properties = withProgenitor
-        ? { progenitor: encodeHashToBase64(agentPubKey) }
-        : { progenitor: null };
+        const properties = withProgenitor
+          ? { progenitor: encodeHashToBase64(agentPubKey) }
+          : { progenitor: null };
 
-      let appInfo: AppInfo;
+        let appInfo: AppInfo;
 
-      // Try installing the app twice. It may fail the first time with a timeout error
-      // if wasms take too long to compile. This should only happen the very first time
-      // a group happ is being installed.
-      try {
-        appInfo = await HOLOCHAIN_MANAGER!.adminWebsocket.installApp({
-          source: {
-            type: 'path',
-            value: groupHappPath,
-          },
-          installed_app_id: appId,
-          agent_key: agentPubKey,
-          network_seed: networkSeed,
-          roles_settings: {
-            group: {
-              type: 'provisioned',
-              value: {
-                modifiers: {
-                  properties,
+        // Try installing the app twice. It may fail the first time with a timeout error
+        // if wasms take too long to compile. This should only happen the very first time
+        // a group happ is being installed.
+        try {
+          appInfo = await HOLOCHAIN_MANAGER!.adminWebsocket.installApp({
+            source: {
+              type: 'path',
+              value: groupHappPath,
+            },
+            installed_app_id: appId,
+            agent_key: agentPubKey,
+            network_seed: networkSeed,
+            roles_settings: {
+              group: {
+                type: 'provisioned',
+                value: {
+                  modifiers: {
+                    properties,
+                  },
                 },
               },
             },
-          },
-        });
-      } catch (e) {
-        console.warn('Failed to install group happ: ', e, '\nRetrying once...');
-        WE_EMITTER.emitMossError(`Failed to install group happ: ${e}.\n Retrying once...`);
-        appInfo = await HOLOCHAIN_MANAGER!.adminWebsocket.installApp({
-          source: {
-            type: 'path',
-            value: groupHappPath,
-          },
-          installed_app_id: appId,
-          agent_key: agentPubKey,
-          network_seed: networkSeed,
-          roles_settings: {
-            group: {
-              type: 'provisioned',
-              value: {
-                modifiers: {
-                  properties,
+          });
+        } catch (e) {
+          console.warn('Failed to install group happ: ', e, '\nRetrying once...');
+          WE_EMITTER.emitMossError(`Failed to install group happ: ${e}.\n Retrying once...`);
+          appInfo = await HOLOCHAIN_MANAGER!.adminWebsocket.installApp({
+            source: {
+              type: 'path',
+              value: groupHappPath,
+            },
+            installed_app_id: appId,
+            agent_key: agentPubKey,
+            network_seed: networkSeed,
+            roles_settings: {
+              group: {
+                type: 'provisioned',
+                value: {
+                  modifiers: {
+                    properties,
+                  },
                 },
               },
             },
-          },
-        });
-      }
-      await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appId });
-      setTimeout(() => autoSaveGroupsExport().catch((e) => console.warn('Auto-export after install-group-happ failed:', e)), 2000);
-      return appInfo;
-    });
+          });
+        }
+        await enableAppAndInvalidate(appId);
+        setTimeout(
+          () =>
+            autoSaveGroupsExport().catch((e) =>
+              console.warn('Auto-export after install-group-happ failed:', e),
+            ),
+          2000,
+        );
+        return appInfo;
+      },
+    );
     // ── Shared types for groups data export / import ──────────────────────────────
     type ToolExportEntry = {
       custom_name: string;
@@ -1642,9 +2151,32 @@ if (!RUNNING_WITH_COMMAND) {
       agentProfile: AgentProfile | undefined;
       description?: string;
       tools?: ToolExportEntry[];
+      /** The group was not running when exported; the import leaves it that way. */
+      disabled?: boolean;
     };
-    type ImportStatus = 'created' | 'joined' | 'joined-no-profile' | 'already-installed' | 'error';
-    type ImportResult = { groupName: string | undefined; status: ImportStatus; error?: string };
+    type ImportStatus =
+      | 'created'
+      | 'joined'
+      | 'joined-no-profile'
+      | 'imported-disabled'
+      | 'already-installed'
+      | 'error';
+    type SkippedTool = {
+      name: string;
+      reason: 'not-available' | 'failed';
+      error?: string;
+    };
+    type ImportResult = {
+      groupName: string | undefined;
+      status: ImportStatus;
+      error?: string;
+      /** Names of the Tools installed into the group */
+      installedTools?: string[];
+      /** Tools from the export that were not installed */
+      skippedTools?: SkippedTool[];
+      /** Number of Tools left for the group's progenitor to bring over */
+      toolsAwaitingProgenitor?: number;
+    };
 
     // Collect all groups data via zome calls (without writing to disk).
     const collectGroupsData = async (): Promise<GroupExportEntry[]> => {
@@ -1652,137 +2184,170 @@ if (!RUNNING_WITH_COMMAND) {
       const groupApps = allApps.filter((a) => a.installed_app_id.startsWith('group#'));
       const appPort = HOLOCHAIN_MANAGER!.appPort;
 
-      const groupsData = await Promise.all(groupApps.map(async (groupApp) => {
-        const appId = groupApp.installed_app_id;
-        const parts = appId.split('#');
-        const progenitor = parts[2] !== 'null' ? parts[2] : null;
+      const groupsData = await Promise.all(
+        groupApps.map(async (groupApp) => {
+          const appId = groupApp.installed_app_id;
+          const parts = appId.split('#');
+          const progenitor = parts[2] !== 'null' ? parts[2] : null;
 
-        let networkSeed: string | undefined;
-        let dnaHashB64: DnaHashB64 | undefined;
-        const groupCells = groupApp.cell_info['group'];
-        if (groupCells) {
-          for (const cell of groupCells) {
-            if (cell.type === CellType.Provisioned) {
-              networkSeed = cell.value.dna_modifiers.network_seed;
-              dnaHashB64 = encodeHashToBase64(cell.value.cell_id[0]);
-              break;
-            }
-          }
-        }
-
-        let groupProfile: { name: string; icon_src: string } | undefined;
-        let groupDescription: string | undefined;
-        let agentProfile: AgentProfile | undefined;
-        let tools: Array<{
-          custom_name: string;
-          network_seed: string | undefined;
-          toolId: string;
-          toolName?: string;
-          toolListUrl: string;
-          versionBranch: string;
-        }> = [];
-        try {
-          const token = await HOLOCHAIN_MANAGER!.getAppToken(appId);
-          const appWs = await AppWebsocket.connect({
-            url: new URL(`ws://127.0.0.1:${appPort}`),
-            wsClientOptions: { origin: 'moss-admin' },
-            token,
-            callZomeTransform: mossCallZomeTransform(),
-          });
-          const groupProfileRecord = await appWs.callZome({
-            role_name: 'group',
-            zome_name: 'group',
-            fn_name: 'get_group_profile',
-            payload: { input: null, local: false },
-          });
-          if (groupProfileRecord) {
-            const entryBytes = (groupProfileRecord as any).entry?.Present?.entry;
-            if (entryBytes) {
-              const profileEntry = decode(entryBytes) as { name: string; icon_src: string };
-              groupProfile = { name: profileEntry.name, icon_src: profileEntry.icon_src };
-            }
-          }
-
-          try {
-            const descRecord = await appWs.callZome({
-              role_name: 'group',
-              zome_name: 'group',
-              fn_name: 'get_group_meta_data',
-              payload: { input: 'description', local: false },
-            });
-            if (descRecord) {
-              const descEntryBytes = (descRecord as any).entry?.Present?.entry;
-              if (descEntryBytes) {
-                const descEntry = decode(descEntryBytes) as { name: string; data: string; permission_hash: any };
-                groupDescription = descEntry.data;
+          let networkSeed: string | undefined;
+          let dnaHashB64: DnaHashB64 | undefined;
+          const groupCells = groupApp.cell_info['group'];
+          if (groupCells) {
+            for (const cell of groupCells) {
+              if (cell.type === CellType.Provisioned) {
+                networkSeed = cell.value.dna_modifiers.network_seed;
+                dnaHashB64 = encodeHashToBase64(cell.value.cell_id[0]);
+                break;
               }
             }
-          } catch (e) {
-            console.warn(`Failed to get group description for group ${appId}:`, e);
           }
 
-          const agentProfileRecord = await appWs.callZome({
-            role_name: 'group',
-            zome_name: 'profiles',
-            fn_name: 'get_my_profile',
-            payload: null,
-          });
-          if (agentProfileRecord) {
-            const entryBytes = (agentProfileRecord as any).entry?.Present?.entry;
-            if (entryBytes) {
-              const profileEntry = decode(entryBytes) as AgentProfile;
-              agentProfile = { nickname: profileEntry.nickname, fields: profileEntry.fields ?? {} };
-            }
-          }
-
+          let groupProfile: { name: string; icon_src: string } | undefined;
+          let groupDescription: string | undefined;
+          let agentProfile: AgentProfile | undefined;
+          let tools: Array<{
+            custom_name: string;
+            network_seed: string | undefined;
+            toolId: string;
+            toolName?: string;
+            toolListUrl: string;
+            versionBranch: string;
+          }> = [];
           try {
-            const myJoinedApplets: Array<{ public_entry_hash: Uint8Array; applet: any; applet_pubkey: Uint8Array }> | null =
-              await appWs.callZome({
+            const token = await HOLOCHAIN_MANAGER!.getAppToken(appId);
+            const appWs = await AppWebsocket.connect({
+              url: new URL(`ws://127.0.0.1:${appPort}`),
+              wsClientOptions: { origin: 'moss-admin' },
+              token,
+              callZomeTransform: mossCallZomeTransform(),
+            });
+            const groupProfileRecord = await appWs.callZome({
+              role_name: 'group',
+              zome_name: 'group',
+              fn_name: 'get_group_profile',
+              payload: { input: null, local: false },
+            });
+            if (groupProfileRecord) {
+              const entryBytes = (groupProfileRecord as any).entry?.Present?.entry;
+              if (entryBytes) {
+                const profileEntry = decode(entryBytes) as { name: string; icon_src: string };
+                groupProfile = { name: profileEntry.name, icon_src: profileEntry.icon_src };
+              }
+            }
+
+            try {
+              const descRecord = await appWs.callZome({
+                role_name: 'group',
+                zome_name: 'group',
+                fn_name: 'get_group_meta_data',
+                payload: { input: 'description', local: false },
+              });
+              if (descRecord) {
+                const descEntryBytes = (descRecord as any).entry?.Present?.entry;
+                if (descEntryBytes) {
+                  const descEntry = decode(descEntryBytes) as {
+                    name: string;
+                    data: string;
+                    permission_hash: any;
+                  };
+                  groupDescription = descEntry.data;
+                }
+              }
+            } catch (e) {
+              console.warn(`Failed to get group description for group ${appId}:`, e);
+            }
+
+            const agentProfileRecord = await appWs.callZome({
+              role_name: 'group',
+              zome_name: 'profiles',
+              fn_name: 'get_my_profile',
+              payload: null,
+            });
+            if (agentProfileRecord) {
+              const entryBytes = (agentProfileRecord as any).entry?.Present?.entry;
+              if (entryBytes) {
+                const profileEntry = decode(entryBytes) as AgentProfile;
+                agentProfile = {
+                  nickname: profileEntry.nickname,
+                  fields: profileEntry.fields ?? {},
+                };
+              }
+            }
+
+            try {
+              const myJoinedApplets: Array<{
+                public_entry_hash: Uint8Array;
+                applet: any;
+                applet_pubkey: Uint8Array;
+              }> | null = await appWs.callZome({
                 role_name: 'group',
                 zome_name: 'group',
                 fn_name: 'get_my_joined_applets',
                 payload: null,
               });
-            if (myJoinedApplets) {
-              for (const entry of myJoinedApplets) {
-                const applet = entry.applet;
-                let toolId: string | undefined;
-                let toolName: string | undefined;
-                let toolListUrl: string | undefined;
-                let versionBranch: string | undefined;
-                try {
-                  const distInfo: DistributionInfo = JSON.parse(applet.distribution_info);
-                  if (distInfo.type === 'web2-tool-list') {
-                    toolId = distInfo.info.toolId;
-                    toolName = distInfo.info.toolName;
-                    toolListUrl = distInfo.info.toolListUrl;
-                    versionBranch = distInfo.info.versionBranch;
+              if (myJoinedApplets) {
+                for (const entry of myJoinedApplets) {
+                  const applet = entry.applet;
+                  let toolId: string | undefined;
+                  let toolName: string | undefined;
+                  let toolListUrl: string | undefined;
+                  let versionBranch: string | undefined;
+                  try {
+                    const distInfo: DistributionInfo = JSON.parse(applet.distribution_info);
+                    if (distInfo.type === 'web2-tool-list') {
+                      toolId = distInfo.info.toolId;
+                      toolName = distInfo.info.toolName;
+                      toolListUrl = distInfo.info.toolListUrl;
+                      versionBranch = distInfo.info.versionBranch;
+                    }
+                  } catch (e) {
+                    console.warn(
+                      `Failed to parse distribution_info for applet "${applet.custom_name}":`,
+                      e,
+                    );
                   }
-                } catch (e) {
-                  console.warn(`Failed to parse distribution_info for applet "${applet.custom_name}":`, e);
-                }
-                if (toolId && toolListUrl && versionBranch) {
-                  tools.push({
-                    custom_name: applet.custom_name,
-                    network_seed: applet.network_seed,
-                    toolId,
-                    toolName,
-                    toolListUrl,
-                    versionBranch,
-                  });
+                  if (toolId && toolListUrl && versionBranch) {
+                    tools.push({
+                      custom_name: applet.custom_name,
+                      network_seed: applet.network_seed,
+                      toolId,
+                      toolName,
+                      toolListUrl,
+                      versionBranch,
+                    });
+                  }
                 }
               }
+            } catch (toolsFetchErr) {
+              console.warn(`Failed to get applets for group ${appId}:`, toolsFetchErr);
             }
-          } catch (toolsFetchErr) {
-            console.warn(`Failed to get applets for group ${appId}:`, toolsFetchErr);
+          } catch (e) {
+            console.warn(`Failed to get profiles for group ${appId}:`, e);
+            groupProfile = dnaHashB64 ? WE_FILE_SYSTEM.readGroupProfile(dnaHashB64) : undefined;
           }
-        } catch (e) {
-          console.warn(`Failed to get profiles for group ${appId}:`, e);
-          groupProfile = dnaHashB64 ? WE_FILE_SYSTEM.readGroupProfile(dnaHashB64) : undefined;
-        }
 
-        return { appId, networkSeed, progenitor, groupProfile, agentProfile, description: groupDescription, tools };
-      }));
+          return {
+
+            appId,
+
+            networkSeed,
+
+            progenitor,
+
+            groupProfile,
+
+            agentProfile,
+
+            description: groupDescription,
+
+            tools,
+
+            disabled: exportedGroupDisabled(groupApp.status),
+
+          };
+        }),
+      );
 
       return groupsData.filter((g) => g.networkSeed);
     };
@@ -1799,7 +2364,33 @@ if (!RUNNING_WITH_COMMAND) {
 
     // Execute a groups import from a parsed array. Used by both dialog-based and
     // auto-import (pending) flows.
-    const runGroupsImport = async (groups: GroupExportEntry[]): Promise<ImportResult[]> => {
+    // Reads the curated Tools of the given curation files. Unreachable files are skipped.
+    const fetchCuratedTools = async (
+      curationUrls: string[],
+    ): Promise<{ tools: CuratedTool[]; reachable: boolean }> => {
+      const tools: CuratedTool[] = [];
+      let reachable = false;
+      for (const url of curationUrls) {
+        try {
+          const resp = await net.fetch(url, { cache: 'no-cache' });
+          tools.push(...curatedToolsFromCuration(await resp.json(), ['default']));
+          reachable = true;
+        } catch (e) {
+          console.warn(`Failed to read tool curation ${url}:`, e);
+        }
+      }
+      return { tools, reachable };
+    };
+
+    const runGroupsImport = async (
+      groups: GroupExportEntry[],
+      toolSources: {
+        curationUrls: string[];
+        /** Install only curated Tools, because the export comes from an earlier Moss version */
+        requireCurated: boolean;
+      },
+    ): Promise<ImportResult[]> => {
+      const curated = await fetchCuratedTools(toolSources.curationUrls);
       const allApps = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
       let myPubKey = globalPubKeyFromListAppsResponse(allApps);
       if (!myPubKey) myPubKey = await getOrCreateAgentPubKey();
@@ -1808,16 +2399,35 @@ if (!RUNNING_WITH_COMMAND) {
       const groupHappPath = path.join(DEFAULT_APPS_DIRECTORY, 'group.happ');
       const results: ImportResult[] = [];
       const total = groups.length;
-      const emitProgress = (current: number, groupName: string | undefined, step: string, extra?: object) =>
-        emitToWindow(MAIN_WINDOW!, 'import-groups-progress', { current, total, groupName, step, ...extra });
+      const emitProgress = (
+        current: number,
+        groupName: string | undefined,
+        step: string,
+        extra?: object,
+      ) =>
+        emitToWindow(MAIN_WINDOW!, 'import-groups-progress', {
+          current,
+          total,
+          groupName,
+          step,
+          ...extra,
+        });
 
       for (let gi = 0; gi < groups.length; gi++) {
         const group = groups[gi];
         const current = gi + 1;
-        const { networkSeed, progenitor, groupProfile, agentProfile, description } = group;
+        const { progenitor, groupProfile, agentProfile, description } = group;
+        const networkSeed = forkImportedSeed(group.networkSeed, RUN_OPTIONS.fork);
+        console.log(
+          `Importing group ${current}/${total}: "${groupProfile?.name || 'Unnamed'}" with network seed "${redactSeed(networkSeed)}" and progenitor "${progenitor}"`,
+        );
 
         if (!networkSeed) {
-          results.push({ groupName: groupProfile?.name, status: 'error', error: 'Missing network seed' });
+          results.push({
+            groupName: groupProfile?.name,
+            status: 'error',
+            error: 'Missing network seed',
+          });
           emitProgress(current, groupProfile?.name, 'done', { status: 'error' });
           continue;
         }
@@ -1847,7 +2457,12 @@ if (!RUNNING_WITH_COMMAND) {
               group: { type: 'provisioned', value: { modifiers: { properties } } },
             },
           });
-          await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appId });
+          if (importGroupDisabled(group)) {
+            results.push({ groupName: groupProfile?.name, status: 'imported-disabled' });
+            emitProgress(current, groupProfile?.name, 'done', { status: 'imported-disabled' });
+            continue;
+          }
+          await enableAppAndInvalidate(appId);
 
           const token = await HOLOCHAIN_MANAGER!.getAppToken(appId);
           const appWs = await AppWebsocket.connect({
@@ -1858,7 +2473,7 @@ if (!RUNNING_WITH_COMMAND) {
           });
 
           let importGroupStatus: ImportStatus;
-          if (amProgenitor) {
+          if (amProgenitor || !progenitor) {
             if (groupProfile) {
               emitProgress(current, groupProfile?.name, 'setting-profile');
               await appWs.callZome({
@@ -1878,79 +2493,74 @@ if (!RUNNING_WITH_COMMAND) {
             }
             importGroupStatus = 'created';
           } else {
-            let profileSynced = false;
-            const deadline = Date.now() + 20000;
-            while (Date.now() < deadline) {
-              const secondsLeft = Math.ceil((deadline - Date.now()) / 1000);
-              emitProgress(current, groupProfile?.name, 'waiting-for-sync', { secondsLeft });
-              await new Promise((r) => setTimeout(r, 5000));
-              try {
-                const profileRecord = await appWs.callZome({
-                  role_name: 'group',
-                  zome_name: 'group',
-                  fn_name: 'get_group_profile',
-                  payload: { input: null, local: false },
-                });
-                if (profileRecord) { profileSynced = true; break; }
-              } catch (_pollErr) {
-                // continue polling
-              }
-            }
-
-            if (profileSynced) {
-              importGroupStatus = 'joined';
-            } else if (!progenitor) {
-              if (groupProfile) {
-                emitProgress(current, groupProfile?.name, 'setting-profile');
-                await appWs.callZome({
-                  role_name: 'group',
-                  zome_name: 'group',
-                  fn_name: 'set_group_profile',
-                  payload: { name: groupProfile.name, icon_src: groupProfile.icon_src },
-                });
-              }
-              if (description) {
-                await appWs.callZome({
-                  role_name: 'group',
-                  zome_name: 'group',
-                  fn_name: 'set_group_meta_data',
-                  payload: { name: 'description', data: description, permission_hash: null },
-                });
-              }
-              importGroupStatus = 'created';
-            } else {
-              importGroupStatus = 'joined-no-profile';
-            }
+            importGroupStatus = 'joined-no-profile';
           }
 
           // Set the agent's own profile in this group if we have one from the export.
           if (agentProfile) {
             try {
+              // The `profiles` zome expects `fields` to be a plain object map.
+              // Exported data can be hand-edited or come from older versions,
+              // so coerce anything that isn't a plain object (null, array,
+              // primitive) to an empty object to avoid a zome-call rejection.
+              const normalizedAgentFields =
+                agentProfile.fields &&
+                typeof agentProfile.fields === 'object' &&
+                !Array.isArray(agentProfile.fields)
+                  ? agentProfile.fields
+                  : {};
+
               emitProgress(current, groupProfile?.name, 'setting-profile');
-              await appWs.callZome({
-                role_name: 'group',
-                zome_name: 'profiles',
-                fn_name: 'create_profile',
-                payload: {
-                  nickname: agentProfile.nickname,
-                  fields: agentProfile.fields,
-                },
+              const profilesClient = new ProfilesClient(appWs, 'group');
+              await profilesClient.createProfile({
+                nickname: agentProfile.nickname,
+                fields: normalizedAgentFields,
               });
             } catch (profileErr) {
               console.warn(`Failed to set agent profile for group ${appId}:`, profileErr);
             }
           }
 
-          if (group.tools && group.tools.length > 0) {
+          // Only the progenitor (or a non-progenitor-gated group) installs tools
+          // on import; a stewarded group joined by a non-progenitor picks up its
+          // tools by syncing instead.
+          const shouldImportTools = amProgenitor || !progenitor;
+          const installedTools: string[] = [];
+          const skippedTools: SkippedTool[] = [];
+          let toolsAwaitingProgenitor = 0;
+          if (group.tools && group.tools.length > 0 && !shouldImportTools) {
+            toolsAwaitingProgenitor = group.tools.length;
+            console.log(
+              `Skipping tool import for group ${appId} because importing agent is not the listed progenitor.`,
+            );
+          } else if (group.tools && group.tools.length > 0) {
             for (let ti = 0; ti < group.tools.length; ti++) {
               const tool = group.tools[ti];
+              const toolNetworkSeed = forkImportedSeed(tool.network_seed, RUN_OPTIONS.fork);
               emitProgress(current, groupProfile?.name, 'installing-tool', {
                 toolName: tool.toolName || tool.custom_name,
                 toolIndex: ti + 1,
                 toolTotal: group.tools.length,
               });
               try {
-                const { toolId, toolListUrl, versionBranch } = tool;
+                const { toolId } = tool;
+                const source = resolveImportedTool(tool, curated.tools, toolSources.requireCurated);
+                if (!source) {
+                  skippedTools.push(
+                    curated.reachable
+                      ? {
+                          name: tool.custom_name || tool.toolName || toolId,
+                          reason: 'not-available',
+                        }
+                      : {
+                          name: tool.custom_name || tool.toolName || toolId,
+                          reason: 'failed',
+                          error: 'The Tool Library could not be reached.',
+                        },
+                  );
+                  continue;
+                }
+                const { toolListUrl, versionBranch } = source;
                 const toolListResp = await net.fetch(toolListUrl, { cache: 'no-cache' });
                 const toolList: DeveloperCollectiveToolList = await toolListResp.json();
                 const toolInfoEntry = toolList.tools.find(
@@ -1958,6 +2568,10 @@ if (!RUNNING_WITH_COMMAND) {
                 );
                 if (!toolInfoEntry) {
                   console.warn(`Tool "${toolId}" not found in tool list ${toolListUrl} — skipping`);
+                  skippedTools.push({
+                    name: tool.custom_name || tool.toolName || toolId,
+                    reason: 'not-available',
+                  });
                   continue;
                 }
 
@@ -1965,11 +2579,19 @@ if (!RUNNING_WITH_COMMAND) {
                 const versionToInstall = sortedVersions.find((v) => !!v.hashes.webhappSha256);
                 if (!versionToInstall) {
                   console.warn(`No valid webhapp version found for tool "${toolId}" — skipping`);
+                  skippedTools.push({
+                    name: tool.custom_name || tool.toolName || toolId,
+                    reason: 'not-available',
+                  });
                   continue;
                 }
 
                 const developerCollectiveId = new URL(toolListUrl).hostname;
-                const toolCompatibilityId = deriveToolCompatibilityId({ toolListUrl, toolId, versionBranch });
+                const toolCompatibilityId = deriveToolCompatibilityId({
+                  toolListUrl,
+                  toolId,
+                  versionBranch,
+                });
                 const newDistributionInfo: DistributionInfo = {
                   type: 'web2-tool-list',
                   info: {
@@ -1995,7 +2617,7 @@ if (!RUNNING_WITH_COMMAND) {
                   sha256_ui: sha256Ui,
                   sha256_webhapp: sha256Webhapp,
                   distribution_info: JSON.stringify(newDistributionInfo),
-                  network_seed: tool.network_seed,
+                  network_seed: toolNetworkSeed,
                   properties: {},
                 };
 
@@ -2010,15 +2632,19 @@ if (!RUNNING_WITH_COMMAND) {
                 if (!WE_FILE_SYSTEM.readToolIcon(toolCompatibilityId)) {
                   try {
                     const iconUrl = new URL(toolInfoEntry.icon);
-                    const base64Icon = await retryNTimes(async () => {
-                      const iconResponse = await net.fetch(iconUrl.toString());
-                      const image = await Jimp.fromBuffer(await iconResponse.arrayBuffer());
-                      image.resize({ w: 300, h: 300 });
-                      const mimeType = mime.getType(toolInfoEntry.icon) || 'image/png';
-                      if (!['image/jpeg', 'image/png'].includes(mimeType))
-                        throw new Error('Only jpg and png icons are supported.');
-                      return await image.getBase64(mimeType as 'image/jpeg' | 'image/png');
-                    }, 3, 100);
+                    const base64Icon = await retryNTimes(
+                      async () => {
+                        const iconResponse = await net.fetch(iconUrl.toString());
+                        const image = await Jimp.fromBuffer(await iconResponse.arrayBuffer());
+                        image.resize({ w: 300, h: 300 });
+                        const mimeType = mime.getType(toolInfoEntry.icon) || 'image/png';
+                        if (!['image/jpeg', 'image/png'].includes(mimeType))
+                          throw new Error('Only jpg and png icons are supported.');
+                        return await image.getBase64(mimeType as 'image/jpeg' | 'image/png');
+                      },
+                      3,
+                      100,
+                    );
                     WE_FILE_SYSTEM.storeToolIconIfNecessary(toolCompatibilityId, base64Icon);
                   } catch (iconErr) {
                     console.warn(`Failed to fetch icon for tool "${toolId}":`, iconErr);
@@ -2026,7 +2652,9 @@ if (!RUNNING_WITH_COMMAND) {
                 }
 
                 const currentApps2 = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
-                const existingAppletEntry = currentApps2.find((a) => a.installed_app_id === appletAppId);
+                const existingAppletEntry = currentApps2.find(
+                  (a) => a.installed_app_id === appletAppId,
+                );
                 let appletAgentPubKey: Uint8Array;
 
                 if (existingAppletEntry) {
@@ -2043,21 +2671,31 @@ if (!RUNNING_WITH_COMMAND) {
                     const response = await net.fetch(versionToInstall.url);
                     const buffer = await response.arrayBuffer();
                     const assetBytes = Array.from(new Uint8Array(buffer));
-                    const { happSha256: gotHappSha256, webhappSha256: gotWebhappSha256, uiSha256: gotUiSha256 } =
-                      await rustUtils.validateHappOrWebhapp(assetBytes);
-                    if (gotHappSha256 !== sha256Happ)
-                      throw new Error(`happ hash mismatch: expected ${sha256Happ}, got ${gotHappSha256}`);
+                    const {
+                      happSha256: gotHappSha256,
+                      webhappSha256: gotWebhappSha256,
+                      uiSha256: gotUiSha256,
+                    } = await rustUtils.validateHappOrWebhapp(assetBytes);
+                    await verifyHappSha256(sha256Happ, gotHappSha256, assetBytes);
                     if (sha256Webhapp && gotWebhappSha256 && gotWebhappSha256 !== sha256Webhapp)
-                      throw new Error(`webhapp hash mismatch: expected ${sha256Webhapp}, got ${gotWebhappSha256}`);
+                      throw new Error(
+                        `webhapp hash mismatch: expected ${sha256Webhapp}, got ${gotWebhappSha256}`,
+                      );
                     if (sha256Ui && gotUiSha256 && gotUiSha256 !== sha256Ui)
                       throw new Error(`ui hash mismatch: expected ${sha256Ui}, got ${gotUiSha256}`);
                     const tmpImportDir = path.join(os.tmpdir(), `we-applet-${nanoid(8)}`);
                     fs.mkdirSync(tmpImportDir, { recursive: true });
                     const webHappPath = path.join(tmpImportDir, 'applet_to_install.webhapp');
                     fs.writeFileSync(webHappPath, new Uint8Array(buffer));
-                    const { happPath } = await rustUtils.saveHappOrWebhapp(webHappPath, happsDir, uisDir);
-                    happToBeInstalledPath = happPath;
-                    try { fs.rmSync(tmpImportDir, { recursive: true }); } catch (_) {}
+                    happToBeInstalledPath = await saveHappAtCanonicalPath(
+                      webHappPath,
+                      happsDir,
+                      uisDir,
+                      sha256Happ,
+                    );
+                    try {
+                      fs.rmSync(tmpImportDir, { recursive: true });
+                    } catch (_) {}
                   }
 
                   const appAssetsInfo: AppAssetsInfo = deriveAppAssetsInfo(
@@ -2073,9 +2711,9 @@ if (!RUNNING_WITH_COMMAND) {
                     source: { type: 'path', value: happToBeInstalledPath },
                     installed_app_id: appletAppId,
                     agent_key: myPubKey,
-                    network_seed: tool.network_seed,
+                    network_seed: toolNetworkSeed,
                   });
-                  await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appletAppId });
+                  await enableAppAndInvalidate(appletAppId);
 
                   appletAgentPubKey = appletAppInfo.agent_pub_key;
                 }
@@ -2086,14 +2724,31 @@ if (!RUNNING_WITH_COMMAND) {
                   fn_name: 'register_and_join_applet',
                   payload: { applet, joining_pubkey: appletAgentPubKey },
                 });
-                console.log(`Imported tool "${tool.custom_name}" (${appletAppId}) into group ${appId}`);
+                console.log(
+                  `Imported tool "${tool.custom_name}" (${appletAppId}) into group ${appId}`,
+                );
+                installedTools.push(tool.custom_name || toolInfoEntry.title);
               } catch (toolErr) {
-                console.error(`Failed to import tool "${tool.custom_name || tool.toolId}":`, toolErr);
+                console.error(
+                  `Failed to import tool "${tool.custom_name || tool.toolId}":`,
+                  toolErr,
+                );
+                skippedTools.push({
+                  name: tool.custom_name || tool.toolName || tool.toolId,
+                  reason: 'failed',
+                  error: String(toolErr),
+                });
               }
             }
           }
 
-          results.push({ groupName: groupProfile?.name, status: importGroupStatus });
+          results.push({
+            groupName: groupProfile?.name,
+            status: importGroupStatus,
+            installedTools,
+            skippedTools,
+            toolsAwaitingProgenitor,
+          });
           emitProgress(current, groupProfile?.name, 'done', { status: importGroupStatus });
         } catch (e) {
           console.error(`Failed to import group ${appId}:`, e);
@@ -2118,7 +2773,7 @@ if (!RUNNING_WITH_COMMAND) {
       if (saveResult.canceled || !saveResult.filePath) return;
       fs.copyFileSync(WE_FILE_SYSTEM.groupsExportPath, saveResult.filePath);
     });
-    ipcMain.handle('import-groups-data', async (_e) => {
+    ipcMain.handle('import-groups-data', async (_e, curationUrls: string[]) => {
       const openResult = await dialog.showOpenDialog(MAIN_WINDOW!, {
         title: 'Import Groups Data',
         filters: [{ name: 'JSON', extensions: ['json'] }],
@@ -2127,12 +2782,15 @@ if (!RUNNING_WITH_COMMAND) {
       if (openResult.canceled || !openResult.filePaths[0]) return [];
       const raw = fs.readFileSync(openResult.filePaths[0], 'utf-8');
       const groups = JSON.parse(raw) as GroupExportEntry[];
-      return runGroupsImport(groups);
+      return runGroupsImport(groups, { curationUrls, requireCurated: false });
     });
-    ipcMain.handle('consume-pending-groups-import', async (_e) => {
+    ipcMain.handle('consume-pending-groups-import', async (_e, curationUrls: string[]) => {
       const pending = WE_FILE_SYSTEM.readPendingGroupsImport();
       if (!pending) return null;
-      return runGroupsImport(pending as GroupExportEntry[]);
+      return runGroupsImport(pending as GroupExportEntry[], {
+        curationUrls,
+        requireCurated: LEGACY_IMPORT_FROM_OLDER_VERSION,
+      });
     });
     ipcMain.handle(
       'join-group',
@@ -2148,7 +2806,7 @@ if (!RUNNING_WITH_COMMAND) {
         const appId = `group#${hashedSeed}#${progenitor}`;
         console.log('Determined appId for group: ', appId);
         if (apps.map((appInfo) => appInfo.installed_app_id).includes(appId)) {
-          await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appId });
+          await enableAppAndInvalidate(appId);
           const appInfo = apps.find((appInfo) => appInfo.installed_app_id === appId);
           if (!appInfo) throw new Error('AppInfo undefined.');
           return appInfo;
@@ -2177,34 +2835,127 @@ if (!RUNNING_WITH_COMMAND) {
             },
           },
         });
-        await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appId });
-        setTimeout(() => autoSaveGroupsExport().catch((e) => console.warn('Auto-export after join-group failed:', e)), 2000);
+        await enableAppAndInvalidate(appId);
+        setTimeout(
+          () =>
+            autoSaveGroupsExport().catch((e) =>
+              console.warn('Auto-export after join-group failed:', e),
+            ),
+          2000,
+        );
         return appInfo;
       },
     );
+    const toolAssetDirs = (): ToolAssetDirs => ({
+      happsDir: WE_FILE_SYSTEM.happsDir,
+      uisDir: WE_FILE_SYSTEM.uisDir,
+      toolsDir: WE_FILE_SYSTEM.toolsDir,
+    });
+    ipcMain.handle(
+      'read-tool-assets-manifest',
+      async (
+        _e,
+        request: ToolTransferRequest,
+        chunkSize: number,
+      ): Promise<ToolTransferManifest | undefined> =>
+        readToolAssetsManifest(toolAssetDirs(), request, chunkSize),
+    );
+    ipcMain.handle(
+      'list-local-tools',
+      async (): Promise<LocalToolInfo[]> =>
+        listLocalTools({ ...toolAssetDirs(), appsDir: WE_FILE_SYSTEM.appsDir }),
+    );
+    ipcMain.handle(
+      'are-tool-assets-present',
+      async (_e, request: ToolTransferRequest): Promise<boolean> =>
+        toolAssetsPresent(toolAssetDirs(), request),
+    );
+    ipcMain.handle(
+      'read-tool-assets-chunk',
+      async (
+        _e,
+        request: ToolTransferRequest,
+        index: number,
+        chunkSize: number,
+      ): Promise<Uint8Array> => readToolAssetsChunk(toolAssetDirs(), request, index, chunkSize),
+    );
+    ipcMain.handle(
+      'store-tool-assets-from-peer',
+      async (
+        _e,
+        manifest: ToolTransferManifest,
+        bytes: Uint8Array,
+        expected: ToolTransferRequest,
+      ): Promise<void> => storeToolAssetsFromPeer(toolAssetDirs(), manifest, bytes, expected),
+    );
+    ipcMain.handle('lan-beacon-set-listening', async (_e, listening: boolean): Promise<void> => {
+      await LAN_BEACON.setListening(listening, (bytes, address, port) => {
+        if (MAIN_WINDOW) emitToWindow(MAIN_WINDOW, 'lan-beacon-datagram', { bytes, address, port });
+      });
+    });
+    ipcMain.handle(
+      'lan-beacon-start-advertising',
+      async (_e, payload: Uint8Array, durationMs: number): Promise<number | undefined> =>
+        LAN_BEACON.startAdvertising(payload, durationMs),
+    );
+    ipcMain.handle(
+      'lan-beacon-set-hello',
+      async (_e, payload: Uint8Array): Promise<void> => LAN_BEACON.setHello(payload),
+    );
+    ipcMain.handle(
+      'lan-beacon-stop-advertising',
+      async (_e, id?: number): Promise<void> => LAN_BEACON.stopAdvertising(id),
+    );
+    ipcMain.handle(
+      'lan-beacon-unicast',
+      async (_e, payload: Uint8Array, address: string, port: number): Promise<void> =>
+        LAN_BEACON.unicast(payload, address, port),
+    );
+    ipcMain.handle(
+      'lan-beacon-diagnostics',
+      async (): Promise<BeaconDiagnostics> => LAN_BEACON.diagnostics(),
+    );
     ipcMain.handle(
       'fetch-and-validate-happ-or-webhapp',
-      async (_e, url: string): Promise<AppHashes> => {
-        const response = await net.fetch(url);
-        const byteArray = Array.from(new Uint8Array(await response.arrayBuffer()));
+      async (_e, url: string, uiPort?: number): Promise<HappOrWebhappInspection> => {
+        let byteArray: number[];
+        if (url.startsWith('file://')) {
+          const relativePath = url.replace('file://', '');
+          const absolutePath = path.resolve(relativePath);
+          const fileBuffer = fs.readFileSync(absolutePath);
+          byteArray = Array.from(new Uint8Array(fileBuffer));
+        } else {
+          const response = await net.fetch(url);
+          byteArray = Array.from(new Uint8Array(await response.arrayBuffer()));
+        }
+        const bytes = new Uint8Array(byteArray);
         const { happSha256, webhappSha256, uiSha256 } =
           await rustUtils.validateHappOrWebhapp(byteArray);
         if (uiSha256) {
           if (!webhappSha256) throw Error('Ui sha256 defined but not webhapp sha256.');
+          const bundle = await readWebhappBundle(bytes);
+          const happ = happFromBundle(bundle);
+          if (!happ) throw Error('No happ file in webapp bundle');
           return {
             type: 'webhapp',
             sha256: webhappSha256,
             happ: {
               sha256: happSha256,
+              roles: await decompressHapp(happ),
             },
             ui: {
               sha256: uiSha256,
             },
+            weaveConfig: weaveConfigFromBundle(bundle),
           };
         } else {
+          // A bare happ belongs to a Tool whose UI runs on a dev server, so
+          // its weave.config.json is only reachable through that port.
           return {
             type: 'happ',
             sha256: happSha256,
+            roles: await decompressHapp(bytes),
+            weaveConfig: uiPort !== undefined ? await fetchWeaveConfigFromPort(uiPort) : undefined,
           };
         }
       },
@@ -2281,8 +3032,17 @@ if (!RUNNING_WITH_COMMAND) {
         }
         fs.renameSync(originalUiDir, devUiDir);
 
-        // Check if happ hashes match
-        const happHashMatch = currentInfo.happ.sha256 === happSha256;
+        // Check if happ hashes match. Tools published under the Moss 0.15.x
+        // manifest schema store a legacy-schema hash in AppAssetsInfo, so a
+        // plain strict comparison would spuriously flag a "DNA changed" even
+        // for bit-identical webhapps. Mirror the legacy-fallback used by
+        // verifyHappSha256 on the install path.
+        let happHashMatch = currentInfo.happ.sha256 === happSha256;
+        if (!happHashMatch) {
+          const assetBytes = Array.from(new Uint8Array(fs.readFileSync(webhappPath)));
+          const legacy = await rustUtils.legacyHappSha256FromBytes(assetBytes);
+          happHashMatch = legacy === currentInfo.happ.sha256;
+        }
 
         // Update AppAssetsInfo to point at the dev UI
         const updatedInfo = { ...currentInfo };
@@ -2356,10 +3116,7 @@ if (!RUNNING_WITH_COMMAND) {
           const { happSha256, webhappSha256, uiSha256 } =
             await rustUtils.validateHappOrWebhapp(assetBytes);
 
-          if (happSha256 !== sha256Happ)
-            throw new Error(
-              `The downloaded resource has an invalid happ hash. The source may be corrupted.\nGot hash '${happSha256}' but expected hash ${sha256Happ}`,
-            );
+          await verifyHappSha256(sha256Happ, happSha256, assetBytes);
           if (webhappSha256 && webhappSha256 !== sha256Webhapp)
             throw new Error(
               `The downloaded resource has an invalid webhapp hash. The source may be corrupted.\nGot hash '${webhappSha256}' but expected hash ${sha256Webhapp}`,
@@ -2378,11 +3135,11 @@ if (!RUNNING_WITH_COMMAND) {
           const uisDir = path.join(WE_FILE_SYSTEM.uisDir);
           const happsDir = path.join(WE_FILE_SYSTEM.happsDir);
           // NOTE: It's possible that an existing happ is being overwritten here. This shouldn't be a problem though.
-          await rustUtils.saveHappOrWebhapp(webHappPath, happsDir, uisDir);
+          await saveHappAtCanonicalPath(webHappPath, happsDir, uisDir, sha256Happ);
           try {
             // clean up
             fs.rmSync(tmpDir, { recursive: true });
-          } catch (e) { }
+          } catch (e) {}
         } else {
           console.log(
             '@batch-update-applet-uis: UI already on the filesystem. Skipping download from remote source.',
@@ -2451,10 +3208,7 @@ if (!RUNNING_WITH_COMMAND) {
           const { happSha256, webhappSha256, uiSha256 } =
             await rustUtils.validateHappOrWebhapp(assetBytes);
 
-          if (happSha256 !== sha256Happ)
-            throw new Error(
-              `The downloaded resource has an invalid happ hash. The source may be corrupted.\nGot hash '${happSha256}' but expected hash ${sha256Happ}`,
-            );
+          await verifyHappSha256(sha256Happ, happSha256, assetBytes);
           if (webhappSha256 && webhappSha256 !== sha256Webhapp)
             throw new Error(
               `The downloaded resource has an invalid webhapp hash. The source may be corrupted.\nGot hash '${webhappSha256}' but expected hash ${sha256Webhapp}`,
@@ -2473,11 +3227,11 @@ if (!RUNNING_WITH_COMMAND) {
           const uisDir = path.join(WE_FILE_SYSTEM.uisDir);
           const happsDir = path.join(WE_FILE_SYSTEM.happsDir);
           // NOTE: It's possible that an existing happ is being overwritten here. This shouldn't be a problem though.
-          await rustUtils.saveHappOrWebhapp(webHappPath, happsDir, uisDir);
+          await saveHappAtCanonicalPath(webHappPath, happsDir, uisDir, sha256Happ);
           try {
             // clean up
             fs.rmSync(tmpDir, { recursive: true });
-          } catch (e) { }
+          } catch (e) {}
         } else {
           console.log(
             '@update-applet-ui: UI already on the filesystem. Skipping download from remote source.',
@@ -2503,6 +3257,7 @@ if (!RUNNING_WITH_COMMAND) {
       await HOLOCHAIN_MANAGER!.adminWebsocket.uninstallApp({
         installed_app_id: appId,
       });
+      appletZomeCallAuthorizer.invalidate();
       try {
         WE_FILE_SYSTEM.deleteAppMetaDataDir(appId);
       } catch (e: any) {
@@ -2517,27 +3272,30 @@ if (!RUNNING_WITH_COMMAND) {
     ipcMain.handle('get-main-process-memory', () => {
       return process.memoryUsage();
     });
-    ipcMain.handle('get-conductor-process-memory', (): {
-      rssBytes: number;
-      vmSizeBytes: number;
-      pid: number;
-    } | null => {
-      const pid = HOLOCHAIN_MANAGER?.processHandle?.pid;
-      if (!pid) return null;
-      try {
-        const status = fs.readFileSync(`/proc/${pid}/status`, 'utf-8');
-        const vmRss = status.match(/^VmRSS:\s+(\d+)\s+kB$/m);
-        const vmSize = status.match(/^VmSize:\s+(\d+)\s+kB$/m);
-        return {
-          rssBytes: vmRss ? parseInt(vmRss[1], 10) * 1024 : 0,
-          vmSizeBytes: vmSize ? parseInt(vmSize[1], 10) * 1024 : 0,
-          pid,
-        };
-      } catch (_e) {
-        // Process may have exited or /proc not available (non-Linux)
-        return null;
-      }
-    });
+    ipcMain.handle(
+      'get-conductor-process-memory',
+      (): {
+        rssBytes: number;
+        vmSizeBytes: number;
+        pid: number;
+      } | null => {
+        const pid = HOLOCHAIN_MANAGER?.processHandle?.pid;
+        if (!pid) return null;
+        try {
+          const status = fs.readFileSync(`/proc/${pid}/status`, 'utf-8');
+          const vmRss = status.match(/^VmRSS:\s+(\d+)\s+kB$/m);
+          const vmSize = status.match(/^VmSize:\s+(\d+)\s+kB$/m);
+          return {
+            rssBytes: vmRss ? parseInt(vmRss[1], 10) * 1024 : 0,
+            vmSizeBytes: vmSize ? parseInt(vmSize[1], 10) * 1024 : 0,
+            pid,
+          };
+        } catch (_e) {
+          // Process may have exited or /proc not available (non-Linux)
+          return null;
+        }
+      },
+    );
     ipcMain.handle(
       'install-applet-bundle',
       async (
@@ -2548,6 +3306,8 @@ if (!RUNNING_WITH_COMMAND) {
         distributionInfo: DistributionInfo,
         appHashes: AppHashes,
         uiPort?: number,
+        roles_settings?: RoleSettingsMap,
+        assetSource?: AssetSource,
       ): Promise<AppInfo> => {
         const apps = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
         const alreadyInstalledAppInfo = apps.find((appInfo) => appInfo.installed_app_id === appId);
@@ -2579,8 +3339,9 @@ if (!RUNNING_WITH_COMMAND) {
           }
         }
 
-        if (distributionInfo.type !== 'web2-tool-list')
+        if (distributionInfo.type !== 'web2-tool-list') {
           throw new Error(`Unsupported distribution type ${distributionInfo.type}`);
+        }
 
         // Fetch the icon and store it
         const toolCompatibilityId = toolCompatibilityIdFromDistInfo(distributionInfo);
@@ -2692,10 +3453,7 @@ if (!RUNNING_WITH_COMMAND) {
             RUN_OPTIONS.devInfo && distributionInfo.info.toolListUrl.startsWith('###DEVCONFIG###');
 
           if (!isTrustedToolFromDevConfig) {
-            if (happSha256 !== sha256Happ)
-              throw new Error(
-                `The downloaded resource has an invalid happ hash. The source may be corrupted.\nGot hash '${happSha256}' but expected hash ${sha256Happ}`,
-              );
+            await verifyHappSha256(sha256Happ, happSha256, assetBytes);
             if (webhappSha256 && webhappSha256 !== sha256Webhapp)
               throw new Error(
                 `The downloaded resource has an invalid webhapp hash. The source may be corrupted.\nGot hash '${webhappSha256}' but expected hash ${sha256Webhapp}`,
@@ -2714,14 +3472,17 @@ if (!RUNNING_WITH_COMMAND) {
           fs.writeFileSync(webHappPath, new Uint8Array(buffer));
           // NOTE: It's possible that an existing happ is being overwritten here. This shouldn't be a problem though.
           console.log('Saving webhapp...');
-          const { happPath } = await rustUtils.saveHappOrWebhapp(webHappPath, happsDir, uisDir);
+          happToBeInstalledPath = await saveHappAtCanonicalPath(
+            webHappPath,
+            happsDir,
+            uisDir,
+            sha256Happ,
+          );
           console.log('webhapp saved.');
-
-          happToBeInstalledPath = happPath;
           try {
             // clean up
             fs.rmSync(tmpDir, { recursive: true });
-          } catch (e) { }
+          } catch (e) {}
         } else {
           console.log(
             '@install-applet-bundle: happ and UI already on the filesystem. Skipping download from remote source.',
@@ -2736,6 +3497,7 @@ if (!RUNNING_WITH_COMMAND) {
           sha256Webhapp,
           sha256Ui,
           uiPort,
+          assetSource,
         );
         WE_FILE_SYSTEM.storeAppAssetsInfo(appId, appAssetsInfo);
 
@@ -2752,6 +3514,7 @@ if (!RUNNING_WITH_COMMAND) {
               installed_app_id: appId,
               agent_key: agentPubKey,
               network_seed: networkSeed,
+              roles_settings,
             });
             console.log('@install-applet-bundle: app installed.');
           } catch (e: any) {
@@ -2769,7 +3532,7 @@ if (!RUNNING_WITH_COMMAND) {
 
         // Enable the app after storing metadata in case enabling fails
         try {
-          await HOLOCHAIN_MANAGER!.adminWebsocket.enableApp({ installed_app_id: appId });
+          await enableAppAndInvalidate(appId);
         } catch (e) {
           // If the app failed to get enabled due to a reason other than awaiting memproofs, log it
           // but continue. The app would then need to get enabled in the UI.
@@ -2784,7 +3547,13 @@ if (!RUNNING_WITH_COMMAND) {
         // The tool snapshot is taken after the handler returns so the renderer can call
         // register_and_join_applet first.
         // timeout allows time for group to setup and processes to calm down
-        setTimeout(() => autoSaveGroupsExport().catch((e) => console.warn('Auto-export after install-applet-bundle failed:', e)), 2000);
+        setTimeout(
+          () =>
+            autoSaveGroupsExport().catch((e) =>
+              console.warn('Auto-export after install-applet-bundle failed:', e),
+            ),
+          2000,
+        );
         return appInfo;
       },
     );
@@ -2792,9 +3561,13 @@ if (!RUNNING_WITH_COMMAND) {
       await HOLOCHAIN_MANAGER!.adminWebsocket.uninstallApp({
         installed_app_id: appId,
       });
+      appletZomeCallAuthorizer.invalidate();
       WE_FILE_SYSTEM.deleteAppMetaDataDir(appId);
     });
-    ipcMain.handle('launch', async (_e): Promise<boolean> => {
+    // The renderer asks for a launch whenever it finds no conductor, which a
+    // page reload during startup does a second time. Both requests must end up
+    // with the same lair and conductor, since two cannot share a data directory.
+    const launchOnce = singleFlight(async (): Promise<boolean> => {
       let isFirstLaunch = !WE_FILE_SYSTEM.keystoreInitialized();
       const password = WE_FILE_SYSTEM.readOrCreateRandomPassword();
       [LAIR_HANDLE, HOLOCHAIN_MANAGER, WE_RUST_HANDLER] = await launch(
@@ -2804,6 +3577,8 @@ if (!RUNNING_WITH_COMMAND) {
         password,
         RUN_OPTIONS,
       );
+      // A (re)launch replaces the conductor, so any cached signing scope is stale.
+      appletZomeCallAuthorizer.invalidate();
       // Persist the primary agent pubkey so future cross-version imports can find it.
       // This also covers existing users upgrading from a build without this feature.
       const postLaunchApps = await HOLOCHAIN_MANAGER!.adminWebsocket.listApps({});
@@ -2811,8 +3586,10 @@ if (!RUNNING_WITH_COMMAND) {
       if (existingKey) {
         WE_FILE_SYSTEM.persistAgentPubKeyIfMissing(encodeHashToBase64(existingKey));
       }
+      if (!feedbackSync) feedbackSync = startFeedbackSync(feedbackSyncDeps);
       return isFirstLaunch;
     });
+    ipcMain.handle('launch', (_e): Promise<boolean> => launchOnce());
     ipcMain.handle('moss-update-available', () => UPDATE_AVAILABLE);
     ipcMain.handle('install-moss-update', async () => {
       if (!UPDATE_AVAILABLE) throw new Error('No update available.');
@@ -2850,6 +3627,8 @@ if (!RUNNING_WITH_COMMAND) {
   });
 
   app.on('before-quit', () => {
+    WE_EMITTER.emitMossLog('before-quit');
+    feedbackSync?.stop();
     if (!isAppQuitting) {
       // If the quitting process takes longer than 15 seconds, force quit.
       setTimeout(() => {
@@ -2887,13 +3666,20 @@ if (!RUNNING_WITH_COMMAND) {
       fs.rmSync('.hc_local_services');
     }
     if (LAIR_HANDLE) {
+      WE_EMITTER.emitMossLog(`quit: stopping lair pid ${LAIR_HANDLE.pid}`);
       LAIR_HANDLE.kill();
     }
     if (HOLOCHAIN_MANAGER) {
-      HOLOCHAIN_MANAGER.processHandle.kill();
+      WE_EMITTER.emitMossLog(`quit: stopping conductor pid ${HOLOCHAIN_MANAGER.processHandle.pid}`);
+      HOLOCHAIN_MANAGER.shutdown();
     }
     if (LOCAL_SERVICES_HANDLE) {
       LOCAL_SERVICES_HANDLE.kill();
     }
+    // The child registry is left in place on purpose: kill() only asks the
+    // children to stop, and the next start checks the recorded pids itself.
+    // This handler is not async, and the app is already on its way out by the
+    // time it fires, so the socket close is best-effort rather than awaited.
+    void LAN_BEACON.shutdown();
   });
 }

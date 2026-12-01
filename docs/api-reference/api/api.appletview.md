@@ -11,10 +11,6 @@ export type AppletView = {
     type: 'main';
     wal?: WAL;
 } | {
-    type: 'block';
-    block: string;
-    context: any;
-} | {
     type: 'asset';
     recordInfo?: RecordInfo;
     wal: WAL;

@@ -4,7 +4,8 @@
  * The corresponding typescript types are defined in libs/api/types.ts
  */
 
-import { Type } from '@sinclair/typebox';
+import { Type, type Static } from '@sinclair/typebox';
+import type { AppletToParentRequest as AppletToParentRequestType } from '@theweave/api';
 
 const EntryHash = Type.Uint8Array({ minByteLength: 39, maxByteLength: 39 });
 const ActionHash = Type.Uint8Array({ minByteLength: 39, maxByteLength: 39 });
@@ -144,24 +145,6 @@ const OpenViewRequest = Type.Union([
   ),
   Type.Object(
     {
-      type: Type.Literal('applet-block'),
-      appletHash: EntryHash,
-      block: Type.String(),
-      context: Type.Any(),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
-      type: Type.Literal('cross-group-block'),
-      appletBundleId: Type.String(),
-      block: Type.String(),
-      context: Type.Any(),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
       type: Type.Literal('asset'),
       wal: WAL,
       mode: Type.Optional(OpenAssetMode),
@@ -229,12 +212,7 @@ export const AppletToParentRequest = Type.Union([
     {
       type: Type.Literal('get-iframe-config'),
       id: Type.String(),
-      subType: Type.Union([
-        Type.Literal('main'),
-        Type.Literal('asset'),
-        Type.Literal('creatable'),
-        Type.Literal('block'),
-      ]),
+      subType: Type.Union([Type.Literal('main'), Type.Literal('asset'), Type.Literal('creatable')]),
       // TODO remove the crossGroup field altogether once it's removed in @theweave/api
       // since it's not required anymore
       crossGroup: Type.Optional(Type.Boolean()),
@@ -339,6 +317,12 @@ export const AppletToParentRequest = Type.Union([
   ),
   Type.Object(
     {
+      type: Type.Literal('request-audio-sources'),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
       type: Type.Literal('toggle-pocket'),
     },
     { additionalProperties: false },
@@ -412,16 +396,14 @@ export const AppletToParentRequest = Type.Union([
   ),
   Type.Object(
     {
-      type: Type.Literal('asset-to-pocket'),
-      wal: WAL,
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
       type: Type.Literal('user-select-asset'),
       from: Type.Optional(
-        Type.Union([Type.Literal('search'), Type.Literal('pocket'), Type.Literal('create'), Type.Literal('pocket-no-create')]),
+        Type.Union([
+          Type.Literal('search'),
+          Type.Literal('pocket'),
+          Type.Literal('create'),
+          Type.Literal('pocket-no-create'),
+        ]),
       ),
     },
     { additionalProperties: false },
@@ -515,11 +497,64 @@ export const AppletToParentRequest = Type.Union([
     },
     { additionalProperties: false },
   ),
+  // ── Local ASR (whisper.cpp via Moss main) ──
   Type.Object(
     {
-      type: Type.Literal('unsubscribe-from-asset-store'),
-      wal: WAL,
+      type: Type.Literal('asr-capabilities'),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object({ type: Type.Literal('asr-warm-up') }, { additionalProperties: false }),
+  Type.Object({ type: Type.Literal('asr-status') }, { additionalProperties: false }),
+  Type.Object(
+    {
+      type: Type.Literal('asr-open-session'),
+      opts: Type.Optional(
+        Type.Object(
+          {
+            language: Type.Optional(Type.String()),
+            sampleRate: Type.Optional(Type.Number()),
+            channels: Type.Optional(Type.Union([Type.Literal(1), Type.Literal(2)])),
+            maxBufferMs: Type.Optional(Type.Number()),
+            vad: Type.Optional(Type.Boolean()),
+            vadSilenceRms: Type.Optional(Type.Number()),
+            vadSilenceMs: Type.Optional(Type.Number()),
+          },
+          { additionalProperties: false },
+        ),
+      ),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
+      type: Type.Literal('asr-push-audio'),
+      sessionId: Type.String(),
+      pcm: Type.Uint8Array(),
+      endOfUtterance: Type.Optional(Type.Boolean()),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
+      type: Type.Literal('asr-close-session'),
+      sessionId: Type.String(),
     },
     { additionalProperties: false },
   ),
 ]);
+
+/**
+ * Compile-time link between this TypeBox validator and the AppletToParentRequest
+ * union in @theweave/api. The two are maintained by hand; if a new message type
+ * is added to the union but not here (or vice versa), the message-type
+ * discriminant sets diverge and `WireContractInSync` fails to compile. This
+ * catches the drift that would otherwise make a new message fail validateRequest
+ * at runtime — the applet-side counterpart to the IPC-contract drift test.
+ */
+type SchemaMessageTypes = Static<typeof AppletToParentRequest>['type'];
+type UnionMessageTypes = AppletToParentRequestType['type'];
+type MutuallyAssignable<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+type Assert<T extends true> = T;
+// Exported only so tsc counts it as used; the compile-time check is the point.
+export type WireContractInSync = Assert<MutuallyAssignable<SchemaMessageTypes, UnionMessageTypes>>;

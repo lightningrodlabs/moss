@@ -1,6 +1,11 @@
 {
   "name": "@theweave/group-client",
-  "version": "0.5.3",
+  "version": "0.7.0-rc.3",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lightningrodlabs/moss.git",
+    "directory": "shared/group-client"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "license": "MIT",
@@ -13,13 +18,15 @@
   ],
   "scripts": {
     "build": "tsc",
-    "build:watch": "tsc --watch --preserveWatchOutput"
+    "build:watch": "tsc --watch --preserveWatchOutput",
+    "prepublishOnly": "node ../../scripts/publish-staleness.mjs"
   },
   "type": "module",
   "dependencies": {
-    "@holochain/client": "=0.20.4-rc.0",
-    "@holochain-open-dev/utils": "^0.601.0",
-    "@theweave/api": "^0.6.6",
+    "@holochain/client": "^0.21.1",
+    "@holochain-open-dev/utils": "^0.701.0",
+    "@theweave/api": "^0.7.0-rc.1",
+    "@theweave/moss-types": "^0.7.0-rc.1",
     "@msgpack/msgpack": "^2.7.2"
   },
   "devDependencies": {

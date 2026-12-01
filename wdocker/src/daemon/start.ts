@@ -13,16 +13,16 @@ import winston, { createLogger, transports, format } from 'winston';
 import { ConductorRunningInfo, RunningSecretInfo, WDockerFilesystem } from '../filesystem.js';
 import { AdminWebsocket } from '@holochain/client';
 import { getInitPassword, getPassword } from '../helpers/helpers.js';
+import { isWdaemonProcess } from '../helpers/processMatching.js';
 import {
   CONDUCTOR_CONFIG_TEMPLATE,
-  DEFAULT_ICE_URLS,
   PRODUCTION_BOOTSTRAP_URLS,
-  PRODUCTION_SIGNALING_URLS,
   PRODUCTION_RELAY_URLS,
 } from '../const.js';
 import { nanoid } from 'nanoid';
 import { MOSS_CONFIG, HOLOCHAIN_CHECKSUMS } from '../const.js';
 import { downloadFile } from '../utils.js';
+import { holochainBinaryUrl } from '../binarySource.js';
 import psList from 'ps-list';
 import path from 'path';
 
@@ -60,16 +60,10 @@ export async function isDaemonRunning(id: string): Promise<boolean> {
   wDockerFs.setConductorId(id);
   const runningInfo = wDockerFs.readRunningFile();
   if (runningInfo) {
-    console.log('running info found.');
     const procs = await psList();
-    console.log('runningInfo.daemonPid: ', runningInfo.daemonPid);
     const daemonProcess = procs.find((proc) => proc.pid === runningInfo.daemonPid);
-    if (daemonProcess) {
-      console.log('daemonProcess: ', daemonProcess);
-      const cmd = daemonProcess.cmd || '';
-      if (cmd.includes('wdaemon') || cmd.includes('daemon.js')) {
-        return true;
-      }
+    if (daemonProcess && isWdaemonProcess(daemonProcess)) {
+      return true;
     }
   }
   return false;
@@ -149,9 +143,7 @@ export async function startConductor(
   const allowedOrigin = nanoid(20);
 
   const bootstrapUrl = PRODUCTION_BOOTSTRAP_URLS[0];
-  const signalUrl = PRODUCTION_SIGNALING_URLS[0];
   const relayUrl = PRODUCTION_RELAY_URLS[0];
-  const iceUrls = DEFAULT_ICE_URLS;
   const rustLog = wDockerFs.wdockerConductorConfig.rustLog;
   const wasmLog = wDockerFs.wdockerConductorConfig.wasmLog;
 
@@ -166,6 +158,14 @@ export async function startConductor(
     delete conductorConfig.device_seed_lair_tag;
     delete conductorConfig.danger_generate_throwaway_device_seed;
     delete conductorConfig.dpki;
+    if (conductorConfig.db_sync_strategy) {
+      delete conductorConfig.db_sync_strategy;
+      conductorConfig.db_sync_level = 'Normal';
+    }
+    if (conductorConfig.network) {
+      delete conductorConfig.network.signal_url;
+      delete conductorConfig.network.webrtc_config;
+    }
   } catch (e) {
     console.warn(
       'Failed to read existing conductor-config.yaml file. Overwriting it with a default one.',
@@ -187,9 +187,7 @@ export async function startConductor(
 
   // network parameters
   conductorConfig.network.bootstrap_url = bootstrapUrl;
-  conductorConfig.network.signal_url = signalUrl;
   conductorConfig.network.relay_url = relayUrl;
-  conductorConfig.network.webrtc_config = { iceServers: iceUrls.map((url) => ({ urls: [url] })) };
 
   // advanced network settings (sync with main app)
   const advancedSettings = conductorConfig.network.advanced ? conductorConfig.network.advanced : {};
@@ -309,10 +307,8 @@ export async function fetchHolochainBinary(dstPath: string): Promise<void> {
       throw new Error(`Got unexpected OS platform: ${process.platform}`);
   }
 
-  const holochainBinaryRemoteFilename = `holochain-${targetEnding}`;
-  const holochainBinaryUrl = `https://github.com/holochain/holochain/releases/download/holochain-${MOSS_CONFIG.holochain}/${holochainBinaryRemoteFilename}`;
   return downloadFile(
-    holochainBinaryUrl,
+    holochainBinaryUrl(HOLOCHAIN_CHECKSUMS, MOSS_CONFIG, targetEnding),
     dstPath,
     HOLOCHAIN_CHECKSUMS.holochain[targetEnding],
     true,

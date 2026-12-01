@@ -1,4 +1,4 @@
-import { localized } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { encodeHashToBase64 } from '@holochain/client';
@@ -53,9 +53,11 @@ export class AppletMainViews extends LitElement {
   render() {
     switch (this._runningGroupApplets.value.status) {
       case 'pending':
-        return html`Loading running applets...`;
+        return html`${msg('Loading running Tools...')}`;
       case 'error':
-        return html`Failed to get running applets: ${this._runningGroupApplets.value.error}`;
+        return html`${msg(
+          str`Failed to get running Tools: ${this._runningGroupApplets.value.error}`,
+        )}`;
       case 'complete':
         return repeat(
           this._runningGroupApplets.value.value,
@@ -63,7 +65,9 @@ export class AppletMainViews extends LitElement {
           (appletHash) => {
             return html`
               <applet-main
-                .wal=${this.displayApplet(appletHash)? (this._dashboardState.value as any).wal : undefined}
+                .wal=${this.displayApplet(appletHash)
+                  ? (this._dashboardState.value as any).wal
+                  : undefined}
                 .appletHash=${appletHash}
                 .groupHash=${this._groupStore.groupDnaHash}
                 .reloading=${this._reloadingApplets.includes(encodeHashToBase64(appletHash))}

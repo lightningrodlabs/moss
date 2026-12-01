@@ -3,7 +3,7 @@ import { defineConfig } from './cli/defineConfig';
 export default defineConfig({
   toolCurations: [
     {
-      url: 'https://raw.githubusercontent.com/lightningrodlabs/weave-tool-curation/refs/heads/test-0.15/0.15/lists/curations-0.15.json',
+      url: 'https://raw.githubusercontent.com/lightningrodlabs/weave-tool-curation/refs/heads/test-0.16/0.16/lists/curations-0.16.json',
       useLists: ['default'],
     },
   ],
@@ -18,7 +18,7 @@ export default defineConfig({
       creatingAgent: {
         agentIdx: 1,
         agentProfile: {
-          nickname: 'Gaston'
+          nickname: 'Gaston',
         },
       },
       joiningAgents: [
@@ -33,12 +33,13 @@ export default defineConfig({
           },
         },
       ],
-      applets: [
+      tools: [
         {
           name: 'Example Applet',
           instanceName: 'Example Applet',
           registeringAgent: 1,
           joiningAgents: [2],
+          properties: { forum: { stewarded: true, maxPosts: 100 } },
         },
         {
           name: 'Example Applet Hot Reload',
@@ -49,7 +50,7 @@ export default defineConfig({
       ],
     },
   ],
-  applets: [
+  tools: [
     {
       name: 'Example Applet',
       subtitle: 'Just an Example',
