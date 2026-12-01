@@ -46,8 +46,8 @@
     "rimraf": "^3.0.2",
     "tslib": "^2.0.0",
     "typescript": "^5.8.3",
-    "vite": "^6.4.5",
+    "vite": "^6.4.6",
     "vite-plugin-checker": "^0.5.3",
-    "vite-plugin-static-copy": "^0.13.1"
+    "vite-plugin-static-copy": "^2.3.2"
   }
 }
