@@ -49,7 +49,7 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          APP_VERSION="${INPUT_VERSION:-$(cat package.json | grep -oP '(?<="version": ")[^"]*')}"
+          APP_VERSION="${INPUT_VERSION:-$(grep -oP '(?<="version": ")[^"]*' package.json)}"
           if ! [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid group happ version: $APP_VERSION" >&2
             exit 1
