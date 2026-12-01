@@ -1,5 +1,5 @@
 import { css, html, LitElement } from 'lit';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
@@ -15,6 +15,7 @@ import { ToolCompatibilityId } from '@theweave/moss-types';
 import { appletHashFromAppId, toolCompatibilityIdFromDistInfo } from '@theweave/utils';
 import { WELCOME_DEV_MODE, getMockGroupProfiles } from '../../self/home/welcome-view/mock-data.js';
 
+@localized()
 @customElement('groups-for-tool')
 export class GroupsForTool extends LitElement {
   @consume({ context: mossStoreContext })
