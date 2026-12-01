@@ -10,7 +10,7 @@ Moss is a Holochain-based runtime for composable peer-to-peer collaboration tool
 
 ## Repository state (facts, keep current)
 
-- **Active dev branch is `main-0.7`** (Holochain 0.7.1 line). `main-0.6` is the current shipping line; `main` is behind both and is where `origin/HEAD` still points — a fresh clone or a session that doesn't check will read the wrong lineage. Confirm with `git branch --show-current` before reading source, and verify the remote default with `git ls-remote --symref origin HEAD` (not the local cache).
+- **`main` is the release line and the default branch.** It runs Moss on the Lightningrod Holochain fork (mDNS LAN discovery and the hello/PoK access module). `binarySources` in `holochain-checksums.json` points the binary fetch at the fork release. Every Moss release is cut from `main`, and feature PRs and Dependabot PRs target it. `upstream-0.7` tracks stock Holochain 0.7.x so that Moss stays compatible with upstream. It never takes the fork's `binarySources` or LAN-discovery changes. `main-0.6` is the old 0.15 line. Confirm the branch with `git branch --show-current` before you read source.
 - **Holochain 0.7.1 / HDK 0.7.1 / HDI 0.8.1** — authoritative source is `moss.config.json` and the workspace `Cargo.toml`, not this file. When you change the version, update those, not a copy here.
 - The 0.7 upgrade is in progress; see `plans/holochain-0.7-upgrade.md` and `plans/forward-port-0.6-to-0.7.md` for status (both describe work that has largely landed — treat their prose as historical, verify against code).
 

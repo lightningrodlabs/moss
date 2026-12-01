@@ -2,7 +2,7 @@
 
 **Branch:** `feat/moss-0.16-dev.8` (off `feat/hello-pok-fieldtest`, which is off `main-0.7`)
 **Version:** `0.16.0-dev.8` — see §10 for what dev.8 consolidates
-**Status:** FIELD-TEST-ONLY. Do not merge into `main-0.7`.
+**Status:** This work is now on `main`, the Moss release line. Do not merge it into `upstream-0.7`, which runs stock Holochain.
 
 This branch bundles a **patched** Holochain 0.7.0 into Moss so we can field-test the
 kitsune2 hello / proof-of-knowledge (PoK) access module.

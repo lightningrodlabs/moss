@@ -1,0 +1,65 @@
+# Dependabot runs against `main`, the Moss release line.
+#
+# The Holochain crates and client packages are ignored because their versions
+# must match the conductor binaries that `holochain-checksums.json` and
+# `moss.config.json` pin. Dependabot cannot update those files, so a Holochain
+# upgrade is done by hand as one change.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - '/'
+      - '/cli'
+      - '/workers/design-feedback'
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    labels: [dependencies]
+    ignore:
+      - dependency-name: '@holochain/client'
+      - dependency-name: '@holochain/tryorama'
+      - dependency-name: electron
+        update-types: ['version-update:semver-major']
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-major:
+        applies-to: version-updates
+        update-types: [major]
+
+  - package-ecosystem: cargo
+    directories:
+      - '/'
+      - '/example'
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    ignore:
+      - dependency-name: 'hdk*'
+      - dependency-name: 'hdi*'
+      - dependency-name: 'holochain*'
+      - dependency-name: 'kitsune*'
+    groups:
+      cargo-security:
+        applies-to: security-updates
+        patterns: ['*']
+      cargo-all:
+        applies-to: version-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies]
+    groups:
+      actions:
+        patterns: ['*']

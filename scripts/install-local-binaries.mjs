@@ -1,5 +1,6 @@
 /**
- * FIELD-TEST-ONLY -- branch feat/mdns-dev-build-0.7. DO NOT MERGE TO main-0.7.
+ * For builds on the Lightningrod Holochain fork only. Do not merge into
+ * upstream-0.7, which runs stock Holochain.
  *
  * The field test runs a locally built, PATCHED holochain 0.7.0 from the
  * holochain-lrl checkout, branch feat/mdns-bootstrap-0.7.0-hello (mDNS LAN
