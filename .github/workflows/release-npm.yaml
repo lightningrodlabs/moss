@@ -32,11 +32,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       # The staleness check compares source commit times with release times.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
