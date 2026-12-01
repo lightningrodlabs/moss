@@ -1,7 +1,7 @@
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { customElement, property } from 'lit/decorators.js';
 import { encodeHashToBase64 } from '@holochain/client';
 
@@ -15,6 +15,7 @@ import { mossStoreContext } from '../../context.js';
 import { mossStyles } from '../../shared-styles.js';
 import { stringifyWal } from '@theweave/api';
 
+@localized()
 @customElement('entry-title')
 export class EntryTitle extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })

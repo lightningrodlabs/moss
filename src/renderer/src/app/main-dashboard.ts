@@ -12,7 +12,7 @@ import {
 } from '@holochain-open-dev/stores';
 import { Hrl, mapValues } from '@holochain-open-dev/utils';
 import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
-import { msg, str } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
 import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog } from '@mdi/js';
@@ -143,6 +143,7 @@ export type AssetViewerState = {
   visible: boolean;
 };
 
+@localized()
 @customElement('main-dashboard')
 export class MainDashboard extends LitElement {
   @consume({ context: mossStoreContext })

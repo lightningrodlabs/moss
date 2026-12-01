@@ -1,6 +1,6 @@
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
@@ -23,6 +23,7 @@ import { buildHeadlessWeaveClient } from '../../applets/applet-host.js';
 import { CellType } from '@holochain/client';
 import { openWalInWindow } from '../../utils.js';
 
+@localized()
 @customElement('asset-view')
 export class AssetView extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })

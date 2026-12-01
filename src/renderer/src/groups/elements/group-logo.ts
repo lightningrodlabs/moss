@@ -2,7 +2,7 @@ import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { GroupProfile } from '@theweave/api';
 import { DnaHash, encodeHashToBase64 } from '@holochain/client';
 
@@ -14,6 +14,7 @@ import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
 import { mossStyles } from '../../shared-styles.js';
 
+@localized()
 @customElement('group-logo')
 export class GroupLogo extends LitElement {
   @consume({ context: groupStoreContext, subscribe: true })

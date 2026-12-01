@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { ToolCurations } from '@theweave/moss-types';
 import { mossStyles } from '../../shared-styles';
 import { trashIcon } from '../../ui/icons';
@@ -13,6 +13,7 @@ export interface NamedUrl {
   curUrl?: string;
 }
 
+@localized()
 @customElement('curation-list-manager')
 export class UrlListManager extends LitElement {
   @state() private _urls: NamedUrl[] = [];

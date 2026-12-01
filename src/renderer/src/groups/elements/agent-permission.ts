@@ -3,7 +3,7 @@ import { hashProperty } from '@holochain-open-dev/elements';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { html, LitElement } from 'lit';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { customElement, property } from 'lit/decorators.js';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
@@ -15,6 +15,7 @@ import { GroupStore } from '../group-store.js';
 import { Accountability } from '@theweave/group-client';
 import { mossStyles } from '../../shared-styles.js';
 
+@localized()
 @customElement('agent-permission')
 export class AgentPermission extends LitElement {
   @consume({ context: groupStoreContext, subscribe: true })
