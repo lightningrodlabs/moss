@@ -19,7 +19,7 @@ jobs:
       contents: write
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup for macOS code signing
         if: matrix.platform == 'macos-15-intel' || matrix.platform == 'macos-latest'
@@ -29,7 +29,7 @@ jobs:
           p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
 
       - name: setup node
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -48,7 +48,7 @@ jobs:
         shell: bash
 
       - name: install Go stable
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
           go-version: 'stable'
 
@@ -148,7 +148,7 @@ jobs:
 
       - name: sign the app (Windows)
         if: matrix.platform == 'windows-2022'
-        uses: azure/trusted-signing-action@v0.5.0
+        uses: azure/trusted-signing-action@v2.0.0
         with:
           azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
