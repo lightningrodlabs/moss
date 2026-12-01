@@ -24,7 +24,7 @@
     "vitest": "^0.28.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^18.17.5",
     "libsodium-wrappers": "^0.8"
   },

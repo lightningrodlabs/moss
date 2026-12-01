@@ -14,9 +14,9 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.23.0",
-    "@cloudflare/workers-types": "5.20260815.1",
+    "@cloudflare/workers-types": "5.20261128.1",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "wrangler": "4.124.0"
+    "wrangler": "4.169.0"
   }
 }
