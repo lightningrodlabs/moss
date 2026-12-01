@@ -115,12 +115,12 @@ export class AgentPermissionButton extends LitElement {
   renderContent() {
     switch (this.accountabilities.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'complete':
         return this.renderAccountability(this.accountabilities.value.value);
       case 'error':
         console.error('Failed to get agent permission type: ', this.accountabilities.value.error);
-        return html`ERROR`;
+        return html`${msg('ERROR')}`;
     }
   }
 

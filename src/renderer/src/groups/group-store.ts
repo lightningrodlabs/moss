@@ -27,6 +27,7 @@ import {
   AgentPubKeyB64,
   AppAuthenticationToken,
   AppWebsocket,
+  CellId,
   CellType,
   DnaHash,
   EntryHash,
@@ -69,18 +70,24 @@ import {
   AssetRelationWithTags,
   decodeAssetRelationWALs,
   GroupRemoteSignal,
-  PeerStatusClient,
+  DirectPeerStatus,
+  PEER_STATUS_GRANT_TAG,
+  hasPeerStatusGrant,
   SignalPayloadAssets,
-  SignalPayloadPeerStatus,
   walDecodeContext,
 } from '@theweave/group-client';
 import { FoyerStore } from './foyer.js';
 import { partitionAppletsByStatus } from './applet-status.js';
 import { liveAgentIdsFromAgentInfo } from './agent-info.js';
+import { TimerBag } from './sync-final-sequence.js';
+import { PacedPingSender, shouldAttemptGrant } from './ping-schedule.js';
+import { reloadableStore } from './reloadable-store.js';
 import {
   appIdFromAppletHash,
   deriveToolCompatibilityId,
+  retryInitTimeout,
   toolCompatibilityIdFromDistInfoString,
+  zomeCallGateOf,
 } from '@theweave/utils';
 import { GroupToolTransferTransport } from './tool-transfer/group-transport';
 import { requestToolFromPeers, RequesterEvent } from './tool-transfer/requester';
@@ -123,7 +130,7 @@ export class GroupStore {
   groupClient: GroupClient;
   toolTransfer: GroupToolTransferTransport;
 
-  peerStatusClient: PeerStatusClient;
+  private directPeerStatus: DirectPeerStatus;
 
   customViewsStore: CustomViewsStore;
 
@@ -195,6 +202,17 @@ export class GroupStore {
   private _pingIntervalHandle: SafeIntervalHandle | undefined;
   private _agentInfoIntervalHandle: SafeIntervalHandle | undefined;
   private _assetRelationsIntervalHandle: SafeIntervalHandle | undefined;
+  private _pingSender = new PacedPingSender(async (agents) => {
+    const status =
+      Date.now() - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
+    await this.directPeerStatus.send(agents, {
+      type: 'Ping',
+      status,
+      tz_utc_offset: this.mossStore.tzUtcOffset(),
+    });
+  }, new TimerBag());
+  private _peerStatusGrantDone = false;
+  private _peerStatusGrantInFlight: Promise<void> | undefined;
 
   // Signal handler unsubscribers for cleanup
   private _peerStatusSignalUnsub: (() => void) | undefined;
@@ -211,8 +229,11 @@ export class GroupStore {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
 
-    this.peerStatusClient = new PeerStatusClient(appWebsocket, 'group');
+    this.directPeerStatus = new DirectPeerStatus(appWebsocket, groupDnaHash);
     this.profilesStore = new ProfilesStore(new ProfilesClient(appWebsocket, 'group'));
+    // A failed profile read must be retryable from the UI while other views keep watching the
+    // same store, so the store can be rebuilt in place.
+    this.profilesStore.myProfile = reloadableStore(() => this.buildMyProfileStore());
     this.customViewsStore = new CustomViewsStore(new CustomViewsClient(appWebsocket, 'group'));
 
     FoyerStore.create(this, this.profilesStore, appWebsocket, authenticationToken, 'foyer').then(
@@ -240,44 +261,42 @@ export class GroupStore {
     // Track per-agent previous status to only log transitions
     const _prevAgentStatus: Record<string, string> = {};
 
-    this._peerStatusSignalUnsub = this.peerStatusClient.onSignal(
-      async (signal: SignalPayloadPeerStatus) => {
-        const agentB64 = encodeHashToBase64(signal.from_agent);
+    this._peerStatusSignalUnsub = this.directPeerStatus.onSignal(async (from, payload) => {
+      const agentB64 = encodeHashToBase64(from);
 
-        // Ignore signals from hidden agents entirely
-        if (this.isAgentHidden(agentB64)) {
-          onlineDebugLog(
-            `[OnlineDebug][${groupIdShort}] Ignoring ${signal.type} from hidden agent ${agentB64.slice(0, 8)} (instance=${this._instanceId})`,
-          );
-          return;
-        }
+      // Ignore signals from hidden agents entirely
+      if (this.isAgentHidden(agentB64)) {
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Ignoring ${payload.type} from hidden agent ${agentB64.slice(0, 8)} (instance=${this._instanceId})`,
+        );
+        return;
+      }
 
-        if (signal.type == 'Pong') {
-          const prev = _prevAgentStatus[agentB64];
-          onlineDebugLog(
-            `[OnlineDebug][${groupIdShort}] Pong from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${signal.status} (instance=${this._instanceId})`,
-          );
-          _prevAgentStatus[agentB64] = signal.status;
-          this.updatePeerStatus(signal.from_agent, signal.status, signal.tz_utc_offset);
-        }
-        if (signal.type == 'Ping') {
-          const prev = _prevAgentStatus[agentB64];
-          onlineDebugLog(
-            `[OnlineDebug][${groupIdShort}] Ping from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${signal.status} (instance=${this._instanceId})`,
-          );
-          _prevAgentStatus[agentB64] = signal.status;
-          const now = Date.now();
-          const status =
-            now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
-          this.updatePeerStatus(signal.from_agent, signal.status, signal.tz_utc_offset);
-          await this.peerStatusClient.pong(
-            [signal.from_agent],
-            status,
-            this.mossStore.tzUtcOffset(),
-          );
-        }
-      },
-    );
+      if (payload.type == 'Pong') {
+        const prev = _prevAgentStatus[agentB64];
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Pong from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${payload.status} (instance=${this._instanceId})`,
+        );
+        _prevAgentStatus[agentB64] = payload.status;
+        this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+      }
+      if (payload.type == 'Ping') {
+        const prev = _prevAgentStatus[agentB64];
+        onlineDebugLog(
+          `[OnlineDebug][${groupIdShort}] Ping from ${agentB64.slice(0, 8)}: ${prev ?? 'unknown'} -> ${payload.status} (instance=${this._instanceId})`,
+        );
+        _prevAgentStatus[agentB64] = payload.status;
+        const now = Date.now();
+        const status =
+          now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
+        this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        await this.directPeerStatus.send([from], {
+          type: 'Pong',
+          status,
+          tz_utc_offset: this.mossStore.tzUtcOffset(),
+        });
+      }
+    });
 
     this.allProfiles = pipe(this.profilesStore.agentsWithProfile, (agents) => {
       return this.agentsProfiles(agents);
@@ -381,6 +400,9 @@ export class GroupStore {
     );
 
     this.constructed = true;
+
+    // The grant request is routed through the zome-call gate, so it never races the cell's init.
+    this.ensurePeerStatusGrant().catch((e) => console.warn('Peer status grant failed: ', e));
   }
 
   /**
@@ -391,6 +413,7 @@ export class GroupStore {
     onlineDebugLog(
       `[OnlineDebug][${this._groupIdShort}] GroupStore cleanup called (instance=${this._instanceId})`,
     );
+    this._pingSender.stop();
     if (this._pingIntervalHandle) {
       this._pingIntervalHandle.cancel();
       this._pingIntervalHandle = undefined;
@@ -952,6 +975,32 @@ export class GroupStore {
     this.groupClient.getGroupAppletsMetaData(),
   );
 
+  /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
+  private buildMyProfileStore(): AsyncReadable<EntryRecord<Profile> | undefined> {
+    const client = this.profilesStore.client;
+    const myPubKey = client.client.myPubKey;
+    return asyncReadable<EntryRecord<Profile> | undefined>(async (set) => {
+      let profile = await client.getAgentProfile(myPubKey, true);
+      if (!profile) profile = await client.getAgentProfile(myPubKey, true);
+      set(profile);
+      // Profile signals are emitted by this agent's own cell, so every profile write is mine.
+      return client.onSignal((signal) => {
+        if (!(signal.type === 'EntryCreated' || signal.type === 'EntryUpdated')) return;
+        set(
+          new EntryRecord<Profile>({
+            entry: {
+              Present: {
+                entry_type: 'App',
+                entry: encode(signal.app_entry),
+              },
+            },
+            signed_action: signal.action as unknown as SignedActionHashed,
+          }),
+        );
+      });
+    });
+  }
+
   agentsProfiles(
     agents: Array<AgentPubKey>,
   ): AsyncReadable<ReadonlyMap<AgentPubKey, MaybeProfile>> {
@@ -1169,8 +1218,14 @@ export class GroupStore {
         }
       }
 
-      const prevSize = get(this._knownAgents).size;
+      const prevKnown = get(this._knownAgents);
+      const prevSize = prevKnown.size;
+      const newcomers = [...knownAgents].filter((b64) => !prevKnown.has(b64));
       this._knownAgents.set(knownAgents);
+      // A person appears as soon as the network knows them instead of up to one cycle later.
+      if (newcomers.length > 0) {
+        this._pingSender.sendNow(newcomers.map((b64) => decodeHashFromBase64(b64)));
+      }
       const currentOnlineCount = get(this.onlinePeersCount);
       onlineDebugLog(
         `[OnlineDebug][${this._groupIdShort}] pollAgentInfo: knownAgents ${prevSize} -> ${knownAgents.size}, onlineCount=${currentOnlineCount} (instance=${this._instanceId})`,
@@ -1263,7 +1318,48 @@ export class GroupStore {
     onlineDebugLog(
       `[OnlineDebug][${this._groupIdShort}] pingClean: markedOffline=${markedOfflineCount}, pinging ${knownAgentsCount} known agents (instance=${this._instanceId})`,
     );
+    // A direct signal from a peer is dropped until our grant exists, so a failed first attempt
+    // must not leave this agent invisible for the whole session.
+    if (shouldAttemptGrant(this._peerStatusGrantDone, !!this._peerStatusGrantInFlight)) {
+      this.ensurePeerStatusGrant().catch((e) => console.warn('Peer status grant failed: ', e));
+    }
     await this.pingAgents();
+  }
+
+  /**
+   * Lets peers send us direct-signal peer status. The grant is committed once per cell;
+   * an existing grant is detected so restarts do not add duplicates.
+   */
+  private ensurePeerStatusGrant(): Promise<void> {
+    if (this._peerStatusGrantInFlight) return this._peerStatusGrantInFlight;
+    const attempt = this.commitPeerStatusGrant().finally(() => {
+      this._peerStatusGrantInFlight = undefined;
+    });
+    this._peerStatusGrantInFlight = attempt;
+    return attempt;
+  }
+
+  private async commitPeerStatusGrant(): Promise<void> {
+    const cellId: CellId = [this.groupDnaHash, this.groupClient.myPubKey];
+    const { installed_app_id } = await this.appWebsocket.appInfo();
+    const grants = await this.mossStore.adminWebsocket.listCapabilityGrants({
+      installed_app_id,
+      include_revoked: false,
+    });
+    if (hasPeerStatusGrant(grants, cellId, PEER_STATUS_GRANT_TAG)) {
+      this._peerStatusGrantDone = true;
+      return;
+    }
+    await zomeCallGateOf(this.appWebsocket).run('group', () =>
+      retryInitTimeout(() =>
+        this.appWebsocket.grantDirectSignalCapability({
+          cell_id: cellId,
+          tag: PEER_STATUS_GRANT_TAG,
+          constraint: { type: 'unrestricted' },
+        }),
+      ),
+    );
+    this._peerStatusGrantDone = true;
   }
 
   /**
@@ -1273,17 +1369,8 @@ export class GroupStore {
    * to determine their actual online/offline status.
    */
   async pingAgents(): Promise<void> {
-    const now = Date.now();
-    const myStatus = now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
-    const tzOffset = this.mossStore.tzUtcOffset();
-
-    // Get agents that Holochain knows about in the network (self already excluded)
-    const knownAgentsB64 = Array.from(get(this._knownAgents));
-    const knownAgents = knownAgentsB64.map((b64) => decodeHashFromBase64(b64));
-
-    return knownAgents.length > 0
-      ? this.peerStatusClient.ping(knownAgents, myStatus, tzOffset)
-      : Promise.resolve();
+    const knownAgents = Array.from(get(this._knownAgents)).map((b64) => decodeHashFromBase64(b64));
+    this._pingSender.startCycle(knownAgents);
   }
 
   /**

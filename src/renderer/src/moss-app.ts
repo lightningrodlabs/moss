@@ -38,6 +38,7 @@ import { inviteErrorMessage } from './invite-error.js';
 import { notify, notifyError } from '@holochain-open-dev/elements';
 import { safeSetInterval, SafeIntervalHandle } from './utils.js';
 import { buildHeadlessWeaveClient } from './applets/applet-host.js';
+import { FEEDBACK_EMAIL } from './app/design-feedback/feedback-email.js';
 import SlRadioGroup from '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import {
   PartialModifiers,
@@ -494,15 +495,16 @@ export class MossApp extends LitElement {
               value="1"
             >
               <sl-radio style="margin-top: 5px;" value="1"
-                ><b>${msg('Stewarded')} (default)</b><br /><span
+                ><b>${msg('Stewarded')} ${msg('(default)')}</b><br /><span
                   style="opacity: 0.8; font-size: 0.9rem;"
-                  >The group creator (you) is the initial Steward. Only Stewards can edit the group
-                  profile, add and remove Tools and add additional Stewards.</span
+                  >${msg(
+                    'The group creator (you) is the initial Steward. Only Stewards can edit the group profile, add and remove Tools and add additional Stewards.',
+                  )}</span
                 ></sl-radio
               >
               <sl-radio style="margin-top: 5px;" value="0"
                 ><b>${msg('Unstewarded')}</b><br /><span style="opacity: 0.8; font-size: 0.9rem;"
-                  >All members have full permissions.</span
+                  >${msg('All members have full permissions.')}</span
                 ></sl-radio
               >
             </sl-radio-group>
@@ -828,7 +830,7 @@ export class MossApp extends LitElement {
               'If you want to support us in finding the problem, please export the logs and send them to ',
             )}</span
           >
-          <a href="mailto:moss.0.15.feedback@theweave.social">moss.0.15.feedback@theweave.social</a>
+          <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>
         </div>
         <div class="row items-center">
           <button

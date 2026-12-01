@@ -237,7 +237,7 @@ export class PocketSearch extends LitElement implements FormField {
         ? html`
             <sl-menu-item>
               <div class="row" style="align-items: center">
-                <span>loading more...</span>
+                <span>${msg('loading more...')}</span>
               </div>
             </sl-menu-item>
           `

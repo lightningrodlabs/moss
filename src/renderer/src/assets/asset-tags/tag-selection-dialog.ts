@@ -109,10 +109,10 @@ export class TagSelectionDialog extends LitElement {
   renderTags() {
     switch (this.existingAssetTags.value.status) {
       case 'pending':
-        return html`loading...`;
+        return html`${msg('loading...')}`;
       case 'error':
         console.error('Failed to get existing tags: ', this.existingAssetTags.value.error);
-        return html`Error (see console for details)`;
+        return html`${msg('Error (see console for details)')}`;
       case 'complete':
         // For now we just show all tags of all groups equally. At some point we may want to
         // present tags of the group that the asset which asked for the tag-selection-dialog

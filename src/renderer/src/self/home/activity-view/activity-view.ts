@@ -1,6 +1,6 @@
 import { html, LitElement, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { localized } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -268,28 +268,28 @@ export class ActivityView extends LitElement {
         <div class="column feed">
           <div class="sort-buttons">
             <div style="color: #fff; font-size: 20px; font-weight: bold; margin-bottom: 6px;">
-              Activity Currents
+              ${msg('Activity Currents')}
             </div>
             <button
               @click=${() => (this.sortMethod1 = 'popular')}
               style=${this.getButtonStyle('popular')}
-              title="View assets sorted by number of people involved"
+              title=${msg('View assets sorted by number of people involved')}
             >
-              Popular
+              ${msg('Popular')}
             </button>
             <button
               @click=${() => (this.sortMethod1 = 'active')}
               style=${this.getButtonStyle('active')}
-              title="View assets sorted by most activity"
+              title=${msg('View assets sorted by most activity')}
             >
-              Active
+              ${msg('Active')}
             </button>
             <button
               @click=${() => (this.sortMethod1 = 'latest')}
               style=${this.getButtonStyle('latest')}
-              title="View assets sorted by most recent"
+              title=${msg('View assets sorted by most recent')}
             >
-              Latest
+              ${msg('Latest')}
             </button>
             <select
               class="time-select"
@@ -302,10 +302,10 @@ export class ActivityView extends LitElement {
               }}
               .value=${this.lookBackString1 || 'day'}
             >
-              <option value="minute">Last minute</option>
-              <option value="hour">Last hour</option>
-              <option value="day">Last 24 hours</option>
-              <option value="week">Last week</option>
+              <option value="minute">${msg('Last minute')}</option>
+              <option value="hour">${msg('Last hour')}</option>
+              <option value="day">${msg('Last 24 hours')}</option>
+              <option value="week">${msg('Last week')}</option>
               <!-- <option value="month">Last month</option> -->
               <!-- <option value="year">Last year</option>
             <option value="all">All time</option> -->
@@ -317,7 +317,7 @@ export class ActivityView extends LitElement {
                   <div
                     style="background: white; border-radius: 10px; background: transparent; color: var(--moss-light-green);"
                   >
-                    Your activity will appear here
+                    ${msg('Your activity will appear here')}
                   </div>
                 `
               : sortedNotifications.map((aboutWal) => {
@@ -349,7 +349,7 @@ export class ActivityView extends LitElement {
         </div>
         <div class="column feed">
           <div style="color: #fff; font-size: 20px; font-weight: bold; margin-bottom: 6px;">
-            Notifications Pool
+            ${msg('Notifications Pool')}
           </div>
           <div class="sort-buttons">
             <button
@@ -358,9 +358,9 @@ export class ActivityView extends LitElement {
               style=${this.sortMethod2 === 'high'
                 ? 'background-color: var(--moss-medium-green); color: #000'
                 : 'background-color: var(--moss-dark-green); color: #fff'}
-              title="Show high urgency notifications only"
+              title=${msg('Show high urgency notifications only')}
             >
-              High
+              ${msg('High')}
             </button>
             <button
               @click=${() => (this.sortMethod2 = 'medium')}
@@ -368,9 +368,9 @@ export class ActivityView extends LitElement {
               style=${this.sortMethod2 === 'medium'
                 ? 'background-color: var(--moss-medium-green); color: #000'
                 : 'background-color: var(--moss-dark-green); color: #fff'}
-              title="Show medium urgency notifications only"
+              title=${msg('Show medium urgency notifications only')}
             >
-              Medium
+              ${msg('Medium')}
             </button>
             <button
               @click=${() => (this.sortMethod2 = 'low')}
@@ -378,9 +378,9 @@ export class ActivityView extends LitElement {
               style=${this.sortMethod2 === 'low'
                 ? 'background-color: var(--moss-medium-green); color: #000'
                 : 'background-color: var(--moss-dark-green); color: #fff'}
-              title="Show low urgency notifications only"
+              title=${msg('Show low urgency notifications only')}
             >
-              Low
+              ${msg('Low')}
             </button>
             <select
               class="time-select"
@@ -393,10 +393,10 @@ export class ActivityView extends LitElement {
               }}
               .value=${this.lookBackString2 || 'day'}
             >
-              <option value="minute">Last minute</option>
-              <option value="hour">Last hour</option>
-              <option value="day">Last 24 hours</option>
-              <option value="week">Last week</option>
+              <option value="minute">${msg('Last minute')}</option>
+              <option value="hour">${msg('Last hour')}</option>
+              <option value="day">${msg('Last 24 hours')}</option>
+              <option value="week">${msg('Last week')}</option>
               <!-- <option value="month">Last month</option> -->
               <!-- <option value="year">Last year</option>
             <option value="all">All time</option> -->
@@ -408,7 +408,7 @@ export class ActivityView extends LitElement {
                   <div
                     style="background: white; border-radius: 10px; background: transparent; color: var(--moss-light-green);"
                   >
-                    Your notifications will appear here
+                    ${msg('Your notifications will appear here')}
                   </div>
                 `
               : filteredIndividualNotifications

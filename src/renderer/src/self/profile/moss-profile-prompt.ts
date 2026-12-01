@@ -5,6 +5,10 @@ import { consume } from '@lit/context';
 import { AsyncStatus, StoreSubscriber } from '@holochain-open-dev/stores';
 import { sharedStyles } from '@holochain-open-dev/elements';
 
+import { mossStyles } from '../../shared-styles.js';
+import { conductorErrorMessage } from '../../conductor-error-message.js';
+import { isReloadable } from '../../groups/reloadable-store.js';
+
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 
@@ -26,8 +30,6 @@ export class MossProfilePrompt extends LitElement {
   @consume({ context: profilesStoreContext, subscribe: true })
   @property()
   store!: ProfilesStore;
-
-  /** Private properties */
 
   myProfile: StoreSubscriber<AsyncStatus<EntryRecord<Profile> | undefined>> = new StoreSubscriber(
     this,
@@ -70,10 +72,22 @@ export class MossProfilePrompt extends LitElement {
         `;
       case 'error':
         return html`
-          <display-error
-            .headline=${msg('Failed to read your profile')}
-            .error=${this.myProfile.value.error}
-          ></display-error>
+          <div class="column" style="align-items: center; justify-content: center; flex: 1;">
+            <display-error
+              .headline=${msg('Failed to read your profile')}
+              .error=${conductorErrorMessage(this.myProfile.value.error)}
+            ></display-error>
+            <button
+              class="moss-button"
+              style="margin-top: 12px;"
+              @click=${() => {
+                const myProfile = this.store.myProfile;
+                if (isReloadable(myProfile)) myProfile.reload();
+              }}
+            >
+              ${msg('Retry')}
+            </button>
+          </div>
         `;
     }
     // return html`${subscribe(
@@ -91,6 +105,7 @@ export class MossProfilePrompt extends LitElement {
   static get styles() {
     return [
       sharedStyles,
+      ...mossStyles,
       css`
         :host {
           display: flex;

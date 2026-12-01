@@ -165,7 +165,8 @@ export class ToolsSettings extends LitElement {
     const isError =
       this._groupApplets.value.status === 'error' ||
       this._allMyEverJoinedApplets.value.status === 'error';
-    if (isError) return html`<div>Error: Failed to get information about abandoned Tools.</div>`;
+    if (isError)
+      return html`<div>${msg('Error: Failed to get information about abandoned Tools.')}</div>`;
     const isPending =
       this._groupApplets.value.status === 'pending' ||
       this._allMyEverJoinedApplets.value.status === 'pending';

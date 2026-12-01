@@ -50,9 +50,11 @@ export class WalCreatedElement extends LitElement {
   render() {
     switch (this.assetInfo.value.status) {
       case 'pending':
-        return html`<div class="row element" style="height: 30px;"><span>loading...</span></div>`;
+        return html`<div class="row element" style="height: 30px;">
+          <span>${msg('loading...')}</span>
+        </div>`;
       case 'error':
-        return html`<div>Error</div>`;
+        return html`<div>${msg('Error')}</div>`;
       case 'complete':
         if (this.assetInfo.value.value) {
           return html`
@@ -123,7 +125,7 @@ export class WalCreatedElement extends LitElement {
           `;
         }
       default:
-        return html`<div>Error</div>`;
+        return html`<div>${msg('Error')}</div>`;
     }
   }
 

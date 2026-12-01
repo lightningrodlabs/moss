@@ -1,5 +1,6 @@
 import { consume } from '@lit/context';
 import { LitElement, html, css } from 'lit';
+import { localized, msg } from '@lit/localize';
 import { customElement, query, state } from 'lit/decorators.js';
 
 // Make sure to import Vis.js if using npm
@@ -9,9 +10,10 @@ import { MossStore } from '../../moss-store';
 import { toPromise } from '@holochain-open-dev/stores';
 import { AppInfo, DnaHashB64, encodeHashToBase64 } from '@holochain/client';
 import { AppletId, AssetInfo, deStringifyWal, stringifyWal } from '@theweave/api';
-import { appIdFromAppletHash, getCellId } from '@theweave/utils';
+import { appIdFromAppletHash, getCellId, isCellNotRunningError } from '@theweave/utils';
 import { mossStyles } from '../../shared-styles';
 
+@localized()
 @customElement('assets-graph')
 export class AssetsGraph extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })
@@ -79,7 +81,7 @@ export class AssetsGraph extends LitElement {
             try {
               appInfo = await appletClient.appInfo();
             } catch (e: any) {
-              if (e.toString && !e.toString().includes('CellDisabled')) {
+              if (!isCellNotRunningError(e)) {
                 console.warn('Failed to get AppInfo for applet', appletId, ':', e);
               }
             }
@@ -309,7 +311,7 @@ export class AssetsGraph extends LitElement {
       ${this.loading
         ? html`<div class="column center-content flex-1">
             <sl-spinner style="font-size: 50px; --track-width: 10px;"></sl-spinner>
-            <span style="margin-top: 10px;">Loading...</span>
+            <span style="margin-top: 10px;">${msg('Loading...')}</span>
           </div>`
         : html``}
       <div
@@ -325,7 +327,7 @@ export class AssetsGraph extends LitElement {
         style="position: absolute; top: 20px; right: 5px;"
         @click=${() => this.loadGraphContent()}
       >
-        Reload
+        ${msg('Reload')}
       </button>
     `;
   }
