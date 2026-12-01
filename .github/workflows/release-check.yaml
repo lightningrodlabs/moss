@@ -1,0 +1,26 @@
+name: 'release-check'
+# Runs the release build on every platform, unsigned and without uploading,
+# for pull requests that change workflows or release-only build files. PR CI
+# otherwise never runs the release path, so a broken action bump or build
+# change would first show up when cutting a release.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - 'electron-builder.yml'
+      - 'scripts/notarize.js'
+      - 'scripts/update-linux-latest-yaml.mjs'
+  workflow_dispatch:
+
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      sign: false

@@ -29,26 +29,26 @@ jobs:
           p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
 
       - name: setup node
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Retrieve version
         run: |
           echo "Retrieved App version: $(node -p -e "require('./package.json').version")"
-          echo "APP_VERSION=$(node -p -e "require('./package.json').version")" >> $GITHUB_OUTPUT
+          echo "APP_VERSION=$(node -p -e "require('./package.json').version")" >> "$GITHUB_OUTPUT"
         id: version
         shell: bash
 
       - name: Retrieve name
         run: |
           echo "Retrieved App name: $(node -p -e "require('./package.json').name")"
-          echo "APP_NAME=$(node -p -e "require('./package.json').name")" >> $GITHUB_OUTPUT
+          echo "APP_NAME=$(node -p -e "require('./package.json').name")" >> "$GITHUB_OUTPUT"
         id: name
         shell: bash
 
       - name: install Go stable
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v5
         with:
           go-version: 'stable'
 
