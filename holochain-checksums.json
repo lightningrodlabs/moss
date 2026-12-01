@@ -1,6 +1,6 @@
 {
   "_FIELD_TEST_ONLY": [
-    "BRANCH feat/moss-0.16-dev.11 -- DO NOT MERGE TO main-0.7.",
+    "This file belongs to the Moss release line (main). Do not merge it into upstream-0.7, which runs stock Holochain.",
     "The 'holochain' and 'hc' entries in this file are NOT the stock holochain 0.7.1",
     "release artifacts. They are PATCHED binaries carrying the kitsune2 hello/PoK",
     "access module plus mDNS LAN discovery, built from lightningrodlabs/holochain",
