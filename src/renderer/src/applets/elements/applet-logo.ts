@@ -2,7 +2,7 @@ import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { hashProperty } from '@holochain-open-dev/elements';
 import { EntryHash } from '@holochain/client';
 
@@ -14,6 +14,7 @@ import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
 
+@localized()
 @customElement('applet-logo')
 export class AppletLogo extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })

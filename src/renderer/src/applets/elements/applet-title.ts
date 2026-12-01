@@ -8,7 +8,7 @@ import {
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -24,6 +24,7 @@ import { mossStoreContext } from '../../context.js';
 import { mossStyles } from '../../shared-styles.js';
 import { AppletStore } from '../applet-store.js';
 
+@localized()
 @customElement('applet-title')
 export class AppletTitle extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })

@@ -1,6 +1,6 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import { msg } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/avatar/avatar.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
@@ -10,6 +10,7 @@ import { FormField, FormFieldController } from '@holochain-open-dev/elements';
 import { mossStyles } from '../shared-styles.js';
 import { plusIcon } from './icons.js';
 
+@localized()
 @customElement('moss-select-avatar')
 export class MossSelectAvatar extends LitElement implements FormField {
   @property({ attribute: 'name' })
