@@ -10,6 +10,14 @@ module.exports = async function (params) {
 
   console.log('afterSign hook triggered', params);
 
+  // The pull-request release build has no Apple credentials and builds an unsigned
+  // app. It opts out here explicitly so that a release build with missing
+  // credentials still fails.
+  if (process.env.MOSS_SKIP_NOTARIZE === '1') {
+    console.log('MOSS_SKIP_NOTARIZE=1, skipping notarization');
+    return;
+  }
+
   const appId = params.packager.appInfo.macBundleIdentifier;
 
   const appPath = path.join(params.appOutDir, `${params.packager.appInfo.productFilename}.app`);

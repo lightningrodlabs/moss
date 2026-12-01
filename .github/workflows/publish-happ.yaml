@@ -15,7 +15,7 @@ jobs:
     outputs:
       releaseId: ${{ steps.create-release.outputs.id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download HC
         run: |
@@ -35,7 +35,7 @@ jobs:
           curl -sL -o /tmp/binaryen.tar.gz \
             https://github.com/WebAssembly/binaryen/releases/download/version_${BIN_VER}/binaryen-version_${BIN_VER}-x86_64-linux.tar.gz
           tar -xzf /tmp/binaryen.tar.gz -C /tmp
-          echo "/tmp/binaryen-version_${BIN_VER}/bin" >> $GITHUB_PATH
+          echo "/tmp/binaryen-version_${BIN_VER}/bin" >> "$GITHUB_PATH"
 
       - name: Optimize all wasms
         run: |
@@ -49,14 +49,14 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          APP_VERSION="${INPUT_VERSION:-$(cat package.json | grep -oP '(?<="version": ")[^"]*')}"
+          APP_VERSION="${INPUT_VERSION:-$(grep -oP '(?<="version": ")[^"]*' package.json)}"
           if ! [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid group happ version: $APP_VERSION" >&2
             exit 1
           fi
-          echo "APP_VERSION=$APP_VERSION" >> $GITHUB_OUTPUT
-          if [[ "$APP_VERSION" == *-* ]]; then echo "PRERELEASE=true" >> $GITHUB_OUTPUT; else echo "PRERELEASE=false" >> $GITHUB_OUTPUT; fi
-          echo "HOLOCHAIN_VERSION=$(node ./scripts/read-holochain-version.mjs)" >> $GITHUB_OUTPUT
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$APP_VERSION" == *-* ]]; then echo "PRERELEASE=true" >> "$GITHUB_OUTPUT"; else echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"; fi
+          echo "HOLOCHAIN_VERSION=$(node ./scripts/read-holochain-version.mjs)" >> "$GITHUB_OUTPUT"
         id: version
 
       - id: create-release

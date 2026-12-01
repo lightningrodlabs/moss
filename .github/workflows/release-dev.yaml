@@ -24,7 +24,7 @@ jobs:
       tag: ${{ steps.tag.outputs.TAG }}
       version: ${{ steps.tag.outputs.APP_VERSION }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compute tag
         id: tag
@@ -32,8 +32,8 @@ jobs:
         run: |
           APP_VERSION=$(node -p -e "require('./package.json').version")
           TAG="v${APP_VERSION}-test.${{ github.run_number }}"
-          echo "APP_VERSION=${APP_VERSION}" >> $GITHUB_OUTPUT
-          echo "TAG=${TAG}" >> $GITHUB_OUTPUT
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "TAG=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Create prerelease
         env:
@@ -92,196 +92,10 @@ jobs:
 
   build:
     needs: create-release
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [windows-2022, macos-15-intel, macos-latest, ubuntu-22.04, ubuntu-22.04-arm]
-    env:
-      MACOSX_DEPLOYMENT_TARGET: 10.15
-
     permissions:
       contents: write
-    runs-on: ${{ matrix.platform }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup for macOS code signing
-        if: matrix.platform == 'macos-15-intel' || matrix.platform == 'macos-latest'
-        uses: matthme/import-codesign-certs@5565bb656f60c98c8fc515f3444dd8db73545dc2
-        with:
-          p12-file-base64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
-          p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
-
-      - name: setup node
-        uses: actions/setup-node@v1
-        with:
-          node-version: 22
-
-      - name: Retrieve name
-        id: name
-        shell: bash
-        run: |
-          echo "APP_NAME=$(node -p -e "require('./package.json').name")" >> $GITHUB_OUTPUT
-
-      - name: install Go stable
-        uses: actions/setup-go@v4
-        with:
-          go-version: 'stable'
-
-      - name: Environment setup
-        run: |
-          mkdir resources/default-apps
-          mkdir resources/bins
-          yarn setup:release
-
-      - name: Build zomes
-        run: |
-          rustup target add wasm32-unknown-unknown
-          yarn build:zomes
-
-      # yarn build:* invokes electron-builder without --publish, which
-      # in CI defaults to auto-publish and expects a draft release at
-      # tag v<pkg.version>. Our dev tag (v<pkg.version>-test.<run>)
-      # doesn't match, so we expand the inner chain here and append
-      # `--publish never`. gh release upload handles uploads explicitly.
-
-      - name: build the app (macOS arm64)
-        if: matrix.platform == 'macos-latest'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          DEBUG: electron-osx-sign*,electron-notarize*
-        run: |
-          yarn build
-          npx electron-builder --mac --arm64 -c.productName=Moss --publish never
-          ls dist
-
-      - name: build the app (macOS x86)
-        if: matrix.platform == 'macos-15-intel'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          DEBUG: electron-osx-sign*,electron-notarize*
-        run: |
-          yarn build
-          npx electron-builder --mac --x64 -c.productName=Moss --publish never
-          ls dist
-
-      - name: Install FUSE
-        if: matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fuse libfuse2
-
-      - name: build (Ubuntu 22.04)
-        if: matrix.platform == 'ubuntu-22.04'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SKIP_LATEST_YAML: '1'
-        run: |
-          yarn build
-          npx electron-builder --linux --config --publish never
-          # Patch AppRun (AppImage) + postinst (deb) so the sandbox
-          # works on modern desktops. Production uses this same script;
-          # SKIP_LATEST_YAML suppresses the auto-updater yml write that
-          # dev-release intentionally doesn't publish.
-          node ./scripts/update-linux-latest-yaml.mjs
-
-      - name: build (Ubuntu 22.04 aarch64)
-        if: matrix.platform == 'ubuntu-22.04-arm'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SKIP_LATEST_YAML: '1'
-        run: |
-          sudo apt-get install ruby-dev build-essential
-          sudo gem install fpm
-          export USE_SYSTEM_FPM=true
-          yarn build
-          npx electron-builder --linux --config --publish never
-          node ./scripts/update-linux-latest-yaml.mjs
-
-      - name: build (Windows)
-        shell: bash
-        if: matrix.platform == 'windows-2022'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Retry 5 times on Windows due to weird flaky issue
-          yarn build
-          npx electron-builder --win --config --publish never \
-            || npx electron-builder --win --config --publish never \
-            || npx electron-builder --win --config --publish never \
-            || npx electron-builder --win --config --publish never \
-            || npx electron-builder --win --config --publish never
-
-      - name: sign the app (Windows)
-        if: matrix.platform == 'windows-2022'
-        uses: azure/trusted-signing-action@v0.5.0
-        with:
-          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
-          endpoint: ${{ secrets.AZURE_ENDPOINT }}
-          trusted-signing-account-name: ${{ secrets.AZURE_CODE_SIGNING_NAME }}
-          certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
-          files-folder: dist
-          files-folder-filter: exe
-
-      # Installer-only upload. We intentionally skip latest*.yml files
-      # so the production auto-updater won't resolve this release — the
-      # prerelease flag gives belt-and-braces protection on top.
-      - name: upload installers (Ubuntu 22.04)
-        if: matrix.platform == 'ubuntu-22.04'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload "${{ needs.create-release.outputs.tag }}" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-amd64.deb" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-x86_64.AppImage" \
-            --clobber
-
-      - name: upload installers (Ubuntu 22.04 aarch64)
-        if: matrix.platform == 'ubuntu-22.04-arm'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload "${{ needs.create-release.outputs.tag }}" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-arm64.deb" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-arm64.AppImage" \
-            --clobber
-
-      - name: upload installers (Windows)
-        shell: bash
-        if: matrix.platform == 'windows-2022'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload "${{ needs.create-release.outputs.tag }}" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-setup.exe" \
-            --clobber
-
-      - name: upload installers (macOS arm64)
-        if: matrix.platform == 'macos-latest'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          gh release upload "${{ needs.create-release.outputs.tag }}" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-arm64.dmg" \
-            --clobber
-
-      - name: upload installers (macOS x86)
-        if: matrix.platform == 'macos-15-intel'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          gh release upload "${{ needs.create-release.outputs.tag }}" \
-            "dist/${{ steps.name.outputs.APP_NAME }}-${{ needs.create-release.outputs.version }}-x64.dmg" \
-            --clobber
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      sign: true
+      release-tag: ${{ needs.create-release.outputs.tag }}
+    secrets: inherit
