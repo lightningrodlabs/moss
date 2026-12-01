@@ -3965,6 +3965,7 @@ inizia ora</target>
 <trans-unit id="h14c84e7a806d726f">
   <source>(<x id="0" equiv-text="&lt;b&gt;"/>Warning:<x id="1" equiv-text="&lt;/b&gt;"/> Force reloading may interrupt the Tool from saving unsaved
                       content)</source>
+  <target>(<x id="0" equiv-text="&lt;b&gt;"/>Attenzione:<x id="1" equiv-text="&lt;/b&gt;"/> forzare la ricarica può impedire al Tool di salvare i contenuti non salvati)</target>
 </trans-unit>
 </body>
 </file>
