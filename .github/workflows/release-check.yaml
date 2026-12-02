@@ -1,8 +1,9 @@
 name: 'release-check'
 # Runs the release build on every platform, unsigned and without uploading,
-# for pull requests that change workflows or release-only build files. PR CI
-# otherwise never runs the release path, so a broken action bump or build
-# change would first show up when cutting a release.
+# for pull requests that change workflows, release-only build files, or the
+# JavaScript dependencies that get packaged. PR CI otherwise never runs the
+# release path, so a broken action bump, dependency bump, or build change
+# would first show up when cutting a release.
 on:
   pull_request:
     paths:
@@ -11,6 +12,11 @@ on:
       - 'electron-builder.yml'
       - 'scripts/notarize.js'
       - 'scripts/update-linux-latest-yaml.mjs'
+      - 'yarn.lock'
+      - '**/package.json'
+      # Not part of the packaged app.
+      - '!workers/**'
+      - '!spikes/**'
   workflow_dispatch:
 
 concurrency:
