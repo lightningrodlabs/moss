@@ -1,5 +1,5 @@
 /**
- * This script extends the appRun script of an AppImage to disable SUID sandboxing.
+ * This script patches the AppRun script of an AppImage (see apprun-patch.mjs).
  * Then repackages the AppImage and overwrites the latest-linux.yaml file with a new sha512 hash.
  *
  * This script extends the deb postinst script with the creation of an apparmor profile
@@ -15,6 +15,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import child_process from 'child_process';
 import { appimagetoolEnv } from './appimagetool-env.mjs';
+import { patchAppRun } from './apprun-patch.mjs';
 
 const electronBuilderYaml = yaml.load(fs.readFileSync('electron-builder.yml', 'utf-8'));
 const packageJson = JSON.parse(fs.readFileSync('package.json'));
@@ -52,15 +53,10 @@ console.log('Unpacking appImage file for subsequent modification. This may take 
 const stdout = child_process.execSync(`${imageFilePath} --appimage-extract`);
 console.log('appImage file unpacked.');
 
-// Modify the postinst script
-const posinstPath = `${unpackDirectory}/AppRun`;
-const postinstScript = fs.readFileSync(posinstPath, 'utf-8');
-const postinstScriptModified = postinstScript.replace(
-  'exec "$BIN"',
-  `ELECTRON_DISABLE_SANDBOX=1 exec "$BIN"`,
-);
-fs.writeFileSync(posinstPath, postinstScriptModified);
-console.log('Wrote modified AppRun script:\n', postinstScriptModified);
+const appRunPath = `${unpackDirectory}/AppRun`;
+const appRunModified = patchAppRun(fs.readFileSync(appRunPath, 'utf-8'));
+fs.writeFileSync(appRunPath, appRunModified);
+console.log('Wrote modified AppRun script:\n', appRunModified);
 // Package modified .AppImage file
 if (!fs.existsSync(`appimagetool-${arch_linux}.AppImage`)) {
   const stdout42 = child_process.execSync(
