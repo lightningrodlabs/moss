@@ -2,11 +2,12 @@
  * This script extends the appRun script of an AppImage to disable SUID sandboxing.
  * Then repackages the AppImage and overwrites the latest-linux.yaml file with a new sha512 hash.
  *
- * This script extends the deb postinst script with the creation of an apparmor profile
- * on Ubuntu 24.04 (https://github.com/electron/electron/issues/41066), repackages
- * the deb file and then overwrites the latest-linux.yaml file with the new sha512 hash
+ * The deb is published as electron-builder produces it: its postinst installs the
+ * AppArmor profile that Ubuntu 24.04 and later need
+ * (https://github.com/electron/electron/issues/41066). The script fails if that
+ * profile is missing, so a template change cannot ship a deb that does not start.
  *
- * Set SKIP_LATEST_YAML=1 to run the AppImage + deb modifications without
+ * Set SKIP_LATEST_YAML=1 to run the AppImage modification and the deb check without
  * touching latest-linux.yml — used by the dev-release workflow, which
  * intentionally does not publish auto-updater metadata.
  */
@@ -19,7 +20,6 @@ import { appimagetoolEnv } from './appimagetool-env.mjs';
 const electronBuilderYaml = yaml.load(fs.readFileSync('electron-builder.yml', 'utf-8'));
 const packageJson = JSON.parse(fs.readFileSync('package.json'));
 const appId = electronBuilderYaml.appId;
-const productName = electronBuilderYaml.productName;
 const appVersion = packageJson.version;
 
 let arch;
@@ -81,73 +81,15 @@ const sha512 = crypto.createHash('sha512').update(fileBytes).digest('base64');
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-// deb extraction
+// deb: confirm that the postinst installs the AppArmor profile
 const debFileName = `${appId}-${appVersion}-${arch}.deb`;
 const debFilePath = `dist/${debFileName}`;
-const debFileBytesBefore = fs.readFileSync(debFilePath);
-const deb_sha512_before = crypto.createHash('sha512').update(debFileBytesBefore).digest('base64');
-console.log('  sha512 before modification: ', deb_sha512_before);
-console.log('fileSize before modification: ', debFileBytesBefore.length);
-const debUnpackDirectory = `dist/modified-deb`;
-console.log('Unpacking deb file for subsequent modification. This may take a while...');
-const deb_stdout = child_process.execSync(`dpkg-deb -R ${debFilePath} ${debUnpackDirectory}`);
-console.log('.deb file unpacked.');
-
-// Modify the postinst script
-const debPosinstPath = `${debUnpackDirectory}/DEBIAN/postinst`;
-const debPostinstScript = fs.readFileSync(debPosinstPath, 'utf-8');
-const debPostinstScriptModified = debPostinstScript.replace(
-  '# SUID chrome-sandbox for Electron 5+',
-  `
-if [ -e /etc/lsb-release ]; then
-
-  while IFS='=' read -r key value
-
-  do
-    if [ "$key" == "DISTRIB_RELEASE" ]; then
-       release_version=$value
-    fi
-  done < /etc/lsb-release
-
-
-  if [[ $release_version > 24* ]]; then
-
-  # chown the sandbox on Ubuntu 24.04 or higher
-  chown root '/opt/${productName}/chrome-sandbox' || true
-
-  # add AppArmor profile on Ubuntu 24.04 or higher
-  profile_content="# This profile allows everything and only exists to give the
-# application a name instead of having the label "unconfined"
-
-abi <abi/4.0>,
-include <tunables/global>
-
-profile ${appId} \\"/opt/${productName}/${appId}\\" flags=(unconfined) {
-  userns,
-
-  # Site-specific additions and overrides. See local/README for details.
-  include if exists <local/${appId}>
-}"
-
-    echo "$profile_content" > /etc/apparmor.d/${appId}
-
-    systemctl reload apparmor.service
-
-  fi
-
-fi
-
-# SUID chrome-sandbox for Electron 5+
-`,
-);
-
-fs.writeFileSync(debPosinstPath, debPostinstScriptModified);
-console.log('Wrote modified postinst script: ', debPostinstScriptModified);
-// Package modified .deb file
-console.log('Re-packaging modified deb file...');
-const deb_stdout2 = child_process.execSync(`dpkg-deb -b ${debUnpackDirectory} ${debFilePath}`);
-console.log('Modified deb file packaged.');
-/// Compute new sha512 hash of deb file
+const debPostinst = child_process
+  .execSync(`dpkg-deb --ctrl-tarfile ${debFilePath} | tar -xO ./postinst`)
+  .toString();
+if (!debPostinst.includes(`/etc/apparmor.d/${appId}`)) {
+  throw new Error(`deb postinst does not install the AppArmor profile /etc/apparmor.d/${appId}`);
+}
 const debFileBytes = fs.readFileSync(debFilePath);
 const debSha512 = crypto.createHash('sha512').update(debFileBytes).digest('base64');
 

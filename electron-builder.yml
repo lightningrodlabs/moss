@@ -51,7 +51,8 @@ dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:
   desktop:
-    Name: Moss 0.16
+    entry:
+      Name: Moss 0.16
   target:
     - AppImage
     - deb
