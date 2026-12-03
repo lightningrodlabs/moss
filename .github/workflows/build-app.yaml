@@ -188,5 +188,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: |
-          mapfile -t files < installers.txt
+          # macOS runners ship bash 3.2, which has no mapfile.
+          files=()
+          while IFS= read -r f; do files+=("$f"); done < installers.txt
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
