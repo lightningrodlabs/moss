@@ -14,6 +14,7 @@ import yaml from 'js-yaml';
 import fs from 'fs';
 import crypto from 'crypto';
 import child_process from 'child_process';
+import { appimagetoolEnv } from './appimagetool-env.mjs';
 
 const electronBuilderYaml = yaml.load(fs.readFileSync('electron-builder.yml', 'utf-8'));
 const packageJson = JSON.parse(fs.readFileSync('package.json'));
@@ -70,7 +71,9 @@ const stdout43 = child_process.execSync(`chmod +x appimagetool-${arch_linux}.App
 console.log('Re-packaging modified AppRun file...');
 const stdout2 = child_process.execSync(
   `./appimagetool-${arch_linux}.AppImage ${unpackDirectory} ${imageFilePath}`,
+  { env: appimagetoolEnv(process.env) },
 );
+fs.rmSync(unpackDirectory, { recursive: true, force: true });
 console.log('Modified appImage file packaged.', stdout2.toString());
 
 const fileBytes = fs.readFileSync(imageFilePath);
