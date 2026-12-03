@@ -33,7 +33,7 @@
     "adm-zip": "0.6.1",
     "bufferutil": "4.2.0",
     "commander": "11.1.0",
-    "electron": "^32.3.3",
+    "electron": "^45.6.0",
     "electron-context-menu": "3.6.1",
     "jimp": "1.6.0",
     "js-sha512": "^0.10.0",
@@ -43,7 +43,7 @@
     "split": "1.0.1",
     "ts-node": "10.9.2",
     "utf-8-validate": "^6.0.3",
-    "uuid": "9.0.1",
+    "uuid": "14.0.0",
     "winston": "3.19.0"
   },
   "publishConfig": {
