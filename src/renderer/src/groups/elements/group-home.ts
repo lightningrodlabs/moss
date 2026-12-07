@@ -2,13 +2,7 @@ import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements
 import { localized, msg } from '@lit/localize';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import {
-  AgentPubKey,
-  DnaModifiers,
-  EntryHash,
-  HoloHash,
-  encodeHashToBase64,
-} from '@holochain/client';
+import { AgentPubKey, DnaModifiers, HoloHash, encodeHashToBase64 } from '@holochain/client';
 import {
   AsyncReadable,
   StoreSubscriber,
@@ -68,6 +62,7 @@ import type { GroupDashboardEl } from './group-dashboard.js';
 import type { LookingForPeers } from './looking-for-peers.js';
 import { nextSyncOverlay, ProfileState } from '../sync-final-sequence.js';
 import type { GroupContextAction } from '../../app/navigation/group-context-menu-items.js';
+import { unjoinedAppletHashesKey } from './unjoined-applets-key.js';
 
 type View = {
   view: 'main';
@@ -659,10 +654,7 @@ export class GroupHome extends LitElement {
 
     // Create cache key based on actual applet hashes + filter state
     // This ensures cache invalidates when applets are added/removed, not just when count changes
-    const appletHashes = Array.from(this._unjoinedApplets.value.value.keys() as Iterable<EntryHash>)
-      .map((h) => encodeHashToBase64(h))
-      .sort()
-      .join(',');
+    const appletHashes = unjoinedAppletHashesKey(this._unjoinedApplets.value.value);
     const ignoredApplets = this._ignoredApplets.value;
     const ignoredKey = ignoredApplets ? ignoredApplets.sort().join(',') : '';
     const recentlyJoinedKey = this._recentlyJoined.sort().join(',');
