@@ -12,6 +12,8 @@ on:
       - 'electron-builder.yml'
       - 'scripts/notarize.js'
       - 'scripts/update-linux-latest-yaml.mjs'
+      - 'scripts/appimagetool-env.mjs'
+      - 'scripts/apprun-patch.mjs'
       - 'yarn.lock'
       - '**/package.json'
       # Not part of the packaged app.
