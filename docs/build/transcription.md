@@ -386,8 +386,8 @@ import type {
 } from '@theweave/api';
 ```
 
-See [`libs/api/src/asr.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/libs/api/src/asr.ts) and
-[`libs/api/src/types.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/libs/api/src/types.ts) for the
+See [`libs/api/src/asr.ts`](https://github.com/lightningrodlabs/moss/blob/main/libs/api/src/asr.ts) and
+[`libs/api/src/types.ts`](https://github.com/lightningrodlabs/moss/blob/main/libs/api/src/types.ts) for the
 authoritative definitions.
 
 ## Implementation notes for agents
@@ -420,15 +420,15 @@ worth internalizing up front:
 
 If you need to read implementation detail (you usually won't):
 
-- Public API types: [`libs/api/src/asr.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/libs/api/src/asr.ts),
-  [`libs/api/src/types.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/libs/api/src/types.ts)
+- Public API types: [`libs/api/src/asr.ts`](https://github.com/lightningrodlabs/moss/blob/main/libs/api/src/asr.ts),
+  [`libs/api/src/types.ts`](https://github.com/lightningrodlabs/moss/blob/main/libs/api/src/types.ts)
 - Iframe-side wiring (how the API talks to the host):
-  [`iframes/applet-iframe/src/index.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/iframes/applet-iframe/src/index.ts)
+  [`iframes/applet-iframe/src/index.ts`](https://github.com/lightningrodlabs/moss/blob/main/iframes/applet-iframe/src/index.ts)
   search for `localModels`.
-- Host-side (Moss main process): [`src/main/asr/`](https://github.com/lightningrodlabs/moss/blob/main-0.7/src/main/asr)
+- Host-side (Moss main process): [`src/main/asr/`](https://github.com/lightningrodlabs/moss/blob/main/src/main/asr)
 - Renderer bridge (session routing, events back to the iframe):
-  [`src/renderer/src/applets/asr-bridge.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/src/renderer/src/applets/asr-bridge.ts),
-  [`src/renderer/src/applets/applet-host.ts`](https://github.com/lightningrodlabs/moss/blob/main-0.7/src/renderer/src/applets/applet-host.ts)
+  [`src/renderer/src/applets/asr-bridge.ts`](https://github.com/lightningrodlabs/moss/blob/main/src/renderer/src/applets/asr-bridge.ts),
+  [`src/renderer/src/applets/applet-host.ts`](https://github.com/lightningrodlabs/moss/blob/main/src/renderer/src/applets/applet-host.ts)
 
 ## What's planned for later
 
@@ -445,5 +445,5 @@ Currently planned:
 - Manifest-declared `localModels.asr` permission + first-use consent
   prompt.
 
-See [`plans/local-models-asr.md`](https://github.com/lightningrodlabs/moss/blob/main-0.7/plans/local-models-asr.md) for
+See [`plans/local-models-asr.md`](https://github.com/lightningrodlabs/moss/blob/main/plans/local-models-asr.md) for
 the full roadmap.

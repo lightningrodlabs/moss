@@ -2,11 +2,14 @@
 
 ## Release
 
-1. Before running the release in CI it is worth checking that Moss is building fine locally. Run the corresponding command for your platform that you can read from the `package.json`. For linux:
+1. Before you run the release in CI, build Moss locally. Compile the zomes first, because the renderer imports `hrl_locator.wasm` and `yarn setup` does not build it. Then run the build command for your platform from `package.json`. For Linux:
 
 ```
+yarn build:zomes
 yarn build:linux
 ```
+
+The `release-check` workflow also runs the full release build, unsigned, on every platform. It runs on pull requests that change workflows, release build scripts, `electron-builder.yml`, `yarn.lock` or a `package.json`. You can also start it by hand from the Actions tab. It and `publish-dev` share the build steps in `.github/workflows/build-app.yaml`.
 
 2. If Moss builds fine locally, set the version number in `package.json` to the number you want to release Moss under. Then create a draft release on github with a tag `v[version number]`, e.g. `v0.14.5`:
 
@@ -20,14 +23,27 @@ Then click **"Save Draft"** to save the release as a draft. The CI workflow will
 
 ## Update to a new version of Holochain
 
-1. Go to https://github.com/holochain/holochain/releases and select the holochain release you want to use.
+The `main` branch does not use the stock Holochain binaries. It uses `holochain` and `hc` binaries from a release of the Lightningrod Labs fork, `lightningrodlabs/holochain`. These carry the hello/PoK access module and mDNS LAN discovery. The `binarySources` block in `holochain-checksums.json` points the fetch at the fork release. `lair-keystore` and `kitsune2-bootstrap-srv` have no entry in that block, so they still come from the stock `holochain/holochain` release.
 
-2. Update the holochain version in `moss.config.json`
+### Move to a new fork release (`main`)
 
-3. Run `yarn update-hc-checksums` locally to automatically update the checksums in `holochain-checksums.json`.
+1. Cut the fork release in `lightningrodlabs/holochain`. Its tag has the form `holochain-<version>-mdns.<n>`.
+2. In `holochain-checksums.json`, set `binariesTag` of the `holochain` and `hc` entries in `binarySources` to the new tag.
+3. Replace the ten `holochain` and `hc` checksums with the values from the `checksums-sha256.txt` asset of the fork release. Make sure that each value matches the GitHub asset digest.
+4. Update the `_FIELD_TEST_ONLY` note at the top of the file: the fork commit, the kitsune2 rev, the release tag, the workflow run, and one line that says what the release changes.
+5. If the Holochain version changes, update it in `moss.config.json` too.
+6. Delete the old `resources/bins/*-mdns.*` files, then run `yarn fetch:binaries` and `yarn check:binaries`.
+7. Bump the versions of `@theweave/cli` and `@theweave/wdocker` if `moss.config.json` changed, because both packages ship a copy of it.
+8. Follow the release process from the [Release](#release) section above.
 
+Do not run `yarn update-hc-checksums` on `main`. It reads only the stock `holochain/holochain` release and rewrites the whole file, so it deletes the note, the `binarySources` block and the fork checksums.
+
+### Move to a new stock release (`upstream-0.7`)
+
+1. Go to https://github.com/holochain/holochain/releases and select the Holochain release you want to use.
+2. Update the Holochain version in `moss.config.json`.
+3. Run `yarn update-hc-checksums` locally to update the checksums in `holochain-checksums.json`.
 4. Run `yarn fetch:binaries` locally to fetch the new binaries.
-
 5. Follow the release process from the [Release](#release) section above.
 
 ## Update to a new version of group happ
