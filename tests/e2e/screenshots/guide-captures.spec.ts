@@ -18,6 +18,8 @@ import {
   DIALOG_SETTLE_MS,
   SCREENSHOT_DIR,
   CAPTURE_VIEWPORT,
+  pointArrowAt,
+  shotRegion,
 } from '../helpers/screenshots';
 
 /**
@@ -492,6 +494,50 @@ async function optionalShot(name: string, capture: () => Promise<void>) {
   }
 }
 
+/**
+ * Capture hiding a member: the member's profile dialog with its Hide button,
+ * the peer panel's Hidden section, and the same dialog with Unhide. Expects
+ * the peers panel to be open. Unhides the member again, so later shots show
+ * the full member list.
+ */
+async function captureHideMember(w: Page, nickname: string) {
+  const dialog = w.locator('group-area-sidebar #member-profile');
+  const dialogOpen = dialog.locator('sl-dialog[open]');
+  const openProfile = async (row: ReturnType<Page['locator']>) => {
+    await row.click();
+    await expect(dialogOpen).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.locator('moss-profile-detail')).toContainText(nickname, {
+      timeout: 15_000,
+    });
+    await w.mouse.move(640, 790);
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+  };
+  const peers = w.locator('group-peers-status');
+
+  await openProfile(peers.locator('.profile', { hasText: nickname }).first());
+  await shot(w, 'member-profile-hide');
+  await dialog.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(dialogOpen).toHaveCount(0, { timeout: 10_000 });
+
+  try {
+    await peers.getByText(/^Hidden \(\d+\)$/).click();
+    const hiddenRow = peers.locator('.profile', { hasText: nickname }).last();
+    await expect(hiddenRow).toBeVisible({ timeout: 10_000 });
+    await w.mouse.move(640, 790);
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w, 'peer-status-hidden');
+
+    await openProfile(hiddenRow);
+    await shot(w, 'member-profile-unhide');
+  } finally {
+    if ((await dialogOpen.count()) === 0) {
+      await openProfile(peers.locator('.profile', { hasText: nickname }).last());
+    }
+    await dialog.getByRole('button', { name: 'Unhide', exact: true }).click();
+    await expect(dialogOpen).toHaveCount(0, { timeout: 10_000 });
+  }
+}
+
 /** moss-app's MossAppState values (a numeric enum in moss-app.ts). */
 const MOSS_APP_STATE = { LegacyKeystoreImport: 1, LegacyImportSummary: 2, Running: 9 } as const;
 
@@ -675,7 +721,10 @@ async function captureFeedback(app: ElectronApplication, w: Page) {
   await expect(trigger).toBeVisible({ timeout: 10_000 });
   await w.mouse.move(640, 400);
   await w.waitForTimeout(DIALOG_SETTLE_MS);
-  await shot(w, 'feedback-trigger');
+  // A small crop of the top-left corner, with an arrow on the trigger.
+  const removeArrow = await pointArrowAt(w, trigger);
+  await shotRegion(w, 'feedback-trigger', { x: 0, y: 0, width: 300, height: 180 });
+  await removeArrow();
 
   // The capture IPC screenshots the focused window, and nothing has focus under xvfb.
   await (await app.browserWindow(w)).evaluate((bw) => bw.focus());
@@ -877,6 +926,9 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // expectPeerCount left the peers panel open — perfect for peer-status-panel.
   await w1.waitForTimeout(800);
   await shot(w1, 'peer-status-panel');
+
+  // ---- member-profile-hide / peer-status-hidden / member-profile-unhide ---
+  await optionalShot('member-profile-hide', () => captureHideMember(w1, SAM));
   // Collapse the panel before continuing: it has its own Invite People
   // button which otherwise collides with the group-home one below.
   await collapsePeersPanel(w1);

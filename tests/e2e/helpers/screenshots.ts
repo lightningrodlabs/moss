@@ -21,8 +21,16 @@ export const SCREENSHOT_DIR =
     __dirname,
     // tests/e2e/helpers -> e2e -> tests -> moss-docs-screenshots -> holochain
     // -> metacurrency -> code, where moss-user-docs lives as a sibling.
-    '..', '..', '..', '..', '..', '..',
-    'moss-user-docs', 'docs', 'public', 'screenshots',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    'moss-user-docs',
+    'docs',
+    'public',
+    'screenshots',
   );
 
 /**
@@ -78,4 +86,55 @@ export async function shotDialog(page: Page, name: string, slDialogSelector: str
   await page.locator(slDialogSelector).waitFor({ state: 'visible', timeout: 30_000 });
   await page.waitForTimeout(DIALOG_SETTLE_MS);
   await shot(page, name);
+}
+
+/**
+ * Capture only a region of the window, in CSS pixels from the top-left. Good
+ * for small inline crops that point the reader at one control.
+ */
+export async function shotRegion(
+  page: Page,
+  name: string,
+  clip: { x: number; y: number; width: number; height: number },
+) {
+  ensureDir();
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}.png`), clip });
+}
+
+/**
+ * Draw an arrow over the page that points at `target`, coming in from below
+ * and to the right. Returns a function that removes it. The arrow is a plain
+ * fixed-position SVG on document.body, so it never changes the app's layout.
+ */
+export async function pointArrowAt(page: Page, target: Locator): Promise<() => Promise<void>> {
+  const box = await target.boundingBox();
+  if (!box) throw new Error('pointArrowAt: target has no bounding box');
+  const tip = { x: box.x + box.width + 4, y: box.y + box.height + 4 };
+  const tail = { x: tip.x + 90, y: tip.y + 70 };
+  await page.evaluate(
+    ({ tip, tail }) => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.id = '__guide_arrow__';
+      svg.setAttribute(
+        'style',
+        'position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483647;',
+      );
+      svg.innerHTML = `
+        <defs>
+          <marker id="__guide_arrow_head__" viewBox="0 0 10 10" refX="7" refY="5"
+            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#e8364f" />
+          </marker>
+        </defs>
+        <line x1="${tail.x}" y1="${tail.y}" x2="${tip.x}" y2="${tip.y}"
+          stroke="#e8364f" stroke-width="5" stroke-linecap="round"
+          marker-end="url(#__guide_arrow_head__)" />`;
+      document.body.appendChild(svg);
+    },
+    { tip, tail },
+  );
+  return async () => {
+    await page.evaluate(() => document.getElementById('__guide_arrow__')?.remove());
+  };
 }
