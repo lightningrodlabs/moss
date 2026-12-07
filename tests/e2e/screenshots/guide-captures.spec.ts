@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { Page } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 import { test, expect } from '../fixtures/moss';
 import { waitForBoot, startFreshIfLegacyImport } from '../helpers/bootToReady';
 import {
@@ -16,6 +16,8 @@ import {
   shotOf,
   shotDialog,
   DIALOG_SETTLE_MS,
+  SCREENSHOT_DIR,
+  CAPTURE_VIEWPORT,
 } from '../helpers/screenshots';
 
 /**
@@ -181,8 +183,7 @@ async function seedGroupDashboard(w: Page, text: string) {
 
     // Full width (12-column grid).
     const node =
-      dash._grid?.engine?.nodes?.find((n) => String(n.id) === id) ??
-      dash._grid?.engine?.nodes?.[0];
+      dash._grid?.engine?.nodes?.find((n) => String(n.id) === id) ?? dash._grid?.engine?.nodes?.[0];
     if (dash._grid && node?.el) dash._grid.update(node.el, { x: 0, w: 12 });
 
     // Fill remaining height (toggle on if not already).
@@ -208,10 +209,7 @@ async function seedGroupDashboard(w: Page, text: string) {
  * The @click handler lives on the .tool card; clicking the title bubbles up.
  */
 async function openToolCard(w: Page, toolName: string) {
-  await w
-    .locator('installable-tools .tool-title', { hasText: toolName })
-    .first()
-    .click();
+  await w.locator('installable-tools .tool-title', { hasText: toolName }).first().click();
 }
 
 /**
@@ -320,9 +318,7 @@ async function enterGroup(w: Page) {
 
 /** Reliable close for a moss-dialog: call its `.hide()` method directly. */
 async function hideDialog(w: Page, dialogId: string) {
-  await w.locator(`#${dialogId}`).evaluate((el) =>
-    (el as unknown as { hide(): void }).hide(),
-  );
+  await w.locator(`#${dialogId}`).evaluate((el) => (el as unknown as { hide(): void }).hide());
   await expect(w.locator(`#${dialogId} sl-dialog[open]`)).toHaveCount(0, {
     timeout: 10_000,
   });
@@ -496,6 +492,235 @@ async function optionalShot(name: string, capture: () => Promise<void>) {
   }
 }
 
+/** moss-app's MossAppState values (a numeric enum in moss-app.ts). */
+const MOSS_APP_STATE = { LegacyKeystoreImport: 1, LegacyImportSummary: 2, Running: 9 } as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Capture the first-launch import screens: the offer to import from an
+ * earlier Moss version, and the summary shown after the import.
+ *
+ * An e2e profile has no earlier version on disk, so the offer and the import
+ * results are put on screen through the state moss-app would have set
+ * (`_legacyImportOffer`, `_legacyProfileCopied`, `_legacyImportResults`), and
+ * moss-app returns to Running afterwards. Run on a freshly booted agent with no
+ * group yet, so returning to Running loses nothing.
+ */
+async function captureLegacyImportScreens(w: Page) {
+  const setState = (state: number, data?: Record<string, unknown>) =>
+    w.locator('moss-app').evaluate(
+      async (node, { state, data }) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const el = node as any;
+        Object.assign(el, data ?? {});
+        el.state = state;
+        await el.updateComplete;
+      },
+      { state, data },
+    );
+
+  try {
+    await setState(MOSS_APP_STATE.LegacyKeystoreImport, {
+      _legacyImportOffer: {
+        mode: 'upgrade',
+        profiles: [
+          {
+            appName: 'org.lightningrodlabs.moss-0.15',
+            versionString: '0.15.7',
+            profileName: 'default',
+            keystorePath: '/nonexistent',
+            lairVersion: undefined,
+            lastUsed: Date.now() - 3 * DAY_MS,
+          },
+        ],
+      },
+    });
+    await expect(w.locator('legacy-import-card')).toBeVisible({ timeout: 10_000 });
+    // The offer card is taller than the capture viewport; grow the window so
+    // its buttons are in the shot.
+    await w.setViewportSize({ ...CAPTURE_VIEWPORT, height: 1000 });
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w, 'import-offer');
+    await w.setViewportSize(CAPTURE_VIEWPORT);
+
+    await setState(MOSS_APP_STATE.LegacyImportSummary, {
+      _legacyProfileCopied: { identity: true, groups: true },
+      _legacyImportResults: [
+        {
+          groupName: 'Book Club',
+          status: 'created',
+          installedTools: ['KanDo', 'Notebooks'],
+          skippedTools: [{ name: 'Emergence', reason: 'not-available' }],
+        },
+        { groupName: 'Garden Collective', status: 'joined', toolsAwaitingProgenitor: 2 },
+      ],
+    });
+    await expect(w.locator('legacy-import-summary')).toBeVisible({ timeout: 10_000 });
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w, 'import-summary');
+  } finally {
+    await setState(MOSS_APP_STATE.Running);
+    await expect(w.locator('main-dashboard')).toBeVisible({ timeout: 30_000 });
+  }
+}
+
+/**
+ * Example feedback records for the Feedback tab: one open issue with a team
+ * reply that is not read yet, one closed issue. Shaped like
+ * FeedbackRecordSummary (src/main/feedback/recordStore.ts).
+ */
+function exampleFeedbackRecords(reporterId: string | undefined) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const base = {
+    mossVersion: '0.16.0',
+    os: 'linux',
+    reporterId,
+    createdVia: 'worker',
+  };
+  return [
+    {
+      ...base,
+      id: `${(nowSec - 2 * 86400) * 1000}-a1b2c3`,
+      text: 'The Invite People button is hard to find when the peer panel is open.',
+      timestamp: (nowSec - 2 * 86400) * 1000,
+      issueNumber: 412,
+      issueUrl: 'https://github.com/lightningrodlabs/moss/issues/412',
+      state: 'open',
+      title: 'Invite People button is hard to find',
+      lastReadAt: nowSec - 86400,
+      comments: [
+        {
+          id: 1,
+          authorLogin: 'moss-team',
+          authorAssociation: 'MEMBER',
+          postedForReporter: false,
+          body: 'Thanks! Does this happen in every group, or only in large ones?',
+          createdAt: nowSec - 3600,
+          updatedAt: nowSec - 3600,
+          deleted: false,
+        },
+      ],
+    },
+    {
+      ...base,
+      id: `${(nowSec - 9 * 86400) * 1000}-d4e5f6`,
+      text: 'The tool library search does not find tools by their subtitle.',
+      timestamp: (nowSec - 9 * 86400) * 1000,
+      issueNumber: 388,
+      issueUrl: 'https://github.com/lightningrodlabs/moss/issues/388',
+      state: 'closed',
+      stateReason: 'completed',
+      title: 'Tool library search ignores subtitles',
+      lastReadAt: nowSec,
+      comments: [],
+    },
+  ];
+}
+
+/**
+ * Capture the Feedback tab with example threads, then the feedback flow:
+ * the trigger button, the area selection, and the filled-in dialog.
+ *
+ * Design Feedback Mode is switched on for real. The threads are put on screen
+ * through feedback-settings' own state once its first sync has finished, since
+ * an e2e profile has never filed an issue. The dialog is opened through the
+ * controller's area-selected handler with a fixed area, as a drag across the
+ * selector would. Run last: the trigger button stays in later windows.
+ */
+async function captureFeedback(app: ElectronApplication, w: Page) {
+  await openSettings(w);
+  await w.locator('moss-settings').getByRole('button', { name: 'Feedback', exact: true }).click();
+  const settings = w.locator('feedback-settings');
+  await expect(settings).toBeVisible({ timeout: 10_000 });
+  const modeSwitch = settings.locator('sl-switch');
+  await modeSwitch.evaluate((el) => (el as HTMLElement).click());
+  await expect(modeSwitch).toHaveAttribute('checked', '', { timeout: 5_000 });
+  await expect
+    .poll(
+      () =>
+        settings.evaluate((el) => (el as unknown as { _loadingHistory: boolean })._loadingHistory),
+      { timeout: 20_000 },
+    )
+    .toBe(false);
+  // Let the sync that follows the first load finish, so it does not replace the seeded records.
+  await w.waitForTimeout(3000);
+
+  await settings.evaluate(async (node, records) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const el = node as any;
+    el._records = (records as Array<Record<string, unknown>>).map((r) => ({
+      ...r,
+      reporterId: el._reporterId,
+    }));
+    await el.updateComplete;
+  }, exampleFeedbackRecords(undefined));
+  const firstCard = w.locator('feedback-issue-card').first();
+  await expect(firstCard).toBeVisible({ timeout: 10_000 });
+  await shotDialog(w, 'settings-feedback', '#settings-dialog sl-dialog[open]');
+
+  // Expanded without the click handler, which would mark the reply read over IPC.
+  await firstCard.evaluate(async (node) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const el = node as any;
+    el._expanded = true;
+    el._reply = 'Only in large groups, where the member list is long.';
+    await el.updateComplete;
+  });
+  await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await shotDialog(w, 'settings-feedback-thread', '#settings-dialog sl-dialog[open]');
+  await hideDialog(w, 'settings-dialog');
+
+  const trigger = w.locator('design-feedback-controller .feedback-trigger');
+  await expect(trigger).toBeVisible({ timeout: 10_000 });
+  await w.mouse.move(640, 400);
+  await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await shot(w, 'feedback-trigger');
+
+  // The capture IPC screenshots the focused window, and nothing has focus under xvfb.
+  await (await app.browserWindow(w)).evaluate((bw) => bw.focus());
+  await trigger.click();
+  // The host lays out at zero size (its overlay is fixed-positioned), so wait on its hint.
+  await expect(
+    w.locator('feedback-area-selector').getByText('Click and drag to select an area'),
+  ).toBeVisible({ timeout: 15_000 });
+  await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await shot(w, 'feedback-area-select');
+
+  await w.locator('design-feedback-controller').evaluate(async (node) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const el = node as any;
+    await el._onAreaSelected(
+      new CustomEvent('area-selected', { detail: { x: 0, y: 0, width: 760, height: 460 } }),
+    );
+  });
+  const dialog = w.locator('feedback-dialog');
+  await expect(dialog.locator('sl-dialog[open]')).toBeVisible({ timeout: 15_000 });
+  await dialog
+    .locator('sl-textarea textarea')
+    .fill('The group name is cut off when it is longer than the sidebar.');
+  await dialog.locator('sl-input input').fill('alex-reads');
+  await shotDialog(w, 'feedback-dialog', 'feedback-dialog sl-dialog[open]');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog.locator('sl-dialog[open]')).toHaveCount(0, { timeout: 10_000 });
+}
+
+/** Open About Moss from the application menu and capture its window. */
+async function captureAboutWindow(app: ElectronApplication) {
+  const opened = app.waitForEvent('window', { timeout: 15_000 });
+  await app.evaluate(({ Menu }) => {
+    const items = (Menu.getApplicationMenu()?.items ?? []).flatMap((m) => m.submenu?.items ?? []);
+    const about = items.find((i) => i.label === 'About Moss');
+    if (!about) throw new Error('About Moss menu item not found');
+    about.click();
+  });
+  const about = await opened;
+  await about.waitForLoadState('load');
+  await about.waitForTimeout(1500);
+  await about.screenshot({ path: path.join(SCREENSHOT_DIR, 'about-moss.png') });
+  await about.close();
+}
+
 // =============================================================================
 // The single capture flow
 // =============================================================================
@@ -511,6 +736,9 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await waitForBoot(w1, 90_000);
   await startFreshIfLegacyImport(w1);
   await prepareForCapture(w1);
+
+  // ---- import-offer / import-summary (first launch after an upgrade) ------
+  await optionalShot('import-offer', () => captureLegacyImportScreens(w1));
 
   // ---- home-screen --------------------------------------------------------
   await shot(w1, 'home-screen');
@@ -559,7 +787,10 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await prepareForCapture(w2);
 
   await w2.getByRole('button', { name: 'Add Group' }).click();
-  await w2.getByRole('button', { name: /join group/i }).first().click();
+  await w2
+    .getByRole('button', { name: /join group/i })
+    .first()
+    .click();
   const joinDialog = w2.locator('join-group-dialog');
   await expect(w2.locator('join-group-dialog sl-dialog[open]')).toBeVisible({
     timeout: 10_000,
@@ -589,9 +820,9 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // Back to the invitation tab on both sides, whatever happened above.
   await joinDialog.locator('button.mode', { hasText: 'Use Invitation' }).click();
   if ((await w1.locator('invite-people-dialog sl-dialog[open]').count()) > 0) {
-    await w1.locator('invite-people-dialog #invite-member-dialog').evaluate((el) =>
-      (el as unknown as { hide(): void }).hide(),
-    );
+    await w1
+      .locator('invite-people-dialog #invite-member-dialog')
+      .evaluate((el) => (el as unknown as { hide(): void }).hide());
     await expect(w1.locator('invite-people-dialog sl-dialog[open]')).toHaveCount(0, {
       timeout: 10_000,
     });
@@ -699,10 +930,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await openSettings(w1);
   await expect(w1.locator('moss-settings')).toBeVisible({ timeout: 10_000 });
 
-  await w1
-    .locator('moss-settings')
-    .getByRole('button', { name: 'Profile', exact: true })
-    .click();
+  await w1.locator('moss-settings').getByRole('button', { name: 'Profile', exact: true }).click();
   await expect(w1.locator('moss-profile-settings')).toBeVisible({ timeout: 10_000 });
   await shotDialog(w1, 'profile-global', '#settings-dialog sl-dialog[open]');
 
@@ -719,6 +947,26 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.locator('moss-settings').getByRole('button', { name: 'Services', exact: true }).click();
   await expect(w1.locator('moss-audio-sources-settings')).toBeVisible({ timeout: 10_000 });
   await shotDialog(w1, 'settings-services-audio-sources', '#settings-dialog sl-dialog[open]');
+
+  // ---- settings-services-audio-check (ⓘ → Technical details) --------------
+  // The availability check probes the system's audio stack, so the shot shows
+  // the block before the button is pressed.
+  await optionalShot('settings-services-audio-check', async () => {
+    const audio = w1.locator('moss-audio-sources-settings');
+    await audio.getByRole('button', { name: 'About audio capture' }).click();
+    const about = audio.locator('#about-dialog sl-dialog[open]');
+    await expect(about).toBeVisible({ timeout: 10_000 });
+    await audio.locator('#about-dialog sl-details').evaluate(async (node) => {
+      const details = node as HTMLElement & { show(): Promise<void> };
+      await details.show();
+    });
+    await w1.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w1, 'settings-services-audio-check');
+    await audio
+      .locator('#about-dialog')
+      .evaluate((el) => (el as unknown as { hide(): void }).hide());
+    await expect(about).toHaveCount(0, { timeout: 10_000 });
+  });
 
   await w1
     .locator('moss-services-settings')
@@ -787,9 +1035,9 @@ test('guide captures', async ({ moss, secondAgent }) => {
     await openToolLibrary(w1);
     // The library loads its list once, when first opened, so it does not yet
     // know about the Tools installed since. Ask it to load again.
-    await w1.locator('tool-library').evaluate((el) =>
-      (el as unknown as { fetchToolLists(): Promise<void> }).fetchToolLists(),
-    );
+    await w1
+      .locator('tool-library')
+      .evaluate((el) => (el as unknown as { fetchToolLists(): Promise<void> }).fetchToolLists());
     const tagSelect = w1.locator('tool-library select.sort-select').filter({
       has: w1.locator('option[value="__on_this_computer__"]'),
     });
@@ -817,4 +1065,10 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.keyboard.press('Alt+s');
   await shotDialog(w1, 'pocket', '#pocket sl-dialog[open]');
   await hideDialog(w1, 'pocket');
+
+  // ---- about-moss ---------------------------------------------------------
+  await optionalShot('about-moss', () => captureAboutWindow(moss.app));
+
+  // ---- settings-feedback / feedback-* --------------------------------------
+  await optionalShot('settings-feedback', () => captureFeedback(moss.app, w1));
 });
