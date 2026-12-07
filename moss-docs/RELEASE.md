@@ -2,16 +2,17 @@
 
 ## Release
 
-1. Before you run the release in CI, build Moss locally. Compile the zomes first, because the renderer imports `hrl_locator.wasm` and `yarn setup` does not build it. Then run the build command for your platform from `package.json`. For Linux:
+1. Before you run the release in CI, build Moss locally. Use `yarn setup:release`, not `yarn setup`, because the release build requires the whisper-server binary and the ASR model, which only `setup:release` fetches. Compile the zomes next, because the renderer imports `hrl_locator.wasm` and neither setup script builds it. Then run the build command for your platform from `package.json`. For Linux:
 
 ```
+yarn setup:release
 yarn build:zomes
 yarn build:linux
 ```
 
-The `release-check` workflow also runs the full release build, unsigned, on every platform. It runs on pull requests that change workflows, release build scripts, `electron-builder.yml`, `yarn.lock` or a `package.json`. You can also start it by hand from the Actions tab. It and `publish-dev` share the build steps in `.github/workflows/build-app.yaml`.
+The `release-check` workflow builds the installers, unsigned, on every platform. It runs on pull requests that change workflows, release build scripts, `electron-builder.yml`, `yarn.lock` or a `package.json`. You can also start it by hand from the Actions tab. It and `publish-dev` share the build steps in `.github/workflows/build-app.yaml`. The stable `publish` workflow (`release.yaml`) has its own steps, so `release-check` does not test it.
 
-2. If Moss builds fine locally, set the version number in `package.json` to the number you want to release Moss under. Then create a draft release on github with a tag `v[version number]`, e.g. `v0.14.5`:
+2. If Moss builds fine locally, set the version number in `package.json` to the number you want to release Moss under. Then create a draft release on github with a tag `v[version number]`, for example `v0.16.0`:
 
 ![alt text](./img/draft-release.png)
 
@@ -32,8 +33,8 @@ The `main` branch does not use the stock Holochain binaries. It uses `holochain`
 3. Replace the ten `holochain` and `hc` checksums with the values from the `checksums-sha256.txt` asset of the fork release. Make sure that each value matches the GitHub asset digest.
 4. Update the `_FIELD_TEST_ONLY` note at the top of the file: the fork commit, the kitsune2 rev, the release tag, the workflow run, and one line that says what the release changes.
 5. If the Holochain version changes, update it in `moss.config.json` too.
-6. Delete the old `resources/bins/*-mdns.*` files, then run `yarn fetch:binaries` and `yarn check:binaries`.
-7. Bump the versions of `@theweave/cli` and `@theweave/wdocker` if `moss.config.json` changed, because both packages ship a copy of it.
+6. Run `yarn fetch:binaries`, `yarn fetch:hc` and `yarn check:binaries`. If you build locally, delete the old `resources/bins/*-mdns.*` files first, because the build packs every file in `resources/bins`.
+7. Bump the versions of `@theweave/cli` and `@theweave/wdocker`, because both packages ship a copy of `holochain-checksums.json` and `moss.config.json`.
 8. Follow the release process from the [Release](#release) section above.
 
 Do not run `yarn update-hc-checksums` on `main`. It reads only the stock `holochain/holochain` release and rewrites the whole file, so it deletes the note, the `binarySources` block and the fork checksums.
@@ -54,15 +55,15 @@ Publish the draft, because the fetch script cannot download a draft asset. Then 
 
 ## Releasing NPM packages
 
-For the CLI, make sure the updated holochain binaries have been fetched (`yarn build:cli ; cd cli & npm run postinstall`)
+For the CLI, make sure the updated holochain binaries have been fetched (`yarn build:cli ; cd cli && npm run postinstall`)
 
 When updating all packages, publish in this order:
 
 1. @theweave/api
+1. @theweave/moss-types
 1. @theweave/tool-library-client
 1. @theweave/group-client
 1. @theweave/elements
-1. @theweave/moss-types
 1. @theweave/utils
 1. @theweave/cli
 1. @theweave/wdocker

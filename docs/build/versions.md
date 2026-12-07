@@ -16,7 +16,7 @@ This page lists the versions a Tool for Moss 0.16 needs, the steps to move a Too
 | `@holochain-open-dev/profiles` | 0.702                 |
 | Weave link scheme              | `weave-0.16://`       |
 
-The Holochain version is pinned in `moss.config.json` in the [Moss repository](https://github.com/lightningrodlabs/moss/blob/main/moss.config.json). The npm versions match the example Tool in [`example/ui/package.json`](https://github.com/lightningrodlabs/moss/blob/main/example/ui/package.json).
+The Holochain version is pinned in `moss.config.json` in the [Moss repository](https://github.com/lightningrodlabs/moss/blob/main/moss.config.json). The `@holochain` package versions match the example Tool in [`example/ui/package.json`](https://github.com/lightningrodlabs/moss/blob/main/example/ui/package.json).
 
 ## Rebuild your Tool for Holochain 0.7
 
