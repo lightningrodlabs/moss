@@ -755,6 +755,35 @@ async function captureFeedback(app: ElectronApplication, w: Page) {
 }
 
 /** Open About Moss from the application menu and capture its window. */
+/**
+ * Open Vines in the group and capture the profile form it shows on first
+ * launch. Moss keeps the iframes of Tools opened earlier, so the wait looks
+ * for the form's heading in every frame instead of the first iframe.
+ */
+async function captureVinesProfilePrompt(w: Page) {
+  await w
+    .locator('group-area-sidebar applet-sidebar-button')
+    .filter({ has: w.locator('img[alt="Vines Tool icon"]') })
+    .click();
+  await expect
+    .poll(
+      async () => {
+        for (const frame of w.frames()) {
+          const heading = frame.getByText('Import Profile into Vines');
+          if (await heading.isVisible().catch(() => false)) return true;
+        }
+        return false;
+      },
+      { timeout: 120_000 },
+    )
+    .toBe(true);
+  // Crop to the middle of the Tool pane, around the form. The sidebar keeps
+  // the Vines tooltip open after the click, and it reaches into the pane up
+  // to about x = 315.
+  await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await shotRegion(w, 'vines-profile-prompt', { x: 330, y: 0, width: 868, height: 560 });
+}
+
 async function captureAboutWindow(app: ElectronApplication) {
   const opened = app.waitForEvent('window', { timeout: 15_000 });
   await app.evaluate(({ Menu }) => {
@@ -1117,6 +1146,9 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.keyboard.press('Alt+s');
   await shotDialog(w1, 'pocket', '#pocket sl-dialog[open]');
   await hideDialog(w1, 'pocket');
+
+  // ---- vines-profile-prompt -----------------------------------------------
+  await optionalShot('vines-profile-prompt', () => captureVinesProfilePrompt(w1));
 
   // ---- about-moss ---------------------------------------------------------
   await optionalShot('about-moss', () => captureAboutWindow(moss.app));
