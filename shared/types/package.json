@@ -28,8 +28,8 @@
     "@sinclair/typebox": "0.34.52"
   },
   "devDependencies": {
-    "rimraf": "^3.0.2",
-    "typescript": "^5.8.3"
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2"
   },
   "publishConfig": {
     "access": "public"
