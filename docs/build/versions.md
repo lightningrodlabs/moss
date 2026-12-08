@@ -8,20 +8,20 @@ This page lists the versions a Tool for Moss 0.16 needs, the steps to move a Too
 
 | Component                      | Version for Moss 0.16 |
 | ------------------------------ | --------------------- |
-| Holochain                      | 0.7.0                 |
-| HDK / HDI                      | 0.7.0 / 0.8.0         |
-| `@holochain/client`            | 0.21                  |
+| Holochain                      | 0.7.1                 |
+| HDK / HDI                      | 0.7.1 / 0.8.1         |
+| `@holochain/client`            | 0.21.1                |
 | `@theweave/api`                | 0.7.x                 |
 | `@theweave/cli`                | 0.16.x                |
-| `@holochain-open-dev/profiles` | 0.701                 |
+| `@holochain-open-dev/profiles` | 0.702                 |
 | Weave link scheme              | `weave-0.16://`       |
 
-The Holochain version is pinned in `moss.config.json` in the [Moss repository](https://github.com/lightningrodlabs/moss/blob/main-0.7/moss.config.json). The npm versions match the example Tool in [`example/ui/package.json`](https://github.com/lightningrodlabs/moss/blob/main-0.7/example/ui/package.json).
+The Holochain version is pinned in `moss.config.json` in the [Moss repository](https://github.com/lightningrodlabs/moss/blob/main/moss.config.json). The `@holochain` package versions match the example Tool in [`example/ui/package.json`](https://github.com/lightningrodlabs/moss/blob/main/example/ui/package.json).
 
 ## Rebuild your Tool for Holochain 0.7
 
-1. Set `hdk` to 0.7.0 and `hdi` to 0.8.0 in your zome crates, then follow the Holochain 0.6 to 0.7 upgrade guide on [developer.holochain.org](https://developer.holochain.org) for the zome API changes.
-2. Set `@holochain/client` to 0.21, `@theweave/api` to 0.7 and `@theweave/cli` to 0.16 in your UI and root packages.
+1. Set `hdk` to 0.7.1 and `hdi` to 0.8.1 in your zome crates, then follow the Holochain 0.6 to 0.7 upgrade guide on [developer.holochain.org](https://developer.holochain.org) for the zome API changes.
+2. Set `@holochain/client` to 0.21.1, `@theweave/api` to 0.7 and `@theweave/cli` to 0.16 in your UI and root packages.
 3. Use the `main-0.7` branch of holonix for the Holochain toolchain, as shown in [Holochain Development Environment](./holochain-development-environment).
 4. Rebuild the `.happ` and `.webhapp` files.
 5. Publish the rebuilt Tool under a new version branch, as described below.

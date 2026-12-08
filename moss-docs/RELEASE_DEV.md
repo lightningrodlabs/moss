@@ -1,9 +1,9 @@
 # Moss Dev Test Release
 
-How to cut a multi-platform test build for early real-world feedback
-(primarily the ASR feature, M4 rollout phase). These builds are
-intentionally invisible to the production auto-updater so installed
-Moss instances won't migrate to or from them.
+How to cut a multi-platform test build for early real-world feedback,
+for example a release candidate such as `0.16.0-rc.9`. The production
+auto-updater does not see these builds, so installed Moss instances
+do not migrate to or from them.
 
 ## Who this is for
 
@@ -18,6 +18,8 @@ Moss instances won't migrate to or from them.
 2. Click **Run workflow**. Optionally edit the release-notes string.
 3. The workflow creates a GitHub release tagged
    `v<package.json-version>-test.<run-number>` marked as _prerelease_.
+   The installers are built by `.github/workflows/build-app.yaml`, the
+   same steps that `release-check` runs on pull requests.
 4. When the matrix finishes, downloadable installers appear on that
    release page:
    - Windows: `moss-...-setup.exe`
@@ -35,13 +37,14 @@ Share the release page URL with testers.
   release. Dev test builds are flagged `prerelease: true`, so they never
   become `latest`.
 - The workflow also does not upload the `latest*.yml` auto-update manifest
-  files — belt-and-braces, in case prerelease flags ever get flipped.
+  files. This protects the stable channel if someone removes the
+  prerelease flag by mistake.
 
 ## Caveat: version equality after the stable release ships
 
 Test builds and the eventual stable release share the same
-`package.json` version (e.g. `0.15.6`). `app.getVersion()` returns
-`0.15.6` in both. When stable `v0.15.6` ships, Electron's auto-updater
+`package.json` version (for example `0.16.0`). `app.getVersion()` returns
+`0.16.0` in both. When stable `v0.16.0` ships, Electron's auto-updater
 compares versions semver-wise and sees equality, so testers on the dev
 build will NOT auto-migrate. Communicate this to testers: when the real
 build drops, they install it manually.
