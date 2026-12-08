@@ -64,7 +64,7 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Setup holochain-ci cachix
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18
         with:
           name: holochain-ci
 
