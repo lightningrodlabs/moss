@@ -4,12 +4,12 @@
     "The 'holochain' and 'hc' entries in this file are NOT the stock holochain 0.7.1",
     "release artifacts. They are PATCHED binaries carrying the kitsune2 hello/PoK",
     "access module plus mDNS LAN discovery, built from lightningrodlabs/holochain",
-    "branch moss-0.16-0.7.1 at commit cd88b14d6eb5e0bb75f22605f9e288d8326db335",
+    "branch moss-0.16-0.7.1 at commit 6db211f16",
     "(kitsune2 branch moss-0.16, rev 32ae2c33842d9f8903986a35e37e87f35fdf28b0: upstream",
     "kitsune2 main plus the hello/PoK and mDNS work, on iroh 1.5.0 with UDP segmentation offload off), published as the fork release",
-    "lightningrodlabs/holochain @ holochain-0.7.1-mdns.13. The `binarySources` block",
+    "lightningrodlabs/holochain @ holochain-0.7.1-mdns.14. The `binarySources` block",
     "below is what repoints the fetch at that release.",
-    "mdns.13 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
+    "mdns.14 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
     "Patched nodes advertise HCP2P_PROTO_VER=1002 and reject stock peers at preflight,",
     "so a build made from this branch CANNOT see stock Moss on the network. That is",
     "deliberate -- it isolates the field-test cohort -- but it means every installer",
@@ -20,7 +20,8 @@
     "holochain/holochain @ holochain-0.7.1 release. Do not add one.",
     "NOTE: `yarn update-hc-checksums` regenerates this file from GitHub release assets",
     "and will destroy this note, the binarySources block, and the patched checksums.",
-    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.1-mdns.13 checksums-sha256.txt (workflow run 46964482015, holochain commit cd88b14d, kitsune2 rev 32ae2c33), matched against the GitHub asset digests.",
+    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.1-mdns.14 checksums-sha256.txt (workflow run 47947958808, holochain commit 6db211f16, kitsune2 rev 32ae2c33), matched against the GitHub asset digests.",
+    "mdns.14 is mdns.13 plus the fix for holochain/holochain#6062: the check for which offered ops a node already holds runs in chunks that fit the SQLite bound-value limit. A gossip offer of more than 10,922 ops failed with \"too many SQL variables\", the round was dropped, and the ops never synced. No wire change.",
     "mdns.13 is mdns.12 with aarch64-apple-darwin cross-compiled on the Intel macOS runner, because GitHub had no macOS arm64 runner capacity. Same sources as mdns.12.",
     "mdns.12 (never published) is mdns.11 plus kitsune2 32ae2c33, which turns UDP segmentation offload (GSO) off in the iroh transport. This works around an iroh 1.5.0 bug on Linux before 6.11 with network adapters that lack TX checksum offload. No wire change.",
     "mdns.11 (never published) is mdns.10 with kitsune2 on iroh/iroh-relay/iroh-base/iroh-dns 1.5.0. Relay URLs are normalized to the relay root, so an old \"/relay\" suffix still dials the right endpoint. No wire change.",
@@ -33,26 +34,26 @@
   "binarySources": {
     "holochain": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.1-mdns.13"
+      "binariesTag": "holochain-0.7.1-mdns.14"
     },
     "hc": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.1-mdns.13"
+      "binariesTag": "holochain-0.7.1-mdns.14"
     }
   },
   "hc": {
     "aarch64-apple-darwin": "04869ae0ce7785de7e419185b63f4d9fd3343314809ffa16c8479816a8691f5c",
     "aarch64-unknown-linux-gnu": "1bfc4b29997731a0f07e9bd6b1f5cc775fd55fc7b729915b4c0c6facc97ac26a",
     "x86_64-apple-darwin": "ae2ccce6308b84590e699fad5629a111d42ddfdecca53de3030b15a4193a285b",
-    "x86_64-pc-windows-msvc.exe": "e17fc281d055f67f891390714d7be7c6406beb09a40d99afd2c239dbf943667d",
+    "x86_64-pc-windows-msvc.exe": "0dbc0546390a2b5e822cd4a31146c3a7dde512c293a2be1a9a8c90bb01aecadf",
     "x86_64-unknown-linux-gnu": "ff37424c2e6de35d92b9e32318d4a5bad6643b38f12ba47c9e28bc7665347f2f"
   },
   "holochain": {
-    "aarch64-apple-darwin": "08e0d85ac879cd2fe1082047fa41e221bdecbcef602a8f50f18d525601fa7947",
-    "aarch64-unknown-linux-gnu": "083299381875ac94e44b94588f3b2e55582a015d93fbab969996430155e6cafc",
-    "x86_64-apple-darwin": "08e5c5a155be5464b02f943065137393b005c65db8240175b642a5fb9934e19a",
-    "x86_64-pc-windows-msvc.exe": "614c3059f0527f2fc71a71a435f6f35eb0d1097d1a8d8068b4565c0f7aaeae74",
-    "x86_64-unknown-linux-gnu": "16f8295699b09c0bc8f6d65565ad4fde7de30c44e3553349ddc31be506335234"
+    "aarch64-apple-darwin": "916e75cd9d49e279b8cb7506fd7788f734886a89df6bd2009d9a83c9e628661d",
+    "aarch64-unknown-linux-gnu": "4bf90e41612896dded162053e083b16cafef1e48d9079ba3ed3e580ff3aa55df",
+    "x86_64-apple-darwin": "5cd122a5e76bdfde2b1fd285fa304d37b7e84d159789adda2567e2ffa9dcfaa9",
+    "x86_64-pc-windows-msvc.exe": "76024e36d281544342b062cda5f8f0157056dc8364400cd4f1e8e3d5fa21320d",
+    "x86_64-unknown-linux-gnu": "ee0014e9c13078b9fa22b854d975e480c01c246bfd87847dd4fa6df683a4e139"
   },
   "kitsune2-bootstrap-srv": {
     "aarch64-apple-darwin": "968d1417097d6447e56a7bb8c09264062d576bd9f9818257fad05bbf00c5f944",
