@@ -146,6 +146,22 @@ describe('feedbackSubmit', () => {
     expect(stored?.screenshot).toBe(input.screenshot);
   });
 
+  it('files a report without a screenshot', async () => {
+    const issueUrl = 'https://github.com/o/r/issues/43';
+    const client = fakeClient(async () => ({ ok: true, value: { issueNumber: 43, issueUrl } }));
+    const res = await feedbackSubmit(
+      {
+        store,
+        workerUrl: () => 'https://w',
+        getReporterKey: async () => key,
+        makeClient: client.makeClient,
+      },
+      { ...input, screenshot: '' },
+    );
+    expect(res.status).toBe('created');
+    expect(client.createIssue).toHaveBeenCalledWith(expect.objectContaining({ screenshot: '' }));
+  });
+
   it('passes the client failure reason through and keeps the record local-only', async () => {
     const client = fakeClient(async () => ({ ok: false, reason: 'rate_limited', status: 429 }));
     const res = await feedbackSubmit(

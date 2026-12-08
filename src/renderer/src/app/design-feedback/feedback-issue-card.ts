@@ -14,6 +14,7 @@ import { toolSettingsStyles } from '../../groups/elements/settings/tool-settings
 import { chevronSingleDownIcon, chevronSingleUpIcon } from '../../ui/icons.js';
 import { feedbackIssueCardStyles } from './feedback-issue-card-styles.js';
 import { markdownParseNoImages } from '../../utils.js';
+import { feedbackMarkdown } from './feedback-markdown.js';
 import type {
   FeedbackActionResult,
   FeedbackCommentWire,
@@ -123,8 +124,7 @@ export class FeedbackIssueCard extends LitElement {
     try {
       const feedback = await window.electronAPI.getFeedback(this.record.id);
       if (!feedback) return;
-      const markdown = `## Design Feedback\n\n${feedback.text}\n\n### Screenshot\n\n![screenshot](${feedback.screenshot})\n\n### Environment\n- **Moss version:** ${feedback.mossVersion}\n- **OS:** ${feedback.os}`;
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(feedbackMarkdown(feedback));
       notify(msg('Copied to clipboard'));
     } catch (e) {
       console.error('Failed to copy feedback:', e);

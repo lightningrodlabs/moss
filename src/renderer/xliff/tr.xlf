@@ -3967,6 +3967,18 @@ starts now</source>
                       content)</source>
   <target>(<x id="0" equiv-text="&lt;b&gt;"/>Uyarı:<x id="1" equiv-text="&lt;/b&gt;"/> Zorla yeniden yükleme, Aracın kaydedilmemiş içeriği kaydetmesini kesintiye uğratabilir)</target>
 </trans-unit>
+<trans-unit id="s5620901e48c114af">
+  <source>Retake screen capture</source>
+  <target>Ekran görüntüsünü yeniden al</target>
+</trans-unit>
+<trans-unit id="s5a9ba0574587bcbb">
+  <source>Add a screen capture</source>
+  <target>Ekran görüntüsü ekle</target>
+</trans-unit>
+<trans-unit id="scf988542d8d3766d">
+  <source>Remove screen capture</source>
+  <target>Ekran görüntüsünü kaldır</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -3967,6 +3967,18 @@ commence maintenant</target>
                       content)</source>
   <target>(<x id="0" equiv-text="&lt;b&gt;"/>Attention :<x id="1" equiv-text="&lt;/b&gt;"/> forcer le rechargement peut empêcher l'Outil d'enregistrer le contenu non sauvegardé)</target>
 </trans-unit>
+<trans-unit id="s5620901e48c114af">
+  <source>Retake screen capture</source>
+  <target>Refaire la capture d'écran</target>
+</trans-unit>
+<trans-unit id="s5a9ba0574587bcbb">
+  <source>Add a screen capture</source>
+  <target>Ajouter une capture d'écran</target>
+</trans-unit>
+<trans-unit id="scf988542d8d3766d">
+  <source>Remove screen capture</source>
+  <target>Supprimer la capture d'écran</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

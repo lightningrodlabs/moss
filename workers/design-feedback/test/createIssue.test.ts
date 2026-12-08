@@ -173,6 +173,25 @@ describe('POST /v1/issues', () => {
     expect(sent.body).toContain(`https://r2.test/${keys[0]}`);
   });
 
+  it('creates an issue without a screenshot when none is attached and stores nothing in R2', async () => {
+    const reporter = await makeTestReporter();
+    const github = fakeGitHub();
+    const req = await signedRequest(
+      reporter,
+      JSON.stringify(payload({ screenshot: '' })),
+      `10.0.9.${ipCounter}`,
+    );
+
+    const res = await call(req, github.fetchImpl);
+
+    expect(res.status).toBe(201);
+    expect(await r2Keys()).toEqual([]);
+    expect(await count('issues')).toBe(1);
+    const issueCall = github.calls.find((c) => c.url.endsWith('/repos/o/r/issues'));
+    const sent = JSON.parse(issueCall?.body ?? '{}') as { body: string };
+    expect(sent.body).not.toContain('### Screenshot');
+  });
+
   it('unsigned request is 401 and nothing is stored', async () => {
     const reporter = await makeTestReporter();
     const github = fakeGitHub();
