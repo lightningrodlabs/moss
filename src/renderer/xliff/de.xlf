@@ -3967,6 +3967,18 @@ beginnt jetzt</target>
                       content)</source>
   <target>(<x id="0" equiv-text="&lt;b&gt;"/>Warnung:<x id="1" equiv-text="&lt;/b&gt;"/> Erzwungenes Neuladen kann das Tool beim Speichern ungesicherter Inhalte unterbrechen)</target>
 </trans-unit>
+<trans-unit id="s5620901e48c114af">
+  <source>Retake screen capture</source>
+  <target>Bildschirmaufnahme wiederholen</target>
+</trans-unit>
+<trans-unit id="s5a9ba0574587bcbb">
+  <source>Add a screen capture</source>
+  <target>Bildschirmaufnahme hinzufügen</target>
+</trans-unit>
+<trans-unit id="scf988542d8d3766d">
+  <source>Remove screen capture</source>
+  <target>Bildschirmaufnahme entfernen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

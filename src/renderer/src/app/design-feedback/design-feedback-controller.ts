@@ -44,7 +44,8 @@ function noticeText(notice: SubmitNotice): string {
 
 /**
  * Controller that manages the design feedback workflow:
- * idle -> capture screenshot -> select area -> show dialog -> submit
+ * idle -> dialog -> submit. From the dialog the user can optionally
+ * capture the screen and select an area, which returns to the dialog.
  *
  * Reads designFeedbackMode from PersistedStore to show/hide the trigger icon.
  *
@@ -56,7 +57,6 @@ export class DesignFeedbackController extends LitElement {
   @state() private _state: FeedbackState = 'idle';
   @state() private _enabled = false;
   @state() private _fullScreenshot: string = '';
-  @state() private _croppedScreenshot: string = '';
   @state() private _mossVersion: string = '';
   @state() private _os: string = '';
 
@@ -91,6 +91,14 @@ export class DesignFeedbackController extends LitElement {
     this._enabled = this._persistedStore.designFeedbackMode.value();
   }
 
+  private async _openDialog() {
+    this._state = 'dialog';
+    await this.updateComplete;
+    this._feedbackDialog.mossVersion = this._mossVersion;
+    this._feedbackDialog.os = this._os;
+    this._feedbackDialog.show();
+  }
+
   private async _startCapture() {
     this._state = 'capturing';
     try {
@@ -98,8 +106,14 @@ export class DesignFeedbackController extends LitElement {
       this._state = 'selecting';
     } catch (e) {
       console.error('Failed to capture screen:', e);
-      this._state = 'idle';
+      this._returnToDialog();
     }
+  }
+
+  private _returnToDialog() {
+    this._state = 'dialog';
+    this._fullScreenshot = '';
+    this._feedbackDialog.reopen();
   }
 
   private async _onAreaSelected(
@@ -107,22 +121,21 @@ export class DesignFeedbackController extends LitElement {
   ) {
     const { x, y, width, height } = e.detail;
     try {
-      this._croppedScreenshot = await this._cropImage(this._fullScreenshot, x, y, width, height);
-      this._state = 'dialog';
-      await this.updateComplete;
-      this._feedbackDialog.screenshot = this._croppedScreenshot;
-      this._feedbackDialog.mossVersion = this._mossVersion;
-      this._feedbackDialog.os = this._os;
-      this._feedbackDialog.show();
+      this._feedbackDialog.screenshot = await this._cropImage(
+        this._fullScreenshot,
+        x,
+        y,
+        width,
+        height,
+      );
     } catch (err) {
       console.error('Failed to crop screenshot:', err);
-      this._state = 'idle';
     }
+    this._returnToDialog();
   }
 
   private _onAreaCancelled() {
-    this._state = 'idle';
-    this._fullScreenshot = '';
+    this._returnToDialog();
   }
 
   private async _onFeedbackSubmitted(e: CustomEvent<FeedbackDialogDetail>) {
@@ -148,7 +161,6 @@ export class DesignFeedbackController extends LitElement {
   private _reset() {
     this._state = 'idle';
     this._fullScreenshot = '';
-    this._croppedScreenshot = '';
   }
 
   private _onFeedbackCancelled() {
@@ -199,7 +211,7 @@ export class DesignFeedbackController extends LitElement {
             <button
               class="feedback-trigger"
               title="${msg('Give Design Feedback')}"
-              @click=${this._startCapture}
+              @click=${this._openDialog}
             >
               ${commentHeartIconFilled(20)}
             </button>
@@ -214,6 +226,7 @@ export class DesignFeedbackController extends LitElement {
           `
         : html``}
       <feedback-dialog
+        @feedback-capture-requested=${this._startCapture}
         @feedback-submitted=${this._onFeedbackSubmitted}
         @feedback-copied=${this._onFeedbackCopied}
         @feedback-cancelled=${this._onFeedbackCancelled}

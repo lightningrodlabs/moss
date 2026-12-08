@@ -26,7 +26,7 @@ export const FEEDBACK_LIMITS = {
 
 export type CreateIssueRequest = {
   text: string;
-  /** data:image/png;base64,... */
+  /** data:image/png;base64,..., or empty when no screenshot is attached. */
   screenshot: string;
   mossVersion: string;
   os: string;
@@ -67,7 +67,9 @@ function isSingleLineMeta(value: string): boolean {
  * Checks an untrusted create-issue body so the worker only forwards
  * well-formed, size-bounded content to GitHub.
  */
-export function validateCreateIssueRequest(req: unknown): CreateIssueRequest | FeedbackErrorResponse {
+export function validateCreateIssueRequest(
+  req: unknown,
+): CreateIssueRequest | FeedbackErrorResponse {
   if (typeof req !== 'object' || req === null || Array.isArray(req)) {
     return fail('bad_request', 'Request body must be a JSON object');
   }
@@ -91,12 +93,15 @@ export function validateCreateIssueRequest(req: unknown): CreateIssueRequest | F
   if (text.length > FEEDBACK_LIMITS.maxTextChars) {
     return fail('text_too_long', `text exceeds ${FEEDBACK_LIMITS.maxTextChars} characters`);
   }
-  if (!SCREENSHOT_PATTERN.test(screenshot)) {
+  if (screenshot !== '' && !SCREENSHOT_PATTERN.test(screenshot)) {
     return fail('screenshot_invalid', 'screenshot must be a PNG data URL');
   }
   const maxBase64Length = Math.ceil(FEEDBACK_LIMITS.maxScreenshotBytes / 3) * 4;
   if (screenshot.length - SCREENSHOT_PREFIX.length > maxBase64Length) {
-    return fail('screenshot_too_large', `screenshot exceeds ${FEEDBACK_LIMITS.maxScreenshotBytes} bytes`);
+    return fail(
+      'screenshot_too_large',
+      `screenshot exceeds ${FEEDBACK_LIMITS.maxScreenshotBytes} bytes`,
+    );
   }
   if (githubHandle !== undefined) {
     if (typeof githubHandle !== 'string' || !GITHUB_HANDLE_PATTERN.test(githubHandle)) {

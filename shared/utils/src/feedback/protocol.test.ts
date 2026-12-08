@@ -14,7 +14,8 @@ const valid: CreateIssueRequest = {
   githubHandle: 'octocat',
 };
 
-const errorOf = (req: unknown): string => (validateCreateIssueRequest(req) as FeedbackErrorResponse).error;
+const errorOf = (req: unknown): string =>
+  (validateCreateIssueRequest(req) as FeedbackErrorResponse).error;
 
 describe('validateCreateIssueRequest', () => {
   it('accepts a well formed request', () => {
@@ -36,8 +37,16 @@ describe('validateCreateIssueRequest', () => {
   it('rejects text over 10000 chars as text_too_long', () => {
     expect(errorOf({ ...valid, text: 'a'.repeat(10_001) })).toBe('text_too_long');
   });
+  it('accepts an empty screenshot, which means none was attached', () => {
+    expect(validateCreateIssueRequest({ ...valid, screenshot: '' })).toEqual({
+      ...valid,
+      screenshot: '',
+    });
+  });
   it('rejects a jpeg data url as screenshot_invalid', () => {
-    expect(errorOf({ ...valid, screenshot: 'data:image/jpeg;base64,AAAA' })).toBe('screenshot_invalid');
+    expect(errorOf({ ...valid, screenshot: 'data:image/jpeg;base64,AAAA' })).toBe(
+      'screenshot_invalid',
+    );
   });
   it('rejects an oversize base64 payload as screenshot_too_large', () => {
     const max = Math.ceil(FEEDBACK_LIMITS.maxScreenshotBytes / 3) * 4;

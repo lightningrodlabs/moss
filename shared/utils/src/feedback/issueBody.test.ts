@@ -44,6 +44,14 @@ describe('buildIssueBody', () => {
     }
   });
 
+  it('omits the screenshot section without a screenshot url', () => {
+    const { screenshotUrl: _s, ...rest } = input;
+    const body = buildIssueBody(rest);
+    expect(body).not.toContain('### Screenshot');
+    expect(body).not.toContain('![screenshot]');
+    expect(body.indexOf('### Environment')).toBeGreaterThan(body.indexOf(input.text));
+  });
+
   it('omits the GitHub line without a handle and includes it with one', () => {
     expect(buildIssueBody(input)).not.toContain('GitHub:');
     expect(buildIssueBody({ ...input, githubHandle: 'octocat' })).toContain('GitHub: @octocat');

@@ -1,6 +1,7 @@
 export type IssueBodyInput = {
   text: string;
-  screenshotUrl: string;
+  /** Absent when the reporter attached no screenshot. */
+  screenshotUrl?: string;
   mossVersion: string;
   os: string;
   reporterId: string;
@@ -16,8 +17,7 @@ const TITLE_KEPT_TEXT = 57;
 
 /** Builds a GitHub issue title from the report text, shortened to stay readable in lists. */
 export function buildIssueTitle(text: string): string {
-  const snippet =
-    text.length > TITLE_MAX_TEXT ? text.slice(0, TITLE_KEPT_TEXT) + '...' : text;
+  const snippet = text.length > TITLE_MAX_TEXT ? text.slice(0, TITLE_KEPT_TEXT) + '...' : text;
   return TITLE_PREFIX + snippet;
 }
 
@@ -32,16 +32,16 @@ export function buildIssueBody(input: IssueBodyInput): string {
     `- Reporter: \`${input.reporterId}\``,
   ];
   if (input.githubHandle) environment.push(`- GitHub: @${input.githubHandle}`);
+  const screenshot = input.screenshotUrl
+    ? ['### Screenshot', '', `![screenshot](${input.screenshotUrl})`, '']
+    : [];
 
   return [
     '## Design Feedback',
     '',
     neutralizeComments(input.text),
     '',
-    '### Screenshot',
-    '',
-    `![screenshot](${input.screenshotUrl})`,
-    '',
+    ...screenshot,
     '### Environment',
     '',
     ...environment,

@@ -16,6 +16,7 @@ import { FEEDBACK_LIMITS } from '@theweave/utils';
 import { PersistedStore } from '../../persisted-store.js';
 import { isScreenshotTooLarge, isValidGithubHandle } from './submit-result.js';
 import { FEEDBACK_EMAIL } from './feedback-email.js';
+import { feedbackMarkdown } from './feedback-markdown.js';
 
 /** Detail of the feedback-submitted and feedback-copied events. */
 export interface FeedbackDialogDetail {
@@ -28,9 +29,10 @@ export interface FeedbackDialogDetail {
 }
 
 /**
- * Dialog showing a captured screenshot with a text area for feedback.
+ * Dialog with a text area for feedback and an optional screenshot.
  *
  * @element feedback-dialog
+ * @fires feedback-capture-requested - after the dialog has hidden, so the capture does not show it
  * @fires feedback-submitted - { detail: FeedbackDialogDetail }
  * @fires feedback-copied - { detail: FeedbackDialogDetail }
  * @fires feedback-cancelled
@@ -67,7 +69,9 @@ export class FeedbackDialog extends LitElement {
   @query('sl-input')
   private _handleInput!: SlInput;
 
+  /** Opens the dialog for a new report, with no screenshot. */
   show() {
+    this.screenshot = '';
     this._feedbackText = '';
     this._githubHandle = this._persistedStore.feedbackGithubHandle.value();
     this._submitting = false;
@@ -77,8 +81,30 @@ export class FeedbackDialog extends LitElement {
     this._dialog.show();
   }
 
+  /** Opens the dialog again after a screen capture, keeping what the user typed. */
+  reopen() {
+    this._submitting = false;
+    this._closingIntentionally = false;
+    this._dialog.show();
+  }
+
   hide() {
     this._dialog.hide();
+  }
+
+  private async _requestCapture() {
+    this._closingIntentionally = true;
+    await this._dialog.hide();
+    this.dispatchEvent(
+      new CustomEvent('feedback-capture-requested', {
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  private _removeScreenshot() {
+    this.screenshot = '';
   }
 
   /**
@@ -144,8 +170,14 @@ export class FeedbackDialog extends LitElement {
   }
 
   private async _copyToClipboard() {
-    const markdown = `## Design Feedback\n\n${this._feedbackText}\n\n### Screenshot\n\n![screenshot](${this.screenshot})\n\n### Environment\n- **Moss version:** ${this.mossVersion}\n- **OS:** ${this.os}`;
-    await navigator.clipboard.writeText(markdown);
+    await navigator.clipboard.writeText(
+      feedbackMarkdown({
+        text: this._feedbackText,
+        screenshot: this.screenshot,
+        mossVersion: this.mossVersion,
+        os: this.os,
+      }),
+    );
     notify(msg('Copied to clipboard'));
     this._closingIntentionally = true;
     this.dispatchEvent(
@@ -179,6 +211,16 @@ export class FeedbackDialog extends LitElement {
                 </div>
               `
             : html``}
+          <div class="capture-actions">
+            <sl-button size="small" variant="default" @click=${this._requestCapture}>
+              ${this.screenshot ? msg('Retake screen capture') : msg('Add a screen capture')}
+            </sl-button>
+            ${this.screenshot
+              ? html`<sl-button size="small" variant="default" @click=${this._removeScreenshot}>
+                  ${msg('Remove screen capture')}
+                </sl-button>`
+              : html``}
+          </div>
           ${this._screenshotTooLarge
             ? html`<div class="screenshot-too-large">
                 ${msg('The screenshot is too large to submit. Select a smaller area.')}
@@ -233,7 +275,9 @@ export class FeedbackDialog extends LitElement {
           <sl-button
             variant="primary"
             ?loading=${this._submitting}
-            ?disabled=${!this._feedbackText.trim() || !this._handleValid || this._screenshotTooLarge}
+            ?disabled=${!this._feedbackText.trim() ||
+            !this._handleValid ||
+            this._screenshotTooLarge}
             @click=${this._submit}
           >
             ${msg('Submit')}
@@ -266,6 +310,11 @@ export class FeedbackDialog extends LitElement {
 
     sl-input[data-user-invalid]::part(form-control-help-text) {
       color: var(--sl-color-danger-700);
+    }
+
+    .capture-actions {
+      display: flex;
+      gap: 8px;
     }
 
     .screenshot-too-large {

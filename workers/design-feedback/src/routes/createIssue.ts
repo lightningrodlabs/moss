@@ -62,16 +62,13 @@ export function createIssueRoute(deps: CreateIssueDeps = {}): Route {
       const issueLimited = await rateLimited(env, issueScope(authed.reporterId), nowMs);
       if (issueLimited) return issueLimited;
 
-      const png = decodePngDataUrl(input.screenshot);
-      if (typeof png === 'string')
-        return jsonError(400, png, 'Screenshot is not an acceptable PNG');
-
-      const screenshotUrl = await storeScreenshot(
-        env.FEEDBACK_BUCKET,
-        env.R2_PUBLIC_URL,
-        png,
-        nowMs,
-      );
+      let screenshotUrl: string | undefined;
+      if (input.screenshot !== '') {
+        const png = decodePngDataUrl(input.screenshot);
+        if (typeof png === 'string')
+          return jsonError(400, png, 'Screenshot is not an acceptable PNG');
+        screenshotUrl = await storeScreenshot(env.FEEDBACK_BUCKET, env.R2_PUBLIC_URL, png, nowMs);
+      }
       const title = buildIssueTitle(input.text);
       const body = buildIssueBody({
         text: input.text,
@@ -88,7 +85,7 @@ export function createIssueRoute(deps: CreateIssueDeps = {}): Route {
       } catch (err) {
         if (!(err instanceof GitHubError)) throw err;
         // A screenshot is only useful attached to an issue, so it does not outlive a failed create.
-        await env.FEEDBACK_BUCKET.delete(screenshotKey(screenshotUrl));
+        if (screenshotUrl) await env.FEEDBACK_BUCKET.delete(screenshotKey(screenshotUrl));
         return jsonError(502, 'github_error', 'Could not create the GitHub issue');
       }
 
