@@ -22,11 +22,24 @@ function requiredFiles(): string[] {
   return output.trim().split('\n');
 }
 
-function makeTree(files: string[]): string {
+const ADDON = '@lightningrodlabs/flexaudio';
+
+function makeTree(
+  files: string[],
+  opts: { dependencies?: string[]; mainSource?: string } = {},
+): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-dist-check-'));
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), 'x');
+  }
+  const dependencies = Object.fromEntries(
+    (opts.dependencies ?? [ADDON]).map((name) => [name, '1.0.0']),
+  );
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ dependencies }));
+  if (opts.mainSource !== undefined) {
+    fs.mkdirSync(path.join(root, 'dist/main'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'dist/main/index.js'), opts.mainSource);
   }
   return root;
 }
@@ -55,5 +68,34 @@ describe('check-cli-dist', () => {
     for (const file of missing) {
       expect(result.output).toContain(file);
     }
+  });
+
+  it('fails when the bundle requires a package the manifest does not declare', () => {
+    const root = makeTree(requiredFiles(), {
+      dependencies: [ADDON, 'winston'],
+      mainSource:
+        'require("winston"); require("node:fs"); require("path"); require("./chunk.js");' +
+        ' require("js-yaml"); require("@scope/pkg/sub");',
+    });
+    const result = runChecker(root);
+    expect(result.status).toBe(1);
+    expect(result.output).toContain('js-yaml');
+    expect(result.output).toContain('@scope/pkg');
+    expect(result.output).not.toContain('winston');
+    expect(result.output).not.toContain('node:fs');
+  });
+
+  it('fails when the natively loaded audio addon is not declared', () => {
+    const root = makeTree(requiredFiles(), { dependencies: [] });
+    const result = runChecker(root);
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(ADDON);
+  });
+
+  it('accepts the real cli manifest against the modules the main process loads', () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '..', 'cli', 'package.json'), 'utf-8'),
+    );
+    expect(Object.keys(manifest.dependencies)).toEqual(expect.arrayContaining([ADDON, 'js-yaml']));
   });
 });
