@@ -4003,6 +4003,14 @@ starts now</source>
   <source>The Tool does not know this item. It may not have synchronized yet.</source>
   <target>ツールはこのアイテムを認識していません。まだ同期されていない可能性があります。</target>
 </trans-unit>
+<trans-unit id="s0f803b1d99227408">
+  <source>Tool is not open</source>
+  <target>ツールが開かれていません</target>
+</trans-unit>
+<trans-unit id="s887ff488e3e810ec">
+  <source>Open the Tool's group to see this item.</source>
+  <target>この項目を見るには、ツールのグループを開いてください。</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

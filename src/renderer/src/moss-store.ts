@@ -83,6 +83,7 @@ import {
 } from './utils.js';
 import { NetworkMetricsPoller } from './network/network-metrics-poller.js';
 import { AppletStore } from './applets/applet-store.js';
+import { ToolHostUnavailableError } from './applets/host-timeout.js';
 import { toolLibraryFetch } from './tool-library/library-fetch.js';
 import {
   AppHashes,
@@ -1985,18 +1986,21 @@ export class MossStore {
             (appletStore) =>
               lazyLoad(async () => {
                 const host = await appletStore!.getHost();
-                return host
-                  ? host.getAppletAssetInfo(
-                      wal,
-                      location.entryDefLocation
-                        ? {
-                            roleName: location.dnaLocation.roleName,
-                            integrityZomeName: location.entryDefLocation.integrity_zome,
-                            entryType: location.entryDefLocation.entry_def,
-                          }
-                        : undefined,
-                    )
-                  : undefined;
+                if (!host) {
+                  throw new ToolHostUnavailableError(
+                    encodeHashToBase64(location.dnaLocation.appletHash),
+                  );
+                }
+                return host.getAppletAssetInfo(
+                  wal,
+                  location.entryDefLocation
+                    ? {
+                        roleName: location.dnaLocation.roleName,
+                        integrityZomeName: location.entryDefLocation.integrity_zome,
+                        entryType: location.entryDefLocation.entry_def,
+                      }
+                    : undefined,
+                );
               }),
           )
         : completed(undefined),

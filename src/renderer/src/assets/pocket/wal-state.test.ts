@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostTimeoutMessage } from '../../applets/host-timeout.js';
+import { ToolHostUnavailableError, hostTimeoutMessage } from '../../applets/host-timeout.js';
 import { walDisplayState } from './wal-state.js';
 
 describe('walDisplayState', () => {
@@ -20,6 +20,10 @@ describe('walDisplayState', () => {
     const message = hostTimeoutMessage('get-applet-asset-info', 'a', 20000, 'reported');
     const state = walDisplayState({ status: 'error', error: new Error(message) });
     expect(state).toEqual({ kind: 'tool-not-responding', detail: message });
+  });
+  it('maps an absent tool host to tool-unavailable', () => {
+    const error = new ToolHostUnavailableError('a');
+    expect(walDisplayState({ status: 'error', error })).toEqual({ kind: 'tool-unavailable' });
   });
   it('maps a cell-not-running error to tool-disabled', () => {
     const error = new Error(

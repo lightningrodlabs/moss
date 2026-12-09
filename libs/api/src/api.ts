@@ -205,11 +205,17 @@ export class AppletServices {
   /**
    * Return all data of this Tool instance that a later version must be able to import.
    * Implement it together with `importData` so that Moss can move data to a new Tool version.
+   * Moss stops waiting after 10 minutes. `bytes` is copied in memory when it crosses to Moss,
+   * so a very large export needs several times its size in memory. A thrown error reaches Moss
+   * as its message text only.
    */
   exportData?: ExportDataFn;
   /**
    * Write previously exported data into this Tool instance. Must be safe to run twice.
    * It must accept every `formatVersion` that `exportData` ever produced.
+   * Moss stops waiting after 10 minutes. `data.bytes` is copied in memory when it crosses to
+   * the Tool, so a very large import needs several times its size in memory. A thrown error
+   * reaches Moss as its message text only.
    */
   importData?: ImportDataFn;
 }

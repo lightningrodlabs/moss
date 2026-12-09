@@ -76,7 +76,7 @@ Two features are present only when the host offers them. Detect them on the clie
 
 ### `exportData` and `importData`
 
-`AppletServices` has two optional members, `exportData` and `importData`. A Tool that implements both lets Moss move the data of one Tool instance to a later version of the Tool. `exportData` returns all data a later version must be able to import, as bytes with a `formatVersion` and a `mimeType` that the Tool chooses. `importData` writes such data into a Tool instance and must be safe to run twice. A later version must accept every `formatVersion` that the Tool ever produced. Tools that define neither member work as before.
+`AppletServices` has two optional members, `exportData` and `importData`. A Tool that implements both lets Moss move the data of one Tool instance to a later version of the Tool. `exportData` returns all data a later version must be able to import, as bytes with a `formatVersion` and a `mimeType` that the Tool chooses. `importData` writes such data into a Tool instance and must be safe to run twice. A later version must accept every `formatVersion` that the Tool ever produced. Moss does not call these functions yet; implementing them now prepares the Tool for a later Moss release. Tools that define neither member work as before.
 
 ### Weave links and invite codes
 

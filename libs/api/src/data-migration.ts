@@ -9,12 +9,16 @@ export interface ToolDataExport {
   formatVersion: string;
   /** For example 'application/json' or 'application/zip'. */
   mimeType: string;
+  /** The exported data in the format named by `formatVersion` and `mimeType`. */
   bytes: Uint8Array;
 }
 
 export interface ToolDataImportResult {
+  /** How many items the import wrote into the Tool instance. */
   imported: number;
+  /** How many items the import left out, for example because they already existed. */
   skipped: number;
+  /** Messages about items that could not be imported as they were. Moss shows them to the user. */
   warnings: string[];
 }
 
@@ -34,11 +38,20 @@ export type ImportDataFn = (
   data: ToolDataExport,
 ) => Promise<ToolDataImportResult>;
 
+/**
+ * A request from Moss to a Tool's iframe. Used by Moss's iframe script, not by Tool authors.
+ * @internal
+ */
 export type DataMigrationMessage =
   | { type: 'data-migration-support' }
   | { type: 'export-data' }
   | { type: 'import-data'; data: ToolDataExport };
 
+/**
+ * Thrown when Moss asks for a function the Tool did not register. Used by Moss's iframe
+ * script, not by Tool authors.
+ * @internal
+ */
 export class DataMigrationNotSupportedError extends Error {
   constructor(message: string) {
     super(message);
@@ -47,7 +60,9 @@ export class DataMigrationNotSupportedError extends Error {
 }
 
 /**
- * Runs a data migration request from Moss against the functions a Tool registered.
+ * Runs a data migration request from Moss against the functions a Tool registered. Used by
+ * Moss's iframe script, not by Tool authors.
+ * @internal
  */
 export async function handleDataMigrationMessage(
   services: { exportData?: ExportDataFn; importData?: ImportDataFn },

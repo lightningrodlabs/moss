@@ -116,6 +116,12 @@ export class WalElement extends LitElement {
     </div>`;
   }
 
+  /** The error behind the current asset info status, with its stack. */
+  private rawError(): unknown {
+    const status = this.assetInfo.value;
+    return status.status === 'error' ? status.error : undefined;
+  }
+
   render() {
     const state = walDisplayState(this.assetInfo.value);
     switch (state.kind) {
@@ -137,8 +143,13 @@ export class WalElement extends LitElement {
           msg('Tool is turned off'),
           msg('Turn the Tool on to see this item.'),
         );
+      case 'tool-unavailable':
+        return this.renderUnavailable(
+          msg('Tool is not open'),
+          msg("Open the Tool's group to see this item."),
+        );
       case 'tool-not-responding':
-        console.error('Tool did not respond with asset info for WAL element: ', state.detail);
+        console.error('Tool did not respond with asset info for WAL element: ', this.rawError());
         return this.renderUnavailable(msg('Tool is not responding'), state.detail);
       case 'not-found':
         return this.renderUnavailable(
@@ -146,7 +157,7 @@ export class WalElement extends LitElement {
           msg('The Tool does not know this item. It may not have synchronized yet.'),
         );
       case 'error':
-        console.error('Failed to get asset info for WAL element: ', state.detail);
+        console.error('Failed to get asset info for WAL element: ', this.rawError());
         return this.renderUnavailable(msg('Error'), state.detail);
       case 'ready':
         return html`

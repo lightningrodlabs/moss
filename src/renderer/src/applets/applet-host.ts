@@ -46,7 +46,6 @@ import {
   type ToolDataImportResult,
 } from '@theweave/api';
 
-export { DATA_MIGRATION_TIMEOUT_MS };
 import {
   getAppletIdFromOrigin,
   getToolCompatibilityIdFromOrigin,
@@ -60,7 +59,6 @@ import { AppletStore } from './applet-store.js';
 import { getAsrRendererBridge, type SessionOrigin } from './asr-bridge.js';
 import { resolveAppletName } from './applet-name.js';
 import {
-  DATA_MIGRATION_TIMEOUT_MS,
   requestDataMigrationSupport,
   requestExportData,
   requestImportData,
@@ -1243,7 +1241,11 @@ export class AppletHost {
     });
   }
 
-  /** Tells whether the Tool implements exportData and importData. */
+  /**
+   * Tells whether the Tool implements exportData and importData. The answer is only final once
+   * the Tool has connected its WeaveClient, because the iframe reports ready with default
+   * services before that.
+   */
   dataMigrationSupport(): Promise<DataMigrationSupport> {
     return requestDataMigrationSupport((message, timeoutMs) => this.postMessage(message, timeoutMs));
   }

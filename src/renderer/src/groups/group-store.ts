@@ -1758,23 +1758,6 @@ export class GroupStore {
     },
   );
 
-  /**
-   * Emits an iframe message to all applet hosts. Will not return the response if
-   * one is expected.
-   * @param message
-   */
-  async emitToAppletHosts(message: ParentToAppletMessage): Promise<void> {
-    const appletStores = await toPromise(this.activeAppletStores);
-    await Promise.allSettled(
-      Array.from(appletStores.values()).map(async (appletStore) => {
-        const appletHost = await appletStore.getHost();
-        if (appletHost) {
-          await appletHost.postMessage(message);
-        }
-      }),
-    );
-  }
-
   async emitToGroupApplets(message: ParentToAppletMessage): Promise<void> {
     const appletHashes = await toPromise(this.allMyRunningApplets);
     // __PERFORMANCE__ TODO possibly store base64 versions of hashes already in group store

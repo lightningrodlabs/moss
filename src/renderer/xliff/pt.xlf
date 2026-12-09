@@ -4003,6 +4003,14 @@ começa agora</target>
   <source>The Tool does not know this item. It may not have synchronized yet.</source>
   <target>A ferramenta não conhece este item. Ele pode ainda não ter sido sincronizado.</target>
 </trans-unit>
+<trans-unit id="s0f803b1d99227408">
+  <source>Tool is not open</source>
+  <target>A ferramenta não está aberta</target>
+</trans-unit>
+<trans-unit id="s887ff488e3e810ec">
+  <source>Open the Tool's group to see this item.</source>
+  <target>Abra o grupo da ferramenta para ver este item.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

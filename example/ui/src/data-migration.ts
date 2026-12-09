@@ -40,7 +40,8 @@ function postKey(post: Post): string {
 
 /**
  * Picks the incoming posts that do not exist yet, so that importing the same data twice
- * creates nothing the second time.
+ * creates nothing the second time. Posts match on title and content, so two identical posts
+ * count as one, which is acceptable for this example only.
  */
 export function partitionNewPosts(
   existing: Post[],

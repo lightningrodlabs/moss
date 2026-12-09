@@ -1,4 +1,4 @@
-import { AsyncReadable, Writable, derived, lazyLoad, writable } from '@holochain-open-dev/stores';
+import { Writable, derived, writable } from '@holochain-open-dev/stores';
 import { AppAuthenticationToken, encodeHashToBase64, EntryHash } from '@holochain/client';
 
 import { AppletHost } from './applet-host.js';
@@ -11,6 +11,7 @@ import { ConductorInfo } from '../electron-api.js';
 import { Applet } from '@theweave/group-client';
 import { IframeStore } from '../iframe-store.js';
 import { cacheDefined } from './cache-defined.js';
+import { decideHostLookup } from './host-lookup.js';
 
 /**
  * How long to wait for an applet's main iframe to report that it can answer
@@ -36,6 +37,14 @@ export class AppletStore {
 
   private async resolveHost(): Promise<AppletHost | undefined> {
     const appletHashBase64 = encodeHashToBase64(this.appletHash);
+    const registered = this.iframeStore.appletIframes[appletHashBase64] ?? [];
+    const decision = decideHostLookup({
+      hasReadyIframe: registered.some((info) => info.ready && info.subType === 'main'),
+      registeredIframeCount: registered.length,
+      domIframePresent: getAllIframes().some((iframe) => iframe.id === appletHashBase64),
+    });
+    if (decision === 'unavailable') return undefined;
+
     const readyIframe = await this.iframeStore.waitForReadyAppletIframe(
       appletHashBase64,
       'main',
@@ -64,8 +73,6 @@ export class AppletStore {
 
   /** Resolves the host, looking it up again on the next call after a failed attempt. */
   getHost: () => Promise<AppletHost | undefined> = cacheDefined(() => this.resolveHost());
-
-  host: AsyncReadable<AppletHost | undefined> = lazyLoad(() => this.getHost());
 
   _unreadNotifications: Writable<[string | undefined, number | undefined]> = writable([
     undefined,
