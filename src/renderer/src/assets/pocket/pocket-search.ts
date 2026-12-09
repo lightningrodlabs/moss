@@ -231,7 +231,7 @@ export class PocketSearch extends LitElement implements FormField {
     }
     return html`
       ${this._searchResults.value[0].map(
-        (wal) => html` <search-result-element .wal=${wal}></search-result-element> `,
+        (hit) => html` <search-result-element .hit=${hit}></search-result-element> `,
       )}
       ${this._searchResults.value[1] === 'loading'
         ? html`

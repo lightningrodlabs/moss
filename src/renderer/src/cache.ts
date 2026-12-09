@@ -4,6 +4,7 @@ import { encodeHashToBase64 } from '@holochain/client';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
 import { stringifyWal } from '@theweave/api';
+import type { MossSearchHit } from './search/search-hits';
 
 /**
  * Cache for Moss
@@ -31,13 +32,15 @@ export class MossCache {
       this.store.setItem(`appletInfo#${encodeHashToBase64(appletHash)}`, value),
   };
 
-  searchResults: SubStore<WAL[] | undefined, WAL[], [AppletHash, string]> = {
+  searchHits: SubStore<MossSearchHit[] | undefined, MossSearchHit[], [AppletHash, string]> = {
     value: (appletHash: AppletHash, searchFilter: string) => {
-      return this.store.getItem<WAL[]>(`search#${encodeHashToBase64(appletHash)}#${searchFilter}}`);
+      return this.store.getItem<MossSearchHit[]>(
+        `searchHits#${encodeHashToBase64(appletHash)}#${searchFilter}`,
+      );
     },
     set: (value, appletHash, searchFilter) => {
-      return this.store.setItem<WAL[]>(
-        `search#${encodeHashToBase64(appletHash)}#${searchFilter}}`,
+      return this.store.setItem<MossSearchHit[]>(
+        `searchHits#${encodeHashToBase64(appletHash)}#${searchFilter}`,
         value,
       );
     },

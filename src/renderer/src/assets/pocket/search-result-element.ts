@@ -1,5 +1,5 @@
 import { customElement, property, state } from 'lit/decorators.js';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, PropertyValues } from 'lit';
 import { consume } from '@lit/context';
 import { localized, msg } from '@lit/localize';
 import { sharedStyles } from '@holochain-open-dev/elements';
@@ -14,16 +14,9 @@ import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 
 import '../../applets/elements/applet-title.js';
 
-import {
-  AppletInfo,
-  AssetLocationAndInfo,
-  GroupProfile,
-  WAL,
-  WeaveClient,
-  WeaveServices,
-} from '@theweave/api';
-import { EntryHash } from '@holochain/client';
+import { AssetLocationAndInfo, GroupProfile, WAL, WeaveClient, WeaveServices } from '@theweave/api';
 import { DnaHash } from '@holochain/client';
+import type { MossSearchHit } from '../../search/search-hits.js';
 import { getAppletsInfosAndGroupsProfiles, weaveClientContext } from '@theweave/elements';
 
 /**
@@ -39,17 +32,11 @@ export class SearchResultElement extends LitElement {
   @property()
   weaveClient!: WeaveClient | WeaveServices;
 
-  /**
-   * @internal
-   */
-  @property()
-  wal!: WAL;
+  @property({ attribute: false })
+  hit!: MossSearchHit;
 
   @state()
   _assetInfo: AssetLocationAndInfo | undefined;
-
-  @state()
-  _appletsInfos: ReadonlyMap<EntryHash, AppletInfo> | undefined;
 
   @state()
   _groupProfiles: ReadonlyMap<DnaHash, GroupProfile> | undefined;
@@ -57,21 +44,48 @@ export class SearchResultElement extends LitElement {
   @state()
   _loading = true;
 
-  // @state()
-  // _appletStore: StoreSubscriber<AsyncStatus<AppletStore>> | undefined;
+  updated(changedProperties: PropertyValues<this>) {
+    if (changedProperties.has('hit')) void this.loadHit(this.hit);
+  }
 
-  async firstUpdated() {
-    const assetInfo = await this.weaveClient.assets.assetInfo(this.wal);
-    this._assetInfo = assetInfo;
-    this._loading = false;
-    if (assetInfo) {
-      const { appletsInfos, groupsProfiles } = await getAppletsInfosAndGroupsProfiles(
-        this.weaveClient as WeaveClient,
-        [assetInfo.appletHash],
-      );
-      this._appletsInfos = appletsInfos;
-      this._groupProfiles = groupsProfiles;
+  /**
+   * Fills the row for `hit`. The name and icon come from the hit when the Tool sent them,
+   * and from a request to the Tool otherwise.
+   */
+  async loadHit(hit: MossSearchHit) {
+    this._groupProfiles = undefined;
+    this._assetInfo = hit.assetInfo
+      ? { appletHash: hit.appletHash, assetInfo: hit.assetInfo }
+      : undefined;
+    this._loading = !this._assetInfo;
+    if (!this._assetInfo) {
+      const assetInfo = await this.weaveClient.assets.assetInfo(hit.wal);
+      if (this.hit !== hit) return;
+      this._assetInfo = assetInfo;
+      this._loading = false;
     }
+    const { groupsProfiles } = await getAppletsInfosAndGroupsProfiles(
+      this.weaveClient as WeaveClient,
+      [hit.appletHash],
+    );
+    if (this.hit !== hit) return;
+    this._groupProfiles = groupsProfiles;
+  }
+
+  renderSnippet() {
+    const { snippet, context } = this.hit;
+    if (!snippet && !context) return html``;
+    return html`
+      <div class="snippet">
+        ${context ? html`<span class="snippet-context">${context}</span>` : html``}
+        ${snippet
+          ? html`<span
+              >${snippet.before}<span class="snippet-match">${snippet.match}</span
+              >${snippet.after}</span
+            >`
+          : html``}
+      </div>
+    `;
   }
 
   onCopyToClipboard(wal: WAL) {
@@ -88,7 +102,7 @@ export class SearchResultElement extends LitElement {
 
   render() {
     return html`
-      <sl-menu-item style="flex: 1;" .wal=${this.wal}>
+      <sl-menu-item style="flex: 1;" .wal=${this.hit.wal}>
         ${this._assetInfo
           ? html`
               <sl-icon
@@ -98,8 +112,10 @@ export class SearchResultElement extends LitElement {
               ></sl-icon>
 
               <div class="row" style="align-items: center; flex: 1;">
-                <span>${this._assetInfo.assetInfo.name}</span>
-                <span style="flex: 1;"></span>
+                <div class="column result-text">
+                  <span class="result-name">${this._assetInfo.assetInfo.name}</span>
+                  ${this.renderSnippet()}
+                </div>
                 ${this._assetInfo
                   ? html`
                       <span class="placeholder">&nbsp;${msg('in')}&nbsp;</span>
@@ -135,12 +151,12 @@ export class SearchResultElement extends LitElement {
           tabindex="0"
           @click=${(e) => {
             e.stopPropagation();
-            this.onCopyToClipboard(this.wal);
+            this.onCopyToClipboard(this.hit.wal);
           }}
           @keypress=${(e: KeyboardEvent) => {
             if (e.key === 'Enter') {
               e.stopPropagation();
-              this.onCopyToClipboard(this.wal);
+              this.onCopyToClipboard(this.hit.wal);
             }
           }}
         >
@@ -160,6 +176,41 @@ export class SearchResultElement extends LitElement {
       css`
         :host {
           display: flex;
+        }
+
+        sl-menu-item {
+          min-width: 0;
+        }
+
+        sl-menu-item::part(label) {
+          min-width: 0;
+          overflow: hidden;
+        }
+
+        .result-text {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .result-name,
+        .snippet {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .snippet {
+          font-size: 0.8em;
+          opacity: 0.7;
+        }
+
+        .snippet-context {
+          font-style: italic;
+          margin-right: 6px;
+        }
+
+        .snippet-match {
+          font-weight: bold;
         }
 
         .to-clipboard {
