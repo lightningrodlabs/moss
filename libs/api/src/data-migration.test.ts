@@ -37,8 +37,12 @@ describe('handleDataMigrationMessage', () => {
   });
   it('calls importData with the data', async () => {
     const importData = vi.fn(async () => ({ imported: 2, skipped: 0, warnings: [] }));
-    await handleDataMigrationMessage({ importData }, client, hash, { type: 'import-data', data });
+    const result = await handleDataMigrationMessage({ importData }, client, hash, {
+      type: 'import-data',
+      data,
+    });
     expect(importData).toHaveBeenCalledWith(client, hash, data);
+    expect(result).toEqual({ imported: 2, skipped: 0, warnings: [] });
   });
   it('rejects with DataMigrationNotSupportedError when the function is missing', async () => {
     await expect(
