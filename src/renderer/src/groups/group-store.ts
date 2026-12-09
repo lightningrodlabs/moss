@@ -1767,7 +1767,7 @@ export class GroupStore {
     const appletStores = await toPromise(this.activeAppletStores);
     await Promise.allSettled(
       Array.from(appletStores.values()).map(async (appletStore) => {
-        const appletHost = await toPromise(appletStore.host);
+        const appletHost = await appletStore.getHost();
         if (appletHost) {
           await appletHost.postMessage(message);
         }

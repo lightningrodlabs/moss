@@ -10,6 +10,7 @@ import {
 import { ConductorInfo } from '../electron-api.js';
 import { Applet } from '@theweave/group-client';
 import { IframeStore } from '../iframe-store.js';
+import { cacheDefined } from './cache-defined.js';
 
 /**
  * How long to wait for an applet's main iframe to report that it can answer
@@ -33,7 +34,7 @@ export class AppletStore {
     this.isAppletDev = isAppletDev;
   }
 
-  host: AsyncReadable<AppletHost | undefined> = lazyLoad(async () => {
+  private async resolveHost(): Promise<AppletHost | undefined> {
     const appletHashBase64 = encodeHashToBase64(this.appletHash);
     const readyIframe = await this.iframeStore.waitForReadyAppletIframe(
       appletHashBase64,
@@ -59,7 +60,12 @@ export class AppletStore {
       `Connecting to applet host for applet ${appletHashBase64} timed out in ${IFRAME_READY_TIMEOUT_MS}ms`,
     );
     return undefined;
-  });
+  }
+
+  /** Resolves the host, looking it up again on the next call after a failed attempt. */
+  getHost: () => Promise<AppletHost | undefined> = cacheDefined(() => this.resolveHost());
+
+  host: AsyncReadable<AppletHost | undefined> = lazyLoad(() => this.getHost());
 
   _unreadNotifications: Writable<[string | undefined, number | undefined]> = writable([
     undefined,

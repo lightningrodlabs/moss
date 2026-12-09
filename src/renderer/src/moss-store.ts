@@ -495,18 +495,17 @@ export class MossStore {
   }
 
   async search(filter: string) {
-    const hosts = await toPromise(this.allAppletsHosts);
+    const appletStores = await toPromise(this.allRunningApplets);
 
-    const hostsArray = Array.from(hosts.entries());
-    this.updateSearchParams(filter, hostsArray.length);
+    const storesArray = Array.from(appletStores.entries());
+    this.updateSearchParams(filter, storesArray.length);
 
     // In setTimeout, store results to cache and update searchResults store in mossStore if latest search filter
     // is still the same
 
     const promises: Array<Promise<void>> = [];
 
-    // TODO fix case where applet host failed to initialize
-    for (const [appletHash, host] of hostsArray) {
+    for (const [appletHash, appletStore] of storesArray) {
       promises.push(
         (async () => {
           const cachedResults = this.mossCache.searchResults.value(appletHash, filter);
@@ -515,16 +514,14 @@ export class MossStore {
             this.updateSearchResults(filter, cachedResults, true);
           }
           try {
-            // console.log(`searching for host ${host?.appletId}...`);
+            const host = await appletStore.getHost();
             const results = host ? await host.search(filter) : [];
             this.updateSearchResults(filter, results, false);
 
             // Cache results here for an applet/filter pair.
             this.mossCache.searchResults.set(results, appletHash, filter);
-            // console.log(`Got results for host ${host?.appletId}: ${JSON.stringify(results)}`);
-            // return results;
           } catch (e) {
-            console.warn(`Search in applet ${host?.appletId} failed: ${e}`);
+            console.warn(`Search in applet ${encodeHashToBase64(appletHash)} failed: ${e}`);
             // Update search results to allow for reaching 'complete' state
             this.updateSearchResults(filter, [], false);
           }
@@ -1762,10 +1759,6 @@ export class MossStore {
     return runningAppletStores;
   });
 
-  allAppletsHosts = pipe(this.allRunningApplets, (applets) =>
-    mapAndJoin(applets, (appletStore) => appletStore.host),
-  );
-
   appletLogo = new LazyHoloHashMap((appletHash: AppletHash) =>
     pipe(this.allAppAssetInfos, (assetInfos) => {
       const assetInfoAndAppId = Object.entries(assetInfos).find(
@@ -1989,10 +1982,10 @@ export class MossStore {
       location
         ? pipe(
             this.appletStores.get(location.dnaLocation.appletHash)!,
-            (appletStore) => appletStore!.host,
-            (host) =>
-              lazyLoad(() =>
-                host
+            (appletStore) =>
+              lazyLoad(async () => {
+                const host = await appletStore!.getHost();
+                return host
                   ? host.getAppletAssetInfo(
                       wal,
                       location.entryDefLocation
@@ -2003,8 +1996,8 @@ export class MossStore {
                           }
                         : undefined,
                     )
-                  : Promise.resolve(undefined),
-              ),
+                  : undefined;
+              }),
           )
         : completed(undefined),
     );
