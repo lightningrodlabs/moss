@@ -34,6 +34,7 @@ import {
   AppletHash,
   AppletServices,
   handleDataMigrationMessage,
+  handleSearchAssetsMessage,
   OpenAssetMode,
   CreatableName,
   CreatableType,
@@ -679,6 +680,14 @@ const handleParentMessageGeneral = async (
         appletHash,
         window.__WEAVE_API__,
         message.filter,
+      );
+    case 'search-assets':
+      return handleSearchAssetsMessage(
+        window.__WEAVE_APPLET_SERVICES__,
+        appletClient,
+        appletHash,
+        window.__WEAVE_API__,
+        message,
       );
     case 'peer-status-update':
       window.dispatchEvent(

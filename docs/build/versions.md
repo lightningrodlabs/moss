@@ -78,6 +78,24 @@ Two features are present only when the host offers them. Detect them on the clie
 
 `AppletServices` has two optional members, `exportData` and `importData`. A Tool that implements both lets Moss move the data of one Tool instance to a later version of the Tool. `exportData` returns all data a later version must be able to import, as bytes with a `formatVersion` and a `mimeType` that the Tool chooses. `importData` writes such data into a Tool instance and must be safe to run twice. A later version must accept every `formatVersion` that the Tool ever produced. Moss does not call these functions yet; implementing them now prepares the Tool for a later Moss release. Tools that define neither member work as before.
 
+### `searchAssets`
+
+`AppletServices` has an optional member `searchAssets`. It does the same work as `search`, but each hit carries the item's name and icon, and can carry the text that matched. Moss then shows the hits without one `getAssetInfo` request per hit, and shows the matching text below the name.
+
+```ts
+searchAssets: async (appletClient, appletHash, weaveServices, searchFilter, options) => {
+  const notes = await findNotes(appletClient, searchFilter);
+  return notes.slice(0, options.limit).map((note) => ({
+    wal: { hrl: [dnaHash, note.hash] },
+    assetInfo: { name: note.title, icon_src: noteIcon },
+    snippet: snippetAround(note.text, searchFilter),
+    context: 'Note',
+  }));
+},
+```
+
+Return the best hits first and at most `options.limit` of them, because Moss shows no more than that for one Tool. `snippet` holds the matching text and the text around it, and `snippetAround(text, searchFilter)` from `@theweave/api` makes one. Leave `snippet` out when the match is only in the name. `context` is a short label for where the match is, for example `'Comment'`. Keep `search` as well, because an earlier Moss version only calls `search`. A Tool that does not define `searchAssets` works as before.
+
 ### Weave links and invite codes
 
 Links now use the `weave-0.16://` scheme. Do not build link strings by hand. `weaveUrlFromWal(wal)` from `@theweave/api` produces a link with the scheme of the running host. Moss 0.16 also accepts invite codes, a paste-only form of an invite that survives channels which mangle unknown link schemes. Tools do not create invites, so no change is needed in a Tool.
