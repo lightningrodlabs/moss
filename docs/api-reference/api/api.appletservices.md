@@ -162,5 +162,24 @@ Search in this Applet
 
 
 </td></tr>
+<tr><td>
+
+[searchAssets?](./api.appletservices.searchassets.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[SearchAssetsFn](./api.searchassetsfn.md)
+
+
+</td><td>
+
+_(Optional)_ Search in this Tool and return each hit with its name, its icon and the text that matched. If a Tool implements it, Moss calls it in place of `search` and shows the hits without one `getAssetInfo` request per hit. Return the best hits first and at most `options.limit` of them. Moss shows no more than that. `snippetAround` makes the snippet from an item's text. Keep `search` as well, because an earlier Moss version only calls `search`<!-- -->.
+
+
+</td></tr>
 </tbody></table>
 
