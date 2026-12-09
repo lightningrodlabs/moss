@@ -998,10 +998,6 @@
   <source>Remove from Pocket</source>
   <target>Rimuovi dalla Tasca</target>
 </trans-unit>
-<trans-unit id="s1da2307057f1524c">
-  <source>Cannot be selected - the associated Tool is disabled</source>
-  <target>Non selezionabile - il Tool associato è disabilitato</target>
-</trans-unit>
 <trans-unit id="sfc63e31ac7c956ed">
   <source>Select</source>
   <target>Seleziona</target>
@@ -3915,7 +3911,7 @@ inizia ora</target>
   <target>Errore (vedi la console per i dettagli)</target>
 </trans-unit>
 <trans-unit id="s9d112adad6705098">
-  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <source><x id="0" equiv-text="${state.name}"/> entry type icon</source>
   <target>Icona del tipo di voce <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
 </trans-unit>
 <trans-unit id="s0016b7330652f8bd">
@@ -3986,6 +3982,26 @@ inizia ora</target>
 <trans-unit id="sff37d30a33947f17">
   <source>Portion of screen</source>
   <target>Porzione di schermo</target>
+</trans-unit>
+<trans-unit id="s47d9f6e594f42614">
+  <source>Tool is turned off</source>
+  <target>Lo strumento è disattivato</target>
+</trans-unit>
+<trans-unit id="s90f1fcc7095f2287">
+  <source>Turn the Tool on to see this item.</source>
+  <target>Attiva lo strumento per vedere questo elemento.</target>
+</trans-unit>
+<trans-unit id="sedee9d4506eaf08b">
+  <source>Tool is not responding</source>
+  <target>Lo strumento non risponde</target>
+</trans-unit>
+<trans-unit id="s8585725b0dcc1b47">
+  <source>Item not found</source>
+  <target>Elemento non trovato</target>
+</trans-unit>
+<trans-unit id="s3b9723aee0169a23">
+  <source>The Tool does not know this item. It may not have synchronized yet.</source>
+  <target>Lo strumento non conosce questo elemento. Potrebbe non essere ancora sincronizzato.</target>
 </trans-unit>
 </body>
 </file>

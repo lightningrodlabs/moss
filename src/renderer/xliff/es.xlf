@@ -962,10 +962,6 @@
   <source>Remove from Pocket</source>
   <target>Eliminar del bolsillo</target>
 </trans-unit>
-<trans-unit id="s1da2307057f1524c">
-  <source>Cannot be selected - the associated Tool is disabled</source>
-  <target>No se puede seleccionar - la herramienta asociada está deshabilitada</target>
-</trans-unit>
 <trans-unit id="sfc63e31ac7c956ed">
   <source>Select</source>
   <target>Seleccionar</target>
@@ -3915,7 +3911,7 @@ comienza ahora</target>
   <target>Error (consulta la consola para más detalles)</target>
 </trans-unit>
 <trans-unit id="s9d112adad6705098">
-  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <source><x id="0" equiv-text="${state.name}"/> entry type icon</source>
   <target>Icono del tipo de entrada <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
 </trans-unit>
 <trans-unit id="s0016b7330652f8bd">
@@ -3986,6 +3982,26 @@ comienza ahora</target>
 <trans-unit id="sff37d30a33947f17">
   <source>Portion of screen</source>
   <target>Parte de la pantalla</target>
+</trans-unit>
+<trans-unit id="s47d9f6e594f42614">
+  <source>Tool is turned off</source>
+  <target>La herramienta está desactivada</target>
+</trans-unit>
+<trans-unit id="s90f1fcc7095f2287">
+  <source>Turn the Tool on to see this item.</source>
+  <target>Activa la herramienta para ver este elemento.</target>
+</trans-unit>
+<trans-unit id="sedee9d4506eaf08b">
+  <source>Tool is not responding</source>
+  <target>La herramienta no responde</target>
+</trans-unit>
+<trans-unit id="s8585725b0dcc1b47">
+  <source>Item not found</source>
+  <target>Elemento no encontrado</target>
+</trans-unit>
+<trans-unit id="s3b9723aee0169a23">
+  <source>The Tool does not know this item. It may not have synchronized yet.</source>
+  <target>La herramienta no conoce este elemento. Puede que aún no se haya sincronizado.</target>
 </trans-unit>
 </body>
 </file>
