@@ -19,6 +19,7 @@ import {
   TransportStats,
 } from '@holochain/client';
 import { Type } from '@sinclair/typebox';
+import type { DataMigrationMessage } from './data-migration.js';
 
 export type AppletHash = EntryHash;
 export type AppletId = EntryHashB64;
@@ -279,6 +280,7 @@ export type RenderView =
     };
 
 export type ParentToAppletMessage =
+  | DataMigrationMessage
   | {
       type: 'get-applet-asset-info';
       wal: WAL;

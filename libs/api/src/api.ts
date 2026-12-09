@@ -33,6 +33,7 @@ import {
 } from './types';
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
+import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
 import type { AudioSourceCapture, CaptureAudioSourcesOptions } from './audio-source-capture.js';
@@ -200,6 +201,17 @@ export class AppletServices {
     weaveServices: WeaveServices,
     searchFilter: string,
   ) => Promise<Array<WAL>>;
+
+  /**
+   * Return all data of this Tool instance that a later version must be able to import.
+   * Implement it together with `importData` so that Moss can move data to a new Tool version.
+   */
+  exportData?: ExportDataFn;
+  /**
+   * Write previously exported data into this Tool instance. Must be safe to run twice.
+   * It must accept every `formatVersion` that `exportData` ever produced.
+   */
+  importData?: ImportDataFn;
 }
 
 export interface AssetServices {
