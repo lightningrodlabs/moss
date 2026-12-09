@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   iframeStoreSync: (storeContent) => ipcRenderer.invoke('iframe-store-sync', storeContent),
   removeWillNavigateListeners: () => ipcRenderer.removeAllListeners('will-navigate-external'),
   selectScreenOrWindow: () => ipcRenderer.invoke('select-screen-or-window'),
+  selectScreenArea: () => ipcRenderer.invoke('select-screen-area'),
   requestAudioSources: (req: { requestId: string; toolName: string }) =>
     ipcRenderer.invoke('request-audio-sources', req),
   stopAudioSources: (grantId: string, reason: 'user-stopped' | 'iframe-unloaded') =>

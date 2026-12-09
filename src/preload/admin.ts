@@ -188,6 +188,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       appletName,
     ),
   selectScreenOrWindow: () => ipcRenderer.invoke('select-screen-or-window'),
+  selectScreenArea: () => ipcRenderer.invoke('select-screen-area'),
   requestAudioSources: (req: { requestId: string; toolName: string }) =>
     ipcRenderer.invoke('request-audio-sources', req),
   stopAudioSources: (grantId: string, reason: 'user-stopped' | 'iframe-unloaded') =>

@@ -12,7 +12,6 @@ import {
   protocol,
   dialog,
   session,
-  desktopCapturer,
   Notification,
   systemPreferences,
   MediaAccessPermissionRequest,
@@ -76,9 +75,10 @@ import {
   type SeedCipher,
 } from './feedback';
 import { registerAboutIpc } from './aboutWindow';
+import { registerScreenPickerIpc } from './screenPicker';
 import { createLanBeaconService, type BeaconDiagnostics } from './lanBeacon';
 // import { AdminWebsocket } from '@holochain/client';
-import { SCREEN_OR_WINDOW_SELECTED, WeEmitter } from './weEmitter';
+import { WeEmitter } from './weEmitter';
 import { HolochainManager } from './holochainManager';
 import { setupLogs } from './logs';
 import { DEFAULT_APPS_DIRECTORY, ICONS_DIRECTORY } from './paths';
@@ -608,7 +608,6 @@ if (!RUNNING_WITH_COMMAND) {
   let LAIR_HANDLE: childProcess.ChildProcessWithoutNullStreams | undefined;
   let MAIN_WINDOW: BrowserWindow | undefined | null;
   let SPLASH_SCREEN_WINDOW: BrowserWindow | undefined;
-  let SELECT_SCREEN_OR_WINDOW_WINDOW: BrowserWindow | undefined | null;
   let SYSTRAY_ICON_STATE: 'high' | 'medium' | undefined = undefined;
   let SYSTRAY: Tray | undefined = undefined;
   let isAppQuitting = false;
@@ -851,48 +850,6 @@ if (!RUNNING_WITH_COMMAND) {
     });
 
     return mainWindow;
-  };
-
-  const selectScreenOrWindow = async (): Promise<string> => {
-    if (SELECT_SCREEN_OR_WINDOW_WINDOW)
-      throw new Error("Only one 'Select Screen or Window' window allowed at a time.");
-    SELECT_SCREEN_OR_WINDOW_WINDOW = new BrowserWindow({
-      height: 800,
-      width: 1200,
-      minimizable: false,
-      autoHideMenuBar: true,
-      title: 'Select Screen or Window',
-      webPreferences: {
-        preload: path.resolve(__dirname, '../preload/selectmediasource.js'),
-        safeDialogs: true,
-      },
-    });
-    if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-      SELECT_SCREEN_OR_WINDOW_WINDOW.loadURL(
-        `${process.env['ELECTRON_RENDERER_URL']}/selectmediasource.html`,
-      );
-    } else {
-      SELECT_SCREEN_OR_WINDOW_WINDOW.loadFile(
-        path.join(__dirname, '../renderer/selectmediasource.html'),
-      );
-    }
-    return new Promise((resolve, reject) => {
-      const onSelected = (id: any) => {
-        SELECT_SCREEN_OR_WINDOW_WINDOW?.removeListener('closed', onClosed);
-        if (SELECT_SCREEN_OR_WINDOW_WINDOW) {
-          SELECT_SCREEN_OR_WINDOW_WINDOW.close();
-          SELECT_SCREEN_OR_WINDOW_WINDOW = null;
-        }
-        return resolve(id as string);
-      };
-      const onClosed = () => {
-        WE_EMITTER.off(SCREEN_OR_WINDOW_SELECTED, onSelected);
-        SELECT_SCREEN_OR_WINDOW_WINDOW = null;
-        return reject('Selection canceled by user.');
-      };
-      WE_EMITTER.once(SCREEN_OR_WINDOW_SELECTED, onSelected);
-      SELECT_SCREEN_OR_WINDOW_WINDOW!.on('closed', onClosed);
-    });
   };
 
   Menu.setApplicationMenu(mossMenu(WE_FILE_SYSTEM));
@@ -1630,17 +1587,6 @@ if (!RUNNING_WITH_COMMAND) {
       mossVersion: appVersion,
       holochainVersion: MOSS_CONFIG.holochain,
     }));
-    ipcMain.handle('get-media-sources', async () => {
-      const sources = await desktopCapturer.getSources({ types: ['window', 'screen'] });
-      return sources.map((source) => {
-        return {
-          name: source.name,
-          id: source.id,
-          thumbnail: source.thumbnail.toDataURL(),
-          aspectRatio: source.thumbnail.getAspectRatio(),
-        };
-      });
-    });
     // The addon dlopens `libpipewire-0.3.so.0` (and its platform equivalents)
     // at require time, so it is loaded on the first request that needs it
     // rather than during startup. The flag keeps that to one attempt: a host
@@ -1693,11 +1639,7 @@ if (!RUNNING_WITH_COMMAND) {
     registerAudioSourceIpc(audioSourceGrants, audioSourcePicker, () =>
       probeAudioCapabilities(audioBackendThunk(), process.platform),
     );
-    ipcMain.handle('select-screen-or-window', async () => {
-      if (SELECT_SCREEN_OR_WINDOW_WINDOW)
-        return Promise.reject('Cannot select multiple screens/windows at once.');
-      return selectScreenOrWindow();
-    });
+    registerScreenPickerIpc();
     ipcMain.handle('capture-screen', async () => {
       const focusedWindow = BrowserWindow.getFocusedWindow();
       if (!focusedWindow) {
@@ -1757,9 +1699,6 @@ if (!RUNNING_WITH_COMMAND) {
       ...feedbackSyncDeps,
       sync: feedbackThreadSync(feedbackSyncDeps),
     });
-    ipcMain.handle('source-selected', (_e, id: string) =>
-      WE_EMITTER.emitScreenOrWindowSelected(id),
-    );
     ipcMain.handle('sign-zome-call', handleSignZomeCall);
     ipcMain.handle('sign-zome-call-applet', handleSignZomeCallApplet);
     ipcMain.handle(
@@ -2328,7 +2267,6 @@ if (!RUNNING_WITH_COMMAND) {
           }
 
           return {
-
             appId,
 
             networkSeed,
@@ -2344,7 +2282,6 @@ if (!RUNNING_WITH_COMMAND) {
             tools,
 
             disabled: exportedGroupDisabled(groupApp.status),
-
           };
         }),
       );

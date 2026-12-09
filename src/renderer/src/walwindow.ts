@@ -11,6 +11,7 @@ import {
   GroupProfile,
   ParentToAppletMessage,
   WAL,
+  ScreenSelection,
 } from '@theweave/api';
 import {
   CallZomeRequest,
@@ -67,6 +68,7 @@ declare global {
       onRequestIframeStoreSync: (callback: (e: Electron.IpcRendererEvent) => any) => void;
       iframeStoreSync: (storeContent) => void;
       selectScreenOrWindow: () => Promise<string>;
+      selectScreenArea: () => Promise<ScreenSelection>;
       setMyIcon: (icon: string) => Promise<void>;
       setMyTitle: (title: string) => Promise<void>;
       signZomeCallApplet: (
@@ -220,6 +222,8 @@ export class WalWindow extends LitElement {
             }
             case 'user-select-screen':
               return window.electronAPI.selectScreenOrWindow();
+            case 'user-select-screen-area':
+              return window.electronAPI.selectScreenArea();
             // Must resolve locally, never `handleDefault()`: the reply carries a
             // transferred `MessagePort` (see the TransferableReply below), and a
             // transferred port cannot cross the IPC hop to the main window.

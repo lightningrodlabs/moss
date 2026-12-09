@@ -17,6 +17,7 @@ import {
   ParentToAppletMessage,
   WAL,
   WeaveLocation,
+  ScreenSelection,
 } from '@theweave/api';
 import type {
   AsrIncomingEvent,
@@ -332,6 +333,7 @@ declare global {
         appletName: string | undefined,
       ) => Promise<void>;
       selectScreenOrWindow: () => Promise<string>;
+      selectScreenArea: () => Promise<ScreenSelection>;
       requestAudioSources: (req: {
         requestId: string;
         toolName: string;
@@ -658,6 +660,10 @@ export async function appletDevConfig(): Promise<WeaveDevConfig | undefined> {
 
 export async function selectScreenOrWindow(): Promise<string> {
   return window.electronAPI.selectScreenOrWindow();
+}
+
+export async function selectScreenArea(): Promise<ScreenSelection> {
+  return window.electronAPI.selectScreenArea();
 }
 
 export async function requestAudioSources(req: { requestId: string; toolName: string }) {

@@ -24,8 +24,6 @@ export type WASM_LOG = 'wasm-log';
 export const WASM_LOG = 'wasm-log';
 export type WRONG_PASSWORD = 'wrong-password';
 export const WRONG_PASSWORD = 'wrong-password';
-export type SCREEN_OR_WINDOW_SELECTED = 'screen-or-window-selected';
-export const SCREEN_OR_WINDOW_SELECTED = 'screen-or-window-selected';
 export type APPLET_TO_PARENT_MESSAGE_RESPONSE = 'applet-to-parent-message-response';
 export const APPLET_TO_PARENT_MESSAGE_RESPONSE = 'applet-to-parent-message-response';
 
@@ -44,7 +42,6 @@ export declare interface WeEmitter {
       | HOLOCHAIN_FATAL_PANIC
       | HOLOCHAIN_LOG
       | WASM_LOG
-      | SCREEN_OR_WINDOW_SELECTED
       | string, // arbitrary string, e.g. a one-time event with a unique id
     listener: (event: HolochainData | string | Error | AppletToParentMessageResponse) => void,
   ): this;
@@ -86,9 +83,6 @@ export class WeEmitter extends EventEmitter {
   }
   emitWasmLog(log: HolochainData) {
     this.emit(WASM_LOG, log);
-  }
-  emitScreenOrWindowSelected(id: string) {
-    this.emit(SCREEN_OR_WINDOW_SELECTED, id);
   }
 }
 

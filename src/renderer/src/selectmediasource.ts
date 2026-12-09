@@ -8,7 +8,13 @@ import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 @customElement('select-media-source')
 export class SelectMediaSource extends LitElement {
   @state()
-  _allSources: { name: string; id: string; thumbnail: string; aspectRatio: number }[] = [];
+  _allSources: {
+    name: string;
+    id: string;
+    thumbnail: string;
+    aspectRatio: number;
+    portionAvailable: boolean;
+  }[] = [];
 
   async firstUpdated() {
     this._allSources = await (window as any).electronAPI.getMediaSources();
@@ -18,6 +24,10 @@ export class SelectMediaSource extends LitElement {
   async sourceSelected(id: string) {
     console.log('Selected source: ', id);
     await (window as any).electronAPI.sourceSelected(id);
+  }
+
+  async portionSelected(id: string) {
+    await (window as any).electronAPI.portionSelected(id);
   }
 
   render() {
@@ -45,6 +55,14 @@ export class SelectMediaSource extends LitElement {
                     src=${source.thumbnail}
                     style="aspec-ratio: ${source.aspectRatio}; height: 200px; margin: 0 10px;"
                   />
+                  ${source.portionAvailable
+                    ? html`<button
+                        class="moss-button portion-button"
+                        @click=${() => this.portionSelected(source.id)}
+                      >
+                        ${msg('Portion of screen')}
+                      </button>`
+                    : ''}
                 </div>
               `;
             })}
@@ -100,6 +118,12 @@ export class SelectMediaSource extends LitElement {
 
         .thumbnail:focus {
           outline: 6px solid #1cb4ef;
+        }
+
+        .portion-button {
+          margin-top: 12px;
+          padding: 10px 16px;
+          font-size: 16px;
         }
       `,
     ];

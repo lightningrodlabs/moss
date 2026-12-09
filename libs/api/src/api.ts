@@ -29,6 +29,7 @@ import {
   UnsubscribeFunction,
   AssetStore,
   MossAccountability,
+  ScreenSelection,
 } from './types';
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
@@ -422,6 +423,25 @@ export interface WeaveServices {
    */
   userSelectScreen: () => Promise<string>;
   /**
+   * Lets the user select a screen or window, and optionally a portion of a
+   * screen, as in Zoom. Use it to share only part of a screen: crop the
+   * captured frames to `area` before sending them.
+   *
+   * Capture `sourceId` as with `userSelectScreen`. When `area` is set, it is in
+   * fractions of the whole captured frame of `sourceId` (see `ShareArea`); the
+   * host's overlay is closed before the promise resolves. Each side of the
+   * area is at least 64 device-independent pixels on the display. Windows and
+   * whole screens resolve with `area: null`. Rejects when the user cancels.
+   *
+   * The host offers "Portion of screen" only for screens it can match to a
+   * display, and not on a native Wayland session, where it cannot place the
+   * selection overlay; the user then picks a whole screen or window.
+   *
+   * Absent on hosts without the feature: feature-detect with
+   * `if (client.userSelectScreenArea)` and fall back to `userSelectScreen`.
+   */
+  userSelectScreenArea?: () => Promise<ScreenSelection>;
+  /**
    * Asks the host for audio playing on the user's machine. The host shows its
    * own picker. Resolves `null` when the user declines. Rejects with an
    * `AudioSourceUnavailableError` when the host cannot capture: its backend
@@ -494,13 +514,15 @@ export class WeaveClient implements WeaveServices {
 
   /**
    * A client carrying the optional features this host offers. `captureAudioSources`
-   * is only present when the host exposes it, so Tools feature-detect it on the
+   * and `userSelectScreenArea` are only present when the host exposes them, so Tools feature-detect it on the
    * client rather than on the host object.
    */
   private static fromHost(): WeaveClient {
     const client = new WeaveClient();
     const hostCapture = window.__WEAVE_API__?.captureAudioSources;
     if (hostCapture) client.captureAudioSources = (opts) => hostCapture(opts);
+    const hostSelectArea = window.__WEAVE_API__?.userSelectScreenArea;
+    if (hostSelectArea) client.userSelectScreenArea = () => hostSelectArea();
     return client;
   }
 
@@ -612,6 +634,9 @@ export class WeaveClient implements WeaveServices {
     window.__WEAVE_API__.notifyFrame(notifications);
 
   userSelectScreen = () => window.__WEAVE_API__.userSelectScreen();
+
+  /** Present only when the host offers selecting a portion of a screen. */
+  userSelectScreenArea?: () => Promise<ScreenSelection>;
 
   /** Present only when the host offers audio-source capture; a refusal at request time is an `AudioSourceUnavailableError`. */
   captureAudioSources?: (opts?: CaptureAudioSourcesOptions) => Promise<AudioSourceCapture | null>;
