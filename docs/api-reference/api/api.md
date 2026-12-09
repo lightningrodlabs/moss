@@ -39,15 +39,6 @@ Thrown by `captureAudioSources` when the host, not the user, declined. A Tool ma
 </td></tr>
 <tr><td>
 
-[DataMigrationNotSupportedError](./api.datamigrationnotsupportederror.md)
-
-
-</td><td>
-
-
-</td></tr>
-<tr><td>
-
 [WeaveClient](./api.weaveclient.md)
 
 
@@ -151,17 +142,6 @@ Introspection fetch: asks the host what ASR capabilities are wired up. Used by a
 </td><td>
 
 Ask the host whether the speech model is down, coming up, or serving.
-
-
-</td></tr>
-<tr><td>
-
-[handleDataMigrationMessage(services, appletClient, appletHash, message)](./api.handledatamigrationmessage.md)
-
-
-</td><td>
-
-Runs a data migration request from Moss against the functions a Tool registered.
 
 
 </td></tr>
@@ -754,15 +734,6 @@ The name that's being used in RenderInfo to tell which creatable should be rende
 <tr><td>
 
 [CrossGroupView](./api.crossgroupview.md)
-
-
-</td><td>
-
-
-</td></tr>
-<tr><td>
-
-[DataMigrationMessage](./api.datamigrationmessage.md)
 
 
 </td><td>

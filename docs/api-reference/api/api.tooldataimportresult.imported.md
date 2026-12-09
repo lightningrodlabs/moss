@@ -4,6 +4,8 @@
 
 ## ToolDataImportResult.imported property
 
+How many items the import wrote into the Tool instance.
+
 **Signature:**
 
 ```typescript

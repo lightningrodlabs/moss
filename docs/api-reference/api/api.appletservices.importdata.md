@@ -4,7 +4,7 @@
 
 ## AppletServices.importData property
 
-Write previously exported data into this Tool instance. Must be safe to run twice. It must accept every `formatVersion` that `exportData` ever produced.
+Write previously exported data into this Tool instance. Must be safe to run twice. It must accept every `formatVersion` that `exportData` ever produced. Moss stops waiting after 10 minutes. `data.bytes` is copied in memory when it crosses to the Tool, so a very large import needs several times its size in memory. A thrown error reaches Moss as its message text only.
 
 **Signature:**
 

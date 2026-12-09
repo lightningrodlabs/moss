@@ -44,5 +44,5 @@ export type ParentToAppletMessage = DataMigrationMessage | {
     };
 };
 ```
-**References:** [DataMigrationMessage](./api.datamigrationmessage.md)<!-- -->, [WAL](./api.wal.md)<!-- -->, [RecordInfo](./api.recordinfo.md)<!-- -->, [PeerStatusUpdate](./api.peerstatusupdate.md)<!-- -->, [AsyncStatus](./api.asyncstatus.md)<!-- -->, [AssetStoreContent](./api.assetstorecontent.md)<!-- -->, [AsrFinalEvent](./api.asrfinalevent.md)
+**References:** [WAL](./api.wal.md)<!-- -->, [RecordInfo](./api.recordinfo.md)<!-- -->, [PeerStatusUpdate](./api.peerstatusupdate.md)<!-- -->, [AsyncStatus](./api.asyncstatus.md)<!-- -->, [AssetStoreContent](./api.assetstorecontent.md)<!-- -->, [AsrFinalEvent](./api.asrfinalevent.md)
 

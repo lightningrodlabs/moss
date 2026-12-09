@@ -4,6 +4,8 @@
 
 ## ToolDataExport.bytes property
 
+The exported data in the format named by `formatVersion` and `mimeType`<!-- -->.
+
 **Signature:**
 
 ```typescript

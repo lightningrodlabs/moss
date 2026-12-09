@@ -4,6 +4,8 @@
 
 ## ToolDataImportResult.warnings property
 
+Messages about items that could not be imported as they were. Moss shows them to the user.
+
 **Signature:**
 
 ```typescript

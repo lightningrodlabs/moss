@@ -4,6 +4,8 @@
 
 ## ToolDataImportResult.skipped property
 
+How many items the import left out, for example because they already existed.
+
 **Signature:**
 
 ```typescript

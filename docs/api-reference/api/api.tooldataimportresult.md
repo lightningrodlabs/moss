@@ -48,6 +48,8 @@ number
 
 </td><td>
 
+How many items the import wrote into the Tool instance.
+
 
 </td></tr>
 <tr><td>
@@ -65,6 +67,8 @@ number
 
 </td><td>
 
+How many items the import left out, for example because they already existed.
+
 
 </td></tr>
 <tr><td>
@@ -81,6 +85,8 @@ string\[\]
 
 
 </td><td>
+
+Messages about items that could not be imported as they were. Moss shows them to the user.
 
 
 </td></tr>

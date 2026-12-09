@@ -50,6 +50,8 @@ Uint8Array
 
 </td><td>
 
+The exported data in the format named by `formatVersion` and `mimeType`<!-- -->.
+
 
 </td></tr>
 <tr><td>
