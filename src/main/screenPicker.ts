@@ -147,17 +147,22 @@ function openOverlay(s: PickerSession, sourceId: string): void {
   const displayBounds = s.displays.get(sourceId);
   if (!displayBounds) throw new Error(`No display known for source ${sourceId}.`);
   if (s.overlay) return;
+  // An X11 window manager keeps a normal window inside the work area, off its
+  // panels, so the overlay would not cover the whole display. Fullscreen is
+  // placed over the whole monitor the window is on; the window manager only
+  // applies it to a resizable window.
+  const fullscreen = process.platform === 'linux';
   const window = new BrowserWindow({
     ...displayBounds,
     frame: false,
     transparent: true,
     alwaysOnTop: true,
     skipTaskbar: true,
-    resizable: false,
+    resizable: fullscreen,
     movable: false,
     minimizable: false,
     maximizable: false,
-    fullscreenable: false,
+    fullscreenable: fullscreen,
     hasShadow: false,
     enableLargerThanScreen: true,
     show: false,
@@ -173,6 +178,7 @@ function openOverlay(s: PickerSession, sourceId: string): void {
   window.once('ready-to-show', () => {
     window.setBounds(displayBounds);
     window.show();
+    if (fullscreen) window.setFullScreen(true);
     window.focus();
   });
   // Share detaches the overlay before closing it; any other close is Cancel.
