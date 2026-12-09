@@ -21,7 +21,12 @@
       import '@shoelace-style/shoelace/dist/themes/light.css';
       // import './src/example-applet.ts';
       import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path';
-      import { WeaveClient, isWeaveContext, initializeHotReload } from '@theweave/api';
+      import {
+        WeaveClient,
+        isWeaveContext,
+        initializeHotReload,
+        snippetAround,
+      } from '@theweave/api';
       import '@theweave/elements/dist/elements/weave-client-context.js';
       import { CellType, encodeHashToBase64 } from '@holochain/client';
       import { wrapPathInSvg } from '@holochain-open-dev/elements';
@@ -31,6 +36,7 @@
       import { PostsClient } from './src/posts-client.ts';
       import { PostsStore } from './src/posts-store.ts';
       import { decodePosts, encodePosts, partitionNewPosts } from './src/data-migration.ts';
+      import { matchPosts } from './src/search.ts';
 
       console.log('@example-applet: calling initializeHotReload');
       console.log(
@@ -149,6 +155,29 @@
               .map(([post, actionHash]) => ({
                 hrl: [dnaHash, actionHash],
               }));
+          },
+          searchAssets: async (
+            appletClient,
+            _appletHash,
+            _weaveServices,
+            searchFilter,
+            options,
+          ) => {
+            const postsClient = new PostsClient(appletClient, 'forum');
+            const appInfo = await appletClient.appInfo();
+            const dnaHash = appInfo.cell_info.forum[0].value.cell_id[0];
+            const allPosts = await postsClient.getAllPosts();
+            const items = allPosts.map((record) => ({
+              post: record.entry,
+              actionHash: record.actionHash,
+            }));
+            return matchPosts(items, searchFilter, options.limit, snippetAround).map(
+              ({ item, snippet }) => ({
+                wal: { hrl: [dnaHash, item.actionHash] },
+                assetInfo: { name: item.post.title, icon_src: wrapPathInSvg(mdiPost) },
+                snippet,
+              }),
+            );
           },
           getAssetInfo: async (appletClient, wal, recordInfo) => {
             console.log('Got getAssetInfo request: ', wal, recordInfo);
