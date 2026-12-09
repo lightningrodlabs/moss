@@ -128,7 +128,9 @@ export class ViewFrame extends LitElement {
           ? encodeHashToBase64(this.iframeKind.appletHash)
           : this.renderView.type}
         src="${iframeOrigin(this.iframeKind)}?${queryString}${groupHashParam}"
-        style="flex: 1; display: ${this.loading ? 'none' : 'block'}; padding: 0; margin: 0;"
+        style="flex: 1; min-width: 0; display: ${this.loading
+          ? 'none'
+          : 'block'}; padding: 0; margin: 0;"
         allow="camera *; microphone *; clipboard-write *;"
         @load=${() => {
           this.loading = false;
@@ -158,7 +160,9 @@ export class ViewFrame extends LitElement {
               ? encodeHashToBase64(this.iframeKind.appletHash)
               : this.renderView.type}
             src="${iframeSrc}"
-            style="flex: 1; display: ${this.loading ? 'none' : 'block'}; padding: 0; margin: 0;"
+            style="flex: 1; min-width: 0; display: ${this.loading
+              ? 'none'
+              : 'block'}; padding: 0; margin: 0;"
             allow="camera *; microphone *; clipboard-write *;"
             @load=${() => {
               this.loading = false;
@@ -172,6 +176,7 @@ export class ViewFrame extends LitElement {
     css`
       :host {
         display: flex;
+        min-width: 0;
       }
     `,
     mossStyles,

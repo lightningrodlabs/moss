@@ -188,6 +188,7 @@ export class AssetView extends LitElement {
       :host {
         display: flex;
         flex: 1;
+        min-width: 0;
       }
 
       .btn {
