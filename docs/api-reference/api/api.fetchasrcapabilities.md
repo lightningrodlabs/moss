@@ -45,6 +45,7 @@ transport
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Promise&lt;[LocalModelCapabilities](./api.localmodelcapabilities.md)<!-- -->&gt;

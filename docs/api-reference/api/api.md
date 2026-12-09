@@ -28,6 +28,26 @@ Description
 </td></tr>
 <tr><td>
 
+[AudioSourceUnavailableError](./api.audiosourceunavailableerror.md)
+
+
+</td><td>
+
+Thrown by `captureAudioSources` when the host, not the user, declined. A Tool may hide its capture control on `reason`<!-- -->; a user cancel resolves `null` instead and leaves the control in place.
+
+
+</td></tr>
+<tr><td>
+
+[DataMigrationNotSupportedError](./api.datamigrationnotsupportederror.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
 [WeaveClient](./api.weaveclient.md)
 
 
@@ -136,10 +156,32 @@ Ask the host whether the speech model is down, coming up, or serving.
 </td></tr>
 <tr><td>
 
+[handleDataMigrationMessage(services, appletClient, appletHash, message)](./api.handledatamigrationmessage.md)
+
+
+</td><td>
+
+Runs a data migration request from Moss against the functions a Tool registered.
+
+
+</td></tr>
+<tr><td>
+
 [initializeHotReload()](./api.initializehotreload.md)
 
 
 </td><td>
+
+
+</td></tr>
+<tr><td>
+
+[isAudioSourceUnavailableError(e)](./api.isaudiosourceunavailableerror.md)
+
+
+</td><td>
+
+Whether `e` is a host refusal. A Tool bundles its own copy of this package while the host's iframe code throws from another copy, so `instanceof` does not match across them; the error's name and reason do.
 
 
 </td></tr>
@@ -363,6 +405,15 @@ What the host hands over on a successful `request-audio-sources`<!-- -->.
 </td></tr>
 <tr><td>
 
+[DataMigrationSupport](./api.datamigrationsupport.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
 [LocalAsrCapabilities](./api.localasrcapabilities.md)
 
 
@@ -393,6 +444,26 @@ Introspection result for `WeaveClient.localModels.capabilities()`<!-- -->. Tools
 <tr><td>
 
 [OpenViews](./api.openviews.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ToolDataExport](./api.tooldataexport.md)
+
+
+</td><td>
+
+Data of one Tool instance in a form that a later version of the Tool can import.
+
+
+</td></tr>
+<tr><td>
+
+[ToolDataImportResult](./api.tooldataimportresult.md)
 
 
 </td><td>
@@ -631,6 +702,28 @@ Whether the host's speech model is down, coming up, or serving.
 </td></tr>
 <tr><td>
 
+[AudioSourceRefusalReason](./api.audiosourcerefusalreason.md)
+
+
+</td><td>
+
+Why a host refused to capture before showing any picker. `unsupported`<!-- -->: the capture backend cannot run on this machine. `disabled`<!-- -->: the user switched the host's Audio Sources service off.
+
+
+</td></tr>
+<tr><td>
+
+[AudioSourceRequestReply](./api.audiosourcerequestreply.md)
+
+
+</td><td>
+
+The host's answer to `request-audio-sources`<!-- -->. A grant carries the frame port in the transfer list of the same reply.
+
+
+</td></tr>
+<tr><td>
+
 [CreatableName](./api.creatablename.md)
 
 
@@ -661,6 +754,24 @@ The name that's being used in RenderInfo to tell which creatable should be rende
 <tr><td>
 
 [CrossGroupView](./api.crossgroupview.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[DataMigrationMessage](./api.datamigrationmessage.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ExportDataFn](./api.exportdatafn.md)
 
 
 </td><td>
@@ -727,6 +838,26 @@ The name that's being used in RenderInfo to tell which creatable should be rende
 
 
 </td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ImportDataFn](./api.importdatafn.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[LocalizedText](./api.localizedtext.md)
+
+
+</td><td>
+
+Text shown to the installer. A plain string is used in every locale. A map keyed by language tag (`en`<!-- -->, `de`<!-- -->, `pt-BR`<!-- -->, ...) lets Moss pick the installer's language, falling back to the language alone, then `en`<!-- -->, then the first entry.
 
 
 </td></tr>
@@ -882,6 +1013,66 @@ Indicates where/how an applet view is being rendered by Moss. Lets an applet ada
 </td></tr>
 <tr><td>
 
+[ToolInstallOption](./api.toolinstalloption.md)
+
+
+</td><td>
+
+One install option. An empty field on an optional option leaves the property as the happ manifest has it; only a `nullable` option writes `null` when empty.
+
+
+</td></tr>
+<tr><td>
+
+[ToolInstallOptionBase](./api.toolinstalloptionbase.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ToolInstallOptionChoice](./api.toolinstalloptionchoice.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ToolInstallOptionCondition](./api.toolinstalloptioncondition.md)
+
+
+</td><td>
+
+A test on another install option's value. With neither `equals` nor `in`<!-- -->, it holds when that option is filled in: `true` for a boolean, non-empty for a list, and set and not `null` for the other kinds. A condition on an option that does not apply never holds.
+
+
+</td></tr>
+<tr><td>
+
+[ToolInstallOptionKind](./api.toolinstalloptionkind.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ToolWeaveConfig](./api.toolweaveconfig.md)
+
+
+</td><td>
+
+Contents of a Tool's `weave.config.json`<!-- -->, shipped at the root of its UI assets. Moss reads it from the webhapp when the Tool is installed into a group and, for a running dev UI, from the UI dev server.
+
+
+</td></tr>
+<tr><td>
+
 [UnsubscribeFn](./api.unsubscribefn.md)
 
 
@@ -948,3 +1139,4 @@ String of the format weave-<!-- -->&lt;<!-- -->protocol version<!-- -->&gt;<!-- 
 
 </td></tr>
 </tbody></table>
+

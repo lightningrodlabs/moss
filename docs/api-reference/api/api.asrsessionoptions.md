@@ -169,3 +169,4 @@ _(Optional)_ Silence threshold as RMS in normalized \[-1, 1\]. Audio chunks with
 
 </td></tr>
 </tbody></table>
+

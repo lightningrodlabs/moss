@@ -61,6 +61,7 @@ _(Optional)_ Whether to make the link work via web browsers. Default is true.
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 string

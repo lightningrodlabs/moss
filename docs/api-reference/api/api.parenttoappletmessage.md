@@ -7,7 +7,7 @@
 **Signature:**
 
 ```typescript
-export type ParentToAppletMessage = {
+export type ParentToAppletMessage = DataMigrationMessage | {
     type: 'get-applet-asset-info';
     wal: WAL;
     recordInfo?: RecordInfo;
@@ -44,5 +44,5 @@ export type ParentToAppletMessage = {
     };
 };
 ```
-**References:** [WAL](./api.wal.md)<!-- -->, [RecordInfo](./api.recordinfo.md)<!-- -->, [PeerStatusUpdate](./api.peerstatusupdate.md)<!-- -->, [AsyncStatus](./api.asyncstatus.md)<!-- -->, [AssetStoreContent](./api.assetstorecontent.md)<!-- -->, [AsrFinalEvent](./api.asrfinalevent.md)
+**References:** [DataMigrationMessage](./api.datamigrationmessage.md)<!-- -->, [WAL](./api.wal.md)<!-- -->, [RecordInfo](./api.recordinfo.md)<!-- -->, [PeerStatusUpdate](./api.peerstatusupdate.md)<!-- -->, [AsyncStatus](./api.asyncstatus.md)<!-- -->, [AssetStoreContent](./api.assetstorecontent.md)<!-- -->, [AsrFinalEvent](./api.asrfinalevent.md)
 

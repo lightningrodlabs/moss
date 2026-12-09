@@ -4,7 +4,7 @@
 
 ## WeaveServices.captureAudioSources property
 
-Asks the host for audio playing on the user's machine. The host shows its own picker. Resolves `null` when the user declines or the host cannot capture. Absent on hosts without the feature, on hosts whose Audio Sources service is switched off, and on hosts whose capture backend is unavailable on this machine — feature-detect with `client.captureAudioSources?.`<!-- -->.
+Asks the host for audio playing on the user's machine. The host shows its own picker. Resolves `null` when the user declines. Rejects with an `AudioSourceUnavailableError` when the host cannot capture: its backend is unsupported on this machine, or its Audio Sources service is off. Absent on hosts without the feature and on hosts whose Audio Sources service was off when the Tool loaded — feature-detect with `client.captureAudioSources?.`<!-- -->.
 
 **Signature:**
 

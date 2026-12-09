@@ -129,3 +129,4 @@ True if the runtime emits partials mid-utterance. v1 is false — whisper.cpp is
 
 </td></tr>
 </tbody></table>
+
