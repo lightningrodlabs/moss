@@ -28,7 +28,6 @@ import { validateMediaUrl, MediaUrlResult } from './mediaUrlProbe';
 import { installCrashReporting } from './crashReporting';
 import { pipewireClientConfigEnv } from './pipewireEnv';
 import { isMossUiMicrophoneRequest } from './mossUiMediaPolicy';
-import mime from 'mime';
 import * as childProcess from 'child_process';
 import { createHash } from 'crypto';
 import { program, Command, Option } from 'commander';
@@ -181,7 +180,7 @@ import { fetchWeaveConfigFromPort, sortVersionsDescending } from './utils';
 import { happFromBundle, readWebhappBundle, weaveConfigFromBundle } from './webhappWeaveConfig';
 import { Profile as AgentProfile } from '@holochain-open-dev/profiles';
 import { ProfilesClient } from '@holochain-open-dev/profiles/dist/profiles-client.js';
-import { Jimp } from 'jimp';
+import { toolIconToBase64 } from './toolIcon';
 
 const rustUtils = require('@lightningrodlabs/we-rust-utils');
 
@@ -2572,12 +2571,7 @@ if (!RUNNING_WITH_COMMAND) {
                     const base64Icon = await retryNTimes(
                       async () => {
                         const iconResponse = await net.fetch(iconUrl.toString());
-                        const image = await Jimp.fromBuffer(await iconResponse.arrayBuffer());
-                        image.resize({ w: 300, h: 300 });
-                        const mimeType = mime.getType(toolInfoEntry.icon) || 'image/png';
-                        if (!['image/jpeg', 'image/png'].includes(mimeType))
-                          throw new Error('Only jpg and png icons are supported.');
-                        return await image.getBase64(mimeType as 'image/jpeg' | 'image/png');
+                        return toolIconToBase64(await iconResponse.arrayBuffer());
                       },
                       3,
                       100,
@@ -3310,12 +3304,7 @@ if (!RUNNING_WITH_COMMAND) {
               const base64Icon = await retryNTimes(
                 async () => {
                   const iconResponse = await net.fetch(iconUrl.toString());
-                  const image = await Jimp.fromBuffer(await iconResponse.arrayBuffer());
-                  image.resize({ w: 300, h: 300 });
-                  const mimeType = mime.getType(toolInfo.icon) || 'image/png';
-                  if (!['image/jpeg', 'image/png'].includes(mimeType))
-                    throw new Error('Only jpg and png icons are supported.');
-                  return await image.getBase64(mimeType as 'image/jpeg' | 'image/png');
+                  return toolIconToBase64(await iconResponse.arrayBuffer());
                 },
                 3,
                 100,
