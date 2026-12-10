@@ -21,9 +21,7 @@
     "build": "rimraf dist && rollup -c",
     "prepublish": "npm run build",
     "lint": "prettier \"**/*.ts\" --check --ignore-path .gitignore",
-    "format": "prettier \"**/*.ts\" --write --ignore-path .gitignore",
-    "storybook": "tsc && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"wds -c .storybook/server.mjs\"",
-    "storybook:build": "tsc && build-storybook"
+    "format": "prettier \"**/*.ts\" --write --ignore-path .gitignore"
   },
   "dependencies": {
     "@rollup/plugin-replace": "^5.0.2",
@@ -38,13 +36,10 @@
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-typescript": "^11.1.5",
     "@web/dev-server": "^0.1.21",
-    "@web/dev-server-storybook": "next",
     "concurrently": "^5.3.0",
     "prettier": "^2.3.2",
     "rimraf": "^3.0.2",
     "rollup": "^4.9.6",
-    "rollup-plugin-postcss": "^4.0.1",
-    "rollup-plugin-postcss-lit": "^2.0.0",
     "tslib": "^2.9.1",
     "typescript": "^5.8.3"
   },
