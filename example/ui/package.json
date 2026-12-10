@@ -30,7 +30,6 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@babel/preset-env": "^7.15.0",
     "@lit/localize-tools": "^0.8.2",
     "@types/lodash-es": "^4.17.5",
     "@types/node": "14.11.1",
@@ -43,6 +42,6 @@
     "typescript": "^5.8.3",
     "vite": "^6.4.5",
     "vite-plugin-checker": "^0.5.3",
-    "vite-plugin-static-copy": "^0.13.1"
+    "vite-plugin-static-copy": "^3.4.0"
   }
 }
