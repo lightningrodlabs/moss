@@ -40,7 +40,7 @@ export class MossLanguageSettings extends LitElement {
     try {
       await setLocale(newLocale);
       // Notify applets of locale change
-      this.mossStore.broadcastLocaleChange(newLocale);
+      this.mossStore.broadcastUiHintsChange({ locale: newLocale });
       notify(msg('Language changed.'));
     } catch (e) {
       console.error('Failed to set locale:', e);
