@@ -61,12 +61,13 @@ describe('nextVersion', () => {
 });
 
 describe('plannedBumps', () => {
-  const pkg = (name: string, dir: string, version: string, state: string) => ({
-    name,
-    dir,
-    version,
-    state,
-  });
+  const pkg = (
+    name: string,
+    dir: string,
+    version: string,
+    state: string,
+    publishedVersions: string[] = [],
+  ) => ({ name, dir, version, state, publishedVersions });
 
   it('bumps a library that needs it and leaves the others', () => {
     const bumps = plannedBumps(
@@ -92,6 +93,31 @@ describe('plannedBumps', () => {
       { dir: 'cli', from: '0.16.0-rc.13', to: '0.16.0-rc.14' },
       { dir: 'wdocker', from: '0.16.0-rc.13', to: '0.16.0-rc.14' },
     ]);
+  });
+
+  it('skips versions that are already on npm', () => {
+    const bumps = plannedBumps(
+      [
+        pkg('@theweave/tool-library-client', 'shared/tool-library-client', '0.1.1', 'needs-bump', [
+          '0.1.0',
+          '0.1.1',
+          '0.1.2',
+        ]),
+      ],
+      '0.16.0-rc.13',
+    );
+    expect(bumps).toEqual([{ dir: 'shared/tool-library-client', from: '0.1.1', to: '0.1.3' }]);
+  });
+
+  it('skips Moss versions that are already on npm for the CLI or wdocker', () => {
+    const bumps = plannedBumps(
+      [
+        pkg('@theweave/cli', 'cli', '0.16.0-rc.13', 'needs-bump', ['0.16.0-rc.13', '0.16.0-rc.14']),
+        pkg('@theweave/wdocker', 'wdocker', '0.16.0-rc.13', 'up-to-date', ['0.16.0-rc.13']),
+      ],
+      '0.16.0-rc.13',
+    );
+    expect(bumps.map((b) => b.to)).toEqual(['0.16.0-rc.15', '0.16.0-rc.15', '0.16.0-rc.15']);
   });
 
   it('bumps nothing when nothing needs it', () => {
