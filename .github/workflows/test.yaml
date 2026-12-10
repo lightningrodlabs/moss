@@ -53,6 +53,12 @@ jobs:
       - name: Unit tests
         run: yarn test:unit
 
+      # why: every UI color must come from the shared theme so that it follows
+      # the light or dark scheme. The baseline lists the literal colors that
+      # are left, and a file may only lose them.
+      - name: Check colors
+        run: yarn check:colors
+
   # why: the feedback worker is its own npm package with no Rust, nix or
   # Holochain dependency, so it gets a separate fast job.
   feedback-worker-tests:

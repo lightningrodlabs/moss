@@ -204,7 +204,7 @@ export const mossStyles = [
     }
 
     .mode.selected {
-      background: var(--moss-white, #fff);
+      background: #fff;
       opacity: 1;
       font-weight: 600;
     }

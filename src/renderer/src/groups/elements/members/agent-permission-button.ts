@@ -147,7 +147,7 @@ export class AgentPermissionButton extends LitElement {
       }
 
       .green-btn:focus-visible {
-        outline: 2px solid var(--moss-gray-green);
+        outline: 2px solid var(--moss-grey-green);
       }
 
       .hint {
