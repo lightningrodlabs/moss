@@ -56,6 +56,16 @@ export function shippedFieldsDiffer(before, after) {
   );
 }
 
+/**
+ * npm rejects a publish with provenance unless package.json names the
+ * repository the build came from.
+ */
+export function lacksRepository(manifest) {
+  const repository = manifest.repository;
+  const repositoryUrl = typeof repository === 'string' ? repository : repository?.url;
+  return !repositoryUrl;
+}
+
 /** A prerelease gets its next prerelease number, a release its next patch. */
 export function nextVersion(version) {
   const next = semver.prerelease(version)
@@ -112,6 +122,7 @@ export function formatPlan(packages) {
   const lines = [];
   for (const p of packages) {
     lines.push(`${p.state.padEnd(10)}  ${p.name}@${p.version}`);
+    if (p.missingRepository) lines.push('    package.json has no repository url');
     const files = p.changedFiles ?? [];
     for (const file of files.slice(0, SHOWN_FILES)) lines.push(`    ${file}`);
     if (files.length > SHOWN_FILES) lines.push(`    … and ${files.length - SHOWN_FILES} more`);
@@ -233,6 +244,7 @@ async function buildPlan() {
       state: packageState({ published, changedFiles }),
       changedFiles,
       publishedVersions,
+      missingRepository: lacksRepository(manifest),
     });
   }
   return packages.sort((a, b) => a.name.localeCompare(b.name));
@@ -272,13 +284,19 @@ async function main(argv) {
   }
 
   if (argv.includes('--check')) {
+    const missingRepository = plan.filter((p) => p.state === 'publish' && p.missingRepository);
+    if (missingRepository.length > 0) {
+      console.error(
+        `\n${missingRepository.map((p) => p.name).join(', ')} has no repository url in package.json. npm rejects a publish with provenance without it.`,
+      );
+    }
     const blocked = plan.filter((p) => p.state === 'needs-bump' || p.state === 'unknown');
     if (blocked.length > 0) {
       console.error(
         `\n${blocked.map((p) => p.name).join(', ')} changed since the published version, or cannot be compared with it. Run \`yarn release:npm-plan --bump\`, commit the new versions, and run the release again.`,
       );
-      process.exit(1);
     }
+    if (missingRepository.length > 0 || blocked.length > 0) process.exit(1);
   }
 }
 

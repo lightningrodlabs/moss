@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatPlan,
+  lacksRepository,
   nextVersion,
   packageState,
   plannedBumps,
@@ -46,6 +47,20 @@ describe('shippedFieldsDiffer', () => {
   it('notices a changed dependency or entry point', () => {
     expect(shippedFieldsDiffer(base, { ...base, dependencies: { a: '^2' } })).toBe(true);
     expect(shippedFieldsDiffer(base, { ...base, main: 'dist/other.js' })).toBe(true);
+  });
+});
+
+describe('lacksRepository', () => {
+  const repository = { type: 'git', url: 'git+https://github.com/lightningrodlabs/moss.git' };
+
+  it('accepts a repository url, as an object or a string', () => {
+    expect(lacksRepository({ repository })).toBe(false);
+    expect(lacksRepository({ repository: 'github:lightningrodlabs/moss' })).toBe(false);
+  });
+
+  it('flags a missing or empty repository url', () => {
+    expect(lacksRepository({})).toBe(true);
+    expect(lacksRepository({ repository: { type: 'git', url: '' } })).toBe(true);
   });
 });
 
@@ -142,6 +157,19 @@ describe('formatPlan', () => {
     expect(text).toContain('needs-bump  @theweave/api@0.7.0-rc.6');
     expect(text).toContain('    libs/api/src/api.ts');
     expect(text).toContain('up-to-date  @theweave/utils@0.7.0-rc.5');
+  });
+
+  it('notes a package without a repository url', () => {
+    const text = formatPlan([
+      {
+        name: '@theweave/x',
+        dir: 'x',
+        version: '1.0.0',
+        state: 'publish',
+        missingRepository: true,
+      },
+    ]);
+    expect(text).toContain('    package.json has no repository url');
   });
 
   it('shortens a long list of changed files', () => {
