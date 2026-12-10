@@ -4,6 +4,9 @@
 # must match the conductor binaries that `holochain-checksums.json` and
 # `moss.config.json` pin. Dependabot cannot update those files, so a Holochain
 # upgrade is done by hand as one change.
+#
+# Security updates are grouped by dependency type. Fixes for code that ships then
+# arrive in their own PR, and a breaking update to a dev tool cannot hold them back.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -22,8 +25,13 @@ updates:
       - dependency-name: electron
         update-types: ['version-update:semver-major']
     groups:
-      npm-security:
+      npm-security-prod:
         applies-to: security-updates
+        dependency-type: production
+        patterns: ['*']
+      npm-security-dev:
+        applies-to: security-updates
+        dependency-type: development
         patterns: ['*']
       npm-minor-patch:
         applies-to: version-updates
@@ -47,8 +55,13 @@ updates:
       - dependency-name: 'holochain*'
       - dependency-name: 'kitsune*'
     groups:
-      cargo-security:
+      cargo-security-prod:
         applies-to: security-updates
+        dependency-type: production
+        patterns: ['*']
+      cargo-security-dev:
+        applies-to: security-updates
+        dependency-type: development
         patterns: ['*']
       cargo-all:
         applies-to: version-updates
