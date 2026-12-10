@@ -13,7 +13,7 @@ on:
 
 # why: when several pushes land on a PR branch in quick succession, only the
 # newest needs to finish — cancel the superseded in-flight runs rather than
-# letting each run the full ~15min tryorama suite.
+# letting each run the full tryorama suite.
 concurrency:
   group: test-workflow-${{ github.ref }}
   cancel-in-progress: true
@@ -77,8 +77,18 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+  # why: the suite is serial and each test starts fresh conductors that each
+  # compile the group hApp's wasm, so one job took ~20min. Running it as
+  # parallel shards (see SHARDS in tests/vitest.config.ts) cuts wall-clock
+  # time to the slowest shard plus the ~3min build. fail-fast is off so one
+  # failing shard does not hide the results of the others.
   tryorama-tests:
+    name: tryorama-tests (${{ matrix.shard }})
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [membrane-steward, membrane-core, rest]
     steps:
       - uses: actions/checkout@v7
 
@@ -134,4 +144,6 @@ jobs:
           name: holochain-ci
 
       - name: Run tryorama tests with nix
+        env:
+          TRYORAMA_SHARD: ${{ matrix.shard }}
         run: nix develop --command yarn test
