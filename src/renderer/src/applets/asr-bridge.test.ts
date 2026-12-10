@@ -20,7 +20,7 @@ function fakeMossStore(): { store: MossStore; emitted: Emitted[] } {
 
 function makeBridge() {
   const { store, emitted } = fakeMossStore();
-  const closeSession = vi.fn<[string], Promise<void>>().mockResolvedValue(undefined);
+  const closeSession = vi.fn<(sessionId: string) => Promise<void>>().mockResolvedValue(undefined);
   const bridge = new AsrRendererBridge(store, closeSession);
   return { bridge, emitted, closeSession };
 }

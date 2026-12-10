@@ -26,7 +26,7 @@ type CreateIssue = (req: CreateIssueRequest) => Promise<WorkerResult<CreateIssue
 
 function fakeClient(createIssue: CreateIssue): {
   makeClient: (url: string, key: ReporterKey) => FeedbackWorkerClient;
-  createIssue: Mock<Parameters<CreateIssue>, ReturnType<CreateIssue>>;
+  createIssue: Mock<CreateIssue>;
 } {
   const spy = vi.fn(createIssue);
   return {
@@ -283,7 +283,7 @@ describe('feedback thread channels', () => {
       handlers.set(channel, listener);
     });
     const makeClient = vi.fn(() => client as unknown as FeedbackWorkerClient);
-    const onUnreadChanged = vi.fn<[number], void>();
+    const onUnreadChanged = vi.fn<(count: number) => void>();
     const syncDeps: FeedbackSyncDeps = {
       store,
       workerUrl: () => 'https://w',
@@ -297,7 +297,7 @@ describe('feedback thread channels', () => {
   }
 
   it('feedback-reply on a local-only record is not-filed without a client call', async () => {
-    const reply = vi.fn<Parameters<Reply>, ReturnType<Reply>>();
+    const reply = vi.fn<Reply>();
     const t = setup({ reply });
     const saved = store.save({ ...input, timestamp: 1000, state: 'local-only' });
     expect(await t.handlers.get('feedback-reply')!({}, saved.id, 'hi')).toEqual({
@@ -313,7 +313,7 @@ describe('feedback thread channels', () => {
   });
 
   it('feedback-reply refuses whitespace-only and over-long text without a client call', async () => {
-    const reply = vi.fn<Parameters<Reply>, ReturnType<Reply>>();
+    const reply = vi.fn<Reply>();
     const t = setup({ reply });
     const saved = store.save({
       ...input,
@@ -333,11 +333,11 @@ describe('feedback thread channels', () => {
   });
 
   it('feedback-reply posts, syncs and returns the refreshed record', async () => {
-    const reply = vi.fn<Parameters<Reply>, ReturnType<Reply>>(async () => ({
+    const reply = vi.fn<Reply>(async () => ({
       ok: true,
       value: { commentId: 9, createdAt: 100 },
     }));
-    const sync = vi.fn<Parameters<SyncFn>, ReturnType<SyncFn>>(async () => ({
+    const sync = vi.fn<SyncFn>(async () => ({
       ok: true,
       value: {
         issues: [
@@ -361,10 +361,11 @@ describe('feedback thread channels', () => {
   });
 
   it('feedback-resolve passes a worker failure reason through', async () => {
-    const resolve = vi.fn<
-      Parameters<FeedbackWorkerClient['resolve']>,
-      ReturnType<FeedbackWorkerClient['resolve']>
-    >(async () => ({ ok: false, reason: 'conflict', status: 409 }));
+    const resolve = vi.fn<FeedbackWorkerClient['resolve']>(async () => ({
+      ok: false,
+      reason: 'conflict',
+      status: 409,
+    }));
     const t = setup({ resolve });
     const saved = store.save({
       ...input,
@@ -461,7 +462,7 @@ describe('feedback thread channels', () => {
   });
 
   it('feedback-sync-now returns the records and the unread total', async () => {
-    const sync = vi.fn<Parameters<SyncFn>, ReturnType<SyncFn>>(async () => ({
+    const sync = vi.fn<SyncFn>(async () => ({
       ok: true,
       value: {
         issues: [

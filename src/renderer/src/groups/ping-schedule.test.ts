@@ -38,11 +38,11 @@ const agentList = (n: number, prefix = 0): AgentPubKey[] =>
   Array.from({ length: n }, (_, i) => new Uint8Array([prefix, i]));
 
 describe('PacedPingSender', () => {
-  let send: Mock<[AgentPubKey[]], Promise<void>>;
+  let send: Mock<(agents: AgentPubKey[]) => Promise<void>>;
   let sender: PacedPingSender;
   beforeEach(() => {
     vi.useFakeTimers();
-    send = vi.fn<[AgentPubKey[]], Promise<void>>(async () => {});
+    send = vi.fn<(agents: AgentPubKey[]) => Promise<void>>(async () => {});
     sender = new PacedPingSender(send, new TimerBag());
   });
   afterEach(() => {
