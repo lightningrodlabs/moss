@@ -355,6 +355,11 @@ const weaveApi: WeaveServices = {
       type: 'user-select-screen',
     }),
 
+  userSelectScreenArea: () =>
+    postMessage({
+      type: 'user-select-screen-area',
+    }),
+
   requestClose: () =>
     postMessage({
       type: 'request-close',

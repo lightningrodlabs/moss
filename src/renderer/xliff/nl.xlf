@@ -3979,6 +3979,14 @@ begint nu</target>
   <source>Remove screen capture</source>
   <target>Schermafbeelding verwijderen</target>
 </trans-unit>
+<trans-unit id="s63f53d9569fc0773">
+  <source>Drag to select the area to share. Press Escape to cancel.</source>
+  <target>Sleep om het te delen gebied te selecteren. Druk op Escape om te annuleren.</target>
+</trans-unit>
+<trans-unit id="sff37d30a33947f17">
+  <source>Portion of screen</source>
+  <target>Deel van het scherm</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

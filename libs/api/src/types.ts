@@ -417,6 +417,10 @@ export type AppletToParentRequest =
       type: 'user-select-screen';
     }
   | {
+      /** Reply: a `ScreenSelection`. Rejects when the user cancels. */
+      type: 'user-select-screen-area';
+    }
+  | {
       /**
        * Ask the host for audio playing on the user's machine. The host shows its
        * own picker. Reply: an `AudioSourceRequestReply`; a grant has a
@@ -830,3 +834,28 @@ export type AsyncStatus<T> =
     };
 
 export type AssetStore = Readable<AsyncStatus<AssetStoreContent>>;
+
+/**
+ * A rectangle within a captured screen frame, in fractions of the whole frame
+ * of the source. Fractions do not depend on the device pixel ratio or on the
+ * capture resolution: multiply by the frame's width and height to get pixels.
+ * `x + width` and `y + height` are 1 or less.
+ */
+export interface ShareArea {
+  /** Left edge, fraction of the frame width, 0..1. */
+  x: number;
+  /** Top edge, fraction of the frame height, 0..1. */
+  y: number;
+  /** Fraction of the frame width, 0..1. */
+  width: number;
+  /** Fraction of the frame height, 0..1. */
+  height: number;
+}
+
+/** The result of `WeaveClient.userSelectScreenArea`. */
+export interface ScreenSelection {
+  /** A desktop capture source id, as `userSelectScreen` returns it. */
+  sourceId: string;
+  /** The part of the source to share; `null` for the whole source. */
+  area: ShareArea | null;
+}

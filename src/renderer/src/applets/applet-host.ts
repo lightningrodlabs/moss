@@ -30,6 +30,7 @@ import {
   getAppletDevPort,
   getAppletIframeScript,
   selectScreenOrWindow,
+  selectScreenArea,
   signZomeCallApplet,
 } from '../electron-api.js';
 import { audioSourceGrantsClient, releaseGrantsFor } from '../audio-sources/singletons.js';
@@ -599,6 +600,8 @@ export async function handleAppletIframeMessage(
       }
     case 'user-select-screen':
       return selectScreenOrWindow();
+    case 'user-select-screen-area':
+      return selectScreenArea();
     case 'request-audio-sources': {
       const iframeKey = mossStore.iframeStore.findIframeIdBySource(eventSource);
       let toolName: string;

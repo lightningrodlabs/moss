@@ -3979,6 +3979,14 @@ começa agora</target>
   <source>Remove screen capture</source>
   <target>Remover a captura de tela</target>
 </trans-unit>
+<trans-unit id="s63f53d9569fc0773">
+  <source>Drag to select the area to share. Press Escape to cancel.</source>
+  <target>Arraste para selecionar a área a compartilhar. Pressione Esc para cancelar.</target>
+</trans-unit>
+<trans-unit id="sff37d30a33947f17">
+  <source>Portion of screen</source>
+  <target>Parte da tela</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

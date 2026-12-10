@@ -3979,6 +3979,14 @@ starts now</source>
   <source>Remove screen capture</source>
   <target>画面キャプチャを削除</target>
 </trans-unit>
+<trans-unit id="s63f53d9569fc0773">
+  <source>Drag to select the area to share. Press Escape to cancel.</source>
+  <target>ドラッグして共有する範囲を選択します。Escキーでキャンセルします。</target>
+</trans-unit>
+<trans-unit id="sff37d30a33947f17">
+  <source>Portion of screen</source>
+  <target>画面の一部</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
