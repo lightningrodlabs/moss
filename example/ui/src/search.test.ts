@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snippetAround } from '../../../libs/api/src/search';
+import { snippetAround } from '@theweave/api';
 import { matchPosts } from './search';
 
 const item = (title: string, content: string) => ({ post: { title, content } });
