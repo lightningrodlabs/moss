@@ -31,6 +31,12 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-22.04
+    env:
+      # setup-node's .npmrc refers to ${NODE_AUTH_TOKEN}, and yarn 1 refuses to
+      # read an .npmrc whose variable is unset. npm publishes with the OIDC
+      # token from trusted publishing, so this placeholder is never used as a
+      # credential.
+      NODE_AUTH_TOKEN: XXXXX-XXXXX-XXXXX-XXXXX
     steps:
       # The staleness check compares source commit times with release times.
       - uses: actions/checkout@v7
