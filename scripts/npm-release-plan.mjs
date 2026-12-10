@@ -65,13 +65,21 @@ export function nextVersion(version) {
   return next;
 }
 
+/** The next version after `version` that npm does not have yet. */
+export function nextUnpublishedVersion(version, publishedVersions) {
+  const published = new Set(publishedVersions);
+  let next = nextVersion(version);
+  while (published.has(next)) next = nextVersion(next);
+  return next;
+}
+
 /** The CLI and wdocker carry the Moss version, so they move with the root package.json. */
 const MOSS_VERSIONED = new Set(['@theweave/cli', '@theweave/wdocker']);
 
 /**
  * The version changes that make every `needs-bump` package publishable.
  *
- * @param {Array<{ name: string, dir: string, version: string, state: PackageState }>} packages
+ * @param {Array<{ name: string, dir: string, version: string, state: PackageState, publishedVersions?: string[] }>} packages
  * @param {string} mossVersion the version in the root package.json
  * @returns {Array<{ dir: string, from: string, to: string }>}
  */
@@ -79,15 +87,21 @@ export function plannedBumps(packages, mossVersion) {
   const bumps = [];
   for (const p of packages) {
     if (p.state === 'needs-bump' && !MOSS_VERSIONED.has(p.name)) {
-      bumps.push({ dir: p.dir, from: p.version, to: nextVersion(p.version) });
+      bumps.push({
+        dir: p.dir,
+        from: p.version,
+        to: nextUnpublishedVersion(p.version, p.publishedVersions ?? []),
+      });
     }
   }
-  if (packages.some((p) => p.state === 'needs-bump' && MOSS_VERSIONED.has(p.name))) {
-    const to = nextVersion(mossVersion);
+  const mossPackages = packages.filter((p) => MOSS_VERSIONED.has(p.name));
+  if (mossPackages.some((p) => p.state === 'needs-bump')) {
+    const to = nextUnpublishedVersion(
+      mossVersion,
+      mossPackages.flatMap((p) => p.publishedVersions ?? []),
+    );
     bumps.push({ dir: '.', from: mossVersion, to });
-    for (const p of packages) {
-      if (MOSS_VERSIONED.has(p.name)) bumps.push({ dir: p.dir, from: p.version, to });
-    }
+    for (const p of mossPackages) bumps.push({ dir: p.dir, from: p.version, to });
   }
   return bumps;
 }
@@ -186,13 +200,17 @@ function changedFilesSince(gitHead, name, dir, manifest) {
   return files;
 }
 
+/** The registry's record of `version`, or null, and every version npm has. */
 async function fetchPublished(name, version) {
   const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2F')}`);
-  if (response.status === 404) return null;
+  if (response.status === 404) return { published: null, publishedVersions: [] };
   if (!response.ok) throw new Error(`npm registry answered ${response.status} for ${name}`);
   const body = await response.json();
   const entry = body.versions?.[version];
-  return entry ? { gitHead: entry.gitHead ?? null } : null;
+  return {
+    published: entry ? { gitHead: entry.gitHead ?? null } : null,
+    publishedVersions: Object.keys(body.versions ?? {}),
+  };
 }
 
 function readManifest(dir) {
@@ -204,7 +222,7 @@ async function buildPlan() {
   for (const [name, dir] of Object.entries(workspaceDirsByName())) {
     const manifest = readManifest(dir);
     if (manifest.private) continue;
-    const published = await fetchPublished(name, manifest.version);
+    const { published, publishedVersions } = await fetchPublished(name, manifest.version);
     const changedFiles = published
       ? changedFilesSince(published.gitHead, name, dir, manifest)
       : null;
@@ -214,6 +232,7 @@ async function buildPlan() {
       version: manifest.version,
       state: packageState({ published, changedFiles }),
       changedFiles,
+      publishedVersions,
     });
   }
   return packages.sort((a, b) => a.name.localeCompare(b.name));
