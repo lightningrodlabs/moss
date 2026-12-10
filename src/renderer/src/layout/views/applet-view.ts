@@ -73,6 +73,7 @@ export class AppletViewEl extends LitElement {
     css`
       :host {
         display: flex;
+        min-width: 0;
         border-radius: 5px 0 0 0;
       }
 
