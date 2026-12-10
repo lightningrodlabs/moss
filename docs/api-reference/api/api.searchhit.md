@@ -4,7 +4,7 @@
 
 ## SearchHit interface
 
-One search result of a Tool, with everything Moss needs to show it.
+One item that a search found, with everything Moss needs to show it. Return one hit per item, with the item's own WAL, and put the places where the text matched into `matches`<!-- -->.
 
 **Signature:**
 
@@ -56,7 +56,7 @@ Name and icon of the item. Moss shows them without a second request to the Tool.
 </td></tr>
 <tr><td>
 
-[context?](./api.searchhit.context.md)
+[matchCount?](./api.searchhit.matchcount.md)
 
 
 </td><td>
@@ -64,18 +64,18 @@ Name and icon of the item. Moss shows them without a second request to the Tool.
 
 </td><td>
 
-string
+number
 
 
 </td><td>
 
-_(Optional)_ A short label for where the match is, for example 'Comment' or 'Page 3'.
+_(Optional)_ How many matches the item has in total, if that is more than `matches` holds.
 
 
 </td></tr>
 <tr><td>
 
-[snippet?](./api.searchhit.snippet.md)
+[matches?](./api.searchhit.matches.md)
 
 
 </td><td>
@@ -83,12 +83,12 @@ _(Optional)_ A short label for where the match is, for example 'Comment' or 'Pag
 
 </td><td>
 
-[SearchSnippet](./api.searchsnippet.md)
+[SearchMatch](./api.searchmatch.md)<!-- -->\[\]
 
 
 </td><td>
 
-_(Optional)_ Where the search text matched, if it matched in the content and not only in the name.
+_(Optional)_ The places where the search text matched in the item's content, best first. At most `options.maxMatchesPerHit` of them. Leave it out when the match is only in the name. Moss decides how many of them it shows and how.
 
 
 </td></tr>

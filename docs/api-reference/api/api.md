@@ -448,7 +448,18 @@ Introspection result for `WeaveClient.localModels.capabilities()`<!-- -->. Tools
 
 </td><td>
 
-One search result of a Tool, with everything Moss needs to show it.
+One item that a search found, with everything Moss needs to show it. Return one hit per item, with the item's own WAL, and put the places where the text matched into `matches`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[SearchMatch](./api.searchmatch.md)
+
+
+</td><td>
+
+One place in an item where the search text matched.
 
 
 </td></tr>

@@ -52,5 +52,24 @@ The largest number of hits Moss will show for this Tool. Return the best hits fi
 
 
 </td></tr>
+<tr><td>
+
+[maxMatchesPerHit](./api.searchoptions.maxmatchesperhit.md)
+
+
+</td><td>
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+The largest number of matches Moss keeps for one hit.
+
+
+</td></tr>
 </tbody></table>
 
