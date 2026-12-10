@@ -10,6 +10,7 @@ import './elements/create-post.js';
 import {
   type WAL,
   type FrameNotification,
+  type UiHints,
   WeaveClient,
   ReadonlyPeerStatusStore,
   UnsubscribeFunction,
@@ -108,7 +109,7 @@ export class AppletMain extends LitElement {
   remoteSignalPayload = '';
 
   @state()
-  locale = 'en';
+  uiHints: UiHints = { locale: 'en' };
 
   @state()
   cells: CellInfo[] = [];
@@ -143,13 +144,13 @@ export class AppletMain extends LitElement {
       this.lastRemoteSignal = decode(payload) as string;
     });
 
-    this.weaveClient.onLocaleChange((payload) => {
-      console.log('<example-applet-main> Locale changed: ', payload);
-      this.locale = payload;
+    this.weaveClient.onUiHintsChange((hints, changed) => {
+      console.log('<example-applet-main> UI hints changed: ', changed, hints);
+      this.uiHints = hints;
       this.requestUpdate();
     });
 
-    this.locale = this.weaveClient.getLocale();
+    this.uiHints = this.weaveClient.getUiHints();
     await this.updateCellInfos();
   }
 
@@ -342,7 +343,8 @@ export class AppletMain extends LitElement {
         </div>
         <div><b>Tool Installer: </b>${this.toolInstaller ? encodeHashToBase64(this.toolInstaller) : 'unknown'}</div>
         <div><b>My Group Accountabilities: </b>${JSON.stringify(this.myAccountabilitiesPerGroup)}</div>
-        <div><b>Locale: </b>${this.locale}</div>
+        <div><b>Locale: </b>${this.uiHints.locale}</div>
+        <div><b>Color scheme: </b>${this.uiHints.colorScheme ?? 'no hint'}</div>
         <div><b>Requested WAL: </b>${
           this.wal
             ? html`${stringifyHrl(this.wal.hrl)} | context: ${JSON.stringify(this.wal.context)}`

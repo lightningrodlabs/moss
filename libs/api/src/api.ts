@@ -38,6 +38,7 @@ import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
 import type { AudioSourceCapture, CaptureAudioSourcesOptions } from './audio-source-capture.js';
+import { readUiHints, subscribeUiHints, type UiHints, type UiHintsCallback } from './ui-hints.js';
 
 declare global {
   interface Window {
@@ -47,6 +48,7 @@ declare global {
     __WEAVE_PROTOCOL_VERSION__: string;
     __MOSS_VERSION__: string;
     __WEAVE_LOCALE__: string;
+    __WEAVE_UI_HINTS__?: UiHints;
   }
 }
 
@@ -359,14 +361,28 @@ export interface WeaveServices {
    */
   mossVersion: () => string;
   /**
+   * Get what the host tells this Tool about how its UI is presented: the
+   * locale, the color scheme, and other hints as the host adds them.
+   * @returns The hints in force now
+   */
+  getUiHints: () => UiHints;
+  /**
+   * Register a callback to be called when one or more UI hints change
+   * @param callback Callback that receives all hints and the names of the changed ones
+   * @returns Unsubscribe function
+   */
+  onUiHintsChange: (callback: UiHintsCallback) => UnsubscribeFunction;
+  /**
    * Get the current UI locale (e.g. 'en', 'de', 'fr', 'es')
    * @returns The current locale string
+   * @deprecated Use `getUiHints().locale`.
    */
   getLocale: () => string;
   /**
    * Register a callback to be called when the UI locale changes
    * @param callback Callback that receives the new locale string
    * @returns Unsubscribe function
+   * @deprecated Use `onUiHintsChange`.
    */
   onLocaleChange: (callback: (locale: string) => any) => UnsubscribeFunction;
   /**
@@ -579,7 +595,12 @@ export class WeaveClient implements WeaveServices {
 
   mossVersion = () => window.__MOSS_VERSION__;
 
-  getLocale = () => window.__WEAVE_LOCALE__ || 'en';
+  getUiHints = (): UiHints => readUiHints(window);
+
+  onUiHintsChange = (callback: UiHintsCallback): UnsubscribeFunction =>
+    subscribeUiHints(window, callback);
+
+  getLocale = () => this.getUiHints().locale;
 
   onLocaleChange = (callback: (locale: string) => any): UnsubscribeFunction => {
     const listener = (e: CustomEvent<string>) => callback(e.detail);

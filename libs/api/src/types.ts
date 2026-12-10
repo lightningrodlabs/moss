@@ -21,6 +21,7 @@ import {
 import { Type } from '@sinclair/typebox';
 import type { DataMigrationMessage } from './data-migration.js';
 import type { SearchAssetsMessage } from './search.js';
+import type { UiHints } from './ui-hints.js';
 
 export type AppletHash = EntryHash;
 export type AppletId = EntryHashB64;
@@ -317,8 +318,12 @@ export type ParentToAppletMessage =
       payload: Uint8Array;
     }
   | {
-      type: 'locale-change';
-      locale: string;
+      type: 'ui-hints-change';
+      /**
+       * Only the hints that changed. A field set to `undefined` withdraws
+       * that hint.
+       */
+      hints: Partial<UiHints>;
     }
   // ── Local ASR (sessionId-routed events from main → applet iframe) ──
   | {
@@ -681,9 +686,9 @@ export type IframeConfig =
       weaveProtocolVersion: string;
       mossVersion: string;
       /**
-       * The current UI locale (e.g. 'en', 'de', 'fr', 'es')
+       * How the host UI is presented when the iframe loads.
        */
-      locale: string;
+      uiHints: UiHints;
       profilesLocation: ProfilesLocation;
       groupProfiles: GroupProfile[];
       groupHash: DnaHash | null;
@@ -706,9 +711,9 @@ export type IframeConfig =
       weaveProtocolVersion: string;
       mossVersion: string;
       /**
-       * The current UI locale (e.g. 'en', 'de', 'fr', 'es')
+       * How the host UI is presented when the iframe loads.
        */
-      locale: string;
+      uiHints: UiHints;
       applets: Record<EntryHashB64, [AppAuthenticationToken, ProfilesLocation]>;
       zomeCallLogging: boolean;
       /**

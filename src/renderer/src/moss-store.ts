@@ -52,6 +52,7 @@ import {
   FrameNotification,
   ParentToAppletMessage,
   ProfilesLocation,
+  UiHints,
   WAL,
   WeaveLocation,
   ZomeCallLogInfo,
@@ -2228,12 +2229,13 @@ export class MossStore {
   }
 
   /**
-   * Broadcast locale change to all applet iframes
+   * Tell all applet iframes which UI hints changed
    */
-  broadcastLocaleChange(locale: string) {
+  broadcastUiHintsChange(hints: Partial<UiHints>) {
+    const message: ParentToAppletMessage = { type: 'ui-hints-change', hints };
     // Send to all applet iframes in main window
-    this.iframeStore.postMessageToAppletIframes({ type: 'all' }, { type: 'locale-change', locale });
+    this.iframeStore.postMessageToAppletIframes({ type: 'all' }, message);
     // Also broadcast to WAL windows
-    window.electronAPI.parentToAppletMessage({ type: 'locale-change', locale }, []);
+    window.electronAPI.parentToAppletMessage(message, []);
   }
 }

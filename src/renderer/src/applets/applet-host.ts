@@ -68,6 +68,7 @@ import { appIdFromAppletHash, toolCompatibilityIdFromDistInfoString } from '@the
 import { GroupStore } from '../groups/group-store.js';
 import { HrlLocation } from '../processes/hrl/locate-hrl.js';
 import { getLocale } from '../locales/localization.js';
+import { currentUiHints } from './ui-hints.js';
 
 export function getIframeKind(
   message: MessageEvent<AppletToParentMessage>,
@@ -151,6 +152,13 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
   return {
     mossVersion() {
       return mossStore.version;
+    },
+    getUiHints() {
+      return currentUiHints();
+    },
+    onUiHintsChange(_) {
+      // Headless clients don't need to react to UI hint changes
+      return () => undefined;
     },
     getLocale() {
       return getLocale();
@@ -410,7 +418,7 @@ export async function handleAppletIframeMessage(
           mainUiOrigin: window.location.origin,
           weaveProtocolVersion: mossStore.conductorInfo.weave_protocol_version,
           mossVersion: mossStore.conductorInfo.moss_version,
-          locale: getLocale(),
+          uiHints: currentUiHints(),
           applets,
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
           audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
@@ -453,7 +461,7 @@ export async function handleAppletIframeMessage(
           appPort: mossStore.conductorInfo.app_port,
           weaveProtocolVersion: mossStore.conductorInfo.weave_protocol_version,
           mossVersion: mossStore.conductorInfo.moss_version,
-          locale: getLocale(),
+          uiHints: currentUiHints(),
           profilesLocation: {
             authenticationToken: groupStore!.groupClient.authenticationToken,
             profilesRoleName: 'group',

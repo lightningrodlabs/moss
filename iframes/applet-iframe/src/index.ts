@@ -21,6 +21,15 @@ import {
 import { decode } from '@msgpack/msgpack';
 import { toUint8Array } from 'js-base64';
 import {
+  applyUiHintsToDocument,
+  mergeUiHints,
+  readUiHints,
+  subscribeUiHints,
+  LOCALE_CHANGE_EVENT,
+  UI_HINTS_CHANGE_EVENT,
+  UiHints,
+  UiHintsCallback,
+  UiHintsChange,
   WeaveServices,
   IframeConfig,
   Hrl,
@@ -81,6 +90,7 @@ declare global {
     __WEAVE_PROTOCOL_VERSION__: string;
     __MOSS_VERSION__: string;
     __WEAVE_LOCALE__: string;
+    __WEAVE_UI_HINTS__?: UiHints;
     __WEAVE_ON_BEFORE_UNLOAD_CALLBACKS__: Array<CallbackWithId> | undefined;
     __ZOME_CALL_LOGGING_ENABLED__: boolean;
   }
@@ -95,6 +105,7 @@ declare global {
     }>;
     'remote-signal-received': CustomEvent<Uint8Array>;
     'locale-change': CustomEvent<string>;
+    'ui-hints-change': CustomEvent<UiHintsChange>;
     'asr-event': CustomEvent<AsrIncomingEvent>;
   }
 }
@@ -249,9 +260,11 @@ const weaveApi: WeaveServices = {
     return window.__MOSS_VERSION__;
   },
 
-  getLocale: () => {
-    return window.__WEAVE_LOCALE__ || 'en';
-  },
+  getUiHints: () => readUiHints(window),
+
+  onUiHintsChange: (callback: UiHintsCallback) => subscribeUiHints(window, callback),
+
+  getLocale: () => readUiHints(window).locale,
 
   onLocaleChange: (callback: (locale: string) => any) => {
     const listener = (e: CustomEvent<string>) => callback(e.detail);
@@ -492,7 +505,12 @@ const weaveApi: WeaveServices = {
 
   window.__WEAVE_PROTOCOL_VERSION__ = iframeConfig.weaveProtocolVersion;
   window.__MOSS_VERSION__ = iframeConfig.mossVersion;
-  window.__WEAVE_LOCALE__ = iframeConfig.type !== 'not-installed' ? iframeConfig.locale : 'en';
+  const uiHints: UiHints =
+    iframeConfig.type !== 'not-installed' ? iframeConfig.uiHints : { locale: 'en' };
+  window.__WEAVE_UI_HINTS__ = uiHints;
+  // Tools built against an API that predates UI hints read the locale here.
+  window.__WEAVE_LOCALE__ = uiHints.locale;
+  applyUiHintsToDocument(document.documentElement, uiHints);
 
   // Event listener for clipboard.
   window.addEventListener('keydown', async (zEvent) => {
@@ -646,15 +664,24 @@ const handleParentMessageAppletView = async (message: ParentToAppletMessage) => 
       );
       // return 1 to indicate that the message has been handled.
       return 1;
-    case 'locale-change':
-      window.__WEAVE_LOCALE__ = message.locale;
-      window.dispatchEvent(
-        new CustomEvent('locale-change', {
-          detail: message.locale,
-        }),
-      );
+    case 'ui-hints-change': {
+      const change = mergeUiHints(readUiHints(window), message.hints);
+      if (change.changed.length > 0) {
+        window.__WEAVE_UI_HINTS__ = change.hints;
+        applyUiHintsToDocument(document.documentElement, change.hints);
+        window.dispatchEvent(new CustomEvent(UI_HINTS_CHANGE_EVENT, { detail: change }));
+        // Tools built against an API that predates UI hints follow the locale
+        // through its own global and event.
+        if (change.changed.includes('locale')) {
+          window.__WEAVE_LOCALE__ = change.hints.locale;
+          window.dispatchEvent(
+            new CustomEvent(LOCALE_CHANGE_EVENT, { detail: change.hints.locale }),
+          );
+        }
+      }
       // return 1 to indicate that the message has been handled.
       return 1;
+    }
     default:
       // return 0 to indicate that the message has not been handled.
       return 0;
@@ -731,7 +758,7 @@ const handleParentMessageGeneral = async (
       // This case is handled in handleParentMessageAppletView
       return;
     }
-    case 'locale-change': {
+    case 'ui-hints-change': {
       // This case is handled in handleParentMessageAppletView
       return;
     }
