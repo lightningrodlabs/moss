@@ -1,7 +1,7 @@
 import { customElement, property, state } from 'lit/decorators.js';
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { consume } from '@lit/context';
-import { localized, msg } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { sharedStyles } from '@holochain-open-dev/elements';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
@@ -16,7 +16,7 @@ import '../../applets/elements/applet-title.js';
 
 import { AssetLocationAndInfo, GroupProfile, WAL, WeaveClient, WeaveServices } from '@theweave/api';
 import { DnaHash } from '@holochain/client';
-import type { MossSearchHit } from '../../search/search-hits.js';
+import { MossSearchHit, walToOpen } from '../../search/search-hits.js';
 import { getAppletsInfosAndGroupsProfiles, weaveClientContext } from '@theweave/elements';
 
 /**
@@ -72,18 +72,21 @@ export class SearchResultElement extends LitElement {
     this._groupProfiles = groupsProfiles;
   }
 
+  /** Shows the first match of the hit and how many more matches the item has. */
   renderSnippet() {
-    const { snippet, context } = this.hit;
-    if (!snippet && !context) return html``;
+    const match = this.hit.matches?.[0];
+    if (!match) return html``;
+    const more = (this.hit.matchCount ?? 1) - 1;
+    const { snippet, label } = match;
     return html`
-      <div class="snippet">
-        ${context ? html`<span class="snippet-context">${context}</span>` : html``}
-        ${snippet
-          ? html`<span
-              >${snippet.before}<span class="snippet-match">${snippet.match}</span
-              >${snippet.after}</span
-            >`
-          : html``}
+      <div class="row snippet">
+        <span class="snippet-text"
+          >${label
+            ? html`<span class="snippet-label">${label}</span>`
+            : html``}${snippet.before}<span class="snippet-match">${snippet.match}</span
+          >${snippet.after}</span
+        >
+        ${more > 0 ? html`<span class="snippet-more">${msg(str`+${more} more`)}</span>` : html``}
       </div>
     `;
   }
@@ -102,7 +105,7 @@ export class SearchResultElement extends LitElement {
 
   render() {
     return html`
-      <sl-menu-item style="flex: 1;" .wal=${this.hit.wal}>
+      <sl-menu-item style="flex: 1;" .wal=${this.hit.wal} .openWal=${walToOpen(this.hit)}>
         ${this._assetInfo
           ? html`
               <sl-icon
@@ -193,7 +196,7 @@ export class SearchResultElement extends LitElement {
         }
 
         .result-name,
-        .snippet {
+        .snippet-text {
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -204,13 +207,23 @@ export class SearchResultElement extends LitElement {
           opacity: 0.7;
         }
 
-        .snippet-context {
+        .snippet-text {
+          min-width: 0;
+        }
+
+        .snippet-label {
           font-style: italic;
           margin-right: 6px;
         }
 
         .snippet-match {
           font-weight: bold;
+        }
+
+        .snippet-more {
+          flex: none;
+          margin-left: 8px;
+          white-space: nowrap;
         }
 
         .to-clipboard {

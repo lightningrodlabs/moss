@@ -1235,14 +1235,15 @@ export class AppletHost {
   }
 
   /**
-   * Asks the Tool for at most `limit` search hits. The answer comes from the Tool, so pass it
+   * Asks the Tool for at most `limit` search hits, each with at most `maxMatchesPerHit` matches. The answer comes from the Tool, so pass it
    * through `sanitizeSearchEntries` before use.
    */
-  searchAssets(filter: string, limit: number): Promise<unknown> {
+  searchAssets(filter: string, limit: number, maxMatchesPerHit: number): Promise<unknown> {
     return this.postMessage<unknown>({
       type: 'search-assets',
       filter,
       limit,
+      maxMatchesPerHit,
     });
   }
 

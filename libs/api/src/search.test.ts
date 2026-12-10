@@ -11,7 +11,8 @@ const wal = (n: number): WAL => ({ hrl: [new Uint8Array([n]), new Uint8Array([n]
 const hit = (n: number): SearchHit => ({
   wal: wal(n),
   assetInfo: { name: `item ${n}`, icon_src: '' },
-  snippet: { before: 'a ', match: 'b', after: ' c' },
+  matches: [{ snippet: { before: 'a ', match: 'b', after: ' c' }, label: 'Comment' }],
+  matchCount: 3,
 });
 
 describe('handleSearchAssetsMessage', () => {
@@ -23,9 +24,12 @@ describe('handleSearchAssetsMessage', () => {
       client,
       hash,
       weaveServices,
-      { type: 'search-assets', filter: 'b', limit: 50 },
+      { type: 'search-assets', filter: 'b', limit: 50, maxMatchesPerHit: 5 },
     );
-    expect(searchAssets).toHaveBeenCalledWith(client, hash, weaveServices, 'b', { limit: 50 });
+    expect(searchAssets).toHaveBeenCalledWith(client, hash, weaveServices, 'b', {
+      limit: 50,
+      maxMatchesPerHit: 5,
+    });
     expect(search).not.toHaveBeenCalled();
     expect(result).toEqual([hit(1)]);
   });
@@ -36,7 +40,7 @@ describe('handleSearchAssetsMessage', () => {
       client,
       hash,
       weaveServices,
-      { type: 'search-assets', filter: 'b', limit: 2 },
+      { type: 'search-assets', filter: 'b', limit: 2, maxMatchesPerHit: 5 },
     );
     expect(result).toEqual([hit(1), hit(2)]);
   });
@@ -47,6 +51,7 @@ describe('handleSearchAssetsMessage', () => {
       type: 'search-assets',
       filter: 'b',
       limit: 2,
+      maxMatchesPerHit: 5,
     });
     expect(search).toHaveBeenCalledWith(client, hash, weaveServices, 'b');
     expect(result).toEqual([{ wal: wal(1) }, { wal: wal(2) }]);

@@ -13,21 +13,43 @@ export interface SearchSnippet {
 }
 
 /**
- * One search result of a Tool, with everything Moss needs to show it.
+ * One place in an item where the search text matched.
+ */
+export interface SearchMatch {
+  snippet: SearchSnippet;
+  /** A short label for where the match is, for example 'Comment' or 'Page 3'. */
+  label?: string;
+  /**
+   * What the Tool needs to show this match when Moss opens the item, for example a text
+   * offset. Moss opens the item with this value as the context of the WAL. Moss does not put
+   * it into the WAL that the user copies to the pocket, so the pocket holds the item itself.
+   */
+  openContext?: unknown;
+}
+
+/**
+ * One item that a search found, with everything Moss needs to show it. Return one hit per
+ * item, with the item's own WAL, and put the places where the text matched into `matches`.
  */
 export interface SearchHit {
   wal: WAL;
   /** Name and icon of the item. Moss shows them without a second request to the Tool. */
   assetInfo: AssetInfo;
-  /** Where the search text matched, if it matched in the content and not only in the name. */
-  snippet?: SearchSnippet;
-  /** A short label for where the match is, for example 'Comment' or 'Page 3'. */
-  context?: string;
+  /**
+   * The places where the search text matched in the item's content, best first. At most
+   * `options.maxMatchesPerHit` of them. Leave it out when the match is only in the name.
+   * Moss decides how many of them it shows and how.
+   */
+  matches?: SearchMatch[];
+  /** How many matches the item has in total, if that is more than `matches` holds. */
+  matchCount?: number;
 }
 
 export interface SearchOptions {
   /** The largest number of hits Moss will show for this Tool. Return the best hits first. */
   limit: number;
+  /** The largest number of matches Moss keeps for one hit. */
+  maxMatchesPerHit: number;
 }
 
 export type SearchAssetsFn = (
@@ -43,7 +65,12 @@ export type SearchAssetsFn = (
  * authors.
  * @internal
  */
-export type SearchAssetsMessage = { type: 'search-assets'; filter: string; limit: number };
+export type SearchAssetsMessage = {
+  type: 'search-assets';
+  filter: string;
+  limit: number;
+  maxMatchesPerHit: number;
+};
 
 /**
  * A search result as it travels from a Tool's iframe to Moss. A Tool that only implements
@@ -78,7 +105,7 @@ export async function handleSearchAssetsMessage(
       appletHash,
       weaveServices,
       message.filter,
-      { limit: message.limit },
+      { limit: message.limit, maxMatchesPerHit: message.maxMatchesPerHit },
     );
     return hits.slice(0, message.limit);
   }

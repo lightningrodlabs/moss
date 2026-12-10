@@ -175,7 +175,7 @@
               ({ item, snippet }) => ({
                 wal: { hrl: [dnaHash, item.actionHash] },
                 assetInfo: { name: item.post.title, icon_src: wrapPathInSvg(mdiPost) },
-                snippet,
+                matches: snippet ? [{ snippet }] : undefined,
               }),
             );
           },

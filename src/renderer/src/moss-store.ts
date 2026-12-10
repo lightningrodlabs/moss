@@ -88,6 +88,7 @@ import {
   MossSearchHit,
   sanitizeSearchEntries,
   SEARCH_HIT_LIMIT,
+  SEARCH_MATCH_LIMIT,
   withoutAssetInfo,
 } from './search/search-hits.js';
 import { toolLibraryFetch } from './tool-library/library-fetch.js';
@@ -535,9 +536,10 @@ export class MossStore {
             const host = await appletStore.getHost();
             const results = host
               ? sanitizeSearchEntries(
-                  await host.searchAssets(filter, SEARCH_HIT_LIMIT),
+                  await host.searchAssets(filter, SEARCH_HIT_LIMIT, SEARCH_MATCH_LIMIT),
                   appletHash,
                   SEARCH_HIT_LIMIT,
+                  SEARCH_MATCH_LIMIT,
                 )
               : [];
             this.updateSearchResults(filter, appletHash, results, false);
