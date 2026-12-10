@@ -139,7 +139,7 @@
     "concurrently": "^6.2.1",
     "cross-env": "7.0.3",
     "electron": "^42.11.18",
-    "electron-builder": "^24.6.3",
+    "electron-builder": "^26.18.0",
     "electron-squirrel-startup": "^1.0.0",
     "electron-vite": "2.3.0",
     "eslint": "^8.47.0",
