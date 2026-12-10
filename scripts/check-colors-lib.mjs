@@ -161,12 +161,13 @@ const SHOELACE_COLOR = /^--sl-color-([a-z]+)-\d+$/;
 /**
  * The uses of a `--moss-*` variable or a `--sl-color-*` scale that nothing defines.
  * @param {Record<string, string>} files source text by path
+ * @param {string[]} [definitionTexts] texts that define variables and are not checked themselves
  * @returns {{ file: string, line: number, name: string }[]}
  */
-export function findUndefinedVariables(files) {
+export function findUndefinedVariables(files, definitionTexts = []) {
   const defined = new Set();
   const scales = new Set(SHOELACE_SCALES);
-  for (const text of Object.values(files)) {
+  for (const text of [...Object.values(files), ...definitionTexts]) {
     for (const m of text.matchAll(VARIABLE_DEFINITION)) {
       defined.add(m[1]);
       const scale = SHOELACE_COLOR.exec(m[1]);
@@ -224,5 +225,39 @@ export function isScannedFile(file) {
     !file.startsWith(THEME_DIR) &&
     !file.includes('/locales/generated/') &&
     !/\.(test|d)\.ts$/.test(file)
+  );
+}
+
+const CUSTOM_PROPERTY = /(?<![\w-])(--[a-zA-Z][\w-]*)\s*:\s*([^;{}]+);/g;
+const REFERENCE = /^var\(\s*(--[\w-]+)\s*\)$/;
+
+/**
+ * The custom properties that a stylesheet declares, with the values as written.
+ * @param {string} css
+ * @returns {Record<string, string>}
+ */
+export function parseCustomProperties(css) {
+  const declared = {};
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(CUSTOM_PROPERTY)) {
+    declared[m[1]] = m[2].trim();
+  }
+  return declared;
+}
+
+/**
+ * The custom properties of a stylesheet with each `var()` reference followed
+ * to its value. A reference that leads nowhere gives `undefined`.
+ * @param {string} css
+ * @returns {Record<string, string | undefined>}
+ */
+export function resolveCustomProperties(css) {
+  const declared = parseCustomProperties(css);
+  const resolve = (value, depth = 0) => {
+    const reference = value === undefined ? null : REFERENCE.exec(value);
+    if (!reference) return value;
+    return depth > 20 ? undefined : resolve(declared[reference[1]], depth + 1);
+  };
+  return Object.fromEntries(
+    Object.entries(declared).map(([name, value]) => [name, resolve(value)]),
   );
 }

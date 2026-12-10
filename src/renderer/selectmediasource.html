@@ -17,6 +17,7 @@
     <script type="module">
       // Use the language chosen in Moss, stored by PersistedStore in localStorage.
       // The window's components are @localized, so they re-render once it loads.
+      import './src/theme/tokens.css';
       import { setLocale, isSupportedLocale } from './src/locales/localization.ts';
       import { destringifyAndDecode } from './src/utils.ts';
 

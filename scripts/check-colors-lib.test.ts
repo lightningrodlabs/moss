@@ -3,6 +3,7 @@ import {
   compareWithBaseline,
   findLiteralColors,
   findUndefinedVariables,
+  resolveCustomProperties,
   isScannedFile,
 } from './check-colors-lib.mjs';
 
@@ -152,5 +153,23 @@ describe('isScannedFile', () => {
     expect(isScannedFile('src/renderer/src/theme/tokens.ts')).toBe(false);
     expect(isScannedFile('src/main/windows.ts')).toBe(false);
     expect(isScannedFile('src/renderer/public/clover.svg')).toBe(false);
+  });
+});
+
+describe('findUndefinedVariables with theme files', () => {
+  it('accepts a variable that only a definition file defines', () => {
+    const files = { 'a.ts': '.x { color: var(--moss-color-text); }' };
+    expect(findUndefinedVariables(files, [':root { --moss-color-text: #151a11; }'])).toEqual([]);
+  });
+});
+
+describe('resolveCustomProperties', () => {
+  it('follows references to the final value', () => {
+    const css = ':root {\n  --a: #fff;\n  --b: var(--a);\n  --c: var( --b );\n}';
+    expect(resolveCustomProperties(css)).toEqual({ '--a': '#fff', '--b': '#fff', '--c': '#fff' });
+  });
+
+  it('leaves a reference to a missing name unresolved', () => {
+    expect(resolveCustomProperties(':root { --a: var(--nope); }')).toEqual({ '--a': undefined });
   });
 });
