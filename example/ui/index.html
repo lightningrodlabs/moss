@@ -30,6 +30,7 @@
       import { ExampleApplet } from './src/example-applet.ts';
       import { PostsClient } from './src/posts-client.ts';
       import { PostsStore } from './src/posts-store.ts';
+      import { decodePosts, encodePosts, partitionNewPosts } from './src/data-migration.ts';
 
       console.log('@example-applet: calling initializeHotReload');
       console.log(
@@ -173,6 +174,21 @@
               default:
                 throw new Error(`Unknown role name '${recordInfo.roleName}'.`);
             }
+          },
+          exportData: async (appletClient) => {
+            const postsClient = new PostsClient(appletClient, 'forum');
+            const allPosts = await postsClient.getAllPosts();
+            return encodePosts(allPosts.map((record) => record.entry));
+          },
+          importData: async (appletClient, _appletHash, data) => {
+            const postsClient = new PostsClient(appletClient, 'forum');
+            const incoming = decodePosts(data);
+            const existing = (await postsClient.getAllPosts()).map((record) => record.entry);
+            const { toCreate, skipped } = partitionNewPosts(existing, incoming);
+            for (const post of toCreate) {
+              await postsClient.createPost(post);
+            }
+            return { imported: toCreate.length, skipped, warnings: [] };
           },
         };
 

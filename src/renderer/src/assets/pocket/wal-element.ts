@@ -10,7 +10,6 @@ import '@shoelace-style/shoelace/dist/components/alert/alert.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 
 import { WAL, weaveUrlFromWal } from '@theweave/api';
-import { isCellNotRunningError } from '@theweave/utils';
 
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
@@ -18,6 +17,7 @@ import { MossStore } from '../../moss-store.js';
 import { mdiShareVariantOutline } from '@mdi/js';
 import { notify, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { stringifyWal } from '@theweave/api';
+import { walDisplayState } from './wal-state.js';
 
 @localized()
 @customElement('wal-element')
@@ -101,9 +101,31 @@ export class WalElement extends LitElement {
     `;
   }
 
+  renderUnavailable(text: string, tooltip: string) {
+    return html` <div class="row element" title=${weaveUrlFromWal(this.wal)}>
+      <sl-tooltip .content=${tooltip}>
+        <div
+          class="row disabled"
+          style="align-items: center; padding: 0; margin: 0; cursor: default; opacity: 0.5;"
+          tabindex="0"
+        >
+          <div class="row title-container">${text}</div>
+        </div>
+      </sl-tooltip>
+      ${this.renderShareAndRemoveBtns()}
+    </div>`;
+  }
+
+  /** The error behind the current asset info status, with its stack. */
+  private rawError(): unknown {
+    const status = this.assetInfo.value;
+    return status.status === 'error' ? status.error : undefined;
+  }
+
   render() {
-    switch (this.assetInfo.value.status) {
-      case 'pending':
+    const state = walDisplayState(this.assetInfo.value);
+    switch (state.kind) {
+      case 'loading':
         return html` <div class="row element" title=${weaveUrlFromWal(this.wal)}>
           <sl-tooltip .content=${msg('Loading...')}>
             <div
@@ -116,65 +138,51 @@ export class WalElement extends LitElement {
           </sl-tooltip>
           ${this.renderShareAndRemoveBtns()}
         </div>`;
+      case 'tool-disabled':
+        return this.renderUnavailable(
+          msg('Tool is disabled'),
+          msg('Enable the Tool to see this item.'),
+        );
+      case 'tool-unavailable':
+        return this.renderUnavailable(
+          msg('Tool is not open'),
+          msg("Open the Tool's group to see this item."),
+        );
+      case 'tool-not-responding':
+        console.error('Tool did not respond with asset info for WAL element: ', this.rawError());
+        return this.renderUnavailable(msg('Tool is not responding'), state.detail);
+      case 'not-found':
+        return this.renderUnavailable(
+          msg('Item not found'),
+          msg('The Tool does not know this item. It may not have synchronized yet.'),
+        );
       case 'error':
-        const error = this.assetInfo.value.error;
-        let appletDisabled = false;
-        if (isCellNotRunningError(error)) {
-          appletDisabled = true;
-        } else {
-          console.error('Failed to get asset info for WAL element: ', this.assetInfo.value.error);
-        }
-        return html` <div class="row element" title=${weaveUrlFromWal(this.wal)}>
-          <sl-tooltip
-            .content=${appletDisabled
-              ? msg('Cannot be selected - the associated Tool is disabled')
-              : this.selectTitle
-                ? this.selectTitle
-                : msg('Select')}
-          >
-            <div
-              class="row disabled"
-              style="align-items: center; padding: 0; margin: 0; cursor: default; opacity: 0.5;"
-              tabindex="0"
-            >
-              <div class="row title-container">
-                ${appletDisabled ? msg('Unknown') : msg('Error')}
-              </div>
-            </div>
-          </sl-tooltip>
-          ${this.renderShareAndRemoveBtns()}
-        </div>`;
-      case 'complete':
-        if (this.assetInfo.value.value) {
-          return html`
-            <div class="row element" title=${weaveUrlFromWal(this.wal)}>
-              <sl-tooltip .content=${this.selectTitle ?? msg('Select')}>
-                <div
-                  class="row open"
-                  style="align-items: center; padding: 0; margin: 0;"
-                  tabindex="0"
-                  @click=${() => this.handleClick()}
-                  @keypress.enter=${() => this.handleClick()}
-                >
-                  <div class="row icon-container">
-                    <sl-icon
-                      style="height: 30px; width: 30px; border-radius: 5px 0 0 5px;"
-                      .src=${this.assetInfo.value.value.icon_src}
-                      alt=${msg(str`${this.assetInfo.value.value.name} entry type icon`)}
-                    ></sl-icon>
-                  </div>
-                  <div class="row title-container">${this.assetInfo.value.value.name}</div>
+        console.error('Failed to get asset info for WAL element: ', this.rawError());
+        return this.renderUnavailable(msg('Error'), state.detail);
+      case 'ready':
+        return html`
+          <div class="row element" title=${weaveUrlFromWal(this.wal)}>
+            <sl-tooltip .content=${this.selectTitle ?? msg('Select')}>
+              <div
+                class="row open"
+                style="align-items: center; padding: 0; margin: 0;"
+                tabindex="0"
+                @click=${() => this.handleClick()}
+                @keypress.enter=${() => this.handleClick()}
+              >
+                <div class="row icon-container">
+                  <sl-icon
+                    style="height: 30px; width: 30px; border-radius: 5px 0 0 5px;"
+                    .src=${state.iconSrc}
+                    alt=${msg(str`${state.name} entry type icon`)}
+                  ></sl-icon>
                 </div>
-              </sl-tooltip>
-              <!-- <div class="row open">Open</div> -->
-              ${this.renderShareAndRemoveBtns()}
-            </div>
-          `;
-        } else {
-          return html`AssetInfo undefined`;
-        }
-      default:
-        return html`<div>Invalid AsyncStatus: ${(this.assetInfo.value as any).status}</div>`;
+                <div class="row title-container">${state.name}</div>
+              </div>
+            </sl-tooltip>
+            ${this.renderShareAndRemoveBtns()}
+          </div>
+        `;
     }
   }
 

@@ -45,6 +45,7 @@ transport
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Promise&lt;[AsrHostStatus](./api.asrhoststatus.md)<!-- -->&gt;

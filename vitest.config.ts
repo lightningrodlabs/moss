@@ -12,6 +12,7 @@ export default defineConfig({
       'scripts/**/*.test.ts',
       'wdocker/src/**/*.test.ts',
       'libs/api/**/*.test.ts',
+      'example/ui/src/**/*.test.ts',
     ],
     environment: 'node',
   },

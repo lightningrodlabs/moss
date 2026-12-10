@@ -33,6 +33,7 @@ import {
   ParentToAppletMessage,
   AppletHash,
   AppletServices,
+  handleDataMigrationMessage,
   OpenAssetMode,
   CreatableName,
   CreatableType,
@@ -725,6 +726,15 @@ const handleParentMessageGeneral = async (
       // This case is handled in handleParentMessageAppletView
       return;
     }
+    case 'data-migration-support':
+    case 'export-data':
+    case 'import-data':
+      return handleDataMigrationMessage(
+        window.__WEAVE_APPLET_SERVICES__,
+        appletClient,
+        appletHash,
+        message,
+      );
     default:
       throw new Error(
         `Unknown ParentToAppletMessage type: '${(message as any).type}'. Message: ${message}`,

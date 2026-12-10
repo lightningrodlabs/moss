@@ -1174,10 +1174,6 @@
   <source>Remove from Pocket</source>
   <target>Uit Pocket verwijderen</target>
 </trans-unit>
-<trans-unit id="s1da2307057f1524c">
-  <source>Cannot be selected - the associated Tool is disabled</source>
-  <target>Kan niet worden geselecteerd - de bijbehorende Tool is uitgeschakeld</target>
-</trans-unit>
 <trans-unit id="sfc63e31ac7c956ed">
   <source>Select</source>
   <target>Selecteren</target>
@@ -2436,10 +2432,6 @@ begint nu</target>
   <source>Activate this tool</source>
   <target>Deze tool activeren</target>
 </trans-unit>
-<trans-unit id="se50e0fcbc9b7daa0">
-  <source>Turned off — click to re-enable</source>
-  <target>Uitgeschakeld — klik om opnieuw in te schakelen</target>
-</trans-unit>
 <trans-unit id="see027fb9ee2cb3d7">
   <source>Activating…</source>
   <target>Activeren…</target>
@@ -2459,10 +2451,6 @@ begint nu</target>
 <trans-unit id="s1870ab1840d9f54f">
   <source>Re-enable <x id="0" equiv-text="${toolName}"/>?</source>
   <target><x id="0" equiv-text="${toolName}"/> opnieuw inschakelen?</target>
-</trans-unit>
-<trans-unit id="s665e1fde6a9b4526">
-  <source>This tool is installed but turned off. Re-enable it to use it again.</source>
-  <target>Deze tool is geïnstalleerd maar uitgeschakeld. Schakel deze opnieuw in om hem weer te gebruiken.</target>
 </trans-unit>
 <trans-unit id="s77aea279f4ecbaf7">
   <source>Re-enabling…</source>
@@ -3915,7 +3903,7 @@ begint nu</target>
   <target>Fout (zie de console voor details)</target>
 </trans-unit>
 <trans-unit id="s9d112adad6705098">
-  <source><x id="0" equiv-text="${this.assetInfo.value.value.name}"/> entry type icon</source>
+  <source><x id="0" equiv-text="${state.name}"/> entry type icon</source>
   <target>Pictogram voor invoertype <x id="0" equiv-text="${this.assetInfo.value.value.name}"/></target>
 </trans-unit>
 <trans-unit id="s0016b7330652f8bd">
@@ -3986,6 +3974,42 @@ begint nu</target>
 <trans-unit id="sff37d30a33947f17">
   <source>Portion of screen</source>
   <target>Deel van het scherm</target>
+</trans-unit>
+<trans-unit id="sedee9d4506eaf08b">
+  <source>Tool is not responding</source>
+  <target>Tool reageert niet</target>
+</trans-unit>
+<trans-unit id="s8585725b0dcc1b47">
+  <source>Item not found</source>
+  <target>Item niet gevonden</target>
+</trans-unit>
+<trans-unit id="s3b9723aee0169a23">
+  <source>The Tool does not know this item. It may not have synchronized yet.</source>
+  <target>De Tool kent dit item niet. Het is mogelijk nog niet gesynchroniseerd.</target>
+</trans-unit>
+<trans-unit id="s0f803b1d99227408">
+  <source>Tool is not open</source>
+  <target>Tool is niet geopend</target>
+</trans-unit>
+<trans-unit id="s887ff488e3e810ec">
+  <source>Open the Tool's group to see this item.</source>
+  <target>Open de groep van de Tool om dit item te zien.</target>
+</trans-unit>
+<trans-unit id="s48f3b41ce5a481df">
+  <source>Tool is disabled</source>
+  <target>Tool is uitgeschakeld</target>
+</trans-unit>
+<trans-unit id="s8597a218824fa224">
+  <source>Enable the Tool to see this item.</source>
+  <target>Schakel de Tool in om dit item te zien.</target>
+</trans-unit>
+<trans-unit id="s4e7d013a43cdf2ef">
+  <source>This tool is installed but disabled. Re-enable it to use it again.</source>
+  <target>Deze tool is geïnstalleerd maar uitgeschakeld. Schakel deze opnieuw in om hem weer te gebruiken.</target>
+</trans-unit>
+<trans-unit id="s230c68b6809c75e9">
+  <source>Disabled — click to re-enable</source>
+  <target>Uitgeschakeld — klik om opnieuw in te schakelen</target>
 </trans-unit>
 </body>
 </file>

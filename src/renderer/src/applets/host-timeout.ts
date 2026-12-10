@@ -22,3 +22,11 @@ export function hostTimeoutMessage(
     : head +
         'The iframe never reported that it was ready, so it most likely failed to load or is not an installed applet view.';
 }
+
+/** Thrown when a Tool has no iframe to talk to, so its host cannot be reached. */
+export class ToolHostUnavailableError extends Error {
+  constructor(appletId: string) {
+    super(`Tool ${appletId} has no open view to answer requests.`);
+    this.name = 'ToolHostUnavailableError';
+  }
+}

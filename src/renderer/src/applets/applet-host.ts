@@ -37,7 +37,15 @@ import { audioSourceGrantsClient, releaseGrantsFor } from '../audio-sources/sing
 import { TransferableReply, audioSourceReply } from '../transferable-reply.js';
 import { MossStore } from '../moss-store.js';
 // import { AppletNotificationSettings } from './types.js';
-import { AppletHash, AppletId, stringifyWal } from '@theweave/api';
+import {
+  AppletHash,
+  AppletId,
+  stringifyWal,
+  type DataMigrationSupport,
+  type ToolDataExport,
+  type ToolDataImportResult,
+} from '@theweave/api';
+
 import {
   getAppletIdFromOrigin,
   getToolCompatibilityIdFromOrigin,
@@ -50,6 +58,11 @@ import { warmUpRefusal } from '../asr/warm-up-gate.js';
 import { AppletStore } from './applet-store.js';
 import { getAsrRendererBridge, type SessionOrigin } from './asr-bridge.js';
 import { resolveAppletName } from './applet-name.js';
+import {
+  requestDataMigrationSupport,
+  requestExportData,
+  requestImportData,
+} from './data-migration-host.js';
 import { GroupRemoteSignal, Accountability } from '@theweave/group-client';
 import { appIdFromAppletHash, toolCompatibilityIdFromDistInfoString } from '@theweave/utils';
 import { GroupStore } from '../groups/group-store.js';
@@ -1226,6 +1239,31 @@ export class AppletHost {
       type: 'search',
       filter,
     });
+  }
+
+  /**
+   * Tells whether the Tool implements exportData and importData. The answer is only final once
+   * the Tool has connected its WeaveClient, because the iframe reports ready with default
+   * services before that.
+   */
+  dataMigrationSupport(): Promise<DataMigrationSupport> {
+    return requestDataMigrationSupport((message, timeoutMs) => this.postMessage(message, timeoutMs));
+  }
+
+  /**
+   * Asks the Tool to export its data. Call `dataMigrationSupport()` first: a Tool without
+   * exportData rejects with a plain error message, not a typed error.
+   */
+  exportData(): Promise<ToolDataExport> {
+    return requestExportData((message, timeoutMs) => this.postMessage(message, timeoutMs));
+  }
+
+  /**
+   * Hands exported data to the Tool for import. Call `dataMigrationSupport()` first: a Tool
+   * without importData rejects with a plain error message, not a typed error.
+   */
+  importData(data: ToolDataExport): Promise<ToolDataImportResult> {
+    return requestImportData((message, timeoutMs) => this.postMessage(message, timeoutMs), data);
   }
 
   peerStatusUpdate(payload: PeerStatusUpdate) {

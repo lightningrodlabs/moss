@@ -117,7 +117,7 @@ Description
 
 </td><td>
 
-_(Optional)_ Present only when the host offers audio-source capture: service on, backend working on this machine.
+_(Optional)_ Present only when the host offers audio-source capture; a refusal at request time is an `AudioSourceUnavailableError`<!-- -->.
 
 
 </td></tr>
@@ -536,3 +536,4 @@ Description
 
 </td></tr>
 </tbody></table>
+

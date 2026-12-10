@@ -74,6 +74,10 @@ Two features are present only when the host offers them. Detect them on the clie
 - `weaveClient.captureAudioSources` asks Moss for audio that plays on the user's computer. Moss shows its own source picker and returns a `MediaStreamTrack`, or `null` when the user declines. The method is absent when the Audio Sources service is off in Moss settings or capture does not work on the machine. See [`captureAudioSources`](/api-reference/api/api.weaveclient.captureaudiosources) in the API reference.
 - `weaveClient.localModels` gives access to on-device speech recognition. See [Adding Audio Transcription to a Moss Tool](./transcription).
 
+### `exportData` and `importData`
+
+`AppletServices` has two optional members, `exportData` and `importData`. A Tool that implements both lets Moss move the data of one Tool instance to a later version of the Tool. `exportData` returns all data a later version must be able to import, as bytes with a `formatVersion` and a `mimeType` that the Tool chooses. `importData` writes such data into a Tool instance and must be safe to run twice. A later version must accept every `formatVersion` that the Tool ever produced. Moss does not call these functions yet; implementing them now prepares the Tool for a later Moss release. Tools that define neither member work as before.
+
 ### Weave links and invite codes
 
 Links now use the `weave-0.16://` scheme. Do not build link strings by hand. `weaveUrlFromWal(wal)` from `@theweave/api` produces a link with the scheme of the running host. Moss 0.16 also accepts invite codes, a paste-only form of an invite that survives channels which mangle unknown link schemes. Tools do not create invites, so no change is needed in a Tool.

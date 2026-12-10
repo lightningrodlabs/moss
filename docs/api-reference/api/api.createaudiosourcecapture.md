@@ -61,6 +61,7 @@ _(Optional)_
 
 </td></tr>
 </tbody></table>
+
 **Returns:**
 
 Promise&lt;[AudioSourceCapture](./api.audiosourcecapture.md)<!-- -->&gt;

@@ -88,6 +88,25 @@ Creatables that this Applet offers to be created from a We dialog
 </td></tr>
 <tr><td>
 
+[exportData?](./api.appletservices.exportdata.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[ExportDataFn](./api.exportdatafn.md)
+
+
+</td><td>
+
+_(Optional)_ Return all data of this Tool instance that a later version must be able to import. Implement it together with `importData` so that Moss can move data to a new Tool version. Moss stops waiting after 10 minutes. `bytes` is copied in memory when it crosses to Moss, so a very large export needs several times its size in memory. A thrown error reaches Moss as its message text only.
+
+
+</td></tr>
+<tr><td>
+
 [getAssetInfo](./api.appletservices.getassetinfo.md)
 
 
@@ -102,6 +121,25 @@ Creatables that this Applet offers to be created from a We dialog
 </td><td>
 
 Get info about the specified entry of this Applet
+
+
+</td></tr>
+<tr><td>
+
+[importData?](./api.appletservices.importdata.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[ImportDataFn](./api.importdatafn.md)
+
+
+</td><td>
+
+_(Optional)_ Write previously exported data into this Tool instance. Must be safe to run twice. It must accept every `formatVersion` that `exportData` ever produced. Moss stops waiting after 10 minutes. `data.bytes` is copied in memory when it crosses to the Tool, so a very large import needs several times its size in memory. A thrown error reaches Moss as its message text only.
 
 
 </td></tr>
@@ -125,3 +163,4 @@ Search in this Applet
 
 </td></tr>
 </tbody></table>
+

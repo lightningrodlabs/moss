@@ -33,6 +33,7 @@ import {
 } from './types';
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
+import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
 import type { AudioSourceCapture, CaptureAudioSourcesOptions } from './audio-source-capture.js';
@@ -200,6 +201,23 @@ export class AppletServices {
     weaveServices: WeaveServices,
     searchFilter: string,
   ) => Promise<Array<WAL>>;
+
+  /**
+   * Return all data of this Tool instance that a later version must be able to import.
+   * Implement it together with `importData` so that Moss can move data to a new Tool version.
+   * Moss stops waiting after 10 minutes. `bytes` is copied in memory when it crosses to Moss,
+   * so a very large export needs several times its size in memory. A thrown error reaches Moss
+   * as its message text only.
+   */
+  exportData?: ExportDataFn;
+  /**
+   * Write previously exported data into this Tool instance. Must be safe to run twice.
+   * It must accept every `formatVersion` that `exportData` ever produced.
+   * Moss stops waiting after 10 minutes. `data.bytes` is copied in memory when it crosses to
+   * the Tool, so a very large import needs several times its size in memory. A thrown error
+   * reaches Moss as its message text only.
+   */
+  importData?: ImportDataFn;
 }
 
 export interface AssetServices {
