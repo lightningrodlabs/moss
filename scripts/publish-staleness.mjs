@@ -81,7 +81,7 @@ const REPO_ROOT = path.join(SCRIPT_DIR, '..');
  * Every workspace directory that publishes an @theweave/* package, keyed by
  * package name.
  */
-function workspaceDirsByName() {
+export function workspaceDirsByName() {
   const roots = ['libs', 'shared'];
   const dirs = ['wdocker', 'cli'];
   for (const root of roots) {
