@@ -11,10 +11,7 @@ const baseExclude = [...configDefaults.exclude, 'e2e/**'];
 // time. The `rest` shard runs every file no named shard lists, so a new test
 // file always runs somewhere. With TRYORAMA_SHARD unset, every file runs.
 const SHARDS: Record<string, string[]> = {
-  'membrane-steward': [
-    'src/group/group/membrane_proof_steward.test.ts',
-    'src/assets/assets/relations.test.ts',
-  ],
+  'membrane-steward': ['src/group/group/membrane_proof_steward.test.ts'],
   'membrane-core': [
     'src/group/group/membrane_proof.test.ts',
     'src/group/group/group_profile.test.ts',
