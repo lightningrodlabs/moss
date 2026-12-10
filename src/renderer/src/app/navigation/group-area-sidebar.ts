@@ -823,7 +823,7 @@ export class GroupAppletsSidebar extends LitElement {
         ></applet-logo-raw>`,
         name: appletStore.applet.custom_name,
         badge: rebootIcon(12),
-        tooltip: msg('Turned off — click to re-enable'),
+        tooltip: msg('Disabled — click to re-enable'),
         onClick: () => {
           this.dispatchEvent(
             new CustomEvent('open-reenable-tool', {

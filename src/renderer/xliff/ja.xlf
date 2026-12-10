@@ -2432,10 +2432,6 @@ starts now</source>
   <source>Activate this tool</source>
   <target>このツールを有効化</target>
 </trans-unit>
-<trans-unit id="se50e0fcbc9b7daa0">
-  <source>Turned off — click to re-enable</source>
-  <target>オフになっています — クリックして再度有効化</target>
-</trans-unit>
 <trans-unit id="see027fb9ee2cb3d7">
   <source>Activating…</source>
   <target>有効化しています…</target>
@@ -2455,10 +2451,6 @@ starts now</source>
 <trans-unit id="s1870ab1840d9f54f">
   <source>Re-enable <x id="0" equiv-text="${toolName}"/>?</source>
   <target><x id="0" equiv-text="${toolName}"/> を再度有効化しますか？</target>
-</trans-unit>
-<trans-unit id="s665e1fde6a9b4526">
-  <source>This tool is installed but turned off. Re-enable it to use it again.</source>
-  <target>このツールはインストールされていますがオフになっています。再度使用するには有効化してください。</target>
 </trans-unit>
 <trans-unit id="s77aea279f4ecbaf7">
   <source>Re-enabling…</source>
@@ -3983,14 +3975,6 @@ starts now</source>
   <source>Portion of screen</source>
   <target>画面の一部</target>
 </trans-unit>
-<trans-unit id="s47d9f6e594f42614">
-  <source>Tool is turned off</source>
-  <target>ツールがオフになっています</target>
-</trans-unit>
-<trans-unit id="s90f1fcc7095f2287">
-  <source>Turn the Tool on to see this item.</source>
-  <target>このアイテムを表示するにはツールをオンにしてください。</target>
-</trans-unit>
 <trans-unit id="sedee9d4506eaf08b">
   <source>Tool is not responding</source>
   <target>ツールが応答していません</target>
@@ -4010,6 +3994,22 @@ starts now</source>
 <trans-unit id="s887ff488e3e810ec">
   <source>Open the Tool's group to see this item.</source>
   <target>この項目を見るには、ツールのグループを開いてください。</target>
+</trans-unit>
+<trans-unit id="s48f3b41ce5a481df">
+  <source>Tool is disabled</source>
+  <target>ツールは無効です</target>
+</trans-unit>
+<trans-unit id="s8597a218824fa224">
+  <source>Enable the Tool to see this item.</source>
+  <target>このアイテムを表示するにはツールを有効化してください。</target>
+</trans-unit>
+<trans-unit id="s4e7d013a43cdf2ef">
+  <source>This tool is installed but disabled. Re-enable it to use it again.</source>
+  <target>このツールはインストールされていますが無効です。再度使用するには有効化してください。</target>
+</trans-unit>
+<trans-unit id="s230c68b6809c75e9">
+  <source>Disabled — click to re-enable</source>
+  <target>無効 — クリックして再度有効化</target>
 </trans-unit>
 </body>
 </file>

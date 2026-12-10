@@ -140,8 +140,8 @@ export class WalElement extends LitElement {
         </div>`;
       case 'tool-disabled':
         return this.renderUnavailable(
-          msg('Tool is turned off'),
-          msg('Turn the Tool on to see this item.'),
+          msg('Tool is disabled'),
+          msg('Enable the Tool to see this item.'),
         );
       case 'tool-unavailable':
         return this.renderUnavailable(

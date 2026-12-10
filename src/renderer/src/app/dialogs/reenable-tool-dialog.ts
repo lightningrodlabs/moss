@@ -80,7 +80,7 @@ export class ReenableToolDialog extends LitElement {
         <span slot="header">${msg(str`Re-enable ${toolName}?`)}</span>
         <div slot="content">
           <div class="description">
-            ${msg('This tool is installed but turned off. Re-enable it to use it again.')}
+            ${msg('This tool is installed but disabled. Re-enable it to use it again.')}
           </div>
           <div class="actions row">
             <button class="moss-button-secondary" @click=${() => this.hide()}>
