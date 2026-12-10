@@ -52,7 +52,6 @@ import {
   FrameNotification,
   ParentToAppletMessage,
   ProfilesLocation,
-  stringifyWal,
   WAL,
   WeaveLocation,
   ZomeCallLogInfo,
@@ -84,6 +83,14 @@ import {
 import { NetworkMetricsPoller } from './network/network-metrics-poller.js';
 import { AppletStore } from './applets/applet-store.js';
 import { ToolHostUnavailableError } from './applets/host-timeout.js';
+import {
+  mergeSearchHits,
+  MossSearchHit,
+  sanitizeSearchEntries,
+  SEARCH_HIT_LIMIT,
+  SEARCH_MATCH_LIMIT,
+  withoutAssetInfo,
+} from './search/search-hits.js';
 import { toolLibraryFetch } from './tool-library/library-fetch.js';
 import {
   AppHashes,
@@ -455,33 +462,41 @@ export class MossStore {
    */
   _searchResponses: [string, number] = ['', 0];
 
-  _searchResults: Writable<[string, Array<WAL>, SearchStatus]> = writable(['', [], 'complete']);
+  _searchResults: Writable<[string, Array<MossSearchHit>, SearchStatus]> = writable([
+    '',
+    [],
+    'complete',
+  ]);
 
   updateSearchParams(filter: string, waitingForNHosts: number) {
     this._searchParams = [filter, waitingForNHosts];
     this._searchResponses = [filter, 0];
   }
 
-  updateSearchResults(filter: string, results: WAL[], fromCache: boolean) {
+  updateSearchResults(
+    filter: string,
+    appletHash: AppletHash,
+    results: MossSearchHit[],
+    fromCache: boolean,
+  ) {
     if (!fromCache && this._searchResponses[0] === filter)
       this._searchResponses = [filter, this._searchResponses[1] + 1];
-    let searchStatus;
+    let searchStatus: SearchStatus | undefined;
     // Only update the search status if the filter is the same as the filter in the _searchResponses
     // otherwise results of earlier queries that arrive late may wrongly overrite the search status
     // to be still loading
     if (this._searchResponses[0] === filter) {
       searchStatus = this._searchResponses[1] === this._searchParams[1] ? 'complete' : 'loading';
     }
-    console.log('Filter: ', filter);
-    console.log('searchStatus: ', searchStatus);
     this._searchResults.update((store) => {
       if (this._searchParams[0] !== store[0] || this._searchParams[0] === '') {
         return [filter, results, searchStatus ? searchStatus : store[2]];
       } else if (this._searchParams[0] === filter) {
-        const deduplicatedResults = Array.from(
-          new Set([...store[1], ...results].map((wal) => stringifyWal(wal))),
-        ).map((stringifiedHrl) => deStringifyWal(stringifiedHrl));
-        return [filter, deduplicatedResults, searchStatus ? searchStatus : store[2]];
+        return [
+          filter,
+          mergeSearchHits(store[1], appletHash, results),
+          searchStatus ? searchStatus : store[2],
+        ];
       }
       return store;
     });
@@ -491,8 +506,11 @@ export class MossStore {
     this._searchResults.set(['', [], 'complete']);
   }
 
-  searchResults(): Readable<[WAL[], SearchStatus]> {
-    return derived(this._searchResults, (store) => [store[1], store[2]]) as any;
+  searchResults(): Readable<[MossSearchHit[], SearchStatus]> {
+    return derived(this._searchResults, (store): [MossSearchHit[], SearchStatus] => [
+      store[1],
+      store[2],
+    ]);
   }
 
   async search(filter: string) {
@@ -509,22 +527,30 @@ export class MossStore {
     for (const [appletHash, appletStore] of storesArray) {
       promises.push(
         (async () => {
-          const cachedResults = this.mossCache.searchResults.value(appletHash, filter);
+          const cachedResults = this.mossCache.searchHits.value(appletHash, filter);
           // Update with cached results immediately if there are cached results
           if (cachedResults) {
-            this.updateSearchResults(filter, cachedResults, true);
+            this.updateSearchResults(filter, appletHash, cachedResults, true);
           }
           try {
             const host = await appletStore.getHost();
-            const results = host ? await host.search(filter) : [];
-            this.updateSearchResults(filter, results, false);
+            const results = host
+              ? sanitizeSearchEntries(
+                  await host.searchAssets(filter, SEARCH_HIT_LIMIT, SEARCH_MATCH_LIMIT),
+                  appletHash,
+                  SEARCH_HIT_LIMIT,
+                  SEARCH_MATCH_LIMIT,
+                )
+              : [];
+            this.updateSearchResults(filter, appletHash, results, false);
 
             // Cache results here for an applet/filter pair.
-            this.mossCache.searchResults.set(results, appletHash, filter);
+            this.mossCache.searchHits.set(withoutAssetInfo(results), appletHash, filter);
           } catch (e) {
             console.warn(`Search in applet ${encodeHashToBase64(appletHash)} failed: ${e}`);
-            // Update search results to allow for reaching 'complete' state
-            this.updateSearchResults(filter, [], false);
+            // Count the response so that the search can reach the 'complete' state, and keep
+            // what the cache gave for this tool.
+            this.updateSearchResults(filter, appletHash, cachedResults ?? [], false);
           }
         })(),
       );
@@ -1981,27 +2007,25 @@ export class MossStore {
     const wal = deStringifyWal(walStringified);
     return pipe(this.hrlLocations.get(wal.hrl[0])!.get(wal.hrl[1])!, (location) =>
       location
-        ? pipe(
-            this.appletStores.get(location.dnaLocation.appletHash)!,
-            (appletStore) =>
-              lazyLoad(async () => {
-                const host = await appletStore!.getHost();
-                if (!host) {
-                  throw new ToolHostUnavailableError(
-                    encodeHashToBase64(location.dnaLocation.appletHash),
-                  );
-                }
-                return host.getAppletAssetInfo(
-                  wal,
-                  location.entryDefLocation
-                    ? {
-                        roleName: location.dnaLocation.roleName,
-                        integrityZomeName: location.entryDefLocation.integrity_zome,
-                        entryType: location.entryDefLocation.entry_def,
-                      }
-                    : undefined,
+        ? pipe(this.appletStores.get(location.dnaLocation.appletHash)!, (appletStore) =>
+            lazyLoad(async () => {
+              const host = await appletStore!.getHost();
+              if (!host) {
+                throw new ToolHostUnavailableError(
+                  encodeHashToBase64(location.dnaLocation.appletHash),
                 );
-              }),
+              }
+              return host.getAppletAssetInfo(
+                wal,
+                location.entryDefLocation
+                  ? {
+                      roleName: location.dnaLocation.roleName,
+                      integrityZomeName: location.entryDefLocation.integrity_zome,
+                      entryType: location.entryDefLocation.entry_def,
+                    }
+                  : undefined,
+              );
+            }),
           )
         : completed(undefined),
     );

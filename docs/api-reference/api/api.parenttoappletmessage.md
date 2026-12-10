@@ -7,7 +7,7 @@
 **Signature:**
 
 ```typescript
-export type ParentToAppletMessage = DataMigrationMessage | {
+export type ParentToAppletMessage = DataMigrationMessage | SearchAssetsMessage | {
     type: 'get-applet-asset-info';
     wal: WAL;
     recordInfo?: RecordInfo;

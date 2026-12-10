@@ -4011,6 +4011,10 @@ starts now</source>
   <source>Disabled — click to re-enable</source>
   <target>Devre dışı — yeniden etkinleştirmek için tıklayın</target>
 </trans-unit>
+<trans-unit id="se70d78a0b6cb01fd">
+  <source>+<x id="0" equiv-text="${more}"/> more</source>
+  <target>+<x id="0" equiv-text="${more}"/> daha</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

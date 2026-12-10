@@ -198,6 +198,17 @@ Picks the context the audio graph lives in. Host frames are 48 kHz samples, so a
 </td></tr>
 <tr><td>
 
+[snippetAround(text, searchFilter, radius)](./api.snippetaround.md)
+
+
+</td><td>
+
+Finds the first place where `searchFilter` occurs in `text`<!-- -->, ignoring case, and returns it as a snippet with at most `radius` characters of text on each side. Returns undefined if `searchFilter` does not occur in `text`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
 [stringifyHrl(hrl)](./api.stringifyhrl.md)
 
 
@@ -427,6 +438,48 @@ Introspection result for `WeaveClient.localModels.capabilities()`<!-- -->. Tools
 
 
 </td><td>
+
+
+</td></tr>
+<tr><td>
+
+[SearchHit](./api.searchhit.md)
+
+
+</td><td>
+
+One item that a search found, with everything Moss needs to show it. Return one hit per item, with the item's own WAL, and put the places where the text matched into `matches`<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[SearchMatch](./api.searchmatch.md)
+
+
+</td><td>
+
+One place in an item where the search text matched.
+
+
+</td></tr>
+<tr><td>
+
+[SearchOptions](./api.searchoptions.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[SearchSnippet](./api.searchsnippet.md)
+
+
+</td><td>
+
+The part of an item's text that matched a search, with the text around it. Moss shows `before`<!-- -->, `match` and `after` on one line and highlights `match`<!-- -->.
 
 
 </td></tr>
@@ -976,6 +1029,15 @@ Indicates where/how an applet view is being rendered by Moss. Lets an applet ada
 <tr><td>
 
 [RenderView](./api.renderview.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[SearchAssetsFn](./api.searchassetsfn.md)
 
 
 </td><td>

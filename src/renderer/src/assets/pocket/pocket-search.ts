@@ -231,7 +231,7 @@ export class PocketSearch extends LitElement implements FormField {
     }
     return html`
       ${this._searchResults.value[0].map(
-        (wal) => html` <search-result-element .wal=${wal}></search-result-element> `,
+        (hit) => html` <search-result-element .hit=${hit}></search-result-element> `,
       )}
       ${this._searchResults.value[1] === 'loading'
         ? html`
@@ -292,7 +292,10 @@ export class PocketSearch extends LitElement implements FormField {
               id="search-results"
               style="min-width: 600px;"
               @sl-select=${(e: CustomEvent) => {
-                this.onEntrySelected(e.detail.item.wal);
+                // Opening goes to the place of the match. A selection for another Tool is the
+                // item itself.
+                const item = e.detail.item;
+                this.onEntrySelected(this.mode === 'open' ? (item.openWal ?? item.wal) : item.wal);
               }}
             >
               ${this.renderEntryList()}

@@ -34,6 +34,7 @@ import {
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
 import type { ExportDataFn, ImportDataFn } from './data-migration.js';
+import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
 import { fromUint8Array, toUint8Array } from 'js-base64';
 import type { AudioSourceCapture, CaptureAudioSourcesOptions } from './audio-source-capture.js';
@@ -201,6 +202,15 @@ export class AppletServices {
     weaveServices: WeaveServices,
     searchFilter: string,
   ) => Promise<Array<WAL>>;
+  /**
+   * Search in this Tool and return one hit per item, with the item's name, its icon and the
+   * places where the text matched. If a Tool implements it, Moss calls it in place of `search`
+   * and shows the hits without one `getAssetInfo` request per hit. Return the best hits first
+   * and at most `options.limit` of them. Moss shows no more than that. `snippetAround` makes
+   * the snippet of a match from an item's text.
+   * Keep `search` as well, because an earlier Moss version only calls `search`.
+   */
+  searchAssets?: SearchAssetsFn;
 
   /**
    * Return all data of this Tool instance that a later version must be able to import.

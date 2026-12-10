@@ -1234,10 +1234,16 @@ export class AppletHost {
     });
   }
 
-  search(filter: string): Promise<Array<WAL>> {
-    return this.postMessage({
-      type: 'search',
+  /**
+   * Asks the Tool for at most `limit` search hits, each with at most `maxMatchesPerHit` matches. The answer comes from the Tool, so pass it
+   * through `sanitizeSearchEntries` before use.
+   */
+  searchAssets(filter: string, limit: number, maxMatchesPerHit: number): Promise<unknown> {
+    return this.postMessage<unknown>({
+      type: 'search-assets',
       filter,
+      limit,
+      maxMatchesPerHit,
     });
   }
 
@@ -1247,7 +1253,9 @@ export class AppletHost {
    * services before that.
    */
   dataMigrationSupport(): Promise<DataMigrationSupport> {
-    return requestDataMigrationSupport((message, timeoutMs) => this.postMessage(message, timeoutMs));
+    return requestDataMigrationSupport((message, timeoutMs) =>
+      this.postMessage(message, timeoutMs),
+    );
   }
 
   /**

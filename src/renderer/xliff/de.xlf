@@ -4011,6 +4011,10 @@ beginnt jetzt</target>
   <source>Disabled — click to re-enable</source>
   <target>Deaktiviert – zum erneuten Aktivieren klicken</target>
 </trans-unit>
+<trans-unit id="se70d78a0b6cb01fd">
+  <source>+<x id="0" equiv-text="${more}"/> more</source>
+  <target>+<x id="0" equiv-text="${more}"/> weitere</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
