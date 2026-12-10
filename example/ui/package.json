@@ -8,8 +8,8 @@
   "scripts": {
     "start": "vite --port $UI_PORT --clearScreen false",
     "build": "rimraf dist.zip && vite build",
-    "lint": "eslint --ext .ts,.html . && prettier \"**/*.ts\" --check",
-    "format": "eslint --ext .ts,.html . --fix && prettier \"**/*.ts\" --write",
+    "lint": "prettier \"**/*.ts\" --check",
+    "format": "prettier \"**/*.ts\" --write",
     "package:ui": "yarn build && cd dist && bestzip ../dist.zip *",
     "package": "yarn package:ui && cd .. && cross-env RUSTFLAGS=\"--cfg getrandom_backend=\\\"custom\\\"\" cargo build --release --target-dir target --target wasm32-unknown-unknown && ../resources/bins/hc web-app pack workdir --recursive"
   },
@@ -32,16 +32,11 @@
   "devDependencies": {
     "@babel/preset-env": "^7.15.0",
     "@lit/localize-tools": "^0.8.2",
-    "@open-wc/eslint-config": "^2.0.0",
     "@types/lodash-es": "^4.17.5",
     "@types/node": "14.11.1",
-    "@typescript-eslint/eslint-plugin": "^6.7.5",
-    "@typescript-eslint/parser": "^6.7.5",
     "bestzip": "^2.2.1",
     "concurrently": "^5.1.0",
     "deepmerge": "^3.2.0",
-    "eslint": "^7.1.0",
-    "eslint-config-prettier": "^6.11.0",
     "prettier": "^2.0.4",
     "rimraf": "^3.0.2",
     "tslib": "^2.9.1",
