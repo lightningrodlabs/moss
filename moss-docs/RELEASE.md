@@ -55,45 +55,34 @@ Publish the draft, because the fetch script cannot download a draft asset. Then 
 
 ## Releasing NPM packages
 
-For the CLI, make sure the updated holochain binaries have been fetched (`yarn build:cli ; cd cli && npm run postinstall`)
+The `release-npm` workflow publishes the `@theweave/*` packages with npm trusted publishing, so you need no npm login or token. It builds everything the packages need, including the zomes, the iframes, the group happ and the CLI.
 
-When updating all packages, publish in this order:
+1. On your machine, on the release branch, show the release plan:
 
-1. @theweave/api
-1. @theweave/moss-types
-1. @theweave/tool-library-client
-1. @theweave/group-client
-1. @theweave/elements
-1. @theweave/utils
-1. @theweave/cli
-1. @theweave/wdocker
+   ```
+   yarn release:npm-plan
+   ```
 
-### Publishing only some of them
+   Each package gets one of these states:
 
-A package whose source has changed since its last release must be bumped and
-republished before anything that depends on it, even when that package is not
-what you set out to publish. In the monorepo yarn links every `@theweave/*`
-dependency to the workspace, so an import resolves against source that may
-never have been released; an installed copy resolves the same import against
-the registry and dies at module load with "does not provide an export named
-…". The version number alone does not tell you — a package can sit at one
-version for weeks while its source moves.
+   | State        | Meaning                                                                                        |
+   | ------------ | ---------------------------------------------------------------------------------------------- |
+   | `publish`    | Its version is not on npm. The workflow publishes it.                                          |
+   | `up-to-date` | Its version is on npm, and its tarball files did not change since then.                        |
+   | `needs-bump` | Its version is on npm, but its tarball files changed since then. The changed files are listed. |
+   | `unknown`    | npm has no record of the commit this version came from, or that commit is not in your history. |
 
-`scripts/publish-staleness.mjs` checks this and runs as a `prepublishOnly`
-hook for every package with sibling `@theweave/*` dependencies. To check
-before you start:
+2. If a package is `needs-bump`, run `yarn release:npm-plan --bump` and commit the new versions. A library gets its next prerelease number, for example `0.7.0-rc.6` to `0.7.0-rc.7`. The CLI and wdocker carry the Moss version, so a bump of either one also bumps the root `package.json`. If a package is `unknown`, set its version by hand.
+3. Merge the version commit to the release branch.
+4. In the Actions tab, run **release-npm** from the release branch. Keep `dist_tag` at `auto`: a prerelease goes to `next`, and a release goes to `latest`. Select `dry_run` to see the plan and the packed tarballs without publishing.
 
-```
-node scripts/publish-staleness.mjs <package-dir>
-```
+The workflow stops before the build if a package is `needs-bump` or `unknown`. It publishes every package in the `publish` state in dependency order, and waits until npm serves each version before it publishes the next one.
 
-Set `PUBLISH_ALLOW_STALE_DEPS=1` to publish anyway (for example when the
-changed source is irrelevant to the dependent, or the registry is
-unreachable).
+The planner compares each published version with the commit npm recorded for it (`gitHead`). For a library it watches `src`, `tsconfig.json`, and the `package.json` fields that ship, such as `dependencies` and `exports`. The CLI bundles the whole Moss build, so it also watches `src`, `iframes`, `libs`, `shared`, `resources` and `yarn.lock`. Test files and READMEs do not count.
 
-The gate is static; it cannot prove the tarball works. For anything with a
-bin, install the packed tarball from the real registry and run it before
-announcing the release — `wdocker/README.md` has the procedure.
+Each package also runs `scripts/publish-staleness.mjs` as its `prepublishOnly` hook. That hook stops a package from publishing against a sibling release that predates the sibling's source. Set `PUBLISH_ALLOW_STALE_DEPS=1` to skip it.
+
+Neither check proves that a tarball works. For a package with a bin, install the tarball from the registry and run it before you announce the release. `wdocker/README.md` has the procedure.
 
 ## Freezing the developer docs for a version
 

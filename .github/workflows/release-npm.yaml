@@ -4,9 +4,10 @@ name: release-npm
 # token is stored in this repository. Each package's trusted publisher on
 # npmjs.com must name this repository and this workflow file (release-npm.yaml).
 #
-# Packages publish in dependency order and only when their version is not on
-# npm yet, so bumping one package's version and re-running publishes just that
-# package. Run it from the branch the release is cut from.
+# scripts/npm-release-plan.mjs decides what to publish: every @theweave
+# package whose version is not on npm yet. It stops the run first if a package
+# changed since its published version without a version bump. Packages publish
+# in dependency order. Run it from the branch the release is cut from.
 on:
   workflow_dispatch:
     inputs:
@@ -49,6 +50,10 @@ jobs:
       - name: Install
         run: yarn install --frozen-lockfile --network-timeout 600000
 
+      # Stops before the long build if a package needs a version bump.
+      - name: Plan
+        run: node scripts/npm-release-plan.mjs --check
+
       # The renderer imports the hrl_locator wasm, and the CLI tarball carries
       # the group happ, so the CLI needs the zomes and the full app build.
       - name: Build zomes
@@ -70,6 +75,13 @@ jobs:
           # A dry run publishes nothing, so each package's staleness check
           # would find its freshly versioned siblings missing from npm.
           PUBLISH_ALLOW_STALE_DEPS: ${{ inputs.dry_run && '1' || '' }}
-        run: >-
-          node scripts/publish-npm.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
-          libs/api shared/types shared/utils shared/group-client libs/elements cli wdocker
+          DRY_RUN_FLAG: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          dirs=$(node scripts/npm-release-plan.mjs --publish-dirs)
+          if [ -z "$dirs" ]; then
+            echo "Every package version is already on npm. Nothing to publish."
+            exit 0
+          fi
+          # Word splitting of $dirs is intended: one argument per directory.
+          # shellcheck disable=SC2086
+          node scripts/publish-npm.mjs $DRY_RUN_FLAG $dirs
