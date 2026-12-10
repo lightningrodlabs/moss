@@ -67,6 +67,7 @@
     "check:asr-catalog": "node ./scripts/update-asr-catalog.mjs --check",
     "asr:diagnose": "node ./scripts/asr-diagnose.mjs",
     "build:whisper-server": "node ./scripts/build-whisper-server.mjs",
+    "check:colors": "node ./scripts/check-colors.mjs",
     "check:binaries": "node ./scripts/check-resources.mjs",
     "check:binaries:release": "cross-env MOSS_REQUIRE_ASR=1 node ./scripts/check-resources.mjs",
     "check:resources": "node ./scripts/check-resources.mjs",

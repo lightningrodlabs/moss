@@ -2112,8 +2112,6 @@ export class MainDashboard extends LitElement {
           box-shadow: 0 0 4px 1px var(--sl-color-tertiary-0);
           /* box-shadow: 0 0 4px 1px #51ed18; */
           border-radius: 20px 0 0 0;
-          border-top: 1px solid var(--sl-color-secodary-800);
-          border-left: 1px solid var(--sl-color-secodary-200);
           /* border-top: 1px solid #51ed18;
           border-left: 1px solid #51ed18; */
         }
