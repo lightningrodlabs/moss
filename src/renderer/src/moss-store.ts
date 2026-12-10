@@ -91,6 +91,12 @@ import {
   SEARCH_MATCH_LIMIT,
   withoutAssetInfo,
 } from './search/search-hits.js';
+import {
+  classifySearchError,
+  formatSearchReport,
+  SearchOutcome,
+  SearchReport,
+} from './search/search-report.js';
 import { toolLibraryFetch } from './tool-library/library-fetch.js';
 import {
   AppHashes,
@@ -462,6 +468,13 @@ export class MossStore {
    */
   _searchResponses: [string, number] = ['', 0];
 
+  /** How each Tool answered the latest search. */
+  _searchReport: SearchReport | undefined;
+
+  lastSearchReport(): SearchReport | undefined {
+    return this._searchReport;
+  }
+
   _searchResults: Writable<[string, Array<MossSearchHit>, SearchStatus]> = writable([
     '',
     [],
@@ -519,6 +532,20 @@ export class MossStore {
     const storesArray = Array.from(appletStores.entries());
     this.updateSearchParams(filter, storesArray.length);
 
+    const report = new SearchReport(filter, storesArray.length);
+    this._searchReport = report;
+    const finishReport = (
+      appletId: AppletId,
+      outcome: SearchOutcome,
+      resultCount: number,
+      detail?: string,
+    ) => {
+      report.finish(appletId, outcome, resultCount, detail);
+      if (report.isComplete() && this._searchReport === report) {
+        console.info(formatSearchReport(report));
+      }
+    };
+
     // In setTimeout, store results to cache and update searchResults store in mossStore if latest search filter
     // is still the same
 
@@ -527,6 +554,8 @@ export class MossStore {
     for (const [appletHash, appletStore] of storesArray) {
       promises.push(
         (async () => {
+          const appletId = encodeHashToBase64(appletHash);
+          report.start(appletId, appletStore.applet.custom_name);
           const cachedResults = this.mossCache.searchHits.value(appletHash, filter);
           // Update with cached results immediately if there are cached results
           if (cachedResults) {
@@ -543,11 +572,17 @@ export class MossStore {
                 )
               : [];
             this.updateSearchResults(filter, appletHash, results, false);
+            if (host) {
+              finishReport(appletId, 'ok', results.length);
+            } else {
+              finishReport(appletId, 'no-host', 0);
+            }
 
             // Cache results here for an applet/filter pair.
             this.mossCache.searchHits.set(withoutAssetInfo(results), appletHash, filter);
           } catch (e) {
-            console.warn(`Search in applet ${encodeHashToBase64(appletHash)} failed: ${e}`);
+            console.warn(`Search in applet ${appletId} failed: ${e}`);
+            finishReport(appletId, classifySearchError(e), 0, String(e));
             // Count the response so that the search can reach the 'complete' state, and keep
             // what the cache gave for this tool.
             this.updateSearchResults(filter, appletHash, cachedResults ?? [], false);
