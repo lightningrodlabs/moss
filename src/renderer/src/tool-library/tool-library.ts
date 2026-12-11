@@ -496,8 +496,8 @@ export class ToolLibrary extends LitElement {
             </span>
           </div>
           <button
-            class="moss-button"
-            style="border-radius:8px; padding: 8px 10px;position: absolute; right: 20px;border: 1px solid #89D6AA; color: #89D6AA"
+            class="moss-button-secondary"
+            style="border-radius:8px; padding: 8px 10px;position: absolute; right: 20px;"
             @click=${() => {
               this._curationListDialog.show();
             }}
@@ -622,7 +622,7 @@ export class ToolLibrary extends LitElement {
         border-radius: 8px;
         padding: 8px 10px;
         border: none;
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--moss-color-text-muted);
         background-color: transparent;
         display: flex;
         flex-direction: row;
@@ -630,14 +630,14 @@ export class ToolLibrary extends LitElement {
         cursor: pointer;
       }
       .classification-button:hover {
-        color: black;
+        color: var(--moss-color-text);
       }
       .classification-active {
-        background-color: white;
-        color: black;
+        background-color: var(--moss-color-surface);
+        color: var(--moss-color-text);
       }
       .classification-disabled {
-        color: rgba(0, 0, 0, 0.3);
+        color: var(--moss-color-text-subtle);
       }
       .classification-button-active.classification-button-experimental {
         color: var(--moss-purple);
@@ -650,8 +650,8 @@ export class ToolLibrary extends LitElement {
         height: 32px;
         border-radius: 8px;
         border: 1px solid color(from var(--moss-hint-green) srgb r g b / 0.4);
-        background-color: white;
-        color: black;
+        background-color: var(--moss-color-surface);
+        color: var(--moss-color-text);
         padding: 0 8px;
         cursor: pointer;
         font-family: inherit;

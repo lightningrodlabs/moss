@@ -418,7 +418,7 @@ export class FoyerStream extends LitElement {
             <sl-icon
               class="info notification-settings-trigger"
               .src=${wrapPathInSvg(mdiMessageCog)}
-              style="font-size: 1.5rem; color: black; cursor: pointer;"
+              style="font-size: 1.5rem; cursor: pointer;"
               title=${msg('Notification Settings')}
               @click=${() => this._toggleNotificationSettings()}
               @keypress=${(e: KeyboardEvent) => {
@@ -580,7 +580,7 @@ export class FoyerStream extends LitElement {
         opacity: 0.7;
       }
       .person-feed {
-        color: black;
+        color: var(--moss-color-text);
         display: flex;
         flex: 1;
         flex-direction: column;
@@ -620,11 +620,11 @@ export class FoyerStream extends LitElement {
         flex-direction: column;
         margin: 3px 5px;
         border-radius: 10px;
-        color: black;
+        color: var(--moss-color-text);
         padding: 3px 10px;
         flex-shrink: 1;
         align-self: flex-start;
-        background-color: white;
+        background-color: var(--moss-color-surface);
         max-width: calc(100% - 10px);
         word-wrap: break-word;
         overflow-wrap: anywhere;
@@ -640,7 +640,7 @@ export class FoyerStream extends LitElement {
       }
       a {
         text-decoration: underline;
-        color: black;
+        color: inherit;
       }
       .my-msg {
         align-self: flex-end;
@@ -699,7 +699,7 @@ export class FoyerStream extends LitElement {
         margin-left: 4px;
         font-size: 12px;
         font-weight: 500;
-        color: rgba(50, 77, 71, 1);
+        color: var(--moss-color-text-muted);
       }
       .my-msg .msg-timestamp {
         color: #e0eed5;
@@ -755,8 +755,9 @@ export class FoyerStream extends LitElement {
         position: absolute;
         top: 30px;
         right: 0;
-        background: white;
-        border: 1px solid #ddd;
+        background: var(--moss-color-surface-raised);
+        color: var(--moss-color-text);
+        border: 1px solid var(--moss-color-border);
         border-radius: 8px;
         padding: 12px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -769,7 +770,7 @@ export class FoyerStream extends LitElement {
         font-size: 13px;
         margin-bottom: 10px;
         padding-bottom: 8px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--moss-color-border-subtle);
       }
 
       .notification-settings-row {

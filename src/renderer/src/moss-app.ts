@@ -1035,6 +1035,14 @@ export class MossApp extends LitElement {
           background-size: cover;
         }
 
+        /* The launch screen by night: a dark background and a light spinner. */
+        :host-context(html[data-moss-color-scheme='dark']) .launch-bg {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
+        }
+
         .main-bg {
           background: linear-gradient(180deg, #1c251e 0%, #2c3a1c 69.5%, #4c461b 95%);
         }

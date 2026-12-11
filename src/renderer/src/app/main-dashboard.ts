@@ -1971,6 +1971,12 @@ export class MainDashboard extends LitElement {
           background: url(Moss-launch-background.png);
           background-size: cover;
         }
+        :host-context(html[data-moss-color-scheme='dark']) .reloading-overlay {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
+        }
 
         /* .esc-pocket-msg {
           position: fixed;
@@ -2041,9 +2047,9 @@ export class MainDashboard extends LitElement {
         }
 
         .library-selected {
-          border: solid 4px var(--moss-main-green);
-          color: black;
-          background: var(--moss-main-green);
+          border: solid 4px var(--moss-color-app-bg);
+          color: var(--moss-color-text);
+          background: var(--moss-color-app-bg);
         }
 
         .library-selected:hover {
@@ -2058,7 +2064,9 @@ export class MainDashboard extends LitElement {
           height: 20px;
           border-radius: 2px;
           width: 12px;
-          background-image: url(indicator.svg);
+          /* The notch shape, filled with the frame color so that it joins the frame. */
+          background: var(--moss-color-app-bg);
+          mask-image: url(indicator.svg);
         }
         .moss-sidebar-items {
           position: relative;

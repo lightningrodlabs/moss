@@ -122,7 +122,9 @@ export class SidebarButton extends LitElement {
           height: 20px;
           border-radius: 2px;
           width: 12px;
-          background-image: url(indicator.svg);
+          /* The notch shape, filled with the frame color so that it joins the frame. */
+          background: var(--moss-color-app-bg);
+          mask-image: url(indicator.svg);
         }
 
         .icon-container {
@@ -135,10 +137,10 @@ export class SidebarButton extends LitElement {
           border: 4px solid transparent;
         }
         .icon-container:hover {
-          border: 4px solid var(--moss-main-green);
+          border: 4px solid var(--moss-color-app-bg);
         }
         .selected {
-          border: 4px solid var(--moss-main-green);
+          border: 4px solid var(--moss-color-app-bg);
         }
 
         .notification-dot {

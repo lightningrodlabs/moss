@@ -95,7 +95,8 @@ export class MossLanguageSettings extends LitElement {
         padding: 8px 12px;
         border-radius: 6px;
         border: 1px solid var(--sl-color-neutral-300);
-        background: var(--sl-color-neutral-0);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         font-size: 14px;
         min-width: 200px;
         cursor: pointer;

@@ -484,6 +484,12 @@ export class WalWindow extends LitElement {
           background: url(Moss-launch-background.png);
           font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
         }
+        :host-context(html[data-moss-color-scheme='dark']) {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
+        }
       `,
     ];
   }

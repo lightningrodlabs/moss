@@ -484,7 +484,7 @@ export class GroupAppletsSidebar extends LitElement {
           return html`
             <div
               class="column items-center"
-              style="background: var(--moss-light-green); border-radius: 12px; padding: 6px;"
+              style="background: var(--moss-color-surface-hover); border-radius: 12px; padding: 6px;"
               @click=${() => {
                 if (this.amIPrivileged()) {
                   this.dispatchEvent(
@@ -1192,7 +1192,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .activate-tools-button {
-        background: var(--moss-light-green);
+        background: var(--moss-color-surface-hover);
         border-radius: 12px;
         border: solid 1px transparent;
       }
