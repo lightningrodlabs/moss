@@ -1,5 +1,5 @@
 import { css, html, LitElement } from 'lit';
-import { query, customElement, property } from 'lit/decorators.js';
+import { query, customElement, property, state } from 'lit/decorators.js';
 import { localized } from '@lit/localize';
 
 import '@holochain-open-dev/elements/dist/elements/select-avatar.js';
@@ -14,8 +14,15 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 import { mossStyles } from '../shared-styles.js';
 import { closeIcon } from './icons.js';
 
+/** The part of sl-dialog that runs the close guards. Shoelace marks it private. */
+type CloseRequester = { requestClose(source: 'close-button'): void };
+
 /**
  * @element moss-dialog
+ *
+ * @slot header - The title.
+ * @slot content - The body.
+ * @slot footer - The actions, aligned to the end.
  */
 @localized()
 @customElement('moss-dialog')
@@ -29,13 +36,15 @@ export class MossDialog extends LitElement {
   @property({ type: Boolean, reflect: true })
   open = false;
 
+  /** Resolves when the show animation ends. */
   async show() {
     this.open = true;
-    this._dialog?.show();
+    await this._dialog?.show();
   }
+  /** Resolves when the hide animation ends, so that the dialog is gone from the screen. */
   async hide() {
     this.open = false;
-    this._dialog?.hide();
+    await this._dialog?.hide();
   }
   @property()
   width = '';
@@ -56,6 +65,16 @@ export class MossDialog extends LitElement {
   @property()
   contentPadding = '40px 100px';
 
+  /**
+   * The user cannot close the dialog: no close button, and Escape and the
+   * overlay do nothing. The code that opened it closes it with hide().
+   */
+  @property({ type: Boolean, attribute: 'no-close' })
+  noClose = false;
+
+  @state()
+  private _hasFooter = false;
+
   /** Private properties */
   @query('#dialog')
   _dialog!: SlDialog;
@@ -67,6 +86,9 @@ export class MossDialog extends LitElement {
         id="dialog"
         no-header
         ?open=${this.open}
+        @sl-request-close=${(e: CustomEvent) => {
+          if (this.noClose && e.target === this._dialog) e.preventDefault();
+        }}
         @sl-after-hide=${(e: CustomEvent) => {
           // why: keep the host's `open` property in sync when the dialog is
           // dismissed via the X button, Escape key, or backdrop click —
@@ -79,21 +101,34 @@ export class MossDialog extends LitElement {
           : ''}"
       >
         <div class="column" style="position: relative">
-          <button
-            class="moss-dialog-close-button"
-            style="position: absolute; top: -12px; right: -12px;"
-            @click=${() => {
-              this._dialog?.hide();
-            }}
-          >
-            ${closeIcon(24)}
-          </button>
+          ${this.noClose
+            ? ''
+            : html`<button
+                class="moss-dialog-close-button"
+                style="position: absolute; top: -12px; right: -12px;"
+                @click=${() => {
+                  // why: the guards of the caller (sl-request-close) apply to the close button too.
+                  (this._dialog as unknown as CloseRequester | undefined)?.requestClose(
+                    'close-button',
+                  );
+                }}
+              >
+                ${closeIcon(24)}
+              </button>`}
         </div>
         <div class="column flex-1 dialog-content" style="padding: ${this.contentPadding};">
           ${this.noHeader
             ? ''
             : html`<div class="dialog-title" style="text-align: ${this.headerAlign}; margin-bottom: 20px;"><slot name="header"><slot></div>`}
           <slot name="content"></slot>
+          <div class="dialog-footer" ?hidden=${!this._hasFooter}>
+            <slot
+              name="footer"
+              @slotchange=${(e: Event) => {
+                this._hasFooter = (e.target as HTMLSlotElement).assignedElements().length > 0;
+              }}
+            ></slot>
+          </div>
         </div>
       </sl-dialog>
     `;
@@ -128,6 +163,15 @@ export class MossDialog extends LitElement {
         transform: none !important;
         right: auto !important;
         margin-left: 0 !important;
+      }
+      .dialog-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 24px;
+      }
+      .dialog-footer[hidden] {
+        display: none;
       }
       .dialog-content {
         overflow-y: auto;

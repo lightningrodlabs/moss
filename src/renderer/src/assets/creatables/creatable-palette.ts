@@ -10,15 +10,7 @@ import '@theweave/elements/dist/elements/weave-client-context.js';
 
 import { decodeHashFromBase64, encodeHashToBase64 } from '@holochain/client';
 import { DnaHash } from '@holochain/client';
-import {
-  AppletHash,
-  AppletId,
-  CreatableResult,
-  CreatableName,
-  WAL,
-  CreatableType,
-} from '@theweave/api';
-import { SlDialog } from '@shoelace-style/shoelace';
+import { CreatableResult, WAL } from '@theweave/api';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import './group-applets-creatables.js';
@@ -32,13 +24,8 @@ import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { mossStyles } from '../../shared-styles.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
+import { CreatableInfo } from './creatable-view.js';
 
-export type CreatableInfo = {
-  appletHash: AppletHash;
-  creatableName: CreatableName;
-  creatable: CreatableType;
-  groupHash: DnaHash | undefined;
-};
 
 /** */
 @localized()
@@ -52,10 +39,7 @@ export class CreatablePalette extends LitElement {
   _dialog!: MossDialog;
 
   @query('#creatable-view-dialog')
-  _creatableViewDialog!: SlDialog | null;
-
-  @query('#creatable-selection-dialog')
-  _creatableSelectionDialog!: SlDialog | null;
+  _creatableViewDialog!: MossDialog | null;
 
   _groupsProfiles = new StoreSubscriber(
     this,
@@ -68,9 +52,6 @@ export class CreatablePalette extends LitElement {
 
   @state()
   _showCreatableView: CreatableInfo | undefined;
-
-  @state()
-  _showCreatablesSelection: AppletId | undefined;
 
   @state()
   _activeDialogId: string | undefined;
@@ -87,11 +68,11 @@ export class CreatablePalette extends LitElement {
   creatableWidth(width: string | undefined) {
     switch (width) {
       case 'medium':
-        return '--width: 600px;';
+        return '600px';
       case 'large':
-        return '--width: 800px;';
+        return '800px';
       default:
-        return '';
+        return '31rem';
     }
   }
 
@@ -153,7 +134,6 @@ export class CreatablePalette extends LitElement {
       groupHash: this.groupDnaHash,
     };
     this._activeDialogId = uuidv4();
-    if (this._creatableSelectionDialog) this._creatableSelectionDialog.hide();
     setTimeout(() => this._creatableViewDialog!.show());
   }
 
@@ -207,41 +187,26 @@ export class CreatablePalette extends LitElement {
           ${
             this._showCreatableView
               ? html`
-                  <sl-dialog
+                  <moss-dialog
                     id="creatable-view-dialog"
-                    style="${this.creatableWidth(this._showCreatableView.creatable.width)}"
-                    label="${msg('Create New')} ${this._showCreatableView.creatable.label}"
+                    width=${this.creatableWidth(this._showCreatableView.creatable.width)}
+                    contentPadding="24px 32px"
                     @sl-hide=${() => {
                       this._showCreatableView = undefined;
                     }}
                   >
+                    <span slot="header"
+                      >${msg('Create New')} ${this._showCreatableView.creatable.label}</span
+                    >
                     <creatable-view
+                      slot="content"
                       style="${this.creatableHeight(this._showCreatableView.creatable.height)}"
                       .creatableInfo=${this._showCreatableView}
                       .groupHash=${this._showCreatableView.groupHash}
                       .dialogId=${this._activeDialogId}
                       @creatable-response-received=${(e) => this.handleCreatableResponse(e)}
                     ></creatable-view>
-                  </sl-dialog>
-                `
-              : html``
-          }
-          ${
-            this._showCreatablesSelection
-              ? html`
-                  <sl-dialog
-                    id="creatable-selection-dialog"
-                    label="${msg('What do you want to create?')}"
-                    @sl-hide=${() => {
-                      this._showCreatablesSelection = undefined;
-                    }}
-                  >
-                    <div class="row" style="justify-content: flex-end; margin-top: -20px;">
-                      <applet-title
-                        .appletHash=${decodeHashFromBase64(this._showCreatablesSelection)}
-                      ></applet-title>
-                    </div>
-                  </sl-dialog>
+                  </moss-dialog>
                 `
               : html``
           }

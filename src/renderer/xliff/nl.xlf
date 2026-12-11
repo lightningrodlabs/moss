@@ -1238,14 +1238,6 @@
   <source>New <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/> created.</source>
   <target>Nieuwe <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/> aangemaakt.</target>
 </trans-unit>
-<trans-unit id="sc530113873b2fd9a">
-  <source>From which Tool do you want to create something?</source>
-  <target>Vanuit welke Tool wil je iets aanmaken?</target>
-</trans-unit>
-<trans-unit id="s585eef6df9f6be7d">
-  <source>What do you want to create?</source>
-  <target>Wat wil je aanmaken?</target>
-</trans-unit>
 <trans-unit id="seacc6f1617124704">
   <source>No group selected.</source>
   <target>Geen groep geselecteerd.</target>

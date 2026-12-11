@@ -3,12 +3,12 @@ import { customElement, property, state, query } from 'lit/decorators.js';
 import { localized, msg, str } from '@lit/localize';
 import { notify } from '@holochain-open-dev/elements';
 
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/input/input.js';
 
-import type SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import type { MossDialog } from '../../ui/moss-dialog.js';
 import type SlInput from '@shoelace-style/shoelace/dist/components/input/input.js';
 
 import { FEEDBACK_LIMITS } from '@theweave/utils';
@@ -63,8 +63,8 @@ export class FeedbackDialog extends LitElement {
   /** Tracks whether we're closing due to submit/copy (don't emit cancelled) */
   private _closingIntentionally = false;
 
-  @query('sl-dialog')
-  private _dialog!: SlDialog;
+  @query('#feedback-dialog')
+  private _dialog!: MossDialog;
 
   @query('sl-input')
   private _handleInput!: SlInput;
@@ -197,13 +197,15 @@ export class FeedbackDialog extends LitElement {
 
   render() {
     return html`
-      <sl-dialog
-        label="${msg('Submit Feedback')}"
-        style="--width: 700px;"
+      <moss-dialog
+        id="feedback-dialog"
+        width="700px"
+        contentPadding="32px 40px"
         @sl-request-close=${this._onRequestClose}
         @sl-hide=${this._onDialogHide}
       >
-        <div class="column" style="gap: 16px;">
+        <span slot="header">${msg('Submit Feedback')}</span>
+        <div slot="content" class="column" style="gap: 16px;">
           ${this.screenshot
             ? html`
                 <div class="screenshot-container">
@@ -263,27 +265,27 @@ export class FeedbackDialog extends LitElement {
             )}
           </div>
         </div>
-        <div slot="footer" class="row" style="gap: 8px; justify-content: flex-end;">
-          <sl-button variant="default" @click=${this._cancel}> ${msg('Cancel')} </sl-button>
-          <sl-button
-            variant="default"
-            ?disabled=${!this._feedbackText.trim() || !this._handleValid}
-            @click=${this._copyToClipboard}
-          >
-            ${msg('Copy')}
-          </sl-button>
-          <sl-button
-            variant="primary"
-            ?loading=${this._submitting}
-            ?disabled=${!this._feedbackText.trim() ||
-            !this._handleValid ||
-            this._screenshotTooLarge}
-            @click=${this._submit}
-          >
-            ${msg('Submit')}
-          </sl-button>
-        </div>
-      </sl-dialog>
+        <sl-button slot="footer" variant="default" @click=${this._cancel}>
+          ${msg('Cancel')}
+        </sl-button>
+        <sl-button
+          slot="footer"
+          variant="default"
+          ?disabled=${!this._feedbackText.trim() || !this._handleValid}
+          @click=${this._copyToClipboard}
+        >
+          ${msg('Copy')}
+        </sl-button>
+        <sl-button
+          slot="footer"
+          variant="primary"
+          ?loading=${this._submitting}
+          ?disabled=${!this._feedbackText.trim() || !this._handleValid || this._screenshotTooLarge}
+          @click=${this._submit}
+        >
+          ${msg('Submit')}
+        </sl-button>
+      </moss-dialog>
     `;
   }
 

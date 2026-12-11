@@ -6,11 +6,11 @@ import { followColorScheme } from './theme/color-scheme.js';
 followColorScheme();
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiClose, mdiCog, mdiLockOpenOutline, mdiLockOpenVariantOutline } from '@mdi/js';
-import { SlDialog } from '@shoelace-style/shoelace';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/icon-button/icon-button.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import './ui/moss-dialog.js';
+import { MossDialog } from './ui/moss-dialog.js';
 import { msg } from '@lit/localize';
 import { PasswordType } from '@theweave/moss-types';
 // import { ipcRenderer } from 'electron';
@@ -52,7 +52,7 @@ export class SplashScreen extends LitElement {
   confirmPasswordInput!: HTMLInputElement | undefined;
 
   @query('#settings-dialog')
-  settingsDialog!: SlDialog;
+  settingsDialog!: MossDialog;
 
   @state()
   view: SplashScreenMode = SplashScreenMode.Loading;
@@ -384,8 +384,9 @@ export class SplashScreen extends LitElement {
 
   render() {
     return html`
-      <sl-dialog style="color: black;" id="settings-dialog" label="${msg('Settings')}">
-        <div class="column">
+      <moss-dialog id="settings-dialog" width="31rem" contentPadding="24px 32px">
+        <span slot="header">${msg('Settings')}</span>
+        <div slot="content" class="column">
           <div><b>${msg('Factory Reset')}</b></div>
           <div
             class="row items-center"
@@ -404,7 +405,7 @@ export class SplashScreen extends LitElement {
         <sl-button slot="footer" variant="primary" @click=${() => this.settingsDialog.hide()}
           >${msg('Close')}</sl-button
         >
-      </sl-dialog>
+      </moss-dialog>
       <div class="background">
         ${this.renderContent()}
         <span class="bottom-left"

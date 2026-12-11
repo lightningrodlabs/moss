@@ -5,7 +5,6 @@ import { localized, msg } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 
 import { mossStyles } from '../../../shared-styles.js';
 import '../../../applets/elements/applet-logo.js';
