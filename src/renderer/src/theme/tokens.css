@@ -82,6 +82,11 @@
 
   --moss-color-overlay: var(--moss-palette-overlay);
   --moss-color-shadow: var(--moss-palette-shadow);
+  --moss-color-surface-muted: var(--moss-palette-grey-100);
+  --moss-color-border-subtle: var(--moss-palette-grey-100);
+  --moss-color-control-hover: var(--moss-palette-green-100);
+  --moss-color-focus-ring: var(--moss-palette-green-100);
+  --moss-color-button-bg-disabled: var(--moss-palette-green-600);
 
   /*
    * Dark values of the roles are in the block below. The hue names that follow
@@ -136,4 +141,18 @@
 
   --moss-color-overlay: var(--moss-palette-dark-overlay);
   --moss-color-shadow: var(--moss-palette-dark-shadow);
+  --moss-color-surface-muted: var(--moss-palette-dark-green-800);
+  --moss-color-border-subtle: var(--moss-palette-dark-green-800);
+  --moss-color-control-hover: var(--moss-palette-dark-green-700);
+  --moss-color-focus-ring: var(--moss-palette-dark-green-700);
+  --moss-color-button-bg-disabled: var(--moss-palette-dark-green-500);
+}
+
+/*
+ * The Shoelace dark theme sets color-scheme: dark, which makes the default
+ * text color light. Components that do not use the role tokens yet set no
+ * text color, so the default stays dark for them.
+ */
+:root.sl-theme-dark {
+  color-scheme: light;
 }

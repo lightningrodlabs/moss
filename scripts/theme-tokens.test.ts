@@ -85,7 +85,22 @@ describe('theme tokens', () => {
 
   it('defines the role tokens', () => {
     const roles = Object.keys(declared).filter((n) => n.startsWith('--moss-color-'));
-    expect(roles.length).toBeGreaterThanOrEqual(20);
+    expect(roles.length).toBeGreaterThanOrEqual(25);
+  });
+
+  // The shared widgets had these colors before they used roles. In the light
+  // scheme they must look the same.
+  it('gives the shared widget roles their former light values', () => {
+    const expected: Record<string, string> = {
+      '--moss-color-control-hover': '#e0eed5',
+      '--moss-color-surface-muted': '#e8e8e8',
+      '--moss-color-border-subtle': '#e8e8e8',
+      '--moss-color-button-bg-disabled': '#4c6a39',
+      '--moss-color-focus-ring': '#e0eed5',
+    };
+    for (const [name, value] of Object.entries(expected)) {
+      expect(lightRoles[name], name).toBe(value);
+    }
   });
 });
 
@@ -112,6 +127,8 @@ describe('dark scheme', () => {
     ['text', 'surface-sunken', 4.5],
     ['text', 'surface-hover', 4.5],
     ['text', 'accent-subtle', 4.5],
+    ['text', 'surface-muted', 4.5],
+    ['text', 'control-hover', 4.5],
     ['text-muted', 'app-bg', 4.5],
     ['text-muted', 'surface', 4.5],
     ['text-subtle', 'surface', 4.5],

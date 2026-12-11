@@ -12,7 +12,7 @@ export const controlStyles = css`
     cursor: pointer;
   }
   .moss-hover-icon-button:hover .moss-hover-icon-button-text {
-    color: black;
+    color: var(--moss-color-text);
   }
   .moss-hover-icon-button-text {
     color: transparent;
@@ -22,7 +22,7 @@ export const controlStyles = css`
     height: 24px;
   }
   .moss-hover-icon-button:hover .moss-hover-icon-button-icon {
-    background: var(--moss-main-green);
+    background: var(--moss-color-control-hover);
   }
 
   /* moss dialog close button */
@@ -37,7 +37,7 @@ export const controlStyles = css`
     height: 24px;
   }
   .moss-dialog-close-button:hover {
-    background: var(--moss-main-green);
+    background: var(--moss-color-control-hover);
   }
 
   /* moss dialog page indicator dots */
@@ -46,17 +46,16 @@ export const controlStyles = css`
     height: 8px;
     width: 8px;
     border-radius: 50%;
-    background-color: #d9d9d9;
+    background-color: var(--moss-color-border);
   }
 
   /* radio button styles */
   sl-radio {
-    /* --sl-input-background-color: var(--moss-main-green); */
-    --sl-color-neutral-0: black;
-    --sl-color-primary-600: var(--moss-main-green);
-    --sl-input-background-color: var(--moss-main-green);
-    --sl-color-primary-500: var(--moss-main-green);
-    --sl-input-background-color-hover: var(--moss-light-green);
+    --sl-color-neutral-0: var(--moss-color-button-bg);
+    --sl-color-primary-600: var(--moss-color-control-hover);
+    --sl-input-background-color: var(--moss-color-control-hover);
+    --sl-color-primary-500: var(--moss-color-control-hover);
+    --sl-input-background-color-hover: var(--moss-color-surface-hover);
   }
 
   /* sidebar buttons */
@@ -85,9 +84,9 @@ export const controlStyles = css`
     justify-content: center;
     border-radius: 8px;
     border: solid 2px;
-    border-color: black;
-    color: black;
-    background-color: white;
+    border-color: var(--moss-color-border-strong);
+    color: var(--moss-color-text);
+    background-color: var(--moss-color-surface);
     font-style: normal;
     font-size: 14px;
     line-height: 16px;
@@ -95,8 +94,8 @@ export const controlStyles = css`
   }
 
   .install-button:hover {
-    color: white;
-    background-color: black;
+    color: var(--moss-color-text-on-accent);
+    background-color: var(--moss-color-button-bg);
   }
 
   .moss-mini-button-primary,
@@ -115,23 +114,23 @@ export const controlStyles = css`
   }
 
   .moss-mini-button-secondary {
-    border-color: black;
-    color: black;
-    background-color: white;
+    border-color: var(--moss-color-border-strong);
+    color: var(--moss-color-text);
+    background-color: var(--moss-color-surface);
   }
 
   .moss-mini-button-secondary:hover {
-    background-color: #a5a5a5;
+    background-color: var(--moss-color-surface-hover);
   }
 
   .moss-mini-button-primary:hover {
-    background-color: #7a7a7a;
+    background-color: var(--moss-color-button-bg-hover);
   }
 
   .moss-mini-button-primary {
-    border-color: black;
-    color: white;
-    background-color: black;
+    border-color: var(--moss-color-button-bg);
+    color: var(--moss-color-text-on-accent);
+    background-color: var(--moss-color-button-bg);
   }
 
   .moss-mini-button-disabled {
@@ -141,7 +140,7 @@ export const controlStyles = css`
   }
 
   .tab-bar {
-    border-bottom: 2px solid var(--moss-grey-light);
+    border-bottom: 2px solid var(--moss-color-border-subtle);
     /* margin-bottom: -2px; */
   }
 
@@ -159,16 +158,16 @@ export const controlStyles = css`
   }
 
   .tab:focus-visible {
-    background: var(--moss-purple-semi-transparent);
+    background: var(--moss-color-accent-subtle);
   }
 
   .tab:hover {
-    color: var(--moss-purple);
-    border-bottom: 2px solid var(--moss-purple);
+    color: var(--moss-color-accent);
+    border-bottom: 2px solid var(--moss-color-accent);
   }
 
   .tab-selected {
-    border-bottom: 2px solid var(--moss-purple);
-    color: var(--moss-purple);
+    border-bottom: 2px solid var(--moss-color-accent);
+    color: var(--moss-color-accent);
   }
 `;

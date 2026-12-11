@@ -65,8 +65,20 @@ export function currentColorScheme(): ColorScheme {
   );
 }
 
+/** The class that selects the Shoelace dark theme. */
+const SHOELACE_DARK_CLASS = 'sl-theme-dark';
+
+/** Marks the root element with the scheme, for the Moss tokens and for Shoelace. */
+export function applyColorScheme(
+  root: Pick<Element, 'setAttribute'> & { classList: Pick<DOMTokenList, 'toggle'> },
+  scheme: ColorScheme,
+) {
+  root.setAttribute(COLOR_SCHEME_ATTRIBUTE, scheme);
+  root.classList.toggle(SHOELACE_DARK_CLASS, scheme === 'dark');
+}
+
 function apply(scheme: ColorScheme) {
-  document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, scheme);
+  applyColorScheme(document.documentElement, scheme);
 }
 
 /**
