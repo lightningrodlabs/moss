@@ -3,6 +3,7 @@ import { is } from '@electron-toolkit/utils';
 import fs from 'fs';
 import path from 'path';
 import { setLinkOpenHandlers } from './utils';
+import { colorSchemeQuery } from './nativeThemeSource';
 
 export type AboutInfo = {
   mossVersion: string;
@@ -52,7 +53,9 @@ export function openAboutWindow(): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     aboutWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/about.html`);
   } else {
-    aboutWindow.loadFile(path.join(__dirname, '../renderer/about.html'));
+    aboutWindow.loadFile(path.join(__dirname, '../renderer/about.html'), {
+      query: colorSchemeQuery(),
+    });
   }
 }
 

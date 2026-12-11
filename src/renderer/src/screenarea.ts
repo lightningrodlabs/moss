@@ -2,6 +2,9 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { mossStyles } from './shared-styles';
+import { followColorScheme } from './theme/color-scheme.js';
+
+followColorScheme();
 
 type Rect = { x: number; y: number; width: number; height: number };
 

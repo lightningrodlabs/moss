@@ -9,7 +9,7 @@ import {
   joinGroupByInviteLink,
 } from '../helpers/groups';
 import { openToolLibrary, expectPeerCount } from '../helpers/tools';
-import { openSettings, openLanguageTab } from '../helpers/settings';
+import { openSettings, openLanguageTab, openAppearanceTab } from '../helpers/settings';
 import {
   prepareForCapture,
   shot,
@@ -1023,6 +1023,8 @@ test('guide captures', async ({ moss, secondAgent }) => {
 
   await openLanguageTab(w1);
   await shotDialog(w1, 'settings-language', '#settings-dialog sl-dialog[open]');
+  await openAppearanceTab(w1);
+  await shotDialog(w1, 'settings-appearance', '#settings-dialog sl-dialog[open]');
 
   // ---- Services tab: Audio Sources and Transcription sub-tabs -------------
   await w1.locator('moss-settings').getByRole('button', { name: 'Services', exact: true }).click();

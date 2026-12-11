@@ -2,6 +2,18 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+    <script data-moss-color-scheme-init>
+      (function () {
+        var saved = new URLSearchParams(location.search).get('moss-color-scheme');
+        if (saved !== 'system' && saved !== 'light' && saved !== 'dark')
+          saved = localStorage.getItem('moss-color-scheme');
+        var preference = saved === 'system' || saved === 'dark' ? saved : 'light';
+        var dark =
+          preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+      })();
+    </script>
     <title>About Moss</title>
     <style>
       @font-face {

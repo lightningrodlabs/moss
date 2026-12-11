@@ -1,14 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseCustomProperties, resolveCustomProperties } from './check-colors-lib.mjs';
+import {
+  parseCustomProperties,
+  parseCustomPropertiesByRule,
+  resolveCustomProperties,
+} from './check-colors-lib.mjs';
 
 const css = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'tokens.css'),
   'utf-8',
 );
-const declared = parseCustomProperties(css);
-const resolved = resolveCustomProperties(css);
+const rules = parseCustomPropertiesByRule(css);
+const DARK = ":root[data-moss-color-scheme='dark']";
+const lightCss = css.slice(0, css.indexOf(DARK));
+const declared = parseCustomProperties(lightCss);
+const resolved = resolveCustomProperties(lightCss);
+const palette = Object.fromEntries(
+  Object.entries(resolved).filter(([name]) => name.startsWith('--moss-palette-')),
+);
+const resolveIn = (values: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries({ ...declared, ...values }).map(([name]) => {
+      let value: string | undefined = values[name] ?? declared[name];
+      for (let i = 0; i < 20 && value?.startsWith('var('); i++) {
+        const ref = /^var\((--[\w-]+)\)$/.exec(value)![1];
+        value = values[ref] ?? declared[ref] ?? palette[ref];
+      }
+      return [name, value];
+    }),
+  );
+const darkDeclared = rules[DARK] ?? {};
+const lightRoles = resolveIn({});
+const darkRoles = resolveIn(darkDeclared);
+
+function luminance(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 // The value each hue name had when components defined it themselves. A
 // component that still uses a hue name must keep its look.
@@ -52,6 +86,55 @@ describe('theme tokens', () => {
   it('defines the role tokens', () => {
     const roles = Object.keys(declared).filter((n) => n.startsWith('--moss-color-'));
     expect(roles.length).toBeGreaterThanOrEqual(20);
+  });
+});
+
+describe('dark scheme', () => {
+  const roles = Object.keys(declared).filter((n) => n.startsWith('--moss-color-'));
+
+  it('gives every role a dark value', () => {
+    expect(Object.keys(darkDeclared).sort()).toEqual(roles.sort());
+  });
+
+  it('changes only roles, and only to palette values', () => {
+    for (const [name, value] of Object.entries(darkDeclared)) {
+      expect(name).toMatch(/^--moss-color-/);
+      expect(value, name).toMatch(/^var\(--moss-palette-[a-z0-9-]+\)$/);
+    }
+  });
+
+  // Text on the backgrounds it is drawn on. The light scheme keeps today's
+  // colors, so only the dark scheme is held to the minimum here.
+  const TEXT_PAIRS: [string, string, number][] = [
+    ['text', 'app-bg', 4.5],
+    ['text', 'surface', 4.5],
+    ['text', 'surface-raised', 4.5],
+    ['text', 'surface-sunken', 4.5],
+    ['text', 'surface-hover', 4.5],
+    ['text', 'accent-subtle', 4.5],
+    ['text-muted', 'app-bg', 4.5],
+    ['text-muted', 'surface', 4.5],
+    ['text-subtle', 'surface', 4.5],
+    ['text-on-accent', 'button-bg', 4.5],
+    ['text-on-accent', 'button-bg-hover', 4.5],
+    ['text-on-accent', 'accent', 4.5],
+    ['accent', 'surface', 4.5],
+    ['success', 'surface', 4.5],
+    ['warning', 'surface', 4.5],
+    ['danger', 'surface', 4.5],
+    ['border-strong', 'surface', 3],
+  ];
+
+  it('keeps text readable', () => {
+    for (const [text, bg, min] of TEXT_PAIRS) {
+      const ratio = contrast(darkRoles[`--moss-color-${text}`]!, darkRoles[`--moss-color-${bg}`]!);
+      expect(ratio, `${text} on ${bg}`).toBeGreaterThanOrEqual(min);
+    }
+  });
+
+  it('leaves the light values as they are', () => {
+    expect(lightRoles['--moss-color-surface']).toBe('#ffffff');
+    expect(darkRoles['--moss-color-surface']).not.toBe(lightRoles['--moss-color-surface']);
   });
 });
 

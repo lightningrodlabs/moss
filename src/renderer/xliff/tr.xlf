@@ -4015,6 +4015,34 @@ starts now</source>
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> daha</target>
 </trans-unit>
+<trans-unit id="s846fb8f275305304">
+  <source>Failed to change the color scheme.</source>
+  <target>Renk düzeni değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="s255c77900f2b5e0f">
+  <source>Color scheme</source>
+  <target>Renk düzeni</target>
+</trans-unit>
+<trans-unit id="sa81e2cdaf6921adc">
+  <source>System</source>
+  <target>Sistem</target>
+</trans-unit>
+<trans-unit id="s3b0ab4b52326316f">
+  <source>Light</source>
+  <target>Açık</target>
+</trans-unit>
+<trans-unit id="sac895c732f350ac5">
+  <source>Dark</source>
+  <target>Koyu</target>
+</trans-unit>
+<trans-unit id="se0ef6c3e1f4247c6">
+  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
+  <target>Koyu renkler deneyseldir. Moss'un büyük bölümü şimdilik açık kalır.</target>
+</trans-unit>
+<trans-unit id="sf0e261e04eda82ff">
+  <source>Appearance</source>
+  <target>Görünüm</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
