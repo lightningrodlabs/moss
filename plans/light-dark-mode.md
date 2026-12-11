@@ -274,6 +274,18 @@ The setting is labeled experimental until Phase 5 ends. Dark mode is incomplete 
 
 Done when: the coverage report lists no component without a reason, and the audit baseline is committed.
 
+Status on 2026-12-10: steps 1 and 3 are built on branch `feat/ui-tour`.
+
+- The capture code from `docs-screenshots` is on this branch. `docs-screenshots` keeps only its Help menu link after a rebase.
+- `tests/e2e/helpers/tour.ts` has `visit` and the consumer selection (`MOSS_TOUR_CONSUMERS`). The `guide` consumer writes the user-guide PNGs as before. The `theme` consumer writes a PNG per scheme and the audit report. `yarn tour:theme` runs it.
+- `tests/e2e/helpers/themeAuditReport.ts` holds the comparison, with unit tests in `scripts/theme-audit-report.test.ts`.
+- First real run, local, with the theme consumer: 45 capture points in both schemes, 4.8 minutes, one test passed. The optional `settings-feedback` capture was skipped because its element was not found.
+- Report of that run: 1009 painted elements are the same in both schemes. That is the expected start, because no dark values exist yet. 11 texts have low contrast in the light theme today. 57 of the renderer and library components were never rendered.
+- Five local runs gave the same 45 capture points, the same 57 components and the same low-contrast texts. Each took 4.6 to 4.8 minutes.
+- `tests/e2e/theme-audit-baseline.json` holds the 10 low-contrast texts of the light scheme and the 57 components. A run fails on a finding that the file does not hold. `MOSS_THEME_AUDIT_UPDATE=1` writes the file anew.
+- The baseline names an element by tags and positions only. Ids hold hashes that differ per run, and classes change with state.
+- Still open: the before/after pixel comparison tool, capture points for the 57 components, the split of the 1158-line spec, and a baseline for the elements that do not follow the scheme. That last one waits for Phase 2, because it needs a dark scheme to compare.
+
 ### Phase 4: shared widgets
 
 - Rebuild the shared button, dialog, input, card and tab styles from semantic tokens.
@@ -362,7 +374,7 @@ Facts from the last 40 runs of the `e2e` workflow (8 to 10 December 2026):
 - A successful run takes 8 to 14 minutes. That is the build plus the 11 smoke specs on one `ubuntu-22.04` runner.
 - The repository is public, so GitHub-hosted Linux minutes cost no money. The cost is the wait and the upkeep of selectors.
 - The `slow` project already runs on a weekly schedule (Monday 06:00 UTC), on release branches and on manual dispatch.
-- The tour has no measured duration yet. Its test timeout is 15 minutes. It launches two or three agents and waits for peer discovery, like the `slow` project.
+- The tour took 4.8 minutes in its first local run with the theme audit, after the build. Its test timeout is 15 minutes. It launches two or three agents and waits for peer discovery, like the `slow` project.
 - With the audit, each capture point does two scheme switches and two DOM walks. The expected addition is a few seconds per capture point.
 
 Proposal:

@@ -19,7 +19,6 @@
   ],
   "scripts": {
     "format": "prettier --write .",
-    "lint": "eslint . --ext .js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck:wdocker": "yarn workspace @theweave/wdocker typecheck",
@@ -91,6 +90,8 @@
     "test:e2e:headed": "yarn workspace tests test:e2e:headed",
     "test:e2e:clean": "yarn workspace tests test:e2e:clean",
     "test:unit:watch": "vitest",
+    "capture:screenshots": "yarn build && yarn workspace tests capture:screenshots",
+    "tour:theme": "yarn build && cross-env MOSS_TOUR_CONSUMERS=theme yarn workspace tests capture:screenshots",
     "update-server": "node scripts/update-server.mjs",
     "gen-update-meta": "node scripts/generate-update-yml.mjs",
     "update-hc-checksums": "node scripts/get-hc-checksum.mjs holochain/holochain",
@@ -126,8 +127,6 @@
     "winston": "3.19.0"
   },
   "devDependencies": {
-    "@electron-toolkit/eslint-config-prettier": "^1.0.1",
-    "@electron-toolkit/eslint-config-ts": "^1.0.0",
     "@electron-toolkit/tsconfig": "^1.0.1",
     "@electron/notarize": "^2.1.0",
     "@holochain-playground/cli": "^0.300.1",
@@ -144,7 +143,6 @@
     "electron-builder": "^24.6.3",
     "electron-squirrel-startup": "^1.0.0",
     "electron-vite": "2.3.0",
-    "eslint": "^8.47.0",
     "express": "^4.18.2",
     "get-port": "7.2.0",
     "lit": "3.3.3",
