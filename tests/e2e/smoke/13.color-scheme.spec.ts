@@ -66,10 +66,38 @@ test('the color scheme setting reaches Moss and an open Tool', async ({
     await expect.poll(mossScheme).toBe('light');
     await expect(toolRoot).toHaveAttribute(TOOL_ATTRIBUTE, 'light');
 
-    // The choice survives a reload, and the head script applies it.
+    // A window that loads from file:// gets the choice from the main process.
     await choice('Dark').click();
+    await expect.poll(mossScheme).toBe('dark');
+    const opened = moss.app.waitForEvent('window', { timeout: 15_000 });
+    await moss.app.evaluate(({ Menu }) => {
+      const items = (Menu.getApplicationMenu()?.items ?? []).flatMap((m) => m.submenu?.items ?? []);
+      items.find((i) => i.label === 'About Moss')?.click();
+    });
+    const about = await opened;
+    await about.waitForLoadState('domcontentloaded');
+    expect(await about.locator('html').getAttribute(MOSS_ATTRIBUTE)).toBe('dark');
+    await about.close();
+
+    // After a reload, the head script applies the choice before the body exists.
+    await page.addInitScript((attribute) => {
+      const log: { value: string | null; body: boolean }[] = [];
+      (window as unknown as { __schemeLog: typeof log }).__schemeLog = log;
+      new MutationObserver(
+        () =>
+          log.push({
+            value: document.documentElement.getAttribute(attribute),
+            body: document.body !== null,
+          }),
+        // The <html> element does not exist yet when this script runs.
+      ).observe(document, { subtree: true, attributes: true, attributeFilter: [attribute] });
+    }, MOSS_ATTRIBUTE);
     await page.reload();
     await expect.poll(mossScheme).toBe('dark');
+    const log = await page.evaluate(
+      () => (window as unknown as { __schemeLog: { value: string; body: boolean }[] }).__schemeLog,
+    );
+    expect(log[0]).toEqual({ value: 'dark', body: false });
   } finally {
     await closeMoss(moss);
   }

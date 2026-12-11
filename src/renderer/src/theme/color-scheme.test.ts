@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -6,8 +6,10 @@ import {
   COLOR_SCHEME_STORAGE_KEY,
   DEFAULT_COLOR_SCHEME_PREFERENCE,
   isColorSchemePreference,
+  COLOR_SCHEME_QUERY_KEY,
   readColorSchemePreference,
   resolveColorScheme,
+  saveColorSchemePreference,
 } from './color-scheme';
 
 describe('isColorSchemePreference', () => {
@@ -28,6 +30,40 @@ describe('readColorSchemePreference', () => {
   it('gives the default when nothing or something unknown is saved', () => {
     expect(readColorSchemePreference(storage(null))).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
     expect(readColorSchemePreference(storage('purple'))).toBe(DEFAULT_COLOR_SCHEME_PREFERENCE);
+  });
+
+  it('prefers the choice that the main process put in the URL', () => {
+    expect(readColorSchemePreference(storage(null), '?moss-color-scheme=dark')).toBe('dark');
+    expect(readColorSchemePreference(storage('light'), '?moss-color-scheme=system')).toBe('system');
+  });
+
+  it('ignores an unknown value in the URL', () => {
+    expect(readColorSchemePreference(storage('dark'), '?moss-color-scheme=junk')).toBe('dark');
+  });
+
+  it('uses the same URL key as the main process', () => {
+    const main = fs.readFileSync(
+      path.join(__dirname, '..', '..', '..', 'main', 'nativeThemeSource.ts'),
+      'utf-8',
+    );
+    expect(main).toContain(`COLOR_SCHEME_QUERY_KEY = '${COLOR_SCHEME_QUERY_KEY}'`);
+  });
+});
+
+describe('saveColorSchemePreference', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sets the theme source of the main process before any window follows the choice', async () => {
+    const steps: string[] = [];
+    vi.stubGlobal('window', {
+      localStorage: { setItem: () => steps.push('storage') },
+      dispatchEvent: () => steps.push('event'),
+      electronAPI: { setNativeThemeSource: async () => steps.push('main') },
+    });
+    await saveColorSchemePreference('dark');
+    expect(steps).toEqual(['main', 'storage', 'event']);
   });
 });
 
@@ -65,12 +101,13 @@ describe('the script that sets the scheme before the first paint', () => {
     const code = snippet(pages[0])!;
     expect(code).toContain(`'${COLOR_SCHEME_STORAGE_KEY}'`);
     expect(code).toContain(`'${COLOR_SCHEME_ATTRIBUTE}'`);
-    const run = (saved: string | null, systemDark: boolean) => {
+    const run = (saved: string | null, systemDark: boolean, search = '') => {
       const attributes: Record<string, string> = {};
-      new Function('localStorage', 'matchMedia', 'document', code)(
+      new Function('localStorage', 'matchMedia', 'document', 'location', code)(
         { getItem: () => saved },
         () => ({ matches: systemDark }),
         { documentElement: { setAttribute: (k: string, v: string) => (attributes[k] = v) } },
+        { search },
       );
       return attributes[COLOR_SCHEME_ATTRIBUTE];
     };
@@ -80,6 +117,12 @@ describe('the script that sets the scheme before the first paint', () => {
         expect(run(saved, systemDark), `${saved} ${systemDark}`).toBe(
           resolveColorScheme(preference, systemDark),
         );
+        for (const search of ['?moss-color-scheme=dark', '?moss-color-scheme=junk']) {
+          const fromUrl = readColorSchemePreference({ getItem: () => saved }, search);
+          expect(run(saved, systemDark, search), `${saved} ${systemDark} ${search}`).toBe(
+            resolveColorScheme(fromUrl, systemDark),
+          );
+        }
       }
     }
   });

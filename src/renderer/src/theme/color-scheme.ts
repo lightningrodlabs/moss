@@ -22,6 +22,13 @@ export const DEFAULT_COLOR_SCHEME_PREFERENCE: ColorSchemePreference = 'light';
  */
 export const COLOR_SCHEME_STORAGE_KEY = 'moss-color-scheme';
 
+/**
+ * Windows that load from file:// cannot read the main window's storage, so the
+ * main process gives them the saved choice under this URL key. The main
+ * process and the head script use the same key.
+ */
+export const COLOR_SCHEME_QUERY_KEY = 'moss-color-scheme';
+
 /** The attribute on <html> that the theme stylesheets select the dark values with. */
 export const COLOR_SCHEME_ATTRIBUTE = 'data-moss-color-scheme';
 
@@ -31,9 +38,13 @@ export function isColorSchemePreference(value: unknown): value is ColorSchemePre
   return (COLOR_SCHEME_PREFERENCES as readonly unknown[]).includes(value);
 }
 
+/** The choice in the window URL, if valid, else the saved choice, else the default. */
 export function readColorSchemePreference(
   storage: Pick<Storage, 'getItem'>,
+  search = '',
 ): ColorSchemePreference {
+  const fromUrl = new URLSearchParams(search).get(COLOR_SCHEME_QUERY_KEY);
+  if (isColorSchemePreference(fromUrl)) return fromUrl;
   const saved = storage.getItem(COLOR_SCHEME_STORAGE_KEY);
   return isColorSchemePreference(saved) ? saved : DEFAULT_COLOR_SCHEME_PREFERENCE;
 }
@@ -49,7 +60,7 @@ export function resolveColorScheme(
 /** The scheme this window draws in now. */
 export function currentColorScheme(): ColorScheme {
   return resolveColorScheme(
-    readColorSchemePreference(window.localStorage),
+    readColorSchemePreference(window.localStorage, window.location.search),
     window.matchMedia(SYSTEM_DARK_QUERY).matches,
   );
 }
@@ -92,10 +103,11 @@ const LOCAL_CHANGE_EVENT = 'moss-color-scheme-change';
 
 /**
  * Saves the user's choice. Every Moss window follows it. The main process
- * gets it too, so that Tools see the same `prefers-color-scheme`.
+ * gets it first, so that `prefers-color-scheme` already has its new value
+ * when the windows and Tools resolve the scheme.
  */
 export async function saveColorSchemePreference(preference: ColorSchemePreference) {
+  await window.electronAPI.setNativeThemeSource(preference);
   window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, preference);
   window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
-  await window.electronAPI.setNativeThemeSource(preference);
 }
