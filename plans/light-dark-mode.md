@@ -271,7 +271,10 @@ Status on 2026-12-10: steps 1 and 3 are built on branch `feat/ui-tour`.
 - `tests/e2e/helpers/themeAuditReport.ts` holds the comparison, with unit tests in `scripts/theme-audit-report.test.ts`.
 - First real run, local, with the theme consumer: 45 capture points in both schemes, 4.8 minutes, one test passed. The optional `settings-feedback` capture was skipped because its element was not found.
 - Report of that run: 1009 painted elements are the same in both schemes. That is the expected start, because no dark values exist yet. 11 texts have low contrast in the light theme today. 57 of the renderer and library components were never rendered.
-- Still open: the before/after pixel comparison tool, capture points for the 57 components, the split of the 1158-line spec, and the audit baseline. The baseline waits for Phase 2, because it needs a dark scheme to compare.
+- Five local runs gave the same 45 capture points, the same 57 components and the same low-contrast texts. Each took 4.6 to 4.8 minutes.
+- `tests/e2e/theme-audit-baseline.json` holds the 10 low-contrast texts of the light scheme and the 57 components. A run fails on a finding that the file does not hold. `MOSS_THEME_AUDIT_UPDATE=1` writes the file anew.
+- The baseline names an element by tags and positions only. Ids hold hashes that differ per run, and classes change with state.
+- Still open: the before/after pixel comparison tool, capture points for the 57 components, the split of the 1158-line spec, and a baseline for the elements that do not follow the scheme. That last one waits for Phase 2, because it needs a dark scheme to compare.
 
 ### Phase 4: shared widgets
 
