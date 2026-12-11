@@ -611,7 +611,7 @@ export class InstallToolDialog extends LitElement {
                       )}
                     >
                       <span
-                        style="margin-left: 3px; text-decoration: underline; color: blue; cursor: help;"
+                        style="margin-left: 3px; text-decoration: underline; color: var(--moss-color-accent); cursor: help;"
                         >${msg('Details')}</span
                       ></sl-tooltip
                     >
@@ -645,7 +645,7 @@ export class InstallToolDialog extends LitElement {
       }
 
       .form-text {
-        color: rgba(0, 0, 0, 0.6);
+        color: var(--moss-color-text-muted);
 
         font-size: 16px;
         font-style: normal;

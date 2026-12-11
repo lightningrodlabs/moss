@@ -91,7 +91,6 @@
     "src/renderer/src/styles/host.ts": 1,
     "src/renderer/src/styles/loading.ts": 15,
     "src/renderer/src/tool-library/elements/curation-list-manager.ts": 19,
-    "src/renderer/src/tool-library/elements/install-tool-dialog.ts": 2,
     "src/renderer/src/tool-library/elements/install-tool-duplicate-warning.ts": 1,
     "src/renderer/src/tool-library/elements/installable-tools.ts": 4,
     "src/renderer/src/tool-library/elements/library-tool-details.ts": 2,
