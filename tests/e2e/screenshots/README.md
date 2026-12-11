@@ -43,6 +43,12 @@ It writes `light/<name>.png`, `dark/<name>.png` and `report.json`. Override the 
 - `lowContrast`: text below the WCAG AA contrast ratio in one scheme.
 - `unrendered`: custom elements that no capture point rendered. Add a capture point for each, or record why it has none.
 
+The run fails on a finding that `tests/e2e/theme-audit-baseline.json` does not hold: a new low-contrast text in the light scheme, or a component that no capture point renders. After a fix or a new capture point, lower the baseline:
+
+```bash
+MOSS_THEME_AUDIT_UPDATE=1 yarn tour:theme
+```
+
 The audit does not look inside Tool iframes. It does not know the color behind text that lies on an image or a gradient.
 
 ## What gets captured

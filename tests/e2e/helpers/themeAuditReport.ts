@@ -197,3 +197,56 @@ export function findUnrenderedElements(
   }
   return [...defined].filter((tag) => !rendered.has(tag)).sort();
 }
+
+/**
+ * A path without ids and classes: tags and positions only. Ids can hold
+ * hashes that differ per run, and classes change with state, so this form
+ * names the same element in every run.
+ */
+export function stablePath(path: string): string {
+  return path
+    .split(' > ')
+    .map((step) => {
+      // A host step ends with the shadow root marker.
+      const shadow = step.endsWith(' >>') ? ' >>' : '';
+      const m = /^([a-z0-9-]+).*:(\d+)$/.exec(step.slice(0, step.length - shadow.length));
+      return m ? `${m[1]}:${m[2]}${shadow}` : step;
+    })
+    .join(' > ');
+}
+
+/** The findings that a run may have without a failure. */
+export interface AuditBaseline {
+  /** Stable paths of the texts with low contrast in the light scheme. */
+  lowContrastLight: string[];
+  /** Custom elements that no capture point renders. */
+  unrendered: string[];
+}
+
+export function toAuditBaseline(report: {
+  lowContrast: Pick<LowContrast, 'path' | 'scheme'>[];
+  unrendered: string[];
+}): AuditBaseline {
+  const light = report.lowContrast
+    .filter((l) => l.scheme === 'light')
+    .map((l) => stablePath(l.path));
+  return {
+    lowContrastLight: [...new Set(light)].sort(),
+    unrendered: [...report.unrendered].sort(),
+  };
+}
+
+/**
+ * What a run has that its baseline does not, and the reverse. The `new*`
+ * lists are regressions. The other two lists are progress, and the baseline
+ * can drop them.
+ */
+export function compareWithAuditBaseline(current: AuditBaseline, baseline: AuditBaseline) {
+  const minus = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
+  return {
+    newLowContrast: minus(current.lowContrastLight, baseline.lowContrastLight),
+    fixedLowContrast: minus(baseline.lowContrastLight, current.lowContrastLight),
+    newUnrendered: minus(current.unrendered, baseline.unrendered),
+    nowRendered: minus(baseline.unrendered, current.unrendered),
+  };
+}

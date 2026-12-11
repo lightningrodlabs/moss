@@ -4,6 +4,9 @@ import {
   contrastRatio,
   findUnrenderedElements,
   parseColor,
+  stablePath,
+  toAuditBaseline,
+  compareWithAuditBaseline,
   type PaintRecord,
 } from '../tests/e2e/helpers/themeAuditReport';
 import { selectedConsumerNames } from '../tests/e2e/helpers/tour';
@@ -129,5 +132,50 @@ describe('selectedConsumerNames', () => {
 
   it('refuses a name that is not a consumer', () => {
     expect(() => selectedConsumerNames('themes')).toThrow(/unknown consumer "themes"/);
+  });
+});
+
+describe('stablePath', () => {
+  it('keeps tags and positions and drops ids and classes', () => {
+    expect(
+      stablePath(
+        'body:0 > moss-app#app-container:0 >> > group-sidebar-button#groupIcon#uhC0kC0b:2 >> > div.row.online-agents.green:1 > span:0',
+      ),
+    ).toBe('body:0 > moss-app:0 >> > group-sidebar-button:2 >> > div:1 > span:0');
+  });
+});
+
+describe('audit baseline', () => {
+  const report = {
+    lowContrast: [
+      { path: 'body:0 > p.hint:1', scheme: 'light' as const },
+      { path: 'body:0 > p.hint.active:1', scheme: 'light' as const },
+      { path: 'body:0 > p.other:2', scheme: 'dark' as const },
+    ],
+    unrendered: ['wal-window', 'asset-view'],
+  };
+
+  it('holds the light low-contrast texts once each, and the unrendered elements', () => {
+    expect(toAuditBaseline(report)).toEqual({
+      lowContrastLight: ['body:0 > p:1'],
+      unrendered: ['asset-view', 'wal-window'],
+    });
+  });
+
+  it('separates regressions from progress', () => {
+    const baseline = {
+      lowContrastLight: ['body:0 > p:1', 'body:0 > a:3'],
+      unrendered: ['asset-view'],
+    };
+    const current = {
+      lowContrastLight: ['body:0 > p:1', 'body:0 > b:4'],
+      unrendered: ['wal-window'],
+    };
+    expect(compareWithAuditBaseline(current, baseline)).toEqual({
+      newLowContrast: ['body:0 > b:4'],
+      fixedLowContrast: ['body:0 > a:3'],
+      newUnrendered: ['wal-window'],
+      nowRendered: ['asset-view'],
+    });
   });
 });

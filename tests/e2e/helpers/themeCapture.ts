@@ -4,7 +4,10 @@ import type { Page } from '@playwright/test';
 import type { CapturePoint, TourConsumer } from './tour';
 import {
   compareSchemes,
+  compareWithAuditBaseline,
   findUnrenderedElements,
+  toAuditBaseline,
+  type AuditBaseline,
   type AllowRule,
   type ColorScheme,
   type LowContrast,
@@ -17,6 +20,17 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 /** Where the theme run writes its screenshots and its report. */
 export const THEME_AUDIT_DIR =
   process.env.MOSS_THEME_AUDIT_DIR ?? path.join(REPO_ROOT, 'test-results-e2e', 'theme-audit');
+
+/**
+ * The findings that the tour accepts. A run fails on a finding that is not
+ * in this file. Run with MOSS_THEME_AUDIT_UPDATE=1 to write the file anew.
+ */
+export const THEME_AUDIT_BASELINE = path.join(
+  REPO_ROOT,
+  'tests',
+  'e2e',
+  'theme-audit-baseline.json',
+);
 
 const SCHEMES: ColorScheme[] = ['light', 'dark'];
 
@@ -222,6 +236,29 @@ export function themeConsumer(): TourConsumer {
           `${report.unrendered.length} components were never rendered. ` +
           `Report: ${path.join(THEME_AUDIT_DIR, 'report.json')}`,
       );
+
+      const current = toAuditBaseline(report);
+      if (process.env.MOSS_THEME_AUDIT_UPDATE) {
+        fs.writeFileSync(THEME_AUDIT_BASELINE, `${JSON.stringify(current, null, 2)}\n`);
+        console.log(`[theme-audit] wrote the baseline: ${THEME_AUDIT_BASELINE}`);
+        return;
+      }
+      const baseline: AuditBaseline = JSON.parse(fs.readFileSync(THEME_AUDIT_BASELINE, 'utf-8'));
+      const diff = compareWithAuditBaseline(current, baseline);
+      if (diff.fixedLowContrast.length + diff.nowRendered.length > 0) {
+        console.log(
+          `[theme-audit] progress: ${diff.fixedLowContrast.length} low-contrast texts are fixed and ` +
+            `${diff.nowRendered.length} more components are rendered. ` +
+            'Run with MOSS_THEME_AUDIT_UPDATE=1 to lower the baseline.',
+        );
+      }
+      if (diff.newLowContrast.length + diff.newUnrendered.length > 0) {
+        throw new Error(
+          '[theme-audit] findings that are not in the baseline.\n' +
+            `New low-contrast text in the light scheme:\n  ${diff.newLowContrast.join('\n  ') || 'none'}\n` +
+            `Components that no capture point renders:\n  ${diff.newUnrendered.join('\n  ') || 'none'}`,
+        );
+      }
     },
   };
 }
