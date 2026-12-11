@@ -15,6 +15,7 @@ import {
   findLiteralColors,
   findUndefinedVariables,
   isScannedFile,
+  themeReaches,
 } from './check-colors-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,9 +28,12 @@ const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclu
 });
 
 const sources = {};
+const themeTexts = [];
 for (const file of listed.split('\n')) {
   const full = path.join(ROOT, file);
-  if (isScannedFile(file) && fs.existsSync(full)) sources[file] = fs.readFileSync(full, 'utf-8');
+  if (!fs.existsSync(full)) continue;
+  if (isScannedFile(file)) sources[file] = fs.readFileSync(full, 'utf-8');
+  else if (file.startsWith(THEME_DIR)) themeTexts.push(fs.readFileSync(full, 'utf-8'));
 }
 
 const colors = {};
@@ -61,7 +65,11 @@ if (mode === '--update') {
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf-8')).files;
 const { grown, shrunk } = compareWithBaseline(counts, baseline);
-const missing = findUndefinedVariables(sources);
+const pick = (keep) => Object.fromEntries(Object.entries(sources).filter(([f]) => keep(f)));
+const missing = [
+  ...findUndefinedVariables(pick(themeReaches), themeTexts),
+  ...findUndefinedVariables(pick((f) => !themeReaches(f))),
+];
 
 if (grown.length > 0) {
   console.error('These files gained literal colors:');

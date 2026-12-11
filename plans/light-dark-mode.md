@@ -122,7 +122,7 @@ Draft semantic set. The light values are the current ones. The dark values are a
 Phase 1 fixes the final list. The rule for a new token: if a role exists that no current token states, add a token. If not, use a current one.
 The 248 literal values collapse to about 25 tokens. Near-duplicates (`#f5f5f5`, `#f5f5f3`, `#f4f4f4`, `#e4e4e4`, `#e5e5e5`) become one token each, which is a small visible change in light mode. Each such merge is listed in the PR that makes it.
 
-The current hue names stay as aliases (`--moss-main-green: var(--moss-color-app-bg)`) until Phase 6 removes them.
+The current hue names stay until Phase 6 removes them. Each points at one fixed palette value (`--moss-main-green: var(--moss-palette-green-100)`), not at a role token. A component that is not migrated then stays fully light in dark mode. If a hue name followed a role token, such a component would switch only in part, and text could become unreadable.
 
 ### Shoelace and third-party elements
 
@@ -242,6 +242,17 @@ Status on 2026-12-10: built in the worktree, not committed.
 
 Done when: the tour screenshots before and after have zero pixel difference.
 This needs the tour, so Phase 3 step 1 and 2 run before or with this phase.
+
+Status on 2026-12-10: built on branch `feat/light-dark-phase-1`, not committed.
+
+- `theme/tokens.css` holds the palette, 20 role tokens and the 14 hue names. All six windows load it.
+- `theme/shoelace.css` holds the Shoelace scales. `index.html` and `splashscreen.html` load it. The other four windows keep the Shoelace default scales for now, because a change there is visible. Phase 5 step 8 decides on them.
+- `shared-styles.ts` is now seven files in `styles/`, in the same rule order. The `:host` block keeps the Shoelace settings that are not colors.
+- The baseline went from 858 to 795 literal colors.
+- `scripts/theme-tokens.test.ts` makes sure that each hue name keeps its old value.
+- Proof so far: a script loaded each window's CSS in Chromium, before and after the change. It read every custom property and the full computed style of each shared class inside a component. All values are equal in all six windows.
+- Tour proof: the light screenshots of this branch against two tour runs of `main`. 27 of 45 are identical pixel for pixel. The other 18 differ only where two runs of `main` also differ: generated avatars, invite links, and the online peer count in the sidebar. No difference comes from a style.
+- Found, not fixed: `.moss-input::part(base)` has `border: 1px solid --moss-grey-light`, which lacks `var()` and never draws. Phase 4 decides on it.
 
 ### Phase 2: scheme selection and dark values
 

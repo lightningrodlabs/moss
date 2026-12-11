@@ -3,7 +3,9 @@ import {
   compareWithBaseline,
   findLiteralColors,
   findUndefinedVariables,
+  resolveCustomProperties,
   isScannedFile,
+  themeReaches,
 } from './check-colors-lib.mjs';
 
 const values = (text: string): string[] => findLiteralColors(text).map((c) => c.value);
@@ -152,5 +154,31 @@ describe('isScannedFile', () => {
     expect(isScannedFile('src/renderer/src/theme/tokens.ts')).toBe(false);
     expect(isScannedFile('src/main/windows.ts')).toBe(false);
     expect(isScannedFile('src/renderer/public/clover.svg')).toBe(false);
+  });
+});
+
+describe('findUndefinedVariables with theme files', () => {
+  it('accepts a variable that only a definition file defines', () => {
+    const files = { 'a.ts': '.x { color: var(--moss-color-text); }' };
+    expect(findUndefinedVariables(files, [':root { --moss-color-text: #151a11; }'])).toEqual([]);
+  });
+});
+
+describe('resolveCustomProperties', () => {
+  it('follows references to the final value', () => {
+    const css = ':root {\n  --a: #fff;\n  --b: var(--a);\n  --c: var( --b );\n}';
+    expect(resolveCustomProperties(css)).toEqual({ '--a': '#fff', '--b': '#fff', '--c': '#fff' });
+  });
+
+  it('leaves a reference to a missing name unresolved', () => {
+    expect(resolveCustomProperties(':root { --a: var(--nope); }')).toEqual({ '--a': undefined });
+  });
+});
+
+describe('themeReaches', () => {
+  it('holds for Moss windows and not for elements that render inside Tools', () => {
+    expect(themeReaches('src/renderer/src/app/main-dashboard.ts')).toBe(true);
+    expect(themeReaches('src/renderer/index.html')).toBe(true);
+    expect(themeReaches('libs/elements/src/elements/wal-embed.ts')).toBe(false);
   });
 });
