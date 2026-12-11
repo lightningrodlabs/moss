@@ -1010,17 +1010,9 @@
   <source>No Creatables available for the selected Group.</source>
   <target>Aucun Asset creable disponible pour le groupe selectionné.</target>
 </trans-unit>
-<trans-unit id="sc530113873b2fd9a">
-  <source>From which Tool do you want to create something?</source>
-  <target>Depuis quel outil voulez-vous créer quelque chose ?</target>
-</trans-unit>
 <trans-unit id="s9a730edb8b4733e7">
   <source>Create New</source>
   <target>Créer un nouveau</target>
-</trans-unit>
-<trans-unit id="s585eef6df9f6be7d">
-  <source>What do you want to create?</source>
-  <target>Que voulez-vous créer?</target>
 </trans-unit>
 <trans-unit id="seacc6f1617124704">
   <source>No group selected.</source>
