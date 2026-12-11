@@ -8,26 +8,28 @@ export interface PostMatch<T> {
 }
 
 /**
- * Finds the posts whose title or content contains `searchFilter`, ignoring case. Posts that
- * match in the title come first. Returns at most `limit` matches. `snippetOf` gives the part
- * of a text that contains `searchFilter`, as `snippetAround` of `@theweave/api` does.
+ * Finds the posts whose title or content contains `searchFilter`, ignoring case. The most
+ * recent posts come first, by `lastModified` in milliseconds since the Unix epoch. Returns at
+ * most `limit` matches. `snippetOf` gives the part of a text that contains `searchFilter`, as
+ * `snippetAround` of `@theweave/api` does.
  */
-export function matchPosts<T extends { post: Post }>(
+export function matchPosts<T extends { post: Post; lastModified?: number }>(
   items: T[],
   searchFilter: string,
   limit: number,
   snippetOf: (text: string, searchFilter: string) => SearchSnippet | undefined,
 ): Array<PostMatch<T>> {
   const filter = searchFilter.toLowerCase();
-  const titleMatches: Array<PostMatch<T>> = [];
-  const contentMatches: Array<PostMatch<T>> = [];
+  const matches: Array<PostMatch<T>> = [];
   for (const item of items) {
     const snippet = snippetOf(item.post.content, searchFilter);
-    if (item.post.title.toLowerCase().includes(filter)) {
-      titleMatches.push(snippet ? { item, snippet } : { item });
-    } else if (snippet) {
-      contentMatches.push({ item, snippet });
+    if (snippet) {
+      matches.push({ item, snippet });
+    } else if (item.post.title.toLowerCase().includes(filter)) {
+      matches.push({ item });
     }
   }
-  return [...titleMatches, ...contentMatches].slice(0, limit);
+  return matches
+    .sort((a, b) => (b.item.lastModified ?? 0) - (a.item.lastModified ?? 0))
+    .slice(0, limit);
 }

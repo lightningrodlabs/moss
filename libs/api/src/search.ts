@@ -20,6 +20,12 @@ export interface SearchMatch {
   /** A short label for where the match is, for example 'Comment' or 'Page 3'. */
   label?: string;
   /**
+   * When the matched part was written, in milliseconds since the Unix epoch, for example the
+   * time of a chat message. Moss ranks a hit by its newest match. A Holochain action timestamp
+   * counts microseconds, so divide it by 1000.
+   */
+  timestamp?: number;
+  /**
    * What the Tool needs to show this match when Moss opens the item, for example a text
    * offset. Moss opens the item with this value as the context of the WAL. Moss does not put
    * it into the WAL that the user copies to the pocket, so the pocket holds the item itself.
@@ -43,10 +49,19 @@ export interface SearchHit {
   matches?: SearchMatch[];
   /** How many matches the item has in total, if that is more than `matches` holds. */
   matchCount?: number;
+  /**
+   * When the item last changed, in milliseconds since the Unix epoch. Moss shows the hits of
+   * all Tools in one list with the most recent first, and puts hits without a time last. A
+   * Holochain action timestamp counts microseconds, so divide it by 1000.
+   */
+  lastModified?: number;
 }
 
 export interface SearchOptions {
-  /** The largest number of hits Moss will show for this Tool. Return the best hits first. */
+  /**
+   * The largest number of hits Moss will show for this Tool. If more items match, return the
+   * most recent ones, most recent first.
+   */
   limit: number;
   /** The largest number of matches Moss keeps for one hit. */
   maxMatchesPerHit: number;

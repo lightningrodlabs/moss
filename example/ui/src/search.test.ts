@@ -24,9 +24,13 @@ describe('matchPosts', () => {
     expect(matchPosts([item('Title', 'content')], 'needle', 10, snippetAround)).toEqual([]);
   });
 
-  it('puts title matches first and keeps at most `limit` matches', () => {
-    const items = [item('a', 'needle'), item('needle', 'b'), item('c', 'needle')];
+  it('puts the most recent post first and keeps at most `limit` matches', () => {
+    const items = [
+      { ...item('old', 'needle'), lastModified: 10 },
+      { ...item('needle', 'title match'), lastModified: 20 },
+      { ...item('new', 'needle'), lastModified: 30 },
+    ];
     const matches = matchPosts(items, 'needle', 2, snippetAround);
-    expect(matches.map((match) => match.item.post.title)).toEqual(['needle', 'a']);
+    expect(matches.map((match) => match.item.post.title)).toEqual(['new', 'needle']);
   });
 });
