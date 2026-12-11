@@ -12,6 +12,7 @@
           preference === 'dark' ||
           (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+        document.documentElement.classList.toggle('sl-theme-dark', dark);
       })();
     </script>
     <title>Select Screen or Window</title>

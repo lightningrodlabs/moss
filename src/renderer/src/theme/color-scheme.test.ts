@@ -7,6 +7,7 @@ import {
   DEFAULT_COLOR_SCHEME_PREFERENCE,
   isColorSchemePreference,
   COLOR_SCHEME_QUERY_KEY,
+  applyColorScheme,
   readColorSchemePreference,
   resolveColorScheme,
   saveColorSchemePreference,
@@ -47,6 +48,35 @@ describe('readColorSchemePreference', () => {
       'utf-8',
     );
     expect(main).toContain(`COLOR_SCHEME_QUERY_KEY = '${COLOR_SCHEME_QUERY_KEY}'`);
+  });
+});
+
+function fakeRoot() {
+  const attributes: Record<string, string> = {};
+  const classes = new Set<string>();
+  return {
+    attributes,
+    classes,
+    setAttribute: (k: string, v: string) => (attributes[k] = v),
+    classList: {
+      toggle: (name: string, force?: boolean) => {
+        if (force) classes.add(name);
+        else classes.delete(name);
+        return !!force;
+      },
+    },
+  };
+}
+
+describe('applyColorScheme', () => {
+  it('sets the attribute and the Shoelace dark theme class', () => {
+    const root = fakeRoot();
+    applyColorScheme(root, 'dark');
+    expect(root.attributes[COLOR_SCHEME_ATTRIBUTE]).toBe('dark');
+    expect(root.classes.has('sl-theme-dark')).toBe(true);
+    applyColorScheme(root, 'light');
+    expect(root.attributes[COLOR_SCHEME_ATTRIBUTE]).toBe('light');
+    expect(root.classes.has('sl-theme-dark')).toBe(false);
   });
 });
 
@@ -102,14 +132,17 @@ describe('the script that sets the scheme before the first paint', () => {
     expect(code).toContain(`'${COLOR_SCHEME_STORAGE_KEY}'`);
     expect(code).toContain(`'${COLOR_SCHEME_ATTRIBUTE}'`);
     const run = (saved: string | null, systemDark: boolean, search = '') => {
-      const attributes: Record<string, string> = {};
+      const root = fakeRoot();
       new Function('localStorage', 'matchMedia', 'document', 'location', code)(
         { getItem: () => saved },
         () => ({ matches: systemDark }),
-        { documentElement: { setAttribute: (k: string, v: string) => (attributes[k] = v) } },
+        { documentElement: root },
         { search },
       );
-      return attributes[COLOR_SCHEME_ATTRIBUTE];
+      const scheme = root.attributes[COLOR_SCHEME_ATTRIBUTE];
+      // The Shoelace class always agrees with the attribute.
+      expect(root.classes.has('sl-theme-dark')).toBe(scheme === 'dark');
+      return scheme;
     };
     for (const saved of [null, 'system', 'light', 'dark', 'junk']) {
       for (const systemDark of [true, false]) {

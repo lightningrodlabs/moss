@@ -12,6 +12,7 @@
           preference === 'dark' ||
           (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+        document.documentElement.classList.toggle('sl-theme-dark', dark);
       })();
     </script>
     <title>Moss - Weave Asset</title>
@@ -52,6 +53,7 @@
     </script>
     <script type="module">
       import '@shoelace-style/shoelace/dist/themes/light.css';
+      import '@shoelace-style/shoelace/dist/themes/dark.css';
       import './src/theme/tokens.css';
       import '@fontsource/aileron';
       import '@fontsource-variable/inter';
