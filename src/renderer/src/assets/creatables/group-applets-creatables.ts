@@ -191,14 +191,15 @@ export class GroupAppletsCreatables extends LitElement {
         border-radius: 10px;
         padding: 5px;
         padding-top: 8px;
-        background: var(--sl-color-tertiary-200);
+        background: var(--moss-color-control-hover);
+        color: var(--moss-color-text);
         margin: 4px;
         width: 200px;
         min-height: 60px;
       }
 
       .creatable-item:hover {
-        background: var(--sl-color-tertiary-500);
+        background: var(--moss-color-surface-hover);
       }
     `,
   ];

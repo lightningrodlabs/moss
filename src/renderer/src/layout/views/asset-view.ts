@@ -221,11 +221,9 @@ export class AssetView extends LitElement {
 
       .toolbar-btn {
         font-size: 36px;
-        --bg-color: var(--sl-color-tertiary-900);
-        --bg-color-hover: var(--sl-color-tertiary-700);
-        /* --bg-color: #142510;
-        --bg-color-hover: #3a622d; */
-        color: white;
+        --bg-color: var(--moss-color-button-bg);
+        --bg-color-hover: var(--moss-color-button-bg-hover);
+        color: var(--moss-color-text-on-accent);
         margin: 3px 0;
         height: 34px;
         width: 34px;

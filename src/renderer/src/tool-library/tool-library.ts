@@ -543,8 +543,7 @@ export class ToolLibrary extends LitElement {
         align-items: center;
         padding: 30px;
         height: 200px;
-        color: var(--sl-color-tertiary-0);
-        /* background: linear-gradient(var(--sl-color-tertiary-600), var(--sl-color-tertiary-700)); */
+        color: var(--moss-color-text);
         background: #ffffff40;
         border-radius: 10px;
       }
@@ -557,8 +556,8 @@ export class ToolLibrary extends LitElement {
 
       .back-btn {
         --sl-color-neutral-600: white;
-        --sl-color-primary-600: var(--sl-color-tertiary-600);
-        --sl-color-primary-700: var(--sl-color-tertiary-700);
+        --sl-color-primary-600: var(--moss-color-text-muted);
+        --sl-color-primary-700: var(--moss-color-text);
       }
 
       .back-btn:hover {
@@ -569,20 +568,20 @@ export class ToolLibrary extends LitElement {
         all: unset;
         cursor: pointer;
         font-size: 1.5rem;
-        background: var(--sl-color-tertiary-50);
+        background: var(--moss-color-surface-hover);
         height: 50px;
         border-radius: 30px;
         padding: 0 30px;
-        color: var(--sl-color-tertiary-950);
+        color: var(--moss-color-text);
       }
 
       .install-btn:hover {
-        background: var(--sl-color-tertiary-200);
+        background: var(--moss-color-control-hover);
       }
 
       .install-btn:focus {
-        background: var(--sl-color-tertiary-200);
-        outline: 2px solid var(--sl-color-tertiary-950);
+        background: var(--moss-color-control-hover);
+        outline: 2px solid var(--moss-color-border-strong);
       }
 
       .btn {

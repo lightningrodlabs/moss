@@ -2091,15 +2091,15 @@ export class MainDashboard extends LitElement {
 
         .drawer-separator {
           width: 4px;
-          background: var(--sl-color-tertiary-200);
+          background: var(--moss-color-border);
           cursor: col-resize;
           z-index: 1000;
         }
 
         .side-drawer {
           position: relative;
-          background: var(--moss-color-side-surface);
-          border-top: 4px solid var(--moss-color-side-surface);
+          background: var(--moss-color-surface);
+          border-top: 4px solid var(--moss-color-surface);
         }
 
         .drawer-height-constrained {
@@ -2115,8 +2115,8 @@ export class MainDashboard extends LitElement {
           left: 79px;
           bottom: 50px;
           right: 0;
-          background: var(--moss-color-side-surface);
-          box-shadow: 0 0 4px 1px var(--moss-color-side-surface);
+          background: var(--moss-color-surface);
+          box-shadow: 0 0 4px 1px var(--moss-color-surface);
           /* box-shadow: 0 0 4px 1px #51ed18; */
           border-radius: 20px 0 0 0;
           /* border-top: 1px solid #51ed18;
@@ -2192,8 +2192,8 @@ export class MainDashboard extends LitElement {
         }
 
         .close-tab-button:hover {
-          background: var(--sl-color-tertiary-900);
-          color: var(--sl-color-tertiary-50);
+          background: var(--moss-color-button-bg);
+          color: var(--moss-color-text-on-accent);
         }
 
         .asset-view-bar {
@@ -2202,19 +2202,16 @@ export class MainDashboard extends LitElement {
           padding-left: 5px;
           height: 50px;
           border-radius: 5px 0 5px 5px;
-          color: var(--sl-color-secondary-950);
-          /* background: #51ed18; */
-          /* background: var(--sl-color-secondary-950); */
-          background: var(--sl-color-tertiary-100);
+          color: var(--moss-color-text);
+          background: var(--moss-color-panel);
           z-index: 1;
         }
 
         .entry-tab {
           height: 40px;
           width: 200px;
-          background: var(--sl-color-tertiary-400);
-          color: black;
-          /* background: var(--sl-color-primary-400); */
+          background: var(--moss-color-control-hover);
+          color: var(--moss-color-text);
           border-radius: 4px;
           margin-right: 5px;
           padding-left: 4px;
@@ -2223,11 +2220,11 @@ export class MainDashboard extends LitElement {
         }
 
         .entry-tab:hover {
-          background: var(--sl-color-tertiary-0);
+          background: var(--moss-color-surface);
         }
 
         .tab-selected {
-          background: var(--sl-color-tertiary-0);
+          background: var(--moss-color-surface);
           box-shadow: 0 0 3px #808080;
         }
 
@@ -2246,21 +2243,21 @@ export class MainDashboard extends LitElement {
         }
 
         .asset-viever-toggle-btn:hover {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
           /* margin: 0; */
           /* border-radius: 5px 0 0 5px; */
           /* height: 50px; */
         }
 
         .asset-viever-toggle-btn:focus-visible {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
         }
 
         .btn-selected {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
           /* margin: 0;
           border-radius: 5px 0 0 5px;
           height: 50px; */
