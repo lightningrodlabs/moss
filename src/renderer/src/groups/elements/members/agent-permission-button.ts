@@ -138,8 +138,8 @@ export class AgentPermissionButton extends LitElement {
       .green-btn {
         all: unset;
         cursor: pointer;
-        background: var(--moss-main-green);
-        color: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
+        color: var(--moss-color-text);
         border-radius: 4px;
         padding: 5px 15px;
         text-align: center;
@@ -151,18 +151,18 @@ export class AgentPermissionButton extends LitElement {
       }
 
       .hint {
-        color: var(--moss-hint-green);
+        color: var(--moss-color-text-muted);
       }
 
       .pencil-button {
         all: unset;
-        color: gray;
+        color: var(--moss-color-text-muted);
         border-radius: 5px;
         cursor: pointer;
       }
 
       .pencil-button:hover {
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .pencil-button:focus-visible {

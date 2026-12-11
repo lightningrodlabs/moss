@@ -375,7 +375,7 @@ export class InactiveTools extends LitElement {
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(255, 255, 255, 0.4);
+        background: color-mix(in srgb, var(--moss-color-surface) 40%, transparent);
         backdrop-filter: blur(0.5px);
         z-index: 10;
         pointer-events: all;

@@ -281,11 +281,11 @@ export class UrlListManager extends LitElement {
       .publish-info {
         margin-bottom: 20px;
         font-size: 0.85rem;
-        color: #3a3530;
+        color: var(--moss-color-text-muted);
       }
 
       .publish-info a {
-        color: var(--moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         text-decoration: underline;
       }
 
@@ -310,11 +310,11 @@ export class UrlListManager extends LitElement {
         font-size: 0.7rem;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #5a5550;
+        color: var(--moss-color-text-muted);
       }
 
       input::placeholder {
-        color: #858381;
+        color: var(--moss-color-text-subtle);
       }
 
       input:focus {
@@ -344,9 +344,9 @@ export class UrlListManager extends LitElement {
       .empty-state {
         text-align: center;
         padding: 3rem 0;
-        color: #3a3530;
+        color: var(--moss-color-text-muted);
         font-size: 0.9rem;
-        border: 1px dashed #2a2a2a;
+        border: 1px dashed var(--moss-color-border-strong);
         letter-spacing: 0.04em;
         margin-top: 40px;
       }
@@ -357,15 +357,15 @@ export class UrlListManager extends LitElement {
         gap: 12px;
         padding: 12px;
         border-radius: 12px;
-        background: var(--moss-main-green, #e0eed5);
+        background: var(--moss-color-control-hover);
         text-decoration: none;
-        color: var(--moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         transition: background 0.2s ease;
         margin-top: 8px;
       }
 
       .link-preview-card:hover {
-        background: color-mix(in srgb, var(--moss-main-green, #e0eed5) 80%, #000 10%);
+        background: var(--moss-color-surface-hover);
       }
 
       .link-preview-favicon {
@@ -396,20 +396,20 @@ export class UrlListManager extends LitElement {
       .link-preview-domain {
         font-size: 12px;
         font-weight: 500;
-        color: var(--moss-dark-button, #151a11);
+        color: var(--moss-color-text);
       }
 
       .link-preview-url {
         font-size: 11px;
-        color: rgba(21, 26, 17, 0.6);
+        color: var(--moss-color-text-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       .open-wal-button {
-        background: #fff;
-        color: var(--moss-dark-button);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         cursor: pointer;
         display: flex;
         padding: 8px 10px;
@@ -424,8 +424,8 @@ export class UrlListManager extends LitElement {
       }
 
       .open-wal-button:hover {
-        background: var(--moss-dark-button);
-        color: #fff;
+        background: var(--moss-color-button-bg);
+        color: var(--moss-color-text-on-accent);
       }
     `,
   ];

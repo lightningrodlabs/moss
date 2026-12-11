@@ -192,7 +192,8 @@ export class WalElement extends LitElement {
       .element {
         flex: 1;
         align-items: center;
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
+        color: var(--moss-color-text);
         border-radius: 8px;
         box-shadow: 0 0 5px black;
         cursor: pointer;
@@ -222,7 +223,13 @@ export class WalElement extends LitElement {
       }
 
       .open:hover {
-        background: #e6eeff;
+        background: var(--moss-color-surface-hover);
+      }
+
+      /* The share and clear buttons stay light in both schemes, so their marks stay dark. */
+      .share,
+      .clear {
+        color: #151a11; /* color-check-ignore: on fixed light buttons */
       }
 
       .share {

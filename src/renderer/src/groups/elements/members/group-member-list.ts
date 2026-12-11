@@ -308,14 +308,14 @@ export class GroupMemberList extends LitElement {
     mossStyles,
     css`
       .member-block {
-        border-top: 1px solid var(--moss-grey-light);
-        border-bottom: 1px solid var(--moss-grey-light);
+        border-top: 1px solid var(--moss-color-border-subtle);
+        border-bottom: 1px solid var(--moss-color-border-subtle);
         margin-bottom: -1px;
       }
 
       .warning {
         border-radius: 12px;
-        background: var(--moss-light-green);
+        background: var(--moss-color-surface-hover);
         padding: 10px 16px;
       }
     `,

@@ -2098,8 +2098,8 @@ export class MainDashboard extends LitElement {
 
         .side-drawer {
           position: relative;
-          background: var(--sl-color-tertiary-0);
-          border-top: 4px solid var(--sl-color-tertiary-50);
+          background: var(--moss-color-side-surface);
+          border-top: 4px solid var(--moss-color-side-surface);
         }
 
         .drawer-height-constrained {
@@ -2115,8 +2115,8 @@ export class MainDashboard extends LitElement {
           left: 79px;
           bottom: 50px;
           right: 0;
-          background: var(--sl-color-tertiary-0);
-          box-shadow: 0 0 4px 1px var(--sl-color-tertiary-0);
+          background: var(--moss-color-side-surface);
+          box-shadow: 0 0 4px 1px var(--moss-color-side-surface);
           /* box-shadow: 0 0 4px 1px #51ed18; */
           border-radius: 20px 0 0 0;
           /* border-top: 1px solid #51ed18;

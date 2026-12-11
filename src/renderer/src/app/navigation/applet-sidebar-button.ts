@@ -157,7 +157,7 @@ export class AppletSidebarButton extends LitElement {
       }
 
       .btn:hover:not(.selected) {
-        background: #ffffff84;
+        background: color-mix(in srgb, var(--moss-color-surface) 52%, transparent);
       }
 
       .btn:focus-visible {
@@ -183,7 +183,8 @@ export class AppletSidebarButton extends LitElement {
       }
 
       .selected {
-        background: white;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
       }
 
       .notification-dot {

@@ -279,8 +279,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
   renderAdvancedSettingsToggle() {
     return html`
       <moss-mini-button
-        variant="primary"
-        color="#89D6AA"
+        variant="secondary"
         style="margin-right:8px;"
         @click=${(e: MouseEvent) => {
           e.stopPropagation();
@@ -380,7 +379,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           class="row"
           style="${this.showAdvanced
             ? 'display:none; '
-            : ''} padding-top: 12px; border-top: 1px solid var(--moss-grey-light); align-items: flex-end; justify-content:space-between; "
+            : ''} padding-top: 12px; border-top: 1px solid var(--moss-color-border-subtle); align-items: flex-end; justify-content:space-between; "
           @click=${(e: MouseEvent) => {
             e.stopPropagation();
           }}
@@ -454,7 +453,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
       }
 
       .title-bar:hover {
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
       }
 
       .meta-settings {

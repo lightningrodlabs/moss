@@ -940,7 +940,7 @@ export class DebuggingPanel extends LitElement {
 
     return html`
       <div
-        style="margin-bottom: 12px; padding: 8px; background: #9fb0ff; border: 2px solid #03004c; border-radius: 4px;"
+        style="margin-bottom: 12px; padding: 8px; background: var(--moss-color-accent-subtle); border: 2px solid var(--moss-color-border-strong); border-radius: 4px;"
       >
         <b>Zome Call Summary</b> (tracking for ${elapsedStr})
         <div style="margin-top: 4px;">
@@ -1369,7 +1369,7 @@ export class DebuggingPanel extends LitElement {
     return html`
       <div
         class="column"
-        style="border: 1px solid black; border-radius: 10px; padding: 20px; background: #9cb0e1;"
+        style="border: 1px solid var(--moss-color-border-strong); border-radius: 10px; padding: 20px; background: var(--moss-color-accent-subtle);"
       >
         <div style="margin-bottom: 12px;">
           <b>Local Agent:</b> <span title="${localAgent}">${formattedLocalAgent}</span>
@@ -1574,7 +1574,7 @@ export class DebuggingPanel extends LitElement {
                     <div class="item-extra">
                       ${window.__ZOME_CALL_LOGGING_ENABLED__
                         ? html`<span
-                            style="cursor: pointer; text-decoration: underline; color: blue; margin-left: 20px; min-width: 60px;"
+                            style="cursor: pointer; text-decoration: underline; color: var(--moss-color-accent); margin-left: 20px; min-width: 60px;"
                             @click=${() => this.toggleGroupDetails(groupId)}
                             >${showDetails ? 'Hide' : 'Details'}</span
                           >`
@@ -1684,7 +1684,7 @@ export class DebuggingPanel extends LitElement {
                   <div class="item-extra">
                     ${window.__ZOME_CALL_LOGGING_ENABLED__
                       ? html` <span
-                          style="cursor: pointer; text-decoration: underline; color: blue; margin-left: 20px; min-width: 60px;"
+                          style="cursor: pointer; text-decoration: underline; color: var(--moss-color-accent); margin-left: 20px; min-width: 60px;"
                           @click=${() => this.toggleAppletDetails(appletId)}
                           >${showDetails ? 'Hide' : 'Details'}</span
                         >`
@@ -1924,10 +1924,10 @@ export class DebuggingPanel extends LitElement {
       }
 
       .warning {
-        background: #9fb0ff;
+        background: var(--moss-color-accent-subtle);
         border-radius: 12px;
         padding: 20px;
-        border: 2px solid #03004c;
+        border: 2px solid var(--moss-color-border-strong);
         font-weight: bold;
       }
 
@@ -1935,7 +1935,7 @@ export class DebuggingPanel extends LitElement {
         border: solid 1px gray;
         border-radius: 10px;
         padding: 10px;
-        background-color: white;
+        background-color: var(--moss-color-surface);
         width: fit-content;
       }
 
@@ -1963,7 +1963,7 @@ export class DebuggingPanel extends LitElement {
         font-size: 18px;
       }
       .item-count-detail {
-        color: blue;
+        color: var(--moss-color-accent);
       }
       .item-extra {
         width: 90px;

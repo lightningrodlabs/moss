@@ -367,7 +367,7 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
         <sl-tooltip content=${msg('Uninstall this Tool for yourself (irreversible)')}>
           <moss-mini-button
             variant="secondary"
-            color="#7D7438"
+            color="var(--moss-color-text-muted)"
             style=" margin-right:8px;"
             @click=${() => this.uninstallApplet()}
             @keypress=${(e: KeyboardEvent) => {

@@ -302,6 +302,10 @@ export class MossPocket extends LitElement {
       mossStyles,
       sharedStyles,
       css`
+        :host-context(html[data-moss-color-scheme='dark']) img[src='pocket_black.png'] {
+          filter: invert(1);
+        }
+
         :host {
           display: flex;
         }
