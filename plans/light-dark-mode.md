@@ -250,7 +250,8 @@ Status on 2026-12-10: built on branch `feat/light-dark-phase-1`, not committed.
 - `shared-styles.ts` is now seven files in `styles/`, in the same rule order. The `:host` block keeps the Shoelace settings that are not colors.
 - The baseline went from 858 to 795 literal colors.
 - `scripts/theme-tokens.test.ts` makes sure that each hue name keeps its old value.
-- Proof so far: a script loaded each window's CSS in Chromium, before and after the change. It read every custom property and the full computed style of each shared class inside a component. All values are equal in all six windows. The tour comparison is still open.
+- Proof so far: a script loaded each window's CSS in Chromium, before and after the change. It read every custom property and the full computed style of each shared class inside a component. All values are equal in all six windows.
+- Tour proof: the light screenshots of this branch against two tour runs of `main`. 27 of 45 are identical pixel for pixel. The other 18 differ only where two runs of `main` also differ: generated avatars, invite links, and the online peer count in the sidebar. No difference comes from a style.
 - Found, not fixed: `.moss-input::part(base)` has `border: 1px solid --moss-grey-light`, which lacks `var()` and never draws. Phase 4 decides on it.
 
 ### Phase 2: scheme selection and dark values
