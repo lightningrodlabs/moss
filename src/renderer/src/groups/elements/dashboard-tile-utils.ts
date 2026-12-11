@@ -58,6 +58,9 @@ export const TILE_COLOR_CSS: Record<string, string> = {
   lavender: '#e6dcf5',
 };
 
+/** Text on the named tile colors, which are light in both color schemes. */
+const TILE_TEXT_COLOR = '#151a11'; // color-check-ignore: the tile colors are light in both schemes
+
 /**
  * Map a tile's `color` field to the inline style string for its tile-content.
  * `'transparent'` also drops the visible border so the tile blends into the
@@ -70,7 +73,7 @@ export function tileColorStyle(color: string | undefined): string {
   if (color === 'transparent') {
     return 'background: transparent; border-color: transparent;';
   }
-  return `background: ${css};`;
+  return `background: ${css}; color: ${TILE_TEXT_COLOR};`;
 }
 
 /** Next color in {@link TILE_COLOR_CYCLE} after the current one (wraps). */

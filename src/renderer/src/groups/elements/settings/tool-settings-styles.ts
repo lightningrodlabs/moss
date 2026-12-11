@@ -3,15 +3,15 @@ export const toolSettingsStyles = [
   css`
     .tool {
       border-radius: 20px;
-      background: #fff;
+      background: var(--moss-color-surface);
       padding: 8px;
     }
 
     .tool:hover {
-      background-color: var(--moss-field-grey);
+      background-color: var(--moss-color-surface-sunken);
     }
     .tool-expanded {
-      border: 1px solid var(--moss-grey-light);
+      border: 1px solid var(--moss-color-border-subtle);
     }
 
     .installer,
@@ -20,7 +20,7 @@ export const toolSettingsStyles = [
     }
 
     .details-container {
-      border-top: 1px solid var(--moss-grey-light);
+      border-top: 1px solid var(--moss-color-border-subtle);
       margin-top: 12px;
       padding-top: 12px;
       margin-left: 74px;

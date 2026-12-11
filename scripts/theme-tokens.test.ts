@@ -97,6 +97,7 @@ describe('theme tokens', () => {
       '--moss-color-border-subtle': '#e8e8e8',
       '--moss-color-button-bg-disabled': '#4c6a39',
       '--moss-color-focus-ring': '#e0eed5',
+      '--moss-color-panel': '#bac9af',
     };
     for (const [name, value] of Object.entries(expected)) {
       expect(lightRoles[name], name).toBe(value);
@@ -129,6 +130,7 @@ describe('dark scheme', () => {
     ['text', 'accent-subtle', 4.5],
     ['text', 'surface-muted', 4.5],
     ['text', 'control-hover', 4.5],
+    ['text', 'panel', 4.5],
     ['text-muted', 'app-bg', 4.5],
     ['text-muted', 'surface', 4.5],
     ['text-subtle', 'surface', 4.5],

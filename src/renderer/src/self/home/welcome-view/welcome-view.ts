@@ -1742,6 +1742,11 @@ export class WelcomeView extends LitElement {
         height: 100%;
       }
 
+      /* The same place by moonlight, for the dark scheme. */
+      :host-context(html[data-moss-color-scheme='dark']) {
+        background-image: url('/mosshome-night.jpg');
+      }
+
       .update-nav-list {
         top: calc(50% - 110px);
         display: flex;
@@ -2403,14 +2408,14 @@ export class WelcomeView extends LitElement {
         height: 348px;
         border-radius: 100%;
         opacity: 0.5;
-        background: #fff;
+        background: var(--moss-color-surface);
         filter: blur(100px);
       }
 
       .welcome-message {
         position: absolute;
         top: calc(25vh - 60px);
-        color: var(--Moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         text-align: center;
         font-family: Mossville-v2;
         font-size: 48px;

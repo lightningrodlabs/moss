@@ -87,6 +87,8 @@
   --moss-color-control-hover: var(--moss-palette-green-100);
   --moss-color-focus-ring: var(--moss-palette-green-100);
   --moss-color-button-bg-disabled: var(--moss-palette-green-600);
+  /* The panels of a group page, between the frame and the cards. */
+  --moss-color-panel: var(--moss-palette-green-200);
 
   /*
    * Dark values of the roles are in the block below. The hue names that follow
@@ -146,6 +148,7 @@
   --moss-color-control-hover: var(--moss-palette-dark-green-700);
   --moss-color-focus-ring: var(--moss-palette-dark-green-700);
   --moss-color-button-bg-disabled: var(--moss-palette-dark-green-500);
+  --moss-color-panel: var(--moss-palette-dark-green-800);
 }
 
 /*

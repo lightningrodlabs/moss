@@ -13,7 +13,7 @@ export const feedbackIssueCardStyles = css`
     gap: 12px;
   }
   .title-bar:hover {
-    background: #f5f5f5;
+    background: var(--moss-color-surface-sunken);
   }
   .summary {
     flex: 1;
@@ -75,6 +75,7 @@ export const feedbackIssueCardStyles = css`
     padding: 0 4px;
   }
   .link {
+    color: var(--moss-color-accent);
     font-size: 14px;
     white-space: nowrap;
   }

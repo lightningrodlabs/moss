@@ -351,17 +351,17 @@ export class InstallableTools extends LitElement {
         height: 360px;
         margin-right: 20px;
         margin-top: 20px;
-        color: black;
+        color: var(--moss-color-text);
         border-radius: 20px;
         padding: 20px;
         border: none;
-        background-color: rgba(255, 255, 255, 0.7);
+        background-color: color-mix(in srgb, var(--moss-color-surface) 70%, transparent);
         position: relative;
         cursor: pointer;
       }
 
       .tool:hover {
-        background-color: #ffffff;
+        background-color: var(--moss-color-surface);
       }
       .tool-info-area {
         margin-top: 19px;

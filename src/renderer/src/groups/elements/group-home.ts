@@ -1034,7 +1034,7 @@ export class GroupHome extends LitElement {
                       }}
                     >
                       <div class="row center-content items-center;">
-                        <div class="column" style="color: white;">${personPlusIcon(20)}</div>
+                        <div class="column">${personPlusIcon(20)}</div>
                         <div style="font-size: 16px; margin-left: 8px;">
                           ${msg('Invite People')}
                         </div>
@@ -1053,7 +1053,7 @@ export class GroupHome extends LitElement {
                 <div class="row center-content items-center;">
                   <sl-icon
                     .src=${wrapPathInSvg(mdiCog)}
-                    style="font-size: 20px; color: white;"
+                    style="font-size: 20px;"
                   ></sl-icon>
                   <div style="font-size: 16px; margin-left: 8px;">${msg('Settings')}</div>
                 </div>
@@ -1252,7 +1252,7 @@ export class GroupHome extends LitElement {
       .title {
         font-size: 25px;
         font-weight: bold;
-        color: black;
+        color: var(--moss-color-text);
       }
       .subtitle {
         font-size: 18px;
@@ -1271,9 +1271,8 @@ export class GroupHome extends LitElement {
 
       .main-panel {
         flex: 1;
-        /* background: var(--moss-fishy-green); */
-        background: var(--moss-fishy-green);
-        color: black;
+        background: var(--moss-color-panel);
+        color: var(--moss-color-text);
         border-radius: 0 5px 5px 5px;
         /* box-shadow: 1px 1px 6px 0px var(--moss-fishy-green); */
         overflow-y: auto;
@@ -1299,9 +1298,9 @@ export class GroupHome extends LitElement {
 
       .foyer-panel {
         /* border-left: solid 1px white; */
-        color: black;
+        color: var(--moss-color-text);
         padding-left: 5px;
-        background: #d4dfcf;
+        background: var(--moss-color-app-bg);
       }
 
       .indicator {

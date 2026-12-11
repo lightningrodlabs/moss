@@ -1489,7 +1489,7 @@ export class MainDashboard extends LitElement {
         src="turing-pattern-bottom-left.svg"
         style="position: fixed; bottom: 0; left: 0; height: 250px;"
       />
-      <moss-dialog id="settings-dialog" width="900px">
+      <moss-dialog id="settings-dialog" width="900px" contentPadding="40px 60px">
         <span slot="header">${msg('Settings')}</span>
         <div slot="content">
           <moss-settings></moss-settings>
@@ -2123,8 +2123,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          /* background-color: #224b21; */
-          background-color: var(--moss-main-green);
+          background-color: var(--moss-color-app-bg);
           border-radius: 0 0 10px 10px;
           overflow: hidden;
         }
@@ -2137,8 +2136,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          /* background-color: #224b21; */
-          background-color: var(--moss-main-green);
+          background-color: var(--moss-color-app-bg);
           border-radius: 0 0 10px 10px;
           overflow-x: auto;
         }
@@ -2303,8 +2301,7 @@ export class MainDashboard extends LitElement {
 
         .top-bar {
           position: relative;
-          /* background: #224b21; */
-          background: var(--moss-main-green);
+          background: var(--moss-color-app-bg);
           min-height: var(--sidebar-width);
           align-items: center;
           overflow-x: auto;

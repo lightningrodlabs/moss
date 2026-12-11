@@ -185,6 +185,11 @@ export class MossSettings extends LitElement {
   static styles = [
     mossStyles,
     css`
+      /* Long translations wrap the tabs to a second row instead of cutting them off. */
+      .tab-bar {
+        flex-wrap: wrap;
+      }
+
       .feedback-tab-label {
         position: relative;
         display: inline-block;

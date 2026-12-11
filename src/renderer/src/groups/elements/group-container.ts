@@ -167,7 +167,7 @@ export class GroupContainer extends LitElement {
       .group-home {
         display: flex;
         padding: 8px;
-        background: var(--moss-fishy-green);
+        background: var(--moss-color-panel);
         filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5));
         border-radius: 5px;
       }

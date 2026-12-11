@@ -578,7 +578,9 @@ export class GroupAppletsSidebar extends LitElement {
                 .src=${this._groupProfile.value.value[0].icon_src}
                 alt=${`${this._groupProfile.value.value[0].name} group icon`}
               />`
-            : html`<div class="column center-content icon" style="background: gray;">?</div>`}
+            : html`<div class="column center-content icon" style="background: gray; color: black;">
+                ?
+              </div>`}
         `;
       case 'error':
         console.error('Failed to fetch group profile: ', this._groupProfile.value.error);
@@ -1248,7 +1250,8 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .selected {
-        background: white;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
       }
 
       .online-list {
@@ -1257,7 +1260,8 @@ export class GroupAppletsSidebar extends LitElement {
         top: 4px;
         left: 190px;
         width: 200px;
-        background-color: white;
+        background-color: var(--moss-color-surface-raised);
+        color: var(--moss-color-text);
         border-radius: var(--border-radius, 8px);
         z-index: 10;
         min-height: 100px;

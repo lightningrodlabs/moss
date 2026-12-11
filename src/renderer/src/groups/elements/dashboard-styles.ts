@@ -145,7 +145,8 @@ export function dashboardStyles() {
     group-dashboard .tile-content {
       display: flex;
       flex-direction: column;
-      background: var(--moss-main-green);
+      background: var(--moss-color-app-bg);
+      color: var(--moss-color-text);
       border: 1px solid var(--sl-color-neutral-200, #e5e5e5);
       border-radius: 8px;
       overflow: hidden;
