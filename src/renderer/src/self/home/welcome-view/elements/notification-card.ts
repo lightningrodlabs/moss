@@ -16,7 +16,6 @@ import { decodeHashFromBase64, AgentPubKey, encodeHashToBase64 } from '@holochai
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 import '@holochain-open-dev/profiles/dist/elements/agent-avatar.js';
 import '../../../../applets/elements/applet-logo.js';
 import '../../../../applets/elements/applet-title.js';

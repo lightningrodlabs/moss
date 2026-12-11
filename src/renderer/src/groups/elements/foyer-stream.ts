@@ -7,14 +7,14 @@ import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@shoelace-style/shoelace/dist/components/dropdown/dropdown.js';
 import '@shoelace-style/shoelace/dist/components/menu/menu.js';
 import '@shoelace-style/shoelace/dist/components/menu-item/menu-item.js';
 import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
-import SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
@@ -260,24 +260,22 @@ export class FoyerStream extends LitElement {
   }
 
   @query('#foyer-info-dialog')
-  _foyerInfoDialog!: SlDialog;
+  _foyerInfoDialog!: MossDialog;
 
   renderFoyerInfo() {
-    return html` <sl-dialog
+    return html` <moss-dialog
       id="foyer-info-dialog"
-      style="--width: 500px; --sl-panel-background-color: #f0f59d;"
-      no-header
+      width="500px"
+      headerAlign="center"
+      contentPadding="32px 40px"
     >
-      <div class="">
-        <div
-          class="row"
-          style="align-items: center; font-size: 30px; justify-content: center; margin-bottom: 28px;"
-        >
-          <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
-          <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
-          <span style="margin-left: 5px;">${msg('Foyer')}</span>
-        </div>
-        <div style="margin-top: 20px; font-size: 20px;">
+      <span slot="header" class="row" style="align-items: center; justify-content: center;">
+        <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
+        <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
+        <span style="margin-left: 5px;">${msg('Foyer')}</span>
+      </span>
+      <div slot="content">
+        <div style="font-size: 20px;">
           <p>
             ${msg(
               'The Foyer is a space for sending ephemeral messages to other members of the group.',
@@ -290,7 +288,7 @@ export class FoyerStream extends LitElement {
           </p>
         </div>
       </div>
-    </sl-dialog>`;
+    </moss-dialog>`;
   }
 
   renderStream() {

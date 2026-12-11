@@ -852,6 +852,14 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.waitForTimeout(500);
   await shot(w1, 'group-dashboard');
 
+  // ---- foyer-info-dialog (a small moss-dialog, in both schemes) -----------
+  await w1.locator('foyer-stream .info').first().click();
+  await shotDialog(w1, 'foyer-info-dialog', '#foyer-info-dialog sl-dialog[open]');
+  await w1.keyboard.press('Escape');
+  await expect(w1.locator('#foyer-info-dialog sl-dialog[open]')).toHaveCount(0, {
+    timeout: 10_000,
+  });
+
   // Generate the invite link the joiners need.
   const link = await getCurrentGroupInviteLink(w1);
 
