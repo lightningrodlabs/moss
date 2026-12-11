@@ -1,0 +1,40 @@
+/*
+ * Vaadin components (the steward date picker) take their colors from Lumo
+ * custom properties on the document. Their overlays open in the document body,
+ * so the dark values are set at the root, built from the Moss roles.
+ */
+:root[data-moss-color-scheme='dark'] {
+  --lumo-base-color: var(--moss-color-surface-raised);
+
+  --lumo-contrast-5pct: color-mix(in srgb, var(--moss-color-text) 6%, transparent);
+  --lumo-contrast-10pct: color-mix(in srgb, var(--moss-color-text) 12%, transparent);
+  --lumo-contrast-20pct: color-mix(in srgb, var(--moss-color-text) 22%, transparent);
+  --lumo-contrast-30pct: color-mix(in srgb, var(--moss-color-text) 32%, transparent);
+  --lumo-contrast-40pct: color-mix(in srgb, var(--moss-color-text) 41%, transparent);
+  --lumo-contrast-50pct: color-mix(in srgb, var(--moss-color-text) 50%, transparent);
+  --lumo-contrast-60pct: color-mix(in srgb, var(--moss-color-text) 60%, transparent);
+  --lumo-contrast-70pct: color-mix(in srgb, var(--moss-color-text) 70%, transparent);
+  --lumo-contrast-80pct: color-mix(in srgb, var(--moss-color-text) 80%, transparent);
+  --lumo-contrast-90pct: color-mix(in srgb, var(--moss-color-text) 90%, transparent);
+  --lumo-contrast: var(--moss-color-text);
+
+  --lumo-shade-5pct: color-mix(in srgb, var(--moss-color-shadow) 7%, transparent);
+  --lumo-shade-10pct: color-mix(in srgb, var(--moss-color-shadow) 15%, transparent);
+  --lumo-shade-20pct: color-mix(in srgb, var(--moss-color-shadow) 23%, transparent);
+  --lumo-shade-30pct: color-mix(in srgb, var(--moss-color-shadow) 32%, transparent);
+  --lumo-shade-40pct: color-mix(in srgb, var(--moss-color-shadow) 41%, transparent);
+  --lumo-shade-50pct: color-mix(in srgb, var(--moss-color-shadow) 50%, transparent);
+  --lumo-shade: var(--moss-color-shadow);
+
+  --lumo-header-text-color: var(--moss-color-text);
+  --lumo-body-text-color: var(--moss-color-text);
+  --lumo-secondary-text-color: var(--moss-color-text-muted);
+  --lumo-tertiary-text-color: var(--moss-color-text-muted);
+  --lumo-disabled-text-color: color-mix(in srgb, var(--moss-color-text) 35%, transparent);
+
+  --lumo-primary-color: var(--moss-color-accent);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--moss-color-accent) 50%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--moss-color-accent) 15%, transparent);
+  --lumo-primary-text-color: var(--moss-color-accent);
+  --lumo-primary-contrast-color: var(--moss-color-text-on-accent);
+}

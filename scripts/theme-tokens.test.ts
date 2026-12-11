@@ -98,6 +98,8 @@ describe('theme tokens', () => {
       '--moss-color-button-bg-disabled': '#4c6a39',
       '--moss-color-focus-ring': '#e0eed5',
       '--moss-color-panel': '#bac9af',
+      '--moss-color-gradient-top': '#e0eed5',
+      '--moss-color-gradient-bottom': '#f4f4f4',
     };
     for (const [name, value] of Object.entries(expected)) {
       expect(lightRoles[name], name).toBe(value);
@@ -131,6 +133,8 @@ describe('dark scheme', () => {
     ['text', 'surface-muted', 4.5],
     ['text', 'control-hover', 4.5],
     ['text', 'panel', 4.5],
+    ['text', 'gradient-top', 4.5],
+    ['text', 'gradient-bottom', 4.5],
     ['text-muted', 'app-bg', 4.5],
     ['text-muted', 'surface', 4.5],
     ['text-subtle', 'surface', 4.5],
@@ -166,6 +170,30 @@ describe('theme loading', () => {
       expect(fs.readFileSync(path.join(dir, page), 'utf-8'), page).toContain(
         "import './src/theme/tokens.css';",
       );
+    }
+  });
+});
+
+describe('vaadin dark mapping', () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'vaadin-dark.css'),
+    'utf-8',
+  );
+
+  it('is loaded by the main window, which shows the steward date picker', () => {
+    const index = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'index.html'),
+      'utf-8',
+    );
+    expect(index).toContain("import './src/theme/vaadin-dark.css';");
+  });
+
+  it('builds every Lumo color from Moss roles', () => {
+    const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(body).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl)a?\(/);
+    for (const m of body.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+      expect(m[1], m[1]).toMatch(/^--moss-color-/);
+      expect(declared[m[1]], m[1]).toBeDefined();
     }
   });
 });

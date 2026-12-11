@@ -145,7 +145,12 @@ export class MossDialog extends LitElement {
         --height: 446px;
       }
       .gradient::part(panel) {
-        background: linear-gradient(180deg, var(--Moss-main-green, #e0eed5) 18.05%, #f5f5f3 99.92%);
+        background: linear-gradient(
+          180deg,
+          var(--moss-color-gradient-top) 18.05%,
+          var(--moss-color-gradient-bottom) 99.92%
+        );
+        color: var(--moss-color-text);
       }
       .library-tool-details-dialog::part(panel) {
         margin-top: 130px;

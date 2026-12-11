@@ -337,7 +337,7 @@ export class LocalNetworkJoin extends LitElement {
         gap: 8px;
         padding: 16px;
         border-radius: 12px;
-        background: var(--moss-grey-light, rgba(0, 0, 0, 0.04));
+        background: var(--moss-color-surface-sunken);
       }
       .name {
         font-size: 22px;
@@ -363,7 +363,7 @@ export class LocalNetworkJoin extends LitElement {
         font-size: 12px;
         padding: 2px 8px;
         border-radius: 10px;
-        background: var(--moss-grey-light, rgba(0, 0, 0, 0.08));
+        background: var(--moss-color-surface-sunken);
         opacity: 0.8;
       }
       .hint,

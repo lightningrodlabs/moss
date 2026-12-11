@@ -711,7 +711,7 @@ export class GroupAppletsSidebar extends LitElement {
                   }}
                 >
                   <div class="row center-content items-center;">
-                    <div class="column" style="color: white;">${personPlusIcon(25)}</div>
+                    <div class="column">${personPlusIcon(25)}</div>
                     <div style="font-size: 16px; margin-left: 5px;">${msg('Invite People')}</div>
                   </div>
                 </button>

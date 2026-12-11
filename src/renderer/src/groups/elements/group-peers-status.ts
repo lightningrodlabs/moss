@@ -106,7 +106,7 @@ export class GroupPeersStatus extends LitElement {
 
   renderAgentInfo(agentPubKey, isOnline, tzUtcOffset?, isMe?) {
     return html` <profile-detail-moss
-      style="color: black; ${isOnline ? '' : 'opacity: 0.5'}"
+      style="color: var(--moss-color-text); ${isOnline ? '' : 'opacity: 0.5'}"
       no-additional-fields
       .agentPubKey=${agentPubKey}
       >${tzUtcOffset
@@ -427,16 +427,16 @@ export class GroupPeersStatus extends LitElement {
     css`
       profile-detail {
         margin: 5px;
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .agents-list {
-        color: black;
+        color: var(--moss-color-text);
         font-size: 1.1rem;
       }
 
       .agents-list span {
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .profile {
@@ -444,7 +444,7 @@ export class GroupPeersStatus extends LitElement {
       }
 
       .profile:hover {
-        background: #eff7ea;
+        background: var(--moss-color-surface-hover);
         cursor: pointer;
       }
 
@@ -454,7 +454,7 @@ export class GroupPeersStatus extends LitElement {
         left: 25px;
         height: 11px;
         width: 11px;
-        border: 2px solid var(--moss-fishy-green);
+        border: 2px solid var(--moss-color-surface-raised);
         border-radius: 50%;
         background: #44d944;
       }
@@ -470,7 +470,7 @@ export class GroupPeersStatus extends LitElement {
         height: 9px;
         width: 9px;
         border-radius: 50%;
-        background: var(--moss-fishy-green);
+        background: var(--moss-color-surface-raised);
       }
 
       .status-text {
@@ -484,8 +484,9 @@ export class GroupPeersStatus extends LitElement {
       }
 
       .context-menu {
-        background: white;
-        border: 1px solid #ccc;
+        background: var(--moss-color-surface-raised);
+        color: var(--moss-color-text);
+        border: 1px solid var(--moss-color-border);
         border-radius: 6px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         padding: 4px 0;
@@ -497,6 +498,7 @@ export class GroupPeersStatus extends LitElement {
         padding: 6px 16px;
         border: none;
         background: none;
+        color: inherit;
         text-align: left;
         cursor: pointer;
         font-size: 13px;
@@ -504,7 +506,7 @@ export class GroupPeersStatus extends LitElement {
       }
 
       .context-menu-item:hover {
-        background: #eff7ea;
+        background: var(--moss-color-surface-hover);
       }
     `,
   ];
