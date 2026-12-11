@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import {
+  compareSchemes,
+  contrastRatio,
+  findUnrenderedElements,
+  parseColor,
+  type PaintRecord,
+} from '../tests/e2e/helpers/themeAuditReport';
+import { selectedConsumerNames } from '../tests/e2e/helpers/tour';
+
+const WHITE = 'rgb(255, 255, 255)';
+const BLACK = 'rgb(0, 0, 0)';
+const CLEAR = 'rgba(0, 0, 0, 0)';
+
+function record(over: Partial<PaintRecord>): PaintRecord {
+  return {
+    path: 'moss-app > div',
+    tag: 'div',
+    hasText: false,
+    color: BLACK,
+    background: CLEAR,
+    effectiveBackground: WHITE,
+    borders: [],
+    fill: null,
+    stroke: null,
+    fontSize: 16,
+    bold: false,
+    ...over,
+  };
+}
+
+describe('parseColor', () => {
+  it('reads rgb and rgba', () => {
+    expect(parseColor('rgb(21, 26, 17)')).toEqual({ r: 21, g: 26, b: 17, a: 1 });
+    expect(parseColor('rgba(0, 0, 0, 0.5)')).toEqual({ r: 0, g: 0, b: 0, a: 0.5 });
+  });
+
+  it('reads the srgb color function that Chromium gives for mixed colors', () => {
+    expect(parseColor('color(srgb 1 0.5 0 / 0.5)')).toEqual({ r: 255, g: 128, b: 0, a: 0.5 });
+  });
+
+  it('gives null for a value that is not a color', () => {
+    expect(parseColor('none')).toBeNull();
+  });
+});
+
+describe('contrastRatio', () => {
+  it('is 21 for black on white and 1 for equal colors', () => {
+    expect(contrastRatio(BLACK, WHITE)).toBeCloseTo(21, 1);
+    expect(contrastRatio(WHITE, WHITE)).toBeCloseTo(1, 5);
+  });
+});
+
+describe('compareSchemes', () => {
+  it('reports text whose color and background are the same in both schemes', () => {
+    const light = [record({ hasText: true })];
+    const dark = [record({ hasText: true })];
+    expect(compareSchemes(light, dark).unchanged).toEqual([
+      { path: 'moss-app > div', tag: 'div', paints: ['text', 'effective-background'] },
+    ]);
+  });
+
+  it('reports an own background and a border that stay the same', () => {
+    const same = record({ background: WHITE, borders: ['rgb(221, 221, 221)'] });
+    expect(compareSchemes([same], [same]).unchanged).toEqual([
+      { path: 'moss-app > div', tag: 'div', paints: ['background', 'border'] },
+    ]);
+  });
+
+  it('accepts an element whose paint changed', () => {
+    const light = [record({ hasText: true, background: WHITE })];
+    const dark = [
+      record({ hasText: true, color: WHITE, background: BLACK, effectiveBackground: BLACK }),
+    ];
+    expect(compareSchemes(light, dark).unchanged).toEqual([]);
+  });
+
+  it('does not report an element that paints nothing itself', () => {
+    expect(compareSchemes([record({})], [record({})]).unchanged).toEqual([]);
+  });
+
+  it('does not report an element that an allow rule covers', () => {
+    const same = record({ path: 'moss-app > img.group-icon', tag: 'img', background: WHITE });
+    const allow = [{ pattern: /img\.group-icon$/, reason: 'user content' }];
+    expect(compareSchemes([same], [same], allow).unchanged).toEqual([]);
+  });
+
+  it('reports text with low contrast, per scheme', () => {
+    const light = [record({ hasText: true, color: 'rgb(200, 200, 200)' })];
+    const dark = [record({ hasText: true, color: WHITE, effectiveBackground: BLACK })];
+    const { lowContrast } = compareSchemes(light, dark);
+    expect(lowContrast).toHaveLength(1);
+    expect(lowContrast[0]).toMatchObject({ path: 'moss-app > div', scheme: 'light', needs: 4.5 });
+    expect(lowContrast[0].ratio).toBeLessThan(4.5);
+  });
+
+  it('needs only 3 for large or bold text', () => {
+    const grey = 'rgb(140, 140, 140)'; // about 3.4 on white
+    const large = record({ hasText: true, color: grey, fontSize: 24 });
+    const small = record({ hasText: true, color: grey, path: 'moss-app > span', tag: 'span' });
+    const { lowContrast } = compareSchemes([large, small], [large, small]);
+    expect(lowContrast.map((l) => l.path)).toEqual(['moss-app > span', 'moss-app > span']);
+  });
+
+  it('skips an element that only one scheme rendered', () => {
+    const only = record({ hasText: true, path: 'moss-app > p' });
+    expect(compareSchemes([only], [])).toEqual({ unchanged: [], lowContrast: [] });
+  });
+});
+
+describe('findUnrenderedElements', () => {
+  it('lists the defined custom elements that no capture point rendered', () => {
+    const sources = [
+      "@customElement('moss-app')\nexport class A {}",
+      "@customElement('debugging-panel')\nexport class B {}",
+    ];
+    expect(findUnrenderedElements(sources, ['moss-app', 'sl-dialog'])).toEqual(['debugging-panel']);
+  });
+});
+
+describe('selectedConsumerNames', () => {
+  it('writes the guide screenshots when nothing is selected', () => {
+    expect(selectedConsumerNames(undefined)).toEqual(['guide']);
+  });
+
+  it('reads a comma-separated list', () => {
+    expect(selectedConsumerNames('theme, guide')).toEqual(['theme', 'guide']);
+  });
+
+  it('refuses a name that is not a consumer', () => {
+    expect(() => selectedConsumerNames('themes')).toThrow(/unknown consumer "themes"/);
+  });
+});
