@@ -2,11 +2,23 @@ import resolve from '@rollup/plugin-node-resolve';
 import replace from '@rollup/plugin-replace';
 import commonjs from '@rollup/plugin-commonjs';
 import typescript from '@rollup/plugin-typescript';
-import postcss from 'rollup-plugin-postcss';
-import postcssLit from 'rollup-plugin-postcss-lit';
 import { readFileSync } from 'fs';
 
 const pkg = JSON.parse(readFileSync('./package.json'));
+
+/** Turns an imported .css file into a Lit CSSResult that a component can list in its styles. */
+function litCss() {
+  return {
+    name: 'lit-css',
+    transform(code, id) {
+      if (!id.endsWith('.css')) return null;
+      return {
+        code: `import { unsafeCSS } from 'lit';\nexport default unsafeCSS(${JSON.stringify(code)});`,
+        map: { mappings: '' },
+      };
+    },
+  };
+}
 
 export default {
   input: `src/index.ts`,
@@ -21,10 +33,7 @@ export default {
       "this.getDocumentEl(),'pointerdown'": "this.container,'pointerdown'",
       delimiters: ['', ''],
     }),
-    postcss({
-      inject: false,
-    }),
-    postcssLit(),
+    litCss(),
     typescript(),
     resolve(),
     commonjs({}),
