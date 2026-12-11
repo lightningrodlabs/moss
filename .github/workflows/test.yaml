@@ -41,6 +41,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # why: lint needs no build. --quiet shows only errors, which fail the job;
+      # the warnings are rules that existing code still breaks.
+      - name: Lint
+        run: yarn lint --quiet
+
       # why: typecheck:web resolves the @theweave/* packages from their built
       # dist/, so the libraries must be compiled before tsc runs. build:libs is
       # pure tsc — no holochain binaries needed.

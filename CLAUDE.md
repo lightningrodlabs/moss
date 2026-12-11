@@ -114,6 +114,9 @@ Tests use Vitest and @holochain/tryorama for Holochain DNA testing.
 # Format code
 yarn format
 
+# Lint (CI fails on errors; rules that old code still breaks only warn, see eslint.config.mjs)
+yarn lint
+
 # Type checking
 yarn typecheck           # both node and web
 yarn typecheck:node
