@@ -15,6 +15,7 @@ import {
   findLiteralColors,
   findUndefinedVariables,
   isScannedFile,
+  themeReaches,
 } from './check-colors-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,7 +65,11 @@ if (mode === '--update') {
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf-8')).files;
 const { grown, shrunk } = compareWithBaseline(counts, baseline);
-const missing = findUndefinedVariables(sources, themeTexts);
+const pick = (keep) => Object.fromEntries(Object.entries(sources).filter(([f]) => keep(f)));
+const missing = [
+  ...findUndefinedVariables(pick(themeReaches), themeTexts),
+  ...findUndefinedVariables(pick((f) => !themeReaches(f))),
+];
 
 if (grown.length > 0) {
   console.error('These files gained literal colors:');

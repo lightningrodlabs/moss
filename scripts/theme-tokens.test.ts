@@ -54,3 +54,16 @@ describe('theme tokens', () => {
     expect(roles.length).toBeGreaterThanOrEqual(20);
   });
 });
+
+describe('theme loading', () => {
+  it('is loaded by every window of Moss', () => {
+    const dir = path.join(__dirname, '..', 'src', 'renderer');
+    const pages = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
+    expect(pages.length).toBeGreaterThanOrEqual(6);
+    for (const page of pages) {
+      expect(fs.readFileSync(path.join(dir, page), 'utf-8'), page).toContain(
+        "import './src/theme/tokens.css';",
+      );
+    }
+  });
+});

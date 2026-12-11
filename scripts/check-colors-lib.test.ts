@@ -5,6 +5,7 @@ import {
   findUndefinedVariables,
   resolveCustomProperties,
   isScannedFile,
+  themeReaches,
 } from './check-colors-lib.mjs';
 
 const values = (text: string): string[] => findLiteralColors(text).map((c) => c.value);
@@ -171,5 +172,13 @@ describe('resolveCustomProperties', () => {
 
   it('leaves a reference to a missing name unresolved', () => {
     expect(resolveCustomProperties(':root { --a: var(--nope); }')).toEqual({ '--a': undefined });
+  });
+});
+
+describe('themeReaches', () => {
+  it('holds for Moss windows and not for elements that render inside Tools', () => {
+    expect(themeReaches('src/renderer/src/app/main-dashboard.ts')).toBe(true);
+    expect(themeReaches('src/renderer/index.html')).toBe(true);
+    expect(themeReaches('libs/elements/src/elements/wal-embed.ts')).toBe(false);
   });
 });

@@ -261,3 +261,12 @@ export function resolveCustomProperties(css) {
     Object.entries(declared).map(([name, value]) => [name, resolve(value)]),
   );
 }
+
+/**
+ * Whether a file renders in a Moss window, which loads the theme. Files of
+ * `@theweave/elements` render inside Tools, where the theme variables do not exist.
+ * @param {string} file path from the repository root, with forward slashes
+ */
+export function themeReaches(file) {
+  return file.startsWith('src/renderer/');
+}
