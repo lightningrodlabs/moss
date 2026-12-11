@@ -4015,6 +4015,34 @@ begint nu</target>
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> meer</target>
 </trans-unit>
+<trans-unit id="s846fb8f275305304">
+  <source>Failed to change the color scheme.</source>
+  <target>Het kleurenschema kon niet worden gewijzigd.</target>
+</trans-unit>
+<trans-unit id="s255c77900f2b5e0f">
+  <source>Color scheme</source>
+  <target>Kleurenschema</target>
+</trans-unit>
+<trans-unit id="sa81e2cdaf6921adc">
+  <source>System</source>
+  <target>Systeem</target>
+</trans-unit>
+<trans-unit id="s3b0ab4b52326316f">
+  <source>Light</source>
+  <target>Licht</target>
+</trans-unit>
+<trans-unit id="sac895c732f350ac5">
+  <source>Dark</source>
+  <target>Donker</target>
+</trans-unit>
+<trans-unit id="se0ef6c3e1f4247c6">
+  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
+  <target>Donkere kleuren zijn experimenteel. Het grootste deel van Moss blijft voorlopig licht.</target>
+</trans-unit>
+<trans-unit id="sf0e261e04eda82ff">
+  <source>Appearance</source>
+  <target>Weergave</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

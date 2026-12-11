@@ -263,6 +263,21 @@ export function resolveCustomProperties(css) {
 }
 
 /**
+ * The custom properties of a stylesheet, per rule: selector to declared values.
+ * @param {string} css
+ * @returns {Record<string, Record<string, string>>}
+ */
+export function parseCustomPropertiesByRule(css) {
+  const rules = {};
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = m[1].trim().replace(/\s+/g, ' ');
+    rules[selector] = { ...(rules[selector] ?? {}), ...parseCustomProperties(m[2]) };
+  }
+  return rules;
+}
+
+/**
  * Whether a file renders in a Moss window, which loads the theme. Files of
  * `@theweave/elements` render inside Tools, where the theme variables do not exist.
  * @param {string} file path from the repository root, with forward slashes

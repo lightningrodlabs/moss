@@ -4015,6 +4015,34 @@ inizia ora</target>
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> altri</target>
 </trans-unit>
+<trans-unit id="s846fb8f275305304">
+  <source>Failed to change the color scheme.</source>
+  <target>Impossibile cambiare lo schema di colori.</target>
+</trans-unit>
+<trans-unit id="s255c77900f2b5e0f">
+  <source>Color scheme</source>
+  <target>Schema di colori</target>
+</trans-unit>
+<trans-unit id="sa81e2cdaf6921adc">
+  <source>System</source>
+  <target>Sistema</target>
+</trans-unit>
+<trans-unit id="s3b0ab4b52326316f">
+  <source>Light</source>
+  <target>Chiaro</target>
+</trans-unit>
+<trans-unit id="sac895c732f350ac5">
+  <source>Dark</source>
+  <target>Scuro</target>
+</trans-unit>
+<trans-unit id="se0ef6c3e1f4247c6">
+  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
+  <target>I colori scuri sono sperimentali. Gran parte di Moss resta chiara per ora.</target>
+</trans-unit>
+<trans-unit id="sf0e261e04eda82ff">
+  <source>Appearance</source>
+  <target>Aspetto</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

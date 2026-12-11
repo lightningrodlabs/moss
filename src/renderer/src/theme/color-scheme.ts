@@ -1,0 +1,101 @@
+import type { ColorScheme } from '@theweave/api';
+
+/** What the user selects in Settings > Appearance. */
+export type ColorSchemePreference = 'system' | 'light' | 'dark';
+
+export const COLOR_SCHEME_PREFERENCES: readonly ColorSchemePreference[] = [
+  'system',
+  'light',
+  'dark',
+];
+
+/**
+ * Until every part of Moss has dark colors, the dark scheme is opt-in. The
+ * plan (plans/light-dark-mode.md, Phase 6) changes this default to 'system'.
+ */
+export const DEFAULT_COLOR_SCHEME_PREFERENCE: ColorSchemePreference = 'light';
+
+/**
+ * The choice is stored as a plain string, not through PersistedStore, so
+ * that the script in the head of each window can read it before first paint.
+ * The value of this key and of the attribute below also appear in that script.
+ */
+export const COLOR_SCHEME_STORAGE_KEY = 'moss-color-scheme';
+
+/** The attribute on <html> that the theme stylesheets select the dark values with. */
+export const COLOR_SCHEME_ATTRIBUTE = 'data-moss-color-scheme';
+
+const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
+
+export function isColorSchemePreference(value: unknown): value is ColorSchemePreference {
+  return (COLOR_SCHEME_PREFERENCES as readonly unknown[]).includes(value);
+}
+
+export function readColorSchemePreference(
+  storage: Pick<Storage, 'getItem'>,
+): ColorSchemePreference {
+  const saved = storage.getItem(COLOR_SCHEME_STORAGE_KEY);
+  return isColorSchemePreference(saved) ? saved : DEFAULT_COLOR_SCHEME_PREFERENCE;
+}
+
+export function resolveColorScheme(
+  preference: ColorSchemePreference,
+  systemIsDark: boolean,
+): ColorScheme {
+  if (preference === 'system') return systemIsDark ? 'dark' : 'light';
+  return preference;
+}
+
+/** The scheme this window draws in now. */
+export function currentColorScheme(): ColorScheme {
+  return resolveColorScheme(
+    readColorSchemePreference(window.localStorage),
+    window.matchMedia(SYSTEM_DARK_QUERY).matches,
+  );
+}
+
+function apply(scheme: ColorScheme) {
+  document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, scheme);
+}
+
+/**
+ * Keeps the window's scheme in step with the user's choice and with the
+ * system. A choice made in another Moss window arrives as a storage event.
+ * Calls back with the new scheme each time it changes.
+ */
+export function followColorScheme(onChange?: (scheme: ColorScheme) => void): () => void {
+  let scheme = currentColorScheme();
+  apply(scheme);
+  const update = () => {
+    const next = currentColorScheme();
+    if (next === scheme) return;
+    scheme = next;
+    apply(scheme);
+    onChange?.(scheme);
+  };
+  const media = window.matchMedia(SYSTEM_DARK_QUERY);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === COLOR_SCHEME_STORAGE_KEY) update();
+  };
+  media.addEventListener('change', update);
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(LOCAL_CHANGE_EVENT, update);
+  return () => {
+    media.removeEventListener('change', update);
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(LOCAL_CHANGE_EVENT, update);
+  };
+}
+
+/** Storage events reach only the other windows, so this window gets its own. */
+const LOCAL_CHANGE_EVENT = 'moss-color-scheme-change';
+
+/**
+ * Saves the user's choice. Every Moss window follows it. The main process
+ * gets it too, so that Tools see the same `prefers-color-scheme`.
+ */
+export async function saveColorSchemePreference(preference: ColorSchemePreference) {
+  window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, preference);
+  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  await window.electronAPI.setNativeThemeSource(preference);
+}

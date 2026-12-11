@@ -266,6 +266,22 @@ Needs `feat/ui-hints` merged.
 
 The setting is labeled experimental until Phase 5 ends. Dark mode is incomplete during that time by design.
 
+Status on 2026-12-11: built on branch `feat/light-dark-phase-2`. It differs from the design above in four places.
+
+- Dark values are selected by `:root[data-moss-color-scheme='dark']`, not by `light-dark()`. `light-dark()` needs `color-scheme: dark` on the root, which makes the default text color light. Components that are not migrated set no text color, so their text would become unreadable on their white panels. Phase 6 can move to `light-dark()` and `color-scheme` once every component sets its colors.
+- The default is `light` while the setting is experimental, so the release does not draw a half-dark Moss for users whose system is dark. Phase 6 changes `DEFAULT_COLOR_SCHEME_PREFERENCE` to `system`, as decided.
+- `nativeTheme.themeSource` changes only after the user picks a scheme. Until then, Tools see the system scheme, as before this work.
+- The Shoelace dark theme and the window background colors wait for Phase 4. A dark Shoelace control inside a light Moss panel is harder to read than a light one.
+
+What it does:
+
+- Settings > Appearance offers System, Light and Dark, with an experimental note. The strings are in all eight locales.
+- The choice is stored under `moss-color-scheme` in `localStorage`. A script in the head of every window sets `data-moss-color-scheme` before first paint. `theme/color-scheme.ts` keeps every window in step with the choice and with the system.
+- `UiHints.colorScheme` is the scheme Moss draws now, and a change is broadcast to open Tools.
+- `tokens.css` has a dark palette and a dark value for each role. Hue names keep their light values. A unit test makes sure that each role has a dark value and that dark text pairs reach their contrast minimum.
+- The theme audit selects System through the Moss setting, then switches the emulated system scheme. It fails if Moss did not draw the scheme it asked for.
+- Tour result: 46 capture points. The dialog backdrop now follows the scheme, because it is the only part that uses a role token so far. 1006 elements do not follow yet, and 11 texts have low contrast in the dark scheme.
+
 ### Phase 3: tour and runtime audit
 
 1. Rebase `docs-screenshots`. Move the tour to `main`.

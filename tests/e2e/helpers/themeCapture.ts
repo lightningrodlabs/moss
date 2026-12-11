@@ -155,6 +155,18 @@ function readSources(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/**
+ * Sets the Moss color scheme setting to System, through the same storage key
+ * and event that Settings > Appearance uses, so that the emulated system
+ * scheme decides how Moss draws.
+ */
+async function followSystemScheme(page: Page) {
+  await page.evaluate(() => {
+    window.localStorage.setItem('moss-color-scheme', 'system');
+    window.dispatchEvent(new Event('moss-color-scheme-change'));
+  });
+}
+
 async function setScheme(page: Page, scheme: ColorScheme | null) {
   await page.emulateMedia({ colorScheme: scheme });
   await page.waitForTimeout(SCHEME_SETTLE_MS);
@@ -184,6 +196,7 @@ export function themeConsumer(): TourConsumer {
   return {
     async visit({ name, page, target, clip }: CapturePoint) {
       const perScheme: Partial<Record<ColorScheme, PaintRecord[]>> = {};
+      await followSystemScheme(page);
       for (const scheme of SCHEMES) {
         await setScheme(page, scheme);
         const dir = path.join(THEME_AUDIT_DIR, scheme);
@@ -191,6 +204,12 @@ export function themeConsumer(): TourConsumer {
         const file = path.join(dir, `${name}.png`);
         if (target) await target.screenshot({ path: file });
         else await page.screenshot({ path: file, clip });
+        const applied = await page.evaluate(() =>
+          document.documentElement.getAttribute('data-moss-color-scheme'),
+        );
+        if (applied !== scheme) {
+          throw new Error(`[theme-audit] ${name}: Moss drew ${applied}, not ${scheme}`);
+        }
         const paint = await page.evaluate(collectPaint);
         perScheme[scheme] = paint.records;
         paint.customElements.forEach((tag) => rendered.add(tag));

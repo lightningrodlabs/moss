@@ -2,6 +2,9 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { mossStyles } from './shared-styles';
+import { followColorScheme } from './theme/color-scheme.js';
+
+followColorScheme();
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 
 @localized()

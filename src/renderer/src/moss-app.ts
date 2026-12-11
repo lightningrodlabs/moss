@@ -12,6 +12,11 @@ import '@shoelace-style/shoelace/dist/components/radio-group/radio-group.js';
 import '@shoelace-style/shoelace/dist/components/radio/radio.js';
 
 import './app/main-dashboard.js';
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  followColorScheme,
+  isColorSchemePreference,
+} from './theme/color-scheme.js';
 import { mossStyles } from './shared-styles.js';
 import { mossStoreContext } from './context.js';
 import { MossStore } from './moss-store.js';
@@ -160,9 +165,22 @@ export class MossApp extends LitElement {
 
   private _didImportLegacyProfile = false;
 
+  private _stopFollowingColorScheme: (() => void) | undefined;
+
   async firstUpdated() {
     // Note: Locale is initialized in index.html before the app loads
     // to avoid flash of untranslated content
+
+    // Tools see the same prefers-color-scheme as Moss once the user chose a scheme.
+    const savedScheme = window.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    if (isColorSchemePreference(savedScheme)) {
+      window.electronAPI
+        .setNativeThemeSource(savedScheme)
+        .catch((e) => console.warn('Failed to set the native theme source:', e));
+    }
+    this._stopFollowingColorScheme = followColorScheme((colorScheme) =>
+      this._mossStore?.broadcastUiHintsChange({ colorScheme }),
+    );
 
     this.loadingText = msg('loading...');
     window.window.__WEAVE_PROTOCOL_VERSION__ = WEAVE_PROTOCOL_VERSION;
@@ -201,6 +219,7 @@ export class MossApp extends LitElement {
   }
 
   disconnectedCallback(): void {
+    this._stopFollowingColorScheme?.();
     if (this._appletUiUpdateCheckInterval) {
       this._appletUiUpdateCheckInterval.cancel();
     }

@@ -2,6 +2,16 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+    <script data-moss-color-scheme-init>
+      (function () {
+        var saved = localStorage.getItem('moss-color-scheme');
+        var preference = saved === 'system' || saved === 'dark' ? saved : 'light';
+        var dark =
+          preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+      })();
+    </script>
     <title>Select Screen or Window</title>
     <style>
       body {

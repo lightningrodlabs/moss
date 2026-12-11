@@ -207,6 +207,7 @@ declare global {
       clearNetworkOverrides: () => Promise<void>;
       getLanDiscovery: () => Promise<LanDiscoveryInfo>;
       setLanDiscovery: (enabled: boolean) => Promise<void>;
+      setNativeThemeSource: (source: 'system' | 'light' | 'dark') => Promise<void>;
       relaunchMoss: () => Promise<void>;
       openLogs: () => Promise<void>;
       exportLogs: () => Promise<void>;
