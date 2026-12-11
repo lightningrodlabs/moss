@@ -153,7 +153,6 @@
     "run-singleton-cli": "^0.0.7",
     "typescript": "^5.8.3",
     "vite": "^6.4.5",
-    "vite-plugin-static-copy": "^0.13.1",
     "vitepress": "1.6.4"
   }
 }

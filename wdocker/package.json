@@ -26,7 +26,7 @@
     "@theweave/group-client": "^0.7.0-rc.1",
     "@theweave/moss-types": "^0.7.0-rc.1",
     "@theweave/utils": "^0.7.0-rc.1",
-    "@inquirer/prompts": "6.0.1",
+    "@inquirer/prompts": "7.10.1",
     "@msgpack/msgpack": "^2.8.0",
     "@sinclair/typebox": "0.34.52",
     "bufferutil": "4.2.0",
