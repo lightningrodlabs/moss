@@ -170,12 +170,14 @@
             const items = allPosts.map((record) => ({
               post: record.entry,
               actionHash: record.actionHash,
+              lastModified: record.action.timestamp,
             }));
             return matchPosts(items, searchFilter, options.limit, snippetAround).map(
               ({ item, snippet }) => ({
                 wal: { hrl: [dnaHash, item.actionHash] },
                 assetInfo: { name: item.post.title, icon_src: wrapPathInSvg(mdiPost) },
                 matches: snippet ? [{ snippet }] : undefined,
+                lastModified: item.lastModified,
               }),
             );
           },

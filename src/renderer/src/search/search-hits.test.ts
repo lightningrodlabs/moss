@@ -3,6 +3,7 @@ import type { WAL } from '@theweave/api';
 import {
   mergeSearchHits,
   MossSearchHit,
+  rankSearchHits,
   sanitizeSearchEntries,
   SNIPPET_AFTER_MAX,
   SNIPPET_BEFORE_MAX,
@@ -104,6 +105,78 @@ describe('sanitizeSearchEntries', () => {
     expect(low.matchCount).toBe(2);
     const [none] = sanitize([{ wal: wal(1), matches: [{ snippet }] }]);
     expect(none.matchCount).toBe(1);
+  });
+});
+
+describe('sanitizeSearchEntries times', () => {
+  const now = 1_000_000;
+  const sanitizeAt = (entries: unknown) => sanitizeSearchEntries(entries, appletA, 50, 5, now);
+
+  it('keeps the time of a hit and of a match', () => {
+    const entry = {
+      wal: wal(1),
+      lastModified: 500,
+      matches: [{ snippet, timestamp: 400 }],
+    };
+    const [result] = sanitizeAt([entry]);
+    expect(result.lastModified).toBe(500);
+    expect(result.matches?.[0].timestamp).toBe(400);
+  });
+
+  it('drops a time that is not a positive finite number', () => {
+    for (const bad of ['500', NaN, Infinity, -1, 0, null]) {
+      const [result] = sanitizeAt([
+        { wal: wal(1), lastModified: bad, matches: [{ snippet, timestamp: bad }] },
+      ]);
+      expect(result).not.toHaveProperty('lastModified');
+      expect(result.matches?.[0]).not.toHaveProperty('timestamp');
+    }
+  });
+
+  it('moves a time in the future back to the present', () => {
+    const [result] = sanitizeAt([
+      { wal: wal(1), lastModified: now + 5, matches: [{ snippet, timestamp: now + 9 }] },
+    ]);
+    expect(result.lastModified).toBe(now);
+    expect(result.matches?.[0].timestamp).toBe(now);
+  });
+});
+
+describe('rankSearchHits', () => {
+  const at = (applet: Uint8Array, n: number, lastModified?: number): MossSearchHit =>
+    lastModified === undefined ? hit(applet, n) : { ...hit(applet, n), lastModified };
+  const order = (hits: MossSearchHit[]) => hits.map((h) => h.wal.hrl[0][0]);
+
+  it('puts the most recent hit first, across tools', () => {
+    const hits = [at(appletA, 1, 100), at(appletA, 2, 50), at(appletB, 3, 300), at(appletB, 4, 75)];
+    expect(order(rankSearchHits(hits))).toEqual([3, 1, 4, 2]);
+  });
+
+  it('ranks a hit by its newest match when that is newer than the item', () => {
+    const withMatches: MossSearchHit = {
+      ...at(appletA, 1, 10),
+      matches: [
+        { snippet, timestamp: 20 },
+        { snippet, timestamp: 400 },
+      ],
+    };
+    expect(order(rankSearchHits([at(appletB, 2, 300), withMatches]))).toEqual([1, 2]);
+  });
+
+  it('puts hits without a time last and keeps their order', () => {
+    const hits = [at(appletA, 1), at(appletB, 2, 5), at(appletA, 3), at(appletB, 4, 9)];
+    expect(order(rankSearchHits(hits))).toEqual([4, 2, 1, 3]);
+  });
+
+  it('keeps the order of hits with the same time', () => {
+    const hits = [at(appletA, 1, 7), at(appletB, 2, 7), at(appletA, 3, 7)];
+    expect(order(rankSearchHits(hits))).toEqual([1, 2, 3]);
+  });
+
+  it('does not change the list it is given', () => {
+    const hits = [at(appletA, 1, 1), at(appletA, 2, 2)];
+    rankSearchHits(hits);
+    expect(order(hits)).toEqual([1, 2]);
   });
 });
 
