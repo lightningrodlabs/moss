@@ -264,18 +264,22 @@ export function themeConsumer(): TourConsumer {
       }
       const baseline: AuditBaseline = JSON.parse(fs.readFileSync(THEME_AUDIT_BASELINE, 'utf-8'));
       const diff = compareWithAuditBaseline(current, baseline);
-      if (diff.fixedLowContrast.length + diff.nowRendered.length > 0) {
+      if (diff.fixedLowContrast.length + diff.nowRendered.length + diff.newPoints.length > 0) {
         console.log(
-          `[theme-audit] progress: ${diff.fixedLowContrast.length} low-contrast texts are fixed and ` +
-            `${diff.nowRendered.length} more components are rendered. ` +
-            'Run with MOSS_THEME_AUDIT_UPDATE=1 to lower the baseline.',
+          `[theme-audit] progress: ${diff.fixedLowContrast.length} low-contrast texts are fixed, ` +
+            `${diff.nowRendered.length} more components are rendered and ` +
+            `${diff.newPoints.length} capture points are new. ` +
+            'Run with MOSS_THEME_AUDIT_UPDATE=1 to update the baseline.',
         );
       }
-      if (diff.newLowContrast.length + diff.newUnrendered.length > 0) {
+      const regressions =
+        diff.newLowContrast.length + diff.newUnrendered.length + diff.missingPoints.length;
+      if (regressions > 0) {
         throw new Error(
           '[theme-audit] findings that are not in the baseline.\n' +
             `New low-contrast text in the light scheme:\n  ${diff.newLowContrast.join('\n  ') || 'none'}\n` +
-            `Components that no capture point renders:\n  ${diff.newUnrendered.join('\n  ') || 'none'}`,
+            `Components that no capture point renders:\n  ${diff.newUnrendered.join('\n  ') || 'none'}\n` +
+            `Capture points that this run missed:\n  ${diff.missingPoints.join('\n  ') || 'none'}`,
         );
       }
     },

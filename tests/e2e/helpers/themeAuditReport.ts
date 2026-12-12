@@ -221,11 +221,14 @@ export interface AuditBaseline {
   lowContrastLight: string[];
   /** Custom elements that no capture point renders. */
   unrendered: string[];
+  /** The screen states that the tour looks at. A run that misses one fails. */
+  capturePoints: string[];
 }
 
 export function toAuditBaseline(report: {
   lowContrast: Pick<LowContrast, 'path' | 'scheme'>[];
   unrendered: string[];
+  capturePoints: string[];
 }): AuditBaseline {
   const light = report.lowContrast
     .filter((l) => l.scheme === 'light')
@@ -233,13 +236,14 @@ export function toAuditBaseline(report: {
   return {
     lowContrastLight: [...new Set(light)].sort(),
     unrendered: [...report.unrendered].sort(),
+    capturePoints: [...new Set(report.capturePoints)].sort(),
   };
 }
 
 /**
- * What a run has that its baseline does not, and the reverse. The `new*`
- * lists are regressions. The other two lists are progress, and the baseline
- * can drop them.
+ * What a run has that its baseline does not, and the reverse.
+ * `newLowContrast`, `newUnrendered` and `missingPoints` are regressions.
+ * The other lists are progress, and the baseline can take them in.
  */
 export function compareWithAuditBaseline(current: AuditBaseline, baseline: AuditBaseline) {
   const minus = (a: string[], b: string[]) => a.filter((x) => !b.includes(x));
@@ -248,5 +252,7 @@ export function compareWithAuditBaseline(current: AuditBaseline, baseline: Audit
     fixedLowContrast: minus(baseline.lowContrastLight, current.lowContrastLight),
     newUnrendered: minus(current.unrendered, baseline.unrendered),
     nowRendered: minus(baseline.unrendered, current.unrendered),
+    missingPoints: minus(baseline.capturePoints, current.capturePoints),
+    newPoints: minus(current.capturePoints, baseline.capturePoints),
   };
 }

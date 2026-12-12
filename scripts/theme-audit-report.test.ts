@@ -9,7 +9,8 @@ import {
   compareWithAuditBaseline,
   type PaintRecord,
 } from '../tests/e2e/helpers/themeAuditReport';
-import { selectedConsumerNames } from '../tests/e2e/helpers/tour';
+import { selectedConsumerNames, type CapturePoint } from '../tests/e2e/helpers/tour';
+import { guideConsumer } from '../tests/e2e/helpers/guideCapture';
 
 const WHITE = 'rgb(255, 255, 255)';
 const BLACK = 'rgb(0, 0, 0)';
@@ -153,12 +154,14 @@ describe('audit baseline', () => {
       { path: 'body:0 > p.other:2', scheme: 'dark' as const },
     ],
     unrendered: ['wal-window', 'asset-view'],
+    capturePoints: ['pocket', 'home-screen'],
   };
 
-  it('holds the light low-contrast texts once each, and the unrendered elements', () => {
+  it('holds the light low-contrast texts once each, the unrendered elements and the capture points', () => {
     expect(toAuditBaseline(report)).toEqual({
       lowContrastLight: ['body:0 > p:1'],
       unrendered: ['asset-view', 'wal-window'],
+      capturePoints: ['home-screen', 'pocket'],
     });
   });
 
@@ -166,16 +169,41 @@ describe('audit baseline', () => {
     const baseline = {
       lowContrastLight: ['body:0 > p:1', 'body:0 > a:3'],
       unrendered: ['asset-view'],
+      capturePoints: ['home-screen', 'pocket'],
     };
     const current = {
       lowContrastLight: ['body:0 > p:1', 'body:0 > b:4'],
       unrendered: ['wal-window'],
+      capturePoints: ['home-screen', 'debugging-panel'],
     };
     expect(compareWithAuditBaseline(current, baseline)).toEqual({
       newLowContrast: ['body:0 > b:4'],
       fixedLowContrast: ['body:0 > a:3'],
       newUnrendered: ['wal-window'],
       nowRendered: ['asset-view'],
+      missingPoints: ['pocket'],
+      newPoints: ['debugging-panel'],
     });
+  });
+});
+
+describe('guide consumer', () => {
+  function fakePage(shots: string[]) {
+    return {
+      screenshot: async ({ path: file }: { path: string }) => {
+        shots.push(file);
+        return Buffer.from('');
+      },
+    } as unknown as CapturePoint['page'];
+  }
+
+  it('writes no guide screenshot for a theme-only capture point', async () => {
+    const shots: string[] = [];
+    await guideConsumer().visit({
+      name: 'debugging-panel',
+      page: fakePage(shots),
+      themeOnly: true,
+    });
+    expect(shots).toEqual([]);
   });
 });

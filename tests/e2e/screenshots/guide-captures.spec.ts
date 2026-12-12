@@ -21,6 +21,28 @@ import {
   shotRegion,
 } from '../helpers/screenshots';
 import { finishTour } from '../helpers/tour';
+import {
+  collapsePeersPanel,
+  enterGroup,
+  hideDialog,
+  openGroupSettings,
+  openToolCard,
+} from '../helpers/tourSteps';
+import {
+  captureAnnounced,
+  captureAssignSteward,
+  captureCreatablePalette,
+  captureGroupGeneralSettings,
+  captureGroupMyProfile,
+  captureInstallDialog,
+  captureLaunchScreen,
+  capturePeersButtonHover,
+  captureSelectedToolHover,
+  captureSidePanel,
+  captureToolAdvancedSettings,
+  captureToolSources,
+  captureToolsToActivate,
+} from './themeCaptures';
 
 /**
  * Screenshot captures for the Moss user guide — one three-agent flow that
@@ -205,23 +227,18 @@ async function seedGroupDashboard(w: Page, text: string) {
 }
 
 /**
- * Open a tool's details dialog by clicking its card title in the library.
- * Scoped to installable-tools .tool-title so it never matches the
- * library's filter <select> options (which carry the same tool-name text).
- * The @click handler lives on the .tool card; clicking the title bubbles up.
- */
-async function openToolCard(w: Page, toolName: string) {
-  await w.locator('installable-tools .tool-title', { hasText: toolName }).first().click();
-}
-
-/**
  * Drive a single install end-to-end with a defensive Custom Name fill.
  * install-tool-dialog's sl-input uses .defaultValue, which only
  * initializes on first mount, so sequential installs in one session can
  * land with an empty name and a disabled submit. Detect-and-fill before
  * clicking submit.
  */
-async function installTool(w: Page, toolName: string, groupName: string) {
+async function installTool(
+  w: Page,
+  toolName: string,
+  groupName: string,
+  onDialogOpen?: (w: Page) => Promise<void>,
+) {
   await openToolLibrary(w);
   // Click the tool card's title inside installable-tools. why: the
   // redesigned library has a filter <select> whose <option> text matches tool
@@ -235,6 +252,7 @@ async function installTool(w: Page, toolName: string, groupName: string) {
 
   const installDialog = w.locator('install-tool-dialog');
   await expect(installDialog.locator('sl-dialog[open]')).toBeVisible({ timeout: 15_000 });
+  if (onDialogOpen) await optionalShot('install-tool-dialog', () => onDialogOpen(w));
   await installDialog.locator('#custom-name-field').evaluate((el, name) => {
     const sl = el as HTMLElement & { value: string };
     if (!sl.value || sl.value.trim() === '') {
@@ -310,61 +328,6 @@ async function waitForStableProfileMount(w: Page) {
     last = c;
     await w.waitForTimeout(200);
   }
-}
-
-/** Click into the group's icon in the sidebar; assert group-home is showing. */
-async function enterGroup(w: Page) {
-  await w.locator('groups-sidebar group-sidebar-button').first().click();
-  await expect(w.locator('group-home')).toBeVisible({ timeout: 15_000 });
-}
-
-/** Reliable close for a moss-dialog: call its `.hide()` method directly. */
-async function hideDialog(w: Page, dialogId: string) {
-  await w.locator(`#${dialogId}`).evaluate((el) => (el as unknown as { hide(): void }).hide());
-  await expect(w.locator(`#${dialogId} sl-dialog[open]`)).toHaveCount(0, {
-    timeout: 10_000,
-  });
-}
-
-/**
- * Toggle the group-area-sidebar peers panel closed. expandPeersPanel uses
- * the same deep-DOM walk to find the toggle; here we reuse the click but
- * skip the "already open?" guard, since we want to close.
- */
-async function collapsePeersPanel(w: Page) {
-  if ((await w.locator('group-peers-status').count()) === 0) return;
-  await w.evaluate(() => {
-    function findInDeepDom(root: Document | ShadowRoot, sel: string): Element | null {
-      const direct = root.querySelector(sel);
-      if (direct) return direct;
-      for (const el of Array.from(root.querySelectorAll('*'))) {
-        const sr = (el as Element & { shadowRoot: ShadowRoot | null }).shadowRoot;
-        if (sr) {
-          const found = findInDeepDom(sr, sel);
-          if (found) return found;
-        }
-      }
-      return null;
-    }
-    const sidebar = findInDeepDom(document, 'group-area-sidebar');
-    if (!sidebar) return;
-    const root = (sidebar as Element & { shadowRoot: ShadowRoot | null }).shadowRoot;
-    if (!root) return;
-    const buttons = Array.from(root.querySelectorAll('button')) as HTMLButtonElement[];
-    const toggle = buttons.find((b) => /online/i.test(b.textContent ?? ''));
-    toggle?.click();
-  });
-  await expect(w.locator('group-peers-status')).toHaveCount(0, { timeout: 10_000 });
-}
-
-/** Open the group's Settings dialog from group-home. */
-async function openGroupSettings(w: Page) {
-  // Dispatched rather than clicked: a toast from the last install can sit over
-  // the button and swallow pointer events.
-  await w.locator('group-home').getByRole('button', { name: 'Settings' }).dispatchEvent('click');
-  await expect(w.locator('#group-settings-dialog sl-dialog[open]')).toBeVisible({
-    timeout: 15_000,
-  });
 }
 
 /**
@@ -730,20 +693,26 @@ async function captureFeedback(app: ElectronApplication, w: Page) {
   await (await app.browserWindow(w)).evaluate((bw) => bw.focus());
   await trigger.click();
   // The host lays out at zero size (its overlay is fixed-positioned), so wait on its hint.
-  await expect(
-    w.locator('feedback-area-selector').getByText('Click and drag to select an area'),
-  ).toBeVisible({ timeout: 15_000 });
-  await w.waitForTimeout(DIALOG_SETTLE_MS);
-  await shot(w, 'feedback-area-select');
-
-  await w.locator('design-feedback-controller').evaluate(async (node) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const el = node as any;
-    await el._onAreaSelected(
-      new CustomEvent('area-selected', { detail: { x: 0, y: 0, width: 760, height: 460 } }),
-    );
-  });
+  // When the screen capture fails, as it can under xvfb, Moss opens the dialog
+  // without the area selector, so the selector shot is skipped.
+  const areaHint = w
+    .locator('feedback-area-selector')
+    .getByText('Click and drag to select an area');
   const dialog = w.locator('feedback-dialog');
+  await expect(areaHint.or(dialog.locator('sl-dialog[open]'))).toBeVisible({ timeout: 15_000 });
+  if (await areaHint.isVisible()) {
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+    await shot(w, 'feedback-area-select');
+    await w.locator('design-feedback-controller').evaluate(async (node) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const el = node as any;
+      await el._onAreaSelected(
+        new CustomEvent('area-selected', { detail: { x: 0, y: 0, width: 760, height: 460 } }),
+      );
+    });
+  } else {
+    console.warn('[guide-captures] skipped "feedback-area-select": the screen capture failed');
+  }
   await expect(dialog.locator('sl-dialog[open]')).toBeVisible({ timeout: 15_000 });
   await dialog
     .locator('sl-textarea textarea')
@@ -817,6 +786,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
 
   // ---- import-offer / import-summary (first launch after an upgrade) ------
   await optionalShot('import-offer', () => captureLegacyImportScreens(w1));
+  await optionalShot('launch-screen', () => captureLaunchScreen(w1));
 
   // ---- home-screen --------------------------------------------------------
   await shot(w1, 'home-screen');
@@ -902,6 +872,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
       .catch(() => undefined);
     await w2.waitForTimeout(DIALOG_SETTLE_MS);
     await shot(w2, 'join-local-network');
+    await optionalShot('join-local-network-announced', () => captureAnnounced(joinDialog));
   });
   // Back to the invitation tab on both sides, whatever happened above.
   await joinDialog.locator('button.mode', { hasText: 'Use Invitation' }).click();
@@ -963,12 +934,14 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // expectPeerCount left the peers panel open — perfect for peer-status-panel.
   await w1.waitForTimeout(800);
   await shot(w1, 'peer-status-panel');
+  await optionalShot('group-my-profile-dialog', () => captureGroupMyProfile(w1, ALEX));
 
   // ---- member-profile-hide / peer-status-hidden / member-profile-unhide ---
   await optionalShot('member-profile-hide', () => captureHideMember(w1, SAM));
   // Collapse the panel before continuing: it has its own Invite People
   // button which otherwise collides with the group-home one below.
   await collapsePeersPanel(w1);
+  await optionalShot('group-peers-button-hover', () => capturePeersButtonHover(w1));
 
   // ---- invite-people-dialog ----------------------------------------------
   await w1.locator('group-home').getByRole('button', { name: 'Invite People' }).click();
@@ -1002,8 +975,10 @@ test('guide captures', async ({ moss, secondAgent }) => {
 
   // ---- group settings → Members / My Profile / Danger Zone ----------------
   await openGroupSettings(w1);
+  await optionalShot('group-general-settings', () => captureGroupGeneralSettings(w1));
   await w1.locator('group-settings').getByRole('button', { name: 'Members' }).click();
   await shotDialog(w1, 'group-members-roles', '#group-settings-dialog sl-dialog[open]');
+  await optionalShot('assign-steward', () => captureAssignSteward(w1, SAM));
 
   await w1.locator('group-settings').getByRole('button', { name: 'My Profile' }).click();
   await expect(w1.locator('#group-settings my-profile-settings')).toBeVisible({
@@ -1084,6 +1059,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // ---- tool-library + tool-details-dialog --------------------------------
   await openToolLibrary(w1);
   await shot(w1, 'tool-library');
+  await optionalShot('tool-sources', () => captureToolSources(w1));
   // KanDo's detail dialog is the one we want for this shot. Click its card
   // title (scoped to the cards, not the library's filter <select> options).
   await openToolCard(w1, 'KanDo');
@@ -1094,7 +1070,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
 
   // ---- install Emergence first, disable it so the final toast is from
   //      Vines ("Installation successful") not "Tool disabled" ------------
-  await installTool(w1, 'Emergence', GROUP.name);
+  await installTool(w1, 'Emergence', GROUP.name, captureInstallDialog);
   await enterGroup(w1);
   await openGroupSettings(w1);
   await w1.locator('group-settings').getByRole('button', { name: 'Group Tools' }).click();
@@ -1116,6 +1092,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await w1.locator('group-settings').getByRole('button', { name: 'Group Tools' }).click();
   await w1.waitForTimeout(500);
   await shotDialog(w1, 'group-tools-settings', '#group-settings-dialog sl-dialog[open]');
+  await optionalShot('group-tool-advanced-settings', () => captureToolAdvancedSettings(w1));
   await hideDialog(w1, 'group-settings-dialog');
 
   // ---- tool-library-on-this-computer -------------------------------------
@@ -1157,8 +1134,14 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await shotDialog(w1, 'pocket', '#pocket sl-dialog[open]');
   await hideDialog(w1, 'pocket');
 
+  // ---- theme-only: Create New Asset, the side panel, To Activate ----------
+  await optionalShot('creatable-palette', () => captureCreatablePalette(w1));
+  await optionalShot('side-panel-debugging', () => captureSidePanel(w1));
+  await optionalShot('group-tools-to-activate', () => captureToolsToActivate(w2));
+
   // ---- vines-profile-prompt -----------------------------------------------
   await optionalShot('vines-profile-prompt', () => captureVinesProfilePrompt(w1));
+  await optionalShot('group-tool-selected-hover', () => captureSelectedToolHover(w1));
 
   // ---- about-moss ---------------------------------------------------------
   await optionalShot('about-moss', () => captureAboutWindow(moss.app));

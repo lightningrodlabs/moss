@@ -43,13 +43,34 @@ It writes `light/<name>.png`, `dark/<name>.png` and `report.json`. Override the 
 - `lowContrast`: text below the WCAG AA contrast ratio in one scheme.
 - `unrendered`: custom elements that no capture point rendered. Add a capture point for each, or record why it has none.
 
-The run fails on a finding that `tests/e2e/theme-audit-baseline.json` does not hold: a new low-contrast text in the light scheme, or a component that no capture point renders. After a fix or a new capture point, lower the baseline:
+The run fails on a finding that `tests/e2e/theme-audit-baseline.json` does not hold: a new low-contrast text in the light scheme, a component that no capture point renders, or a capture point that the run missed. After a fix or a new capture point, update the baseline:
 
 ```bash
 MOSS_THEME_AUDIT_UPDATE=1 yarn tour:theme
 ```
 
 The audit does not look inside Tool iframes. It does not know the color behind text that lies on an image or a gradient.
+
+### Theme-only capture points
+
+`screenshots/themeCaptures.ts` holds capture points that the user guide does not show. Each one is a screen or a state that went wrong in a color scheme once. They call `themeShot`, so the guide consumer writes no PNG for them.
+
+| Capture point                                           | What it holds                                                        |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `launch-screen`                                         | The launch background and the loading animation                      |
+| `install-tool-dialog`                                   | The install dialog of the Tool Library, with its note                |
+| `tool-sources`                                          | The curation lists, with their links                                 |
+| `group-general-settings`                                | The group ID                                                         |
+| `assign-steward`, `assign-steward-date-picker`          | The Steward form and the Vaadin date picker, which opens in the body |
+| `group-tool-advanced-settings`                          | A Tool card with Advanced settings open, and a hovered card          |
+| `group-tools-to-activate`                               | The To Activate tab of another member, with a hovered Tool           |
+| `group-my-profile-dialog`                               | The My Profile dialog of the group                                   |
+| `group-peers-button-hover`, `group-tool-selected-hover` | The hover and the selected colors of the group sidebar               |
+| `creatable-palette`                                     | Create New Asset, with a hovered card                                |
+| `side-panel-debugging`                                  | The side panel, the Debugging Panel and a hovered tab                |
+| `join-local-network-announced`                          | The panel after Announce Myself                                      |
+
+When you fix a color problem on a screen that the tour does not reach, add a capture point for it here. The baseline then keeps that screen in every later run, for every color scheme.
 
 ## What gets captured
 
