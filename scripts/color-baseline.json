@@ -10,7 +10,7 @@
     "src/renderer/src/about.ts": 7,
     "src/renderer/src/app/debugging-panel/app-debugging-details.ts": 13,
     "src/renderer/src/app/debugging-panel/cell-details.ts": 3,
-    "src/renderer/src/app/debugging-panel/debugging-panel.ts": 23,
+    "src/renderer/src/app/debugging-panel/debugging-panel.ts": 14,
     "src/renderer/src/app/debugging-panel/dht-op-detail.ts": 8,
     "src/renderer/src/app/debugging-panel/memory-chart.ts": 7,
     "src/renderer/src/app/debugging-panel/state-dump.ts": 8,

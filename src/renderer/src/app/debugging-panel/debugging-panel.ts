@@ -838,7 +838,7 @@ export class DebuggingPanel extends LitElement {
           : html``}
         ${!this._memoryPolling && !this._rendererMemory
           ? html`
-              <div style="color: #666;">Click "Start Polling" to begin memory monitoring.</div>
+              <div style="color: var(--moss-color-text-muted);">Click "Start Polling" to begin memory monitoring.</div>
             `
           : html``}
       </div>
@@ -894,7 +894,7 @@ export class DebuggingPanel extends LitElement {
           : html``}
         ${!this._conductorMemoryPolling && !this._conductorMemory
           ? html`
-              <div style="color: #666;">
+              <div style="color: var(--moss-color-text-muted);">
                 Click "Start Polling" to monitor the Holochain conductor subprocess memory (Linux
                 only).
               </div>
@@ -1285,7 +1285,7 @@ export class DebuggingPanel extends LitElement {
     if (filteredPeerUrls.length === 0) {
       return html`<div class="stats-item">
         <em>No blocked messages for this app</em>
-        <div style="font-size: 10px; color: #666; margin-top: 4px;">
+        <div style="font-size: 10px; color: var(--moss-color-text-muted); margin-top: 4px;">
           (Global: ${totalBlockedPeers} peers, ${allSpaceIds.size} spaces | App DNAs:
           ${appDnaHashesB64.size} | Matched spaces: ${spaceIdToDnaHashB64.size} | Connected peers:
           ${connectedPubKeys.size})
@@ -1298,7 +1298,7 @@ export class DebuggingPanel extends LitElement {
         <div><b>Total blocked:</b> incoming: ${totalIncoming}, outgoing: ${totalOutgoing}</div>
         <div>
           <b>Blocked peers:</b> ${filteredPeerUrls.length}
-          <span style="font-size: 10px; color: #666;">
+          <span style="font-size: 10px; color: var(--moss-color-text-muted);">
             (of ${totalBlockedPeers} global, ${connectedPubKeys.size} connected)
           </span>
         </div>
@@ -1319,14 +1319,14 @@ export class DebuggingPanel extends LitElement {
             : null;
 
           return html`
-            <div style="margin-top: 8px; padding-left: 10px; border-left: 2px solid #666;">
+            <div style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--moss-color-border-strong);">
               <div style="font-size: 12px;">
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
                   : html`<span style="color: #999;">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: #666; word-break: break-all;">${peerUrl}</div>
+              <div style="font-size: 11px; color: var(--moss-color-text-muted); word-break: break-all;">${peerUrl}</div>
               ${relevantSpaces.map(([spaceId, counts]) => {
                 const dnaHashB64 = spaceIdToDnaHashB64.get(spaceId)!;
                 const formattedHash =
@@ -1335,7 +1335,7 @@ export class DebuggingPanel extends LitElement {
                     : dnaHashB64;
                 return html`
                   <div style="padding-left: 10px; font-size: 11px;">
-                    <span style="color: #666;">DNA ${formattedHash}:</span>
+                    <span style="color: var(--moss-color-text-muted);">DNA ${formattedHash}:</span>
                     incoming: ${counts.incoming}, outgoing: ${counts.outgoing}
                   </div>
                 `;
@@ -1382,7 +1382,7 @@ export class DebuggingPanel extends LitElement {
         </div>
 
         <h4>Connections: ${networkStats.connections.length}</h4>
-        <div style="font-size: 10px; color: #666; margin-bottom: 8px;">
+        <div style="font-size: 10px; color: var(--moss-color-text-muted); margin-bottom: 8px;">
           (Agent mappings from agentInfo: ${this._transportToAgentMap[appId]?.size || 0})
         </div>
         ${networkStats.connections.map((connection) => {
@@ -1404,7 +1404,7 @@ export class DebuggingPanel extends LitElement {
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
                   : html`<span style="color: #999;">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: #666;">pub_key: ${connection.pub_key}</div>
+              <div style="font-size: 11px; color: var(--moss-color-text-muted);">pub_key: ${connection.pub_key}</div>
               <div>
                 opened_at: ${connection.opened_at_s} (${new Date(connection.opened_at_s * 1000)})
               </div>

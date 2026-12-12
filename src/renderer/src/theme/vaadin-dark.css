@@ -6,6 +6,19 @@
 :root[data-moss-color-scheme='dark'] {
   --lumo-base-color: var(--moss-color-surface-raised);
 
+  /* Lumo lays its tint over the base color of overlays, so it must be light at low strength. */
+  --lumo-tint-5pct: color-mix(in srgb, var(--moss-color-text) 6%, transparent);
+  --lumo-tint-10pct: color-mix(in srgb, var(--moss-color-text) 14%, transparent);
+  --lumo-tint-20pct: color-mix(in srgb, var(--moss-color-text) 23%, transparent);
+  --lumo-tint-30pct: color-mix(in srgb, var(--moss-color-text) 32%, transparent);
+  --lumo-tint-40pct: color-mix(in srgb, var(--moss-color-text) 41%, transparent);
+  --lumo-tint-50pct: color-mix(in srgb, var(--moss-color-text) 50%, transparent);
+  --lumo-tint-60pct: color-mix(in srgb, var(--moss-color-text) 58%, transparent);
+  --lumo-tint-70pct: color-mix(in srgb, var(--moss-color-text) 69%, transparent);
+  --lumo-tint-80pct: color-mix(in srgb, var(--moss-color-text) 80%, transparent);
+  --lumo-tint-90pct: color-mix(in srgb, var(--moss-color-text) 90%, transparent);
+  --lumo-tint: var(--moss-color-text);
+
   --lumo-contrast-5pct: color-mix(in srgb, var(--moss-color-text) 6%, transparent);
   --lumo-contrast-10pct: color-mix(in srgb, var(--moss-color-text) 12%, transparent);
   --lumo-contrast-20pct: color-mix(in srgb, var(--moss-color-text) 22%, transparent);

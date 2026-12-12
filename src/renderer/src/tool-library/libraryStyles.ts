@@ -39,5 +39,11 @@ export const libraryStyles = [
     .tool-developer a:hover {
       text-decoration: underline;
     }
+    :host-context(html[data-moss-color-scheme='dark']) .tool-developer a {
+      color: var(--moss-color-text);
+    }
+    .tool-description a {
+      color: var(--moss-color-accent);
+    }
   `,
 ];
