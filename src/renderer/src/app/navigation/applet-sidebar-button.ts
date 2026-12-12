@@ -157,7 +157,7 @@ export class AppletSidebarButton extends LitElement {
       }
 
       .btn:hover:not(.selected) {
-        background: color-mix(in srgb, var(--moss-color-surface) 52%, transparent);
+        background: color-mix(in srgb, var(--moss-color-nav-selected) 52%, transparent);
       }
 
       .btn:focus-visible {
@@ -183,16 +183,8 @@ export class AppletSidebarButton extends LitElement {
       }
 
       .selected {
-        background: var(--moss-color-surface);
+        background: var(--moss-color-nav-selected);
         color: var(--moss-color-text);
-      }
-
-      /* Dark surfaces sit close to the dark sidebar, so selection uses a lighter step. */
-      :host-context(html[data-moss-color-scheme='dark']) .selected {
-        background: var(--moss-color-control-hover);
-      }
-      :host-context(html[data-moss-color-scheme='dark']) .btn:hover:not(.selected) {
-        background: color-mix(in srgb, var(--moss-color-control-hover) 50%, transparent);
       }
 
       .notification-dot {

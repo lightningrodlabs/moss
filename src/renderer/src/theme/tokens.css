@@ -92,6 +92,8 @@
   /* The two ends of the soft vertical gradient behind profile dialogs and banners. */
   --moss-color-gradient-top: var(--moss-palette-green-100);
   --moss-color-gradient-bottom: var(--moss-palette-grey-50);
+  /* The selected button in the group sidebar. Its hover is the same color at half strength. */
+  --moss-color-nav-selected: var(--moss-palette-white);
 
   /*
    * Dark values of the roles are in the block below. The hue names that follow
@@ -154,6 +156,7 @@
   --moss-color-panel: var(--moss-palette-dark-green-800);
   --moss-color-gradient-top: var(--moss-palette-dark-green-800);
   --moss-color-gradient-bottom: var(--moss-palette-dark-green-900);
+  --moss-color-nav-selected: var(--moss-palette-dark-green-700);
 }
 
 /*

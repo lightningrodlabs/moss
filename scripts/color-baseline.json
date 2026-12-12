@@ -21,7 +21,7 @@
     "src/renderer/src/app/design-feedback/feedback-issue-card-styles.ts": 3,
     "src/renderer/src/app/main-dashboard.ts": 18,
     "src/renderer/src/app/navigation/applet-sidebar-button.ts": 3,
-    "src/renderer/src/app/navigation/group-area-sidebar.ts": 17,
+    "src/renderer/src/app/navigation/group-area-sidebar.ts": 16,
     "src/renderer/src/app/navigation/group-sidebar-button.ts": 3,
     "src/renderer/src/app/navigation/groups-sidebar.ts": 4,
     "src/renderer/src/app/navigation/sidebar-button.ts": 3,

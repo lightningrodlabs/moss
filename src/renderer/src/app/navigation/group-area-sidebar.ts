@@ -1143,7 +1143,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .btn:hover:not(.selected) {
-        background: #ffffff84;
+        background: color-mix(in srgb, var(--moss-color-nav-selected) 52%, transparent);
       }
 
       .btn:focus-visible {
@@ -1250,7 +1250,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .selected {
-        background: var(--moss-color-surface);
+        background: var(--moss-color-nav-selected);
         color: var(--moss-color-text);
       }
 

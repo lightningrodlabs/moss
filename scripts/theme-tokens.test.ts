@@ -100,6 +100,7 @@ describe('theme tokens', () => {
       '--moss-color-panel': '#bac9af',
       '--moss-color-gradient-top': '#e0eed5',
       '--moss-color-gradient-bottom': '#f4f4f4',
+      '--moss-color-nav-selected': '#ffffff',
     };
     for (const [name, value] of Object.entries(expected)) {
       expect(lightRoles[name], name).toBe(value);
@@ -135,6 +136,7 @@ describe('dark scheme', () => {
     ['text', 'panel', 4.5],
     ['text', 'gradient-top', 4.5],
     ['text', 'gradient-bottom', 4.5],
+    ['text', 'nav-selected', 4.5],
     ['text-muted', 'app-bg', 4.5],
     ['text-muted', 'surface', 4.5],
     ['text-subtle', 'surface', 4.5],
@@ -196,4 +198,21 @@ describe('vaadin dark mapping', () => {
       expect(declared[m[1]], m[1]).toBeDefined();
     }
   });
+});
+
+describe('group sidebar buttons', () => {
+  // The tool buttons and the other sidebar buttons sit side by side, so their
+  // selected and hover colors come from one role.
+  const nav = path.join(__dirname, '..', 'src', 'renderer', 'src', 'app', 'navigation');
+
+  for (const file of ['applet-sidebar-button.ts', 'group-area-sidebar.ts']) {
+    it(`${file} uses the shared selected and hover colors`, () => {
+      const src = fs.readFileSync(path.join(nav, file), 'utf-8');
+      expect(src).toMatch(
+        /\.btn:hover:not\(\.selected\) \{\s*background: color-mix\(in srgb, var\(--moss-color-nav-selected\) 52%, transparent\);/,
+      );
+      expect(src).toMatch(/\.selected \{\s*background: var\(--moss-color-nav-selected\);/);
+      expect(src).not.toContain('data-moss-color-scheme');
+    });
+  }
 });
