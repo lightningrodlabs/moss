@@ -70,17 +70,17 @@ function saveRecord(over: Partial<FeedbackRecord> = {}): FeedbackRecord {
 
 function makeDeps(sync: Sync): {
   deps: FeedbackSyncDeps;
-  sync: ReturnType<typeof vi.fn<Parameters<Sync>, ReturnType<Sync>>>;
-  onUnreadChanged: ReturnType<typeof vi.fn<[number], void>>;
-  onNewTeamReplies: ReturnType<typeof vi.fn<[number], void>>;
-  setInterval: ReturnType<typeof vi.fn<[() => void, number], unknown>>;
-  clearInterval: ReturnType<typeof vi.fn<[unknown], void>>;
+  sync: ReturnType<typeof vi.fn<Sync>>;
+  onUnreadChanged: ReturnType<typeof vi.fn<(count: number) => void>>;
+  onNewTeamReplies: ReturnType<typeof vi.fn<(count: number) => void>>;
+  setInterval: ReturnType<typeof vi.fn<(callback: () => void, ms: number) => unknown>>;
+  clearInterval: ReturnType<typeof vi.fn<(handle: unknown) => void>>;
 } {
   const syncSpy = vi.fn(sync);
-  const onUnreadChanged = vi.fn<[number], void>();
-  const onNewTeamReplies = vi.fn<[number], void>();
-  const setIntervalSpy = vi.fn<[() => void, number], unknown>(() => 'handle');
-  const clearIntervalSpy = vi.fn<[unknown], void>();
+  const onUnreadChanged = vi.fn<(count: number) => void>();
+  const onNewTeamReplies = vi.fn<(count: number) => void>();
+  const setIntervalSpy = vi.fn<(callback: () => void, ms: number) => unknown>(() => 'handle');
+  const clearIntervalSpy = vi.fn<(handle: unknown) => void>();
   return {
     deps: {
       store,

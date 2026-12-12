@@ -40,12 +40,12 @@
     "js-sha512": "^0.10.0",
     "js-yaml": "^4.3.2",
     "mime": "4.1.2",
-    "nanoid": "5.0.4",
+    "nanoid": "5.1.16",
     "semver": "^7.6.2",
     "split": "1.0.1",
     "ts-node": "10.9.2",
     "utf-8-validate": "^6.0.3",
-    "uuid": "9.0.1",
+    "uuid": "11.1.1",
     "winston": "3.19.0"
   },
   "publishConfig": {

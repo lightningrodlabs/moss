@@ -33,7 +33,8 @@ function shardFiles(): { include?: string[]; exclude: string[] } {
 
 export default defineConfig({
   test: {
-    threads: false,
+    // Each test file starts its own conductors, so files run one at a time.
+    fileParallelism: false,
     testTimeout: 60 * 1_000 * 3, // 3  mins
     ...shardFiles(),
   },
