@@ -19,6 +19,8 @@ import {
   AppletAgent,
   GROUP_APPLETS_META_DATA_NAME,
   GROUP_DASHBOARD_NAME,
+  GROUP_THEME_NAME,
+  GroupThemeChoice,
   GROUP_DASHBOARD_SCHEMA_VERSION,
   GROUP_DESCRIPTION_NAME,
   GroupAppletsMetaData,
@@ -427,6 +429,35 @@ export class GroupClient {
     if (!record?.entry.data) return undefined;
     const dashboard = JSON.parse(record.entry.data) as GroupDashboard;
     return { ...dashboard, schemaVersion: dashboard.schemaVersion ?? 1 };
+  }
+
+  /** Sets the group's theme. `null` removes it. */
+  async setGroupTheme(
+    permissionHash: ActionHash | undefined,
+    theme: GroupThemeChoice['theme'],
+  ): Promise<EntryRecord<GroupMetaData>> {
+    const choice: GroupThemeChoice = { schemaVersion: 1, savedAt: Date.now(), theme };
+    return this.setGroupMetaData({
+      permission_hash: permissionHash,
+      name: GROUP_THEME_NAME,
+      data: JSON.stringify(choice),
+    });
+  }
+
+  /**
+   * The group's theme as stored, or `undefined` if the group has none. Any
+   * steward can write it, so the caller must check the shape of the result.
+   */
+  async getGroupTheme(local: boolean = true): Promise<unknown> {
+    const record = await this.getGroupMetaData(GROUP_THEME_NAME, local);
+    if (!record?.entry.data) return undefined;
+    try {
+      return (
+        (JSON.parse(record.entry.data) as Partial<GroupThemeChoice> | null)?.theme ?? undefined
+      );
+    } catch {
+      return undefined;
+    }
   }
 
   async getGroupMetaData(

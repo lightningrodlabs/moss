@@ -1,3 +1,5 @@
+import { followUserTheme } from './theme/theme-choice.js';
+import { broadcastThemeHints } from './applets/ui-hints.js';
 import { importCurationUrls } from './tool-library/fetch-unified-tools.js';
 import { provide } from '@lit/context';
 import { state, customElement } from 'lit/decorators.js';
@@ -166,6 +168,7 @@ export class MossApp extends LitElement {
   private _didImportLegacyProfile = false;
 
   private _stopFollowingColorScheme: (() => void) | undefined;
+  private _stopFollowingUserTheme: (() => void) | undefined;
 
   async firstUpdated() {
     // Note: Locale is initialized in index.html before the app loads
@@ -181,6 +184,12 @@ export class MossApp extends LitElement {
     this._stopFollowingColorScheme = followColorScheme((colorScheme) =>
       this._mossStore?.broadcastUiHintsChange({ colorScheme }),
     );
+    this._stopFollowingUserTheme = followUserTheme(() => {
+      if (!this._mossStore) return;
+      broadcastThemeHints(this._mossStore).catch((e) =>
+        console.warn('Failed to tell Tools about the theme:', e),
+      );
+    });
 
     this.loadingText = msg('loading...');
     window.window.__WEAVE_PROTOCOL_VERSION__ = WEAVE_PROTOCOL_VERSION;
@@ -220,6 +229,7 @@ export class MossApp extends LitElement {
 
   disconnectedCallback(): void {
     this._stopFollowingColorScheme?.();
+    this._stopFollowingUserTheme?.();
     if (this._appletUiUpdateCheckInterval) {
       this._appletUiUpdateCheckInterval.cancel();
     }

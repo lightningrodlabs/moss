@@ -9,6 +9,7 @@ import '@shoelace-style/shoelace/dist/components/radio/radio.js';
 
 import { mossStyles } from '../../../shared-styles.js';
 import './general-settings.js';
+import './group-theme-settings.js';
 import './tools-settings.js';
 import '../members/group-member-list.js';
 import './my-profile-settings.js';
@@ -49,7 +50,10 @@ export class GroupSettings extends LitElement {
   }
 
   renderGeneral() {
-    return html`<group-general-settings style="margin-top: 45px;"></group-general-settings>`;
+    return html`<div class="column">
+      <group-general-settings style="margin-top: 45px;"></group-general-settings>
+      <group-theme-settings style="margin: 36px 0 8px 0;"></group-theme-settings>
+    </div>`;
   }
 
   renderMembers() {

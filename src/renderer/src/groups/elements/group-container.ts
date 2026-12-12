@@ -18,13 +18,20 @@ import '../../self/profile/moss-profile-prompt.js';
 import './settings/my-profile-settings.js';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiPowerPlugOff } from '@mdi/js';
-import { StoreSubscriber } from '@holochain-open-dev/stores';
+import { completed, StoreSubscriber } from '@holochain-open-dev/stores';
 import { AppletHash } from '@theweave/api';
 import { GroupHome } from './group-home.js';
 import type { GroupContextAction } from '../../app/navigation/group-context-menu-items.js';
 import { MyProfileSettings } from './settings/my-profile-settings.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
+import { currentColorScheme } from '../../theme/color-scheme.js';
+import {
+  applyMossTheme,
+  followThemeChoices,
+  readUseGroupThemes,
+} from '../../theme/theme-choice.js';
+import { broadcastThemeHints } from '../../applets/ui-hints.js';
 
 @localized()
 @customElement('group-container')
@@ -52,6 +59,62 @@ export class GroupContainer extends LitElement {
     () => this._mossStore.dashboardState(),
     () => [this._mossStore],
   );
+
+  private _groupTheme = new StoreSubscriber(
+    this,
+    () => this._groupStore?.groupTheme ?? completed(undefined),
+    () => [this._groupStore],
+  );
+
+  private _stopFollowingThemeChoices: (() => void) | undefined;
+  private _drawnTheme: string | undefined;
+  private _wasSelected = false;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._stopFollowingThemeChoices = followThemeChoices(() => this.drawGroupTheme());
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopFollowingThemeChoices?.();
+  }
+
+  /**
+   * Draws the group area in the group's theme, and tells the group's Tools
+   * when the theme they must follow changed.
+   */
+  private drawGroupTheme() {
+    const status = this._groupTheme.value;
+    const groupTheme =
+      status?.status === 'complete' && readUseGroupThemes(window.localStorage)
+        ? status.value
+        : undefined;
+    const scheme = currentColorScheme();
+    // The parent template owns this element's style attribute, so the colors
+    // go on the root element of the group area instead.
+    const area = this.shadowRoot?.querySelector<HTMLElement>('moss-profile-prompt');
+    if (!area) return;
+    applyMossTheme(area.style, groupTheme, scheme, () => false);
+    const drawn = JSON.stringify([groupTheme ?? null, scheme]);
+    if (this._drawnTheme !== undefined && this._drawnTheme !== drawn && this._mossStore) {
+      broadcastThemeHints(this._mossStore).catch((e) =>
+        console.warn('Failed to tell Tools about the theme:', e),
+      );
+    }
+    this._drawnTheme = drawn;
+  }
+
+  updated() {
+    this.drawGroupTheme();
+    // A steward may have changed the theme since this group was last open.
+    const selected =
+      this._dashboardState.value.viewType === 'group' &&
+      encodeHashToBase64(this._dashboardState.value.groupHash) ===
+        encodeHashToBase64(this.groupDnaHash);
+    if (selected && !this._wasSelected) this._groupStore?.groupTheme.reload();
+    this._wasSelected = selected;
+  }
 
   selectedAppletHash(): AppletHash | undefined {
     if (this._dashboardState.value.viewType === 'group') {

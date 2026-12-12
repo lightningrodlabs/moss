@@ -6,6 +6,8 @@ import {
   parseCustomPropertiesByRule,
   resolveCustomProperties,
 } from './check-colors-lib.mjs';
+import { defaultTheme } from '../src/renderer/src/theme/theme-library';
+import { MOSS_ROLES } from '../src/renderer/src/theme/moss-roles';
 
 const css = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'tokens.css'),
@@ -233,5 +235,34 @@ describe('native scrollbars', () => {
     );
     const outside = css.replace(block![0], '');
     expect(outside).not.toContain('scrollbar-color');
+  });
+});
+
+describe('the Moss default theme', () => {
+  // A part of the window that shows the default theme beside another theme
+  // gets its colors from the theme definition, so both sources must agree.
+  it.each([
+    ['light', lightRoles],
+    ['dark', darkRoles],
+  ] as const)('has the %s values of tokens.css for every role', (scheme, roles) => {
+    const tokens = defaultTheme().definition.schemes[scheme]!.color;
+    const hex = (role: string): string => {
+      const value = tokens[role].$value;
+      if (typeof value === 'string') return hex(value.slice('{color.'.length, -1));
+      const alpha =
+        value.alpha === undefined
+          ? ''
+          : Math.round(value.alpha * 255)
+              .toString(16)
+              .padStart(2, '0');
+      return `${value.hex}${alpha}`;
+    };
+    const fromTheme = Object.fromEntries(MOSS_ROLES.map((role) => [role, hex(role)]));
+    const fromCss = Object.fromEntries(
+      MOSS_ROLES.map((role) => [role, roles[`--moss-color-${role}`]]),
+    );
+    expect(fromTheme).toEqual(fromCss);
+    const cssRoles = Object.keys(roles).filter((name) => name.startsWith('--moss-color-'));
+    expect(cssRoles.sort()).toEqual(MOSS_ROLES.map((role) => `--moss-color-${role}`).sort());
   });
 });

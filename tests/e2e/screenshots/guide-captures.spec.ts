@@ -33,6 +33,8 @@ import {
   captureAssignSteward,
   captureCreatablePalette,
   captureGroupGeneralSettings,
+  captureGroupTheme,
+  captureUserTheme,
   captureGroupMyProfile,
   captureInstallDialog,
   captureLaunchScreen,
@@ -976,6 +978,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // ---- group settings → Members / My Profile / Danger Zone ----------------
   await openGroupSettings(w1);
   await optionalShot('group-general-settings', () => captureGroupGeneralSettings(w1));
+  await optionalShot('group-theme-dusk', () => captureGroupTheme(w1));
   await w1.locator('group-settings').getByRole('button', { name: 'Members' }).click();
   await shotDialog(w1, 'group-members-roles', '#group-settings-dialog sl-dialog[open]');
   await optionalShot('assign-steward', () => captureAssignSteward(w1, SAM));
@@ -1008,6 +1011,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await shotDialog(w1, 'settings-language', '#settings-dialog sl-dialog[open]');
   await openAppearanceTab(w1);
   await shotDialog(w1, 'settings-appearance', '#settings-dialog sl-dialog[open]');
+  await optionalShot('settings-appearance-theme-dusk', () => captureUserTheme(w1));
 
   // ---- Services tab: Audio Sources and Transcription sub-tabs -------------
   await w1.locator('moss-settings').getByRole('button', { name: 'Services', exact: true }).click();

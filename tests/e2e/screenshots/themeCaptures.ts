@@ -217,3 +217,48 @@ export async function captureAnnounced(joinDialog: Locator) {
   await themeShot(joinDialog.page(), 'join-local-network-announced');
   await pane.getByRole('button', { name: 'Stop', exact: true }).click();
 }
+
+const rootRole = (w: Page) =>
+  w.evaluate(() => document.documentElement.style.getPropertyValue('--moss-color-app-bg'));
+
+/**
+ * Moss drawn in a theme other than its default. Expects Settings > Appearance
+ * open. Selects the default theme again.
+ */
+export async function captureUserTheme(w: Page) {
+  const picker = w.locator('moss-appearance-settings moss-theme-picker');
+  await picker.getByRole('button', { name: 'Dusk' }).click();
+  await expect.poll(() => rootRole(w)).not.toBe('');
+  await themeShot(w, 'settings-appearance-theme-dusk');
+  await picker.getByRole('button', { name: 'Moss', exact: true }).click();
+  await expect.poll(() => rootRole(w)).toBe('');
+}
+
+/**
+ * A group drawn in the theme its steward selected. Expects the
+ * General tab of the group settings open, as a steward. Removes the theme again.
+ */
+export async function captureGroupTheme(w: Page) {
+  const picker = w.locator('group-theme-settings moss-theme-picker');
+  // The role property that Moss wrote on the root of the group area that holds the picker.
+  const groupRole = () =>
+    picker.evaluate((el) => {
+      let node: Node | null = el;
+      while (node && (node as Element).tagName !== 'GROUP-CONTAINER') {
+        node = node.parentNode ?? (node as ShadowRoot).host ?? null;
+      }
+      const area = (node as Element | null)?.shadowRoot?.querySelector<HTMLElement>(
+        'moss-profile-prompt',
+      );
+      return area?.style.getPropertyValue('--moss-color-app-bg') ?? null;
+    });
+  await picker.scrollIntoViewIfNeeded();
+  await picker.getByRole('button', { name: 'Dusk' }).click();
+  try {
+    await expect.poll(groupRole, { timeout: 30_000 }).toBeTruthy();
+    await themeShot(w, 'group-theme-dusk');
+  } finally {
+    await picker.getByRole('button', { name: 'No group theme' }).click();
+    await expect.poll(groupRole, { timeout: 30_000 }).toBe('');
+  }
+}

@@ -1,3 +1,4 @@
+import { parseLibraryTheme } from '../theme/theme-library.js';
 import { Profile, ProfilesClient, ProfilesStore } from '@holochain-open-dev/profiles';
 import {
   AsyncReadable,
@@ -969,6 +970,11 @@ export class GroupStore {
     10000,
     'Failed to get group dashboard',
     async () => this.groupClient.getGroupDashboard(true),
+  );
+
+  /** The theme the stewards gave the group, if it is one that Moss can draw. */
+  groupTheme = lazyReloadableStore(async () =>
+    parseLibraryTheme(await this.groupClient.getGroupTheme()),
   );
 
   groupAppletsMetaData = lazyReloadableStore(async () =>

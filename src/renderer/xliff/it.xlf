@@ -4035,6 +4035,46 @@ inizia ora</target>
   <source>Appearance</source>
   <target>Aspetto</target>
 </trans-unit>
+<trans-unit id="s23d74188b868fc00">
+  <source>Failed to change the group theme.</source>
+  <target>Impossibile cambiare il tema del gruppo.</target>
+</trans-unit>
+<trans-unit id="s1f1d8cdec36c3cf1">
+  <source>Group theme</source>
+  <target>Tema del gruppo</target>
+</trans-unit>
+<trans-unit id="s3f219a35f8f8b1ac">
+  <source>No group theme</source>
+  <target>Nessun tema di gruppo</target>
+</trans-unit>
+<trans-unit id="s39f1b872b039f650">
+  <source>Members see this group and its Tools in the theme you select here. A member can turn group themes off in Settings.</source>
+  <target>I membri vedono questo gruppo e i suoi Tools nel tema scelto qui. Un membro può disattivare i temi di gruppo nelle Impostazioni.</target>
+</trans-unit>
+<trans-unit id="s90679d3bbbfdef9f">
+  <source>Only stewards can change the group theme.</source>
+  <target>Solo i Referenti possono cambiare il tema del gruppo.</target>
+</trans-unit>
+<trans-unit id="saab875d8cfcfe712">
+  <source>Theme</source>
+  <target>Tema</target>
+</trans-unit>
+<trans-unit id="sb95ba80d056be3b8">
+  <source>A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>Un tema che ha solo colori chiari o solo colori scuri si applica in quello schema di colori. Nell’altro, Moss usa i suoi colori predefiniti.</target>
+</trans-unit>
+<trans-unit id="se41693756398cef3">
+  <source>Show each group in the theme its stewards selected</source>
+  <target>Mostra ogni gruppo nel tema scelto dai suoi Referenti</target>
+</trans-unit>
+<trans-unit id="s6fc8c91bb21af24f">
+  <source>Light only</source>
+  <target>Solo chiaro</target>
+</trans-unit>
+<trans-unit id="s4bed2bfc53f9ccc1">
+  <source>Dark only</source>
+  <target>Solo scuro</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
