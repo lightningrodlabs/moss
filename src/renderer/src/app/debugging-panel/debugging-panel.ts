@@ -838,7 +838,9 @@ export class DebuggingPanel extends LitElement {
           : html``}
         ${!this._memoryPolling && !this._rendererMemory
           ? html`
-              <div style="color: var(--moss-color-text-muted);">Click "Start Polling" to begin memory monitoring.</div>
+              <div style="color: var(--moss-color-text-muted);">
+                Click "Start Polling" to begin memory monitoring.
+              </div>
             `
           : html``}
       </div>
@@ -1319,14 +1321,20 @@ export class DebuggingPanel extends LitElement {
             : null;
 
           return html`
-            <div style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--moss-color-border-strong);">
+            <div
+              style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--moss-color-border-strong);"
+            >
               <div style="font-size: 12px;">
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
                   : html`<span style="color: #999;">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: var(--moss-color-text-muted); word-break: break-all;">${peerUrl}</div>
+              <div
+                style="font-size: 11px; color: var(--moss-color-text-muted); word-break: break-all;"
+              >
+                ${peerUrl}
+              </div>
               ${relevantSpaces.map(([spaceId, counts]) => {
                 const dnaHashB64 = spaceIdToDnaHashB64.get(spaceId)!;
                 const formattedHash =
@@ -1404,7 +1412,9 @@ export class DebuggingPanel extends LitElement {
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
                   : html`<span style="color: #999;">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: var(--moss-color-text-muted);">pub_key: ${connection.pub_key}</div>
+              <div style="font-size: 11px; color: var(--moss-color-text-muted);">
+                pub_key: ${connection.pub_key}
+              </div>
               <div>
                 opened_at: ${connection.opened_at_s} (${new Date(connection.opened_at_s * 1000)})
               </div>
