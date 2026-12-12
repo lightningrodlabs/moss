@@ -167,3 +167,12 @@
 :root.sl-theme-dark {
   color-scheme: light;
 }
+
+/*
+ * The root keeps color-scheme: light (above), so Chromium draws light native
+ * scrollbars. The dark scheme gives them a muted thumb on the background
+ * behind them. The value is inherited, so it reaches every shadow root.
+ */
+html[data-moss-color-scheme='dark'] {
+  scrollbar-color: var(--moss-palette-dark-green-500) transparent;
+}

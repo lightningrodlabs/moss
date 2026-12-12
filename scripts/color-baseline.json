@@ -95,7 +95,7 @@
     "src/renderer/src/tool-library/libraryStyles.ts": 2,
     "src/renderer/src/tool-library/tool-library.ts": 5,
     "src/renderer/src/ui/copy-hash.ts": 1,
-    "src/renderer/src/ui/icons.ts": 7,
+    "src/renderer/src/ui/icons.ts": 5,
     "src/renderer/src/ui/info-about-styles.ts": 3,
     "src/renderer/src/ui/language-picker.ts": 1,
     "src/renderer/src/ui/moss-select-avatar-fancy.ts": 4,

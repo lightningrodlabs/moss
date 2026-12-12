@@ -216,3 +216,22 @@ describe('group sidebar buttons', () => {
     });
   }
 });
+
+describe('native scrollbars', () => {
+  // The root keeps color-scheme: light (see tokens.css), so Chromium draws
+  // light scrollbars unless the dark scheme gives them colors.
+  const css = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'tokens.css'),
+    'utf-8',
+  );
+
+  it('get dark colors in the dark scheme only', () => {
+    const block = /html\[data-moss-color-scheme='dark'\]\s*\{([^}]*)\}/.exec(css);
+    expect(block, 'dark scrollbar block').not.toBeNull();
+    expect(block![1]).toMatch(
+      /scrollbar-color:\s*var\(--moss-palette-dark-green-[0-9]+\)\s+transparent;/,
+    );
+    const outside = css.replace(block![0], '');
+    expect(outside).not.toContain('scrollbar-color');
+  });
+});

@@ -1118,7 +1118,7 @@ export class GroupAppletsSidebar extends LitElement {
 
       .ruler {
         height: 1px;
-        background: var(--moss-dark-button);
+        background: var(--moss-color-text);
         width: 170px;
         opacity: 0.2;
       }
@@ -1129,7 +1129,7 @@ export class GroupAppletsSidebar extends LitElement {
 
       .section-title {
         font-size: 12px;
-        color: var(--moss-dark-button);
+        color: var(--moss-color-text);
         opacity: 0.7;
       }
 
@@ -1202,7 +1202,7 @@ export class GroupAppletsSidebar extends LitElement {
 
       .dimmed-tool {
         opacity: 0.55;
-        border-left: 2px dashed var(--moss-dark-button);
+        border-left: 2px dashed var(--moss-color-text);
         border-radius: 0 12px 12px 0;
         transition: opacity 0.15s ease;
       }
