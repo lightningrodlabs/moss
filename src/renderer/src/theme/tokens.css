@@ -96,6 +96,13 @@
   --moss-color-nav-selected: var(--moss-palette-white);
 
   /*
+   * The window frame around the open view, and the border that joins the
+   * selected sidebar icon to it. The dashboard sets it to the frame color of
+   * the selected group's theme.
+   */
+  --moss-frame-bg: var(--moss-color-app-bg);
+
+  /*
    * Dark values of the roles are in the block below. The hue names that follow
    * have no dark values on purpose.
    */

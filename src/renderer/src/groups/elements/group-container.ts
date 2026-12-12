@@ -33,6 +33,9 @@ import {
 } from '../../theme/theme-choice.js';
 import { broadcastThemeHints } from '../../applets/ui-hints.js';
 
+/** Carries `{ color }`: the frame color of the selected group, if its theme sets one. */
+export const GROUP_FRAME_COLOR_EVENT = 'group-frame-color';
+
 @localized()
 @customElement('group-container')
 export class GroupContainer extends LitElement {
@@ -95,7 +98,9 @@ export class GroupContainer extends LitElement {
     // go on the root element of the group area instead.
     const area = this.shadowRoot?.querySelector<HTMLElement>('moss-profile-prompt');
     if (!area) return;
-    applyMossTheme(area.style, groupTheme, scheme, () => false);
+    const colors = applyMossTheme(area.style, groupTheme, scheme, () => false);
+    this._frameColor = colors?.['app-bg'];
+    if (this.isSelected()) this.announceFrameColor();
     const drawn = JSON.stringify([groupTheme ?? null, scheme]);
     if (this._drawnTheme !== undefined && this._drawnTheme !== drawn && this._mossStore) {
       broadcastThemeHints(this._mossStore).catch((e) =>
@@ -105,14 +110,39 @@ export class GroupContainer extends LitElement {
     this._drawnTheme = drawn;
   }
 
-  updated() {
-    this.drawGroupTheme();
-    // A steward may have changed the theme since this group was last open.
-    const selected =
+  private _frameColor: string | undefined;
+
+  private isSelected(): boolean {
+    return (
       this._dashboardState.value.viewType === 'group' &&
       encodeHashToBase64(this._dashboardState.value.groupHash) ===
-        encodeHashToBase64(this.groupDnaHash);
-    if (selected && !this._wasSelected) this._groupStore?.groupTheme.reload();
+        encodeHashToBase64(this.groupDnaHash)
+    );
+  }
+
+  /**
+   * The window frame and the border of the group's icon lie outside the
+   * group area. The dashboard draws them in the color announced here, so
+   * that they join the area of the selected group.
+   */
+  private announceFrameColor() {
+    this.dispatchEvent(
+      new CustomEvent(GROUP_FRAME_COLOR_EVENT, {
+        detail: { color: this._frameColor },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  updated() {
+    this.drawGroupTheme();
+    const selected = this.isSelected();
+    if (selected && !this._wasSelected) {
+      this.announceFrameColor();
+      // A steward may have changed the theme since this group was last open.
+      this._groupStore?.groupTheme.reload();
+    }
     this._wasSelected = selected;
   }
 

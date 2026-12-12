@@ -7,8 +7,13 @@
     <base href="/" />
     <title>Example We Applet</title>
     <style>
+      /* The host's theme arrives as --weave-color-<role> on the root. Each use has a fallback. */
       body {
-        background: white;
+        background: var(--weave-color-app-bg, white);
+        color: var(--weave-color-text, black);
+      }
+      a {
+        color: var(--weave-color-accent, blue);
       }
     </style>
   </head>

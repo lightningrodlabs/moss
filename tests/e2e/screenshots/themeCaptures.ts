@@ -218,6 +218,11 @@ export async function captureAnnounced(joinDialog: Locator) {
   await pane.getByRole('button', { name: 'Stop', exact: true }).click();
 }
 
+const frameColor = (w: Page) =>
+  w
+    .locator('main-dashboard')
+    .evaluate((el) => (el as HTMLElement).style.getPropertyValue('--moss-frame-bg'));
+
 const rootRole = (w: Page) =>
   w.evaluate(() => document.documentElement.style.getPropertyValue('--moss-color-app-bg'));
 
@@ -256,9 +261,12 @@ export async function captureGroupTheme(w: Page) {
   await picker.getByRole('button', { name: 'Dusk' }).click();
   try {
     await expect.poll(groupRole, { timeout: 30_000 }).toBeTruthy();
+    // The frame around the group area and the border of its icon join the area.
+    expect(await frameColor(w)).toBe(await groupRole());
     await themeShot(w, 'group-theme-dusk');
   } finally {
     await picker.getByRole('button', { name: 'No group theme' }).click();
     await expect.poll(groupRole, { timeout: 30_000 }).toBe('');
+    await expect.poll(() => frameColor(w)).toBe('');
   }
 }

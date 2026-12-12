@@ -48,17 +48,19 @@ export function saveUseGroupThemes(use: boolean) {
 /**
  * Writes a theme's colors on an element as the Moss role properties, for the
  * element and everything inside it. Without a theme, or with one that lacks
- * the scheme, the element goes back to the colors it inherits.
+ * the scheme, the element goes back to the colors it inherits. Gives the colors
+ * it wrote, if any.
  */
 export function applyMossTheme(
   style: ThemeStyleTarget,
   theme: LibraryTheme | undefined,
   scheme: ColorScheme,
   inherit = isDefaultTheme,
-) {
+): Record<string, string> | undefined {
   const drawn = theme && !inherit(theme) ? effectiveTheme([theme], scheme) : undefined;
   const own = drawn && drawn.theme === theme ? mossTheme(drawn.resolved) : undefined;
   applyThemeToStyle(style, own, 'moss');
+  return own?.colors;
 }
 
 /**

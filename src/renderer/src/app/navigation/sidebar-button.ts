@@ -123,7 +123,7 @@ export class SidebarButton extends LitElement {
           border-radius: 2px;
           width: 12px;
           /* The notch shape, filled with the frame color so that it joins the frame. */
-          background: var(--moss-color-app-bg);
+          background: var(--moss-frame-bg);
           mask-image: url(indicator.svg);
         }
 
@@ -140,7 +140,7 @@ export class SidebarButton extends LitElement {
           border: 4px solid var(--moss-color-app-bg);
         }
         .selected {
-          border: 4px solid var(--moss-color-app-bg);
+          border: 4px solid var(--moss-frame-bg);
         }
 
         .notification-dot {

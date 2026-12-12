@@ -81,6 +81,11 @@ describe('theme tokens', () => {
   it('writes literal colors only in the palette', () => {
     for (const [name, value] of Object.entries(declared)) {
       if (name.startsWith('--moss-palette-')) continue;
+      // The frame takes the color of a role, which the dashboard replaces for a group theme.
+      if (name === '--moss-frame-bg') {
+        expect(value).toBe('var(--moss-color-app-bg)');
+        continue;
+      }
       expect(value, name).toMatch(/^var\(--moss-palette-[a-z0-9-]+\)$/);
     }
   });

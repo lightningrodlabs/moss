@@ -52,7 +52,10 @@ import '../self/cross-group/cross-group-main.js';
 import '../tool-library/tool-library.js';
 import '../layout/views/asset-view.js';
 import '../groups/elements/group-container.js';
-import type { GroupContainer } from '../groups/elements/group-container.js';
+import {
+  GROUP_FRAME_COLOR_EVENT,
+  type GroupContainer,
+} from '../groups/elements/group-container.js';
 import type { GroupContextAction } from './navigation/group-context-menu-items.js';
 import './debugging-panel/debugging-panel.js';
 
@@ -616,10 +619,27 @@ export class MainDashboard extends LitElement {
     this.reenableToolDialog?.show(detail);
   };
 
+  /**
+   * The frame and the border of the selected group's icon take the color of
+   * the group's theme. Without one they keep the color of the user's theme.
+   */
+  private setFrameColor(color: string | undefined) {
+    if (color) this.style.setProperty('--moss-frame-bg', color);
+    else this.style.removeProperty('--moss-frame-bg');
+  }
+
+  protected updated() {
+    if (this._dashboardState.value.viewType !== 'group') this.setFrameColor(undefined);
+  }
+
+  private _frameColorListener = (e: Event) =>
+    this.setFrameColor((e as CustomEvent<{ color?: string }>).detail.color);
+
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('open-tool-info', this._toolInfoListener);
     this.addEventListener('open-reenable-tool', this._reenableToolListener);
+    this.addEventListener(GROUP_FRAME_COLOR_EVENT, this._frameColorListener);
     window.electronAPI
       .getFeedbackUnreadCount()
       .then((count) => (this._feedbackUnread = count))
@@ -879,6 +899,7 @@ export class MainDashboard extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('open-tool-info', this._toolInfoListener);
     this.removeEventListener('open-reenable-tool', this._reenableToolListener);
+    this.removeEventListener(GROUP_FRAME_COLOR_EVENT, this._frameColorListener);
     this._feedbackUnreadUnsub?.();
     this._feedbackUnreadUnsub = undefined;
     this._openFeedbackSettingsUnsub?.();
@@ -2131,7 +2152,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          background-color: var(--moss-color-app-bg);
+          background-color: var(--moss-frame-bg);
           border-radius: 0 0 10px 10px;
           overflow: hidden;
         }
@@ -2144,7 +2165,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          background-color: var(--moss-color-app-bg);
+          background-color: var(--moss-frame-bg);
           border-radius: 0 0 10px 10px;
           overflow-x: auto;
         }
