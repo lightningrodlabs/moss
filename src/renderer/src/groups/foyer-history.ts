@@ -5,6 +5,7 @@ import {
   HoloHashMap,
 } from '@holochain/client';
 import { get, type Readable, type Writable, writable } from 'svelte/store';
+import type { ImageAttachment } from './foyer-attachment.js';
 import { OFFLINE_THRESHOLD } from './ping-schedule.js';
 import type { Message, Stream } from './stream.js';
 
@@ -13,12 +14,20 @@ export const FOYER_RETENTION_MS = 24 * 60 * 60 * 1000;
 /** Limits that keep one busy foyer from filling the browser storage all settings share. */
 export const MAX_STORED_MESSAGES = 500;
 export const MAX_STORED_CHARACTERS = 200_000;
+export const MAX_STORED_IMAGES = 100;
 
 /** A time span in which this Moss could not receive foyer messages. */
 export type FoyerCut = { from: number; to: number };
 
 export type StoredFoyer = {
-  messages: { created: number; text: string; from: AgentPubKeyB64; received: number }[];
+  messages: {
+    created: number;
+    text: string;
+    from: AgentPubKeyB64;
+    received: number;
+    /** The image itself is in `FoyerHistoryStorage.images`. */
+    hasImage?: true;
+  }[];
   acks: [created: number, agents: AgentPubKeyB64[]][];
   cuts: FoyerCut[];
 };
@@ -28,6 +37,12 @@ export interface FoyerHistoryStorage {
   save(value: StoredFoyer): void;
   loadLastAlive(): number | undefined;
   saveLastAlive(value: number): void;
+  /** Images by the time their message was created. */
+  images: {
+    put(created: number, image: ImageAttachment): Promise<void>;
+    get(created: number): Promise<ImageAttachment | undefined>;
+    keepOnly(created: number[]): Promise<void>;
+  };
 }
 
 /**
@@ -41,6 +56,8 @@ export class FoyerHistory {
   cuts: Readable<FoyerCut[]> = this._cuts;
   private lastAlive: number | undefined;
   private stopped = false;
+  /** Messages whose image is in the image store, including those not loaded yet. */
+  private withImage = new Set<number>();
 
   constructor(
     private stream: Stream,
@@ -78,7 +95,26 @@ export class FoyerHistory {
     const cuts = get(this._cuts);
     const kept = cuts.filter((cut) => messages.some((m) => m.received <= cut.from));
     if (kept.length !== cuts.length) this._cuts.set(kept);
-    this.guarded(() => this.storage.save(toStored(this.stream, kept)));
+    this.saveImages();
+    const stored = toStored(this.stream, kept, this.withImage);
+    this.guarded(() => this.storage.save(stored));
+  }
+
+  private saveImages() {
+    const { images } = this.storage;
+    const created: number[] = [];
+    for (const { payload } of get(this.stream.messages)) {
+      if (payload.type !== 'Msg') continue;
+      if (payload.attachment?.kind === 'image' && !this.withImage.has(payload.created)) {
+        this.withImage.add(payload.created);
+        images.put(payload.created, payload.attachment).catch(storageFailed);
+      }
+      if (this.withImage.has(payload.created)) created.push(payload.created);
+    }
+    const kept = new Set(created.slice(-MAX_STORED_IMAGES));
+    if (kept.size === this.withImage.size) return;
+    this.withImage = kept;
+    images.keepOnly([...kept]).catch(storageFailed);
   }
 
   stop() {
@@ -87,12 +123,13 @@ export class FoyerHistory {
 
   private restore(stored: StoredFoyer | undefined) {
     if (!stored) return;
-    for (const { created, text, from, received } of stored.messages) {
+    for (const { created, text, from, received, hasImage } of stored.messages) {
       this.stream.addMessage({
         payload: { type: 'Msg', created, text },
         from: decodeHashFromBase64(from),
         received,
       });
+      if (hasImage) this.restoreImage(created);
     }
     for (const [created, agents] of stored.acks) {
       for (const agent of agents) {
@@ -106,17 +143,31 @@ export class FoyerHistory {
     this._cuts.set(stored.cuts);
   }
 
+  private restoreImage(created: number) {
+    this.withImage.add(created);
+    this.storage.images
+      .get(created)
+      .then((image) => {
+        if (image) this.stream.setAttachment(created, image);
+      })
+      .catch(storageFailed);
+  }
+
   /** The foyer must work without its history, for example when the storage is full. */
   private guarded(action: () => void) {
     try {
       action();
     } catch (e) {
-      console.warn('Foyer history storage failed:', e);
+      storageFailed(e);
     }
   }
 }
 
-function toStored(stream: Stream, cuts: FoyerCut[]): StoredFoyer {
+function storageFailed(e: unknown) {
+  console.warn('Foyer history storage failed:', e);
+}
+
+function toStored(stream: Stream, cuts: FoyerCut[], withImage: Set<number>): StoredFoyer {
   const messages: StoredFoyer['messages'] = [];
   const acks: StoredFoyer['acks'] = [];
   const allAcks: Record<number, HoloHashMap<Uint8Array, boolean>> = get(stream.acks());
@@ -126,7 +177,13 @@ function toStored(stream: Stream, cuts: FoyerCut[]): StoredFoyer {
     characters += payload.text.length;
     if (messages.length >= MAX_STORED_MESSAGES || characters > MAX_STORED_CHARACTERS) break;
     const { created, text } = payload;
-    messages.unshift({ created, text, from: encodeHashToBase64(from), received });
+    messages.unshift({
+      created,
+      text,
+      from: encodeHashToBase64(from),
+      received,
+      ...(withImage.has(created) ? { hasImage: true as const } : {}),
+    });
     const ack = allAcks[created];
     if (ack) acks.unshift([created, Array.from(ack.keys()).map((a) => encodeHashToBase64(a))]);
   }

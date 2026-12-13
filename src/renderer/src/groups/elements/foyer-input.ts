@@ -2,13 +2,17 @@ import { css, html, LitElement } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { decodeHashFromBase64 } from '@holochain/client';
 import { localized, msg } from '@lit/localize';
-import { sharedStyles } from '@holochain-open-dev/elements';
+import { notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { mdiClose } from '@mdi/js';
 
+import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 
 import { mossStyles } from '../../shared-styles.js';
+import type { Attachment, ImageAttachment } from '../foyer-attachment.js';
+import { scaleImage } from './scale-image.js';
 import { sendIcon } from '../../ui/icons.js';
 import '../../asr/dictation-button.js';
 import { appendTranscript } from '../../asr/dictation.js';
@@ -20,7 +24,7 @@ import {
 } from './foyer-mentions.js';
 
 /** What the user wants to send, before it becomes a message. */
-export type FoyerDraft = { text: string };
+export type FoyerDraft = { text: string; attachment?: Attachment };
 
 export const FOYER_SEND_EVENT = 'foyer-send';
 
@@ -43,6 +47,10 @@ export class FoyerInput extends LitElement {
 
   @state()
   private _text = '';
+
+  /** A pasted image that waits for Send. */
+  @state()
+  private _image: ImageAttachment | undefined;
 
   /** The mention being typed, if any: where its `@` is and what follows it. */
   @state()
@@ -100,18 +108,35 @@ export class FoyerInput extends LitElement {
   }
 
   private get _canSend(): boolean {
-    return this._text.trim() !== '';
+    return this._text.trim() !== '' || !!this._image;
   }
 
   private _send() {
     if (!this._canSend) return;
     this.dispatchEvent(
-      new CustomEvent<FoyerDraft>(FOYER_SEND_EVENT, { detail: { text: this._text } }),
+      new CustomEvent<FoyerDraft>(FOYER_SEND_EVENT, {
+        detail: { text: this._text, attachment: this._image },
+      }),
     );
     this._setText('');
     this._mention = undefined;
     this._dismissedMention = undefined;
+    this._image = undefined;
     this.focusInput();
+  }
+
+  private async _onPaste(e: ClipboardEvent) {
+    // Office programs put a picture of copied text next to the text itself.
+    if (e.clipboardData?.getData('text/plain')) return;
+    const image = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+    if (!image) return;
+    e.preventDefault();
+    try {
+      this._image = await scaleImage(image);
+    } catch (error) {
+      console.warn('Failed to read the pasted image:', error);
+      notifyError(msg('This image cannot be read'));
+    }
   }
 
   private get _textarea(): HTMLTextAreaElement | null {
@@ -220,9 +245,30 @@ export class FoyerInput extends LitElement {
     `;
   }
 
+  private _renderImagePreview() {
+    if (!this._image) return html``;
+    return html`
+      <div class="image-preview">
+        <img src=${this._image.dataUrl} alt=${msg('Pasted image')} />
+        <sl-tooltip content=${msg('Remove')}>
+          <button
+            class="moss-button remove-attachment"
+            aria-label=${msg('Remove')}
+            @click=${() => {
+              this._image = undefined;
+              this.focusInput();
+            }}
+          >
+            <sl-icon .src=${wrapPathInSvg(mdiClose)}></sl-icon>
+          </button>
+        </sl-tooltip>
+      </div>
+    `;
+  }
+
   render() {
     return html`
-      ${this._renderMentionPopup()}
+      ${this._renderMentionPopup()} ${this._renderImagePreview()}
       <div class="send-controls">
         <sl-textarea
           id="msg-input"
@@ -239,6 +285,7 @@ export class FoyerInput extends LitElement {
             }
           }}
           @click=${() => this._updateMention()}
+          @paste=${(e: ClipboardEvent) => this._onPaste(e)}
           @sl-blur=${() => {
             this._mention = undefined;
           }}
@@ -313,6 +360,24 @@ export class FoyerInput extends LitElement {
         height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
+      }
+      .image-preview {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 5px 5px 0;
+      }
+      .image-preview img {
+        height: 64px;
+        max-width: 70%;
+        object-fit: contain;
+        border-radius: 6px;
+      }
+      .remove-attachment {
+        display: flex;
+        padding: 4px;
+        border-radius: 50%;
+        font-size: 14px;
       }
       .send-controls {
         display: flex;
