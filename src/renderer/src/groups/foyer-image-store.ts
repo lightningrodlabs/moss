@@ -9,6 +9,11 @@ import type { ImageAttachment } from './foyer-attachment.js';
 export interface FoyerImageStore {
   put(group: DnaHashB64, created: number, image: ImageAttachment): Promise<void>;
   get(group: DnaHashB64, created: number): Promise<ImageAttachment | undefined>;
+  /**
+   * Creates the database if needed. That is slower than writing an image, so
+   * without this, a reload right after the first image arrives loses it.
+   */
+  prepare(): void;
   /** Removes every image of the group that is not in the list. */
   keepOnly(group: DnaHashB64, created: number[]): Promise<void>;
 }
@@ -23,7 +28,7 @@ function settled<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
-export function indexedDbImageStore(): FoyerImageStore {
+function indexedDbImageStore(): FoyerImageStore {
   let db: Promise<IDBDatabase> | undefined;
 
   const open = (): Promise<IDBDatabase> => {
@@ -42,11 +47,10 @@ export function indexedDbImageStore(): FoyerImageStore {
   const images = async (mode: IDBTransactionMode): Promise<IDBObjectStore> =>
     (await open()).transaction(IMAGES, mode).objectStore(IMAGES);
 
-  // Creating the database is slower than writing an image. Doing it now means
-  // that a reload right after the first image arrives does not lose it.
-  open().catch((e) => console.warn('Cannot open the image store:', e));
-
   return {
+    prepare() {
+      open().catch((e) => console.warn('Cannot open the image store:', e));
+    },
     async put(group, created, image) {
       await settled((await images('readwrite')).put(image, [group, created]));
     },
@@ -64,4 +68,12 @@ export function indexedDbImageStore(): FoyerImageStore {
       }
     },
   };
+}
+
+let shared: FoyerImageStore | undefined;
+
+/** One store for the whole window, so that it holds only one database connection. */
+export function foyerImageStore(): FoyerImageStore {
+  shared ??= indexedDbImageStore();
+  return shared;
 }

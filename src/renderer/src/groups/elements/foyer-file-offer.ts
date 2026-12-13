@@ -39,8 +39,8 @@ export class FoyerFileOffer extends LitElement {
 
   private _download = new StoreSubscriber(
     this,
-    () => this.downloads.state(this.offer.fileId),
-    () => [this.downloads, this.offer.fileId],
+    () => this.downloads.state(this.sender, this.offer),
+    () => [this.downloads, this.sender, this.offer],
   );
 
   private async _accept() {
@@ -72,7 +72,10 @@ export class FoyerFileOffer extends LitElement {
             <progress max=${download.total} .value=${download.done}></progress>
             <span class="status">${percent}%</span>
           </div>
-          <button class="moss-button" @click=${() => this.downloads.cancel(this.offer.fileId)}>
+          <button
+            class="moss-button"
+            @click=${() => this.downloads.cancel(this.sender, this.offer)}
+          >
             ${msg('Cancel')}
           </button>
         `;

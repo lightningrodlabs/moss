@@ -15,6 +15,7 @@ import { cleanFileName, type ImageAttachment, MAX_FILE_BYTES } from '../foyer-at
 import './file-name.js';
 import { fileSize } from './file-size.js';
 import './foyer-attach-menu.js';
+import { inputKeyAction } from './foyer-input-keys.js';
 import { scaleImage } from './scale-image.js';
 import { sendIcon } from '../../ui/icons.js';
 import { appendTranscript } from '../../asr/dictation.js';
@@ -190,44 +191,30 @@ export class FoyerInput extends LitElement {
     textarea.setSelectionRange(caret, caret);
   }
 
-  /** Returns whether the key was for the mention popup. */
-  private _onMentionKey(e: KeyboardEvent): boolean {
+  private _onKeydown(e: KeyboardEvent) {
     const candidates = this._candidates;
-    if (candidates.length === 0 || e.isComposing) return false;
+    const action = inputKeyAction(e, candidates.length > 0);
+    if (!action) return;
+    e.preventDefault();
+    e.stopPropagation();
     const selected = Math.min(this._selectedCandidate, candidates.length - 1);
-    switch (e.key) {
-      case 'ArrowDown':
-        this._selectedCandidate = (selected + 1) % candidates.length;
-        return true;
-      case 'ArrowUp':
-        this._selectedCandidate = (selected + candidates.length - 1) % candidates.length;
-        return true;
-      case 'Enter':
-      case 'Tab':
-        if (e.shiftKey) return false;
+    switch (action) {
+      case 'send':
+        this._send();
+        break;
+      case 'pick':
         void this._pickMention(candidates[selected]);
-        return true;
-      case 'Escape':
+        break;
+      case 'next':
+        this._selectedCandidate = (selected + 1) % candidates.length;
+        break;
+      case 'previous':
+        this._selectedCandidate = (selected + candidates.length - 1) % candidates.length;
+        break;
+      case 'dismiss':
         this._dismissedMention = this._mention?.start;
         this._mention = undefined;
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  private _onKeydown(e: KeyboardEvent) {
-    if (this._onMentionKey(e)) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    // Enter sends; Shift+Enter starts a new line; Enter that
-    // confirms an IME composition belongs to the IME.
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      e.stopPropagation();
-      this._send();
+        break;
     }
   }
 

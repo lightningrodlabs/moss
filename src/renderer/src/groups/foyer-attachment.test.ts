@@ -2,20 +2,65 @@ import { describe, expect, it } from 'vitest';
 import { fallbackText, MAX_FILE_BYTES, parseAttachment } from './foyer-attachment.js';
 import { fitWithin } from './elements/scale-image.js';
 
-describe('parseAttachment for images', () => {
-  const ok = { kind: 'image', dataUrl: 'data:image/webp;base64,AAAA', width: 10, height: 5 };
+/** The start of a WebP file in each of its three forms. */
+function webp(form: 'VP8 ' | 'VP8L' | 'VP8X', width: number, height: number): string {
+  const bytes = new Uint8Array(40);
+  const view = new DataView(bytes.buffer);
+  const ascii = (at: number, text: string) =>
+    [...text].forEach((c, i) => (bytes[at + i] = c.charCodeAt(0)));
+  ascii(0, 'RIFF');
+  ascii(8, 'WEBP');
+  ascii(12, form);
+  if (form === 'VP8 ') {
+    bytes.set([0x9d, 0x01, 0x2a], 23);
+    view.setUint16(26, width, true);
+    view.setUint16(28, height, true);
+  } else if (form === 'VP8L') {
+    bytes[20] = 0x2f;
+    view.setUint32(21, (width - 1) | ((height - 1) << 14), true);
+  } else {
+    view.setUint32(24, width - 1, true);
+    view.setUint16(27, (height - 1) & 0xffff, true);
+    bytes[29] = (height - 1) >> 16;
+  }
+  return `data:image/webp;base64,${btoa(String.fromCharCode(...bytes))}`;
+}
 
-  it('accepts a small raster image and drops unknown fields', () => {
+describe('parseAttachment for images', () => {
+  const ok = { kind: 'image', dataUrl: webp('VP8 ', 10, 5), width: 10, height: 5 };
+
+  it('accepts a small WebP image and drops unknown fields', () => {
     expect(parseAttachment(ok)).toEqual(ok);
     expect(parseAttachment({ ...ok, onload: 'x' })).toEqual(ok);
   });
 
-  it('rejects anything that is not an inline raster image', () => {
+  it('takes the dimensions from the image, not from the sender', () => {
+    for (const form of ['VP8 ', 'VP8L', 'VP8X'] as const) {
+      const dataUrl = webp(form, 1280, 853);
+      expect(parseAttachment({ kind: 'image', dataUrl, width: 1, height: 9999 })).toEqual({
+        kind: 'image',
+        dataUrl,
+        width: 1280,
+        height: 853,
+      });
+    }
+  });
+
+  it('rejects an image that is larger than a Moss sends', () => {
+    for (const form of ['VP8 ', 'VP8L', 'VP8X'] as const) {
+      expect(parseAttachment({ ...ok, dataUrl: webp(form, 16000, 100) })).toBeUndefined();
+      expect(parseAttachment({ ...ok, dataUrl: webp(form, 100, 16000) })).toBeUndefined();
+    }
+  });
+
+  it('rejects anything that is not an inline WebP image', () => {
     for (const dataUrl of [
       'data:image/svg+xml;base64,AAAA',
       'data:text/html;base64,AAAA',
-      'https://example.org/x.png',
-      'data:image/png;base64,AA" onerror="x',
+      'data:image/png;base64,iVBORw0KGgo=',
+      'data:image/webp;base64,AAAA',
+      'https://example.org/x.webp',
+      ok.dataUrl + '" onerror="x',
       undefined,
     ]) {
       expect(parseAttachment({ ...ok, dataUrl })).toBeUndefined();
@@ -23,13 +68,11 @@ describe('parseAttachment for images', () => {
   });
 
   it('rejects an image over the limit', () => {
-    const dataUrl = 'data:image/png;base64,' + 'A'.repeat(500_000);
-    expect(parseAttachment({ ...ok, dataUrl })).toBeUndefined();
+    const start = ok.dataUrl.replace(/=+$/, '');
+    expect(parseAttachment({ ...ok, dataUrl: start + 'A'.repeat(500_000) })).toBeUndefined();
   });
 
-  it('rejects impossible dimensions and unknown kinds', () => {
-    expect(parseAttachment({ ...ok, width: -1 })).toBeUndefined();
-    expect(parseAttachment({ ...ok, height: '5' })).toBeUndefined();
+  it('rejects unknown kinds', () => {
     expect(parseAttachment({ kind: 'other' })).toBeUndefined();
     expect(parseAttachment(null)).toBeUndefined();
     expect(parseAttachment('image')).toBeUndefined();

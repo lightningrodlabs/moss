@@ -22,6 +22,7 @@ describe('removeExpiredFoyerHistories', () => {
       put: vi.fn(async () => {}),
       get: vi.fn(async () => undefined),
       keepOnly: vi.fn(async () => {}),
+      prepare: vi.fn(() => {}),
     };
     const empty = { messages: [], acks: [], cuts: [] };
     const old = foyerHistoryStorage(store, images, 'old');

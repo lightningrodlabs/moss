@@ -58,6 +58,7 @@ import {
   ZomeCallLogInfo,
 } from '@theweave/api';
 import { FileShares } from './groups/file-transfer/file-shares.js';
+import { foyerImageStore } from './groups/foyer-image-store.js';
 import { GroupStore } from './groups/group-store.js';
 import { DnaLocation, HrlLocation, locateHrl } from './processes/hrl/locate-hrl.js';
 import {
@@ -226,6 +227,8 @@ export class MossStore {
     this.version = conductorInfo.moss_version;
     this.isAppletDev = !!appletDevConfig;
     if (appletDevConfig) this.devModeToolLibrary = devModeToolLibraryFromDevConfig(appletDevConfig);
+
+    foyerImageStore().prepare();
 
     // Preload notification sounds
     notificationAudio.preloadBuiltinSounds();

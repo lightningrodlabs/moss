@@ -1,7 +1,6 @@
-import type { ImageAttachment } from '../foyer-attachment.js';
+import { type ImageAttachment, MAX_IMAGE_SIDE } from '../foyer-attachment.js';
 
 /** Every online member receives a pasted image without being asked, so it has to be small. */
-export const MAX_IMAGE_SIDE = 1280;
 export const MAX_IMAGE_BYTES = 300_000;
 
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45];

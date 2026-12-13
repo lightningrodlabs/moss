@@ -5,7 +5,7 @@ import { destringifyAndDecode, encodeAndStringify } from './utils';
 import { WalInPocket } from './moss-store';
 import { Profile } from '@holochain-open-dev/profiles';
 import type { FoyerHistoryStorage } from './groups/foyer-history';
-import { indexedDbImageStore } from './groups/foyer-image-store';
+import { foyerImageStore } from './groups/foyer-image-store';
 import {
   foyerHistoryStorage,
   removeExpiredFoyerHistories,
@@ -39,7 +39,6 @@ export const LOCAL_AI_ENABLED_CHANGED_EVENT = 'local-ai-enabled-changed';
  */
 export class PersistedStore {
   private store: KeyValueStore;
-  private foyerImages = indexedDbImageStore();
 
   constructor(store?: KeyValueStore) {
     this.store = store ? store : new LocalStorageStore();
@@ -317,15 +316,15 @@ export class PersistedStore {
    * Recent foyer messages of a group, kept for a limited time.
    */
   foyerHistory(groupDnaHashB64: DnaHashB64): FoyerHistoryStorage {
-    return foyerHistoryStorage(this.store, this.foyerImages, groupDnaHashB64);
+    return foyerHistoryStorage(this.store, foyerImageStore(), groupDnaHashB64);
   }
 
   removeFoyerHistory(groupDnaHashB64: DnaHashB64) {
-    removeFoyerHistory(this.store, this.foyerImages, groupDnaHashB64);
+    removeFoyerHistory(this.store, foyerImageStore(), groupDnaHashB64);
   }
 
   removeExpiredFoyerHistories() {
-    removeExpiredFoyerHistories(this.store, this.foyerImages);
+    removeExpiredFoyerHistories(this.store, foyerImageStore());
   }
 
   /**

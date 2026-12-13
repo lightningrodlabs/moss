@@ -25,4 +25,15 @@ describe('foyerMessageHtml', () => {
       '<a style="text-decoration: underline;" href="https://a.b/c">https://a.b/c</a><br>next',
     );
   });
+
+  it('keeps a link from adding attributes to its element', () => {
+    expect(foyerMessageHtml('http://x"onmouseover="alert(1)')).toBe(
+      '<a style="text-decoration: underline;" href="http://x&quot;onmouseover=&quot;alert(1)">' +
+        'http://x&quot;onmouseover=&quot;alert(1)</a>',
+    );
+  });
+
+  it('does not link a script', () => {
+    expect(foyerMessageHtml('javascript://%0aalert(1)')).toBe('javascript://%0aalert(1)');
+  });
 });

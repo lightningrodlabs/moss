@@ -1,6 +1,8 @@
 // What a Hearth message can carry besides its text. Peers are not trusted, so
 // everything received goes through `parseAttachment` before it is shown.
 
+import { webpSize } from './webp-size.js';
+
 export type ImageAttachment = { kind: 'image'; dataUrl: string; width: number; height: number };
 
 /** Announces a file. The bytes go only to members who accept it. */
@@ -19,9 +21,10 @@ export const MAX_FILE_BYTES = 100_000_000;
 const MAX_FILE_NAME_LENGTH = 200;
 
 export const MAX_IMAGE_DATA_URL_LENGTH = 500_000;
-const MAX_DIMENSION = 10_000;
-// No SVG: it is a document that can carry scripts and links.
-const IMAGE_DATA_URL = /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+/** The longest side of an image, in pixels. */
+export const MAX_IMAGE_SIDE = 1280;
+/** Moss sends every image as WebP. */
+const IMAGE_DATA_URL = /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/;
 
 /** Returns undefined for anything malformed. */
 export function parseAttachment(value: unknown): Attachment | undefined {
@@ -61,15 +64,14 @@ export function cleanFileName(name: string): string {
 }
 
 function parseImage(fields: Record<string, unknown>): ImageAttachment | undefined {
-  const { dataUrl, width, height } = fields;
+  const { dataUrl } = fields;
   if (typeof dataUrl !== 'string' || dataUrl.length > MAX_IMAGE_DATA_URL_LENGTH) return undefined;
-  if (!IMAGE_DATA_URL.test(dataUrl)) return undefined;
-  if (!isDimension(width) || !isDimension(height)) return undefined;
-  return { kind: 'image', dataUrl, width, height };
-}
-
-function isDimension(value: unknown): value is number {
-  return Number.isInteger(value) && (value as number) > 0 && (value as number) <= MAX_DIMENSION;
+  const base64 = IMAGE_DATA_URL.exec(dataUrl)?.[1];
+  // The sender can claim any size, so the size comes from the image itself.
+  const size = base64 && webpSize(base64);
+  if (!size || Math.min(size.width, size.height) < 1) return undefined;
+  if (Math.max(size.width, size.height) > MAX_IMAGE_SIDE) return undefined;
+  return { kind: 'image', dataUrl, ...size };
 }
 
 /** Message text that a Moss without attachments shows when the sender wrote none. */
