@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   compareSchemes,
+  countByComponent,
+  loudTheme,
   contrastRatio,
   findUnrenderedElements,
   parseColor,
@@ -11,6 +13,12 @@ import {
 } from '../tests/e2e/helpers/themeAuditReport';
 import { selectedConsumerNames, type CapturePoint } from '../tests/e2e/helpers/tour';
 import { guideConsumer } from '../tests/e2e/helpers/guideCapture';
+import { THEME_COLOR_ROLES } from '../libs/api/src/theme';
+import {
+  defaultTheme,
+  effectiveTheme,
+  parseLibraryTheme,
+} from '../src/renderer/src/theme/theme-library';
 
 const WHITE = 'rgb(255, 255, 255)';
 const BLACK = 'rgb(0, 0, 0)';
@@ -205,5 +213,58 @@ describe('guide consumer', () => {
       themeOnly: true,
     });
     expect(shots).toEqual([]);
+  });
+});
+
+describe('loudTheme', () => {
+  const loud = parseLibraryTheme(loudTheme());
+
+  it('is a theme that Moss accepts, with every role of the vocabulary', () => {
+    expect(loud).toBeDefined();
+    expect(Object.keys(loud!.definition.schemes.light!.color).sort()).toEqual(
+      [...THEME_COLOR_ROLES].sort(),
+    );
+  });
+
+  it('gives each role a color of its own, which is not the Moss color of any role', () => {
+    const colors = effectiveTheme([loud!], 'light')!.resolved.colors;
+    const moss = effectiveTheme([defaultTheme()], 'light')!.resolved.colors;
+    const values = Object.values(colors);
+    expect(new Set(values).size).toBe(values.length);
+    for (const value of values) expect(Object.values(moss)).not.toContain(value);
+  });
+});
+
+describe('countByComponent', () => {
+  it('counts the findings per component that draws them, most first', () => {
+    expect(
+      countByComponent([
+        'body:0 > moss-app:0 >> > div.a:0 > main-dashboard:1 >> > span:0',
+        'body:0 > moss-app:0 >> > div.a:0 > main-dashboard:1 >> > span:1 > b:0',
+        'body:0 > moss-app:0 >> > div.a:0',
+        'body:0 > div:3',
+      ]),
+    ).toEqual([
+      { component: 'main-dashboard', count: 2 },
+      { component: 'document', count: 1 },
+      { component: 'moss-app', count: 1 },
+    ]);
+  });
+});
+
+describe('toAuditBaseline and the date of the run', () => {
+  it('leaves out the day cells of the date picker, which differ from day to day', () => {
+    const day =
+      'body:0 > vaadin-date-picker-overlay:4 >> > vaadin-month-calendar:0 >> > table#monthGrid:1 > tbody#days-container:1 > tr:2 > td:1';
+    const header = 'body:0 > vaadin-month-calendar:0 >> > div.header:0';
+    const baseline = toAuditBaseline({
+      lowContrast: [
+        { path: day, scheme: 'light' },
+        { path: header, scheme: 'light' },
+      ],
+      unrendered: [],
+      capturePoints: [],
+    });
+    expect(baseline.lowContrastLight).toEqual([stablePath(header)]);
   });
 });

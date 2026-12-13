@@ -69,11 +69,14 @@ The Tool Library is now the Library. It has a Tools section and a Themes section
 - The user's theme: `localStorage`, key `moss-theme`, as `{ source, definition }`. No entry means the Moss default.
 - My Themes: `localStorage`, key `moss-my-themes`, as a list of `{ source, definition }`.
 - The switch for group themes: `localStorage`, key `moss-use-group-themes`.
+- The colors of the user's theme, ready to write: `localStorage`, key `moss-theme-colors`, as `{ light?, dark? }` with one CSS color per Moss role. The main window writes it. No other code resolves a theme before first paint.
 - The group's theme: a `GroupMetaData` entry with the name `theme`. Its data is `{ schemaVersion: 1, savedAt, theme }`. `theme` is `{ source, definition }`, or `null` for no group theme. `savedAt` makes each choice a new entry, so that the latest choice wins.
 
 ### How a theme is drawn
 
 Moss writes the role colors as inline custom properties, `--moss-color-<role>`. For the user's theme the element is `<html>`. For a group's theme the element is that group's `group-container`. Custom properties inherit through shadow roots, so everything inside follows. The Moss default theme on `<html>` writes nothing, and `tokens.css` applies.
+
+A script in the head of each window writes the stored colors of the user's theme before first paint. The main window then resolves the theme itself and stores the colors again. The other windows only read the stored colors, and follow each change. A window that loads from `file://` cannot read that storage, so the main process gives it the colors in the window URL, next to the color scheme. Group themes are not part of this: only the main window shows a group.
 
 ### Modules
 
@@ -85,6 +88,7 @@ Moss writes the role colors as inline custom properties, `--moss-color-<role>`. 
 | `src/renderer/src/theme/theme-library.ts`                           | Validation, the themes of a curation file, which theme applies                                          |
 | `src/renderer/src/theme/moss-roles.ts`                              | The nine roles that only Moss uses, and how each is derived                                             |
 | `src/renderer/src/theme/theme-choice.ts`                            | The user's choices and how a theme is written on an element                                             |
+| `src/renderer/src/theme/theme-colors-cache.ts`                      | The stored colors of the user's theme, for first paint and for the other windows                        |
 | `src/renderer/src/theme/load-library-themes.ts`                     | The built-in themes plus the themes of the active curation files                                        |
 | `src/renderer/src/theme/elements/theme-picker.ts`                   | The row of theme cards                                                                                  |
 | `src/renderer/src/applets/ui-hints.ts`                              | The hints for one Tool, and the broadcast after a theme change                                          |
@@ -100,15 +104,18 @@ Moss writes the role colors as inline custom properties, `--moss-color-<role>`. 
 5. Done. Tools: each Tool gets the theme of its group at load, and again after each change of theme or color scheme.
 6. Done. The window frame, the border of the selected group's icon and the notch between them take the frame color of the group's theme. The example Tool uses `--weave-color-*` and shows the theme it received.
 7. Done. The Library with a Themes section, and My Themes as the source of both pickers.
-8. Publish Dusk and Sand in the curation file of the library, as the `themes` field. Then remove them from Moss.
-9. `@theweave/elements` uses `--weave-color-*` with fallbacks. Document the roles for Tool developers at the next release. Update the user guide: "Tool Library" is now "Library".
-10. Run the theme audit a third time, with a test theme in loud colors, and report each element that keeps a Moss color. Make the report a baseline, like the dark scheme report.
-11. Draw the theme before first paint, and in the other windows.
-12. Later: a member adds the group's theme to My Themes, a theme editor, upload of a theme to a curation file, a contrast warning in the picker, non-color tokens in vocabulary 2.
+8. Open. `plans/themes.curation-fragment.json` holds Dusk and Sand as the `themes` field, ready for the curation file of the library. After the curation file has them, remove them from Moss.
+9. Done in part. The four `@theweave/elements` components that draw a color use `--weave-color-*`, with their earlier colors as fallbacks. Open: document the roles for Tool developers at the next release, and update the user guide ("Tool Library" is now "Library").
+10. Done. The tour draws each capture point a third time, in the light scheme with a loud test theme. The report lists each element that looks the same as in the Moss default (`ignoresTheme`), and counts them per component (`ignoresThemeByComponent`). The list is a report and not a gate, like the list of elements that do not follow the scheme. First result, over 65 capture points: 748 elements do not follow the theme. Most are inside components of other libraries: the Vaadin date picker (126), and the Shoelace popup, details, switch, icon, button, input and dialog (about 300), which take their colors from the Shoelace scales and not from the Moss roles. That shows as body text, tab labels and switch labels that stay near black on a themed surface. The largest Moss components are `looking-for-peers` (82), `moss-profile-prompt` (24) and `applet-settings-card` (19). The theme cards (`moss-theme-picker`, `moss-library-themes`, 94) show the colors of other themes on purpose. The next step from this report is to map the Shoelace scales onto the roles. The baseline no longer holds the day cells of the date picker, because they differ from day to day and made the tour fail on a new date.
+11. Done. The user's theme is drawn before first paint, and in the other windows.
+12. The theme editor: see `plans/theme-editor.md`.
+13. Later: upload of a theme to a curation file, non-color tokens in vocabulary 2, the group's theme in a window other than the main one.
 
 ## Tests
 
 - `libs/api/src/theme.test.ts`: color conversion, aliases, cycles, the custom properties on the Tool root.
 - `src/renderer/src/theme/theme-library.test.ts`: validation, curation files, the built-in themes, the order of themes, storage, the properties Moss writes.
+- `src/renderer/src/theme/theme-colors-cache.test.ts`: the stored colors, and the head script of every window writes what the module writes.
+- `scripts/elements-theme.test.ts`: the elements name only vocabulary roles, each with a fallback.
 - `scripts/theme-tokens.test.ts`: the Moss default theme equals `tokens.css` in both schemes, for all 29 roles.
 - The tour has three new capture points. `library-themes` adds a theme to My Themes in the Library. `settings-appearance-theme-dusk` selects a theme as the user. `group-theme-dusk` selects a theme as a steward. Each makes sure that Moss wrote the theme on the right element, and each sets the default back.
