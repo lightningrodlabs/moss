@@ -62,6 +62,19 @@ export const GROUP_APPLETS_META_DATA_NAME = 'APPLETS_META_DATA';
 export const GROUP_DASHBOARD_NAME = 'dashboard';
 export const GROUP_THEME_NAME = 'theme';
 
+export const GROUP_THEME_SHELF_NAME = 'theme-shelf';
+
+/**
+ * The themes that the group offers to its members besides its own theme.
+ * Each change writes the whole list, and the latest entry wins.
+ */
+export type GroupThemeShelf = {
+  schemaVersion: 1;
+  /** When the list was written, in milliseconds. It makes each list a new entry. */
+  savedAt: number;
+  themes: { source: string; definition: ThemeDefinition }[];
+};
+
 /**
  * What a steward selected as the group's theme. `theme` holds the whole
  * definition, so that members draw it without the curation file it came from.

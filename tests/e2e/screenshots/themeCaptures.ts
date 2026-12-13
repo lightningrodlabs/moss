@@ -447,6 +447,24 @@ async function captureThemeFiles(w: Page, themes: Locator, mine: Locator) {
 }
 
 /**
+ * A steward shares one of My Themes with the group, and the Library shows the
+ * stored shelf of the group. Takes the theme off the shelf again.
+ */
+async function captureGroupShelf(w: Page, themes: Locator) {
+  const shelf = themes.locator('moss-group-theme-shelf').first();
+  await shelf.getByRole('button', { name: /^Share a theme with / }).click();
+  await w.getByRole('menuitem', { name: 'Dusk', exact: true }).click();
+  const remove = shelf.getByRole('button', { name: /^Remove Dusk from the themes of / });
+  await expect(remove).toBeVisible({ timeout: 30_000 });
+  await expect(shelf.getByText('Shared in the group')).toBeVisible();
+  // The steward has Dusk already, so the card offers no Add button.
+  await expect(shelf.getByRole('button', { name: 'Add Dusk to My Themes' })).toHaveCount(0);
+  await themeShot(w, 'library-group-themes');
+  await remove.click();
+  await expect(shelf.getByText('Shared in the group')).toHaveCount(0, { timeout: 30_000 });
+}
+
+/**
  * The Themes section of the Library, after Dusk was added to My Themes. The
  * later theme captures select Dusk, so this one must run before them. Goes
  * back to the group.
@@ -464,6 +482,7 @@ export async function captureLibraryThemes(w: Page) {
   // The curator of a theme is a link to the curator's website, as in the details of a Tool.
   await expect(offered.getByRole('link').first()).toHaveAttribute('href', /^https?:\/\//);
   await themeShot(w, 'library-themes');
+  await captureGroupShelf(w, themes);
 
   // A clone is a theme of the user, in My Themes. Removing one asks in a native
   // dialog, so the capture takes it off through the storage that the button writes.

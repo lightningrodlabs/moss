@@ -20,6 +20,8 @@ import {
   GROUP_APPLETS_META_DATA_NAME,
   GROUP_DASHBOARD_NAME,
   GROUP_THEME_NAME,
+  GROUP_THEME_SHELF_NAME,
+  GroupThemeShelf,
   GroupThemeChoice,
   GROUP_DASHBOARD_SCHEMA_VERSION,
   GROUP_DESCRIPTION_NAME,
@@ -458,6 +460,28 @@ export class GroupClient {
     } catch {
       return undefined;
     }
+  }
+
+  /** Writes the theme shelf of the group. The list replaces the stored one. */
+  async setGroupThemeShelf(
+    permissionHash: ActionHash | undefined,
+    themes: GroupThemeShelf['themes'],
+  ): Promise<EntryRecord<GroupMetaData>> {
+    const shelf: GroupThemeShelf = { schemaVersion: 1, savedAt: Date.now(), themes };
+    return this.setGroupMetaData({
+      permission_hash: permissionHash,
+      name: GROUP_THEME_SHELF_NAME,
+      data: JSON.stringify(shelf),
+    });
+  }
+
+  /**
+   * The stored text of the theme shelf, or `undefined` if the group has none.
+   * The caller checks its size before it parses it, and then its shape.
+   */
+  async getGroupThemeShelf(local: boolean = true): Promise<string | undefined> {
+    const record = await this.getGroupMetaData(GROUP_THEME_SHELF_NAME, local);
+    return record?.entry.data || undefined;
   }
 
   async getGroupMetaData(

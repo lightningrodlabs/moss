@@ -4364,7 +4364,7 @@ starts now</source>
   <target>Bu dosyadaki renkler açık mod için mi, koyu mod için mi?</target>
 </trans-unit>
 <trans-unit id="sd1631c86b9e145e8">
-  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
+  <source>"<x id="0" equiv-text="${theme.definition.name}"/>" is in My Themes.</source>
   <target>"<x id="0" equiv-text="${result.theme.definition.name}"/>" Temalarım içinde.</target>
 </trans-unit>
 <trans-unit id="s3d8a01ff4d6edbd9">
@@ -4426,6 +4426,34 @@ starts now</source>
 <trans-unit id="sc6428fd80465e6b1">
   <source>From a group</source>
   <target>Bir gruptan</target>
+</trans-unit>
+<trans-unit id="s0ebe299b8be8e4e0">
+  <source>The group can share <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> themes at most. Remove one first.</source>
+  <target>Grup en fazla <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> tema paylaşabilir. Önce birini kaldırın.</target>
+</trans-unit>
+<trans-unit id="s8df2d9713d4cf3cb">
+  <source>Failed to change the themes of the group.</source>
+  <target>Grubun temaları değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="sba1b68273e6841ac">
+  <source>Share a theme with <x id="0" equiv-text="${this.groupName}"/></source>
+  <target><x id="0" equiv-text="${this.groupName}"/> ile bir tema paylaş</target>
+</trans-unit>
+<trans-unit id="sf18b88f7ab29477e">
+  <source>Themes of <x id="0" equiv-text="${this.groupName}"/></source>
+  <target><x id="0" equiv-text="${this.groupName}"/> temaları</target>
+</trans-unit>
+<trans-unit id="sac3d791e81da5d3b">
+  <source>Shared in the group</source>
+  <target>Grupta paylaşıldı</target>
+</trans-unit>
+<trans-unit id="s273b7b32d54e715f">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from the themes of <x id="1" equiv-text="${this.groupName}"/></source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> temasını <x id="1" equiv-text="${this.groupName}"/> temalarından kaldır</target>
+</trans-unit>
+<trans-unit id="s15256f2408177ed7">
+  <source>a group</source>
+  <target>bir grup</target>
 </trans-unit>
 </body>
 </file>

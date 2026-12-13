@@ -13,7 +13,6 @@ import { addMyTheme, followThemeChoices, readMyThemes, removeMyTheme } from '../
 import {
   isDefaultTheme,
   themeKey,
-  themeSchemes,
   type LibraryTheme,
   type ThemeCurator,
 } from '../theme-library.js';
@@ -23,7 +22,9 @@ import { editTheme } from './theme-editor.js';
 import { loadLibraryThemes } from '../load-library-themes.js';
 import { importThemeFile } from '../theme-file.js';
 import { importErrorMessage, rolesFoundMessage, type PickedThemeFile } from './theme-files.js';
-import { renderContrastWarning, renderThemeSamples, themeSampleStyles } from './theme-sample.js';
+import { themeSampleStyles } from './theme-sample.js';
+import { renderThemeCard, themeCardStyles } from './theme-card.js';
+import './library-group-themes.js';
 
 /**
  * The Themes section of the Library: My Themes, and every theme on offer with
@@ -94,12 +95,6 @@ export class MossLibraryThemes extends LitElement {
     }
   }
 
-  private schemesLabel(theme: LibraryTheme): string {
-    const schemes = themeSchemes(theme.definition);
-    if (schemes.length === 2) return msg('Light and dark');
-    return schemes[0] === 'light' ? msg('Light only') : msg('Dark only');
-  }
-
   private cloneAsMine(theme: LibraryTheme) {
     const copy = cloneTheme(theme, msg(str`Copy of ${theme.definition.name}`));
     if (!addMyTheme(copy)) notifyError(msg('The theme was not saved.'));
@@ -166,19 +161,10 @@ export class MossLibraryThemes extends LitElement {
     </button>`;
   }
 
-  private renderCard(theme: LibraryTheme, buttons: unknown) {
-    return html`<div class="theme column">
-      ${renderThemeSamples(theme)}
-      <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
-      <div class="description">${theme.definition.description ?? ''}</div>
-      <div class="details">${this.schemesLabel(theme)} · ${this.renderSource(theme)}</div>
-      <div class="buttons">${buttons}</div>
-    </div>`;
-  }
-
   private renderMyTheme(theme: LibraryTheme) {
-    return this.renderCard(
+    return renderThemeCard(
       theme,
+      this.renderSource(theme),
       html`${isUserTheme(theme)
           ? html`<button
               type="button"
@@ -197,8 +183,9 @@ export class MossLibraryThemes extends LitElement {
 
   private renderOfferedTheme(theme: LibraryTheme) {
     const mine = this._myThemes.some((other) => themeKey(other) === themeKey(theme));
-    return this.renderCard(
+    return renderThemeCard(
       theme,
+      this.renderSource(theme),
       html`${mine
         ? this.renderRemoveButton(theme)
         : html`<button
@@ -228,6 +215,7 @@ export class MossLibraryThemes extends LitElement {
       <div class="themes" id="my-themes">
         ${this._myThemes.map((theme) => this.renderMyTheme(theme))}
       </div>
+      <moss-library-group-themes .myThemes=${this._myThemes}></moss-library-group-themes>
       <div class="title">${msg('Themes to add')}</div>
       ${this._themes?.length === 0
         ? html`<div class="hint">
@@ -244,71 +232,16 @@ export class MossLibraryThemes extends LitElement {
   static styles = [
     mossStyles,
     themeSampleStyles,
+    themeCardStyles,
     css`
       :host {
         display: block;
         padding: 0 20px 20px 20px;
         color: var(--moss-color-text);
       }
-      .title {
-        margin-top: 16px;
-        font-size: 18px;
-        font-weight: 600;
-      }
-      .buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .buttons button,
-      .buttons moss-theme-export {
-        flex: 1;
-      }
       moss-theme-import {
         align-self: flex-start;
         margin-bottom: 16px;
-      }
-      .hint {
-        margin: 8px 0 16px 0;
-        color: var(--moss-color-text-muted);
-      }
-      .themes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-      }
-      .theme {
-        width: 240px;
-        padding: 12px;
-        border-radius: 12px;
-        background: var(--moss-color-surface);
-        border: 1px solid var(--moss-color-border);
-      }
-      .samples {
-        height: 90px;
-      }
-      .name {
-        margin-top: 10px;
-        font-size: 16px;
-        font-weight: 600;
-      }
-      .description {
-        margin-top: 4px;
-        min-height: 38px;
-        font-size: 14px;
-      }
-      .theme button {
-        font-size: 14px;
-        padding: 8px 12px;
-        text-align: center;
-      }
-      .details a {
-        color: inherit;
-      }
-      .details {
-        margin: 8px 0 12px 0;
-        font-size: 12px;
-        color: var(--moss-color-text-muted);
       }
     `,
   ];
