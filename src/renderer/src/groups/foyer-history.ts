@@ -5,7 +5,7 @@ import {
   HoloHashMap,
 } from '@holochain/client';
 import { get, type Readable, type Writable, writable } from 'svelte/store';
-import type { ImageAttachment } from './foyer-attachment.js';
+import type { FileOffer, ImageAttachment } from './foyer-attachment.js';
 import { OFFLINE_THRESHOLD } from './ping-schedule.js';
 import type { Message, Stream } from './stream.js';
 
@@ -27,6 +27,7 @@ export type StoredFoyer = {
     received: number;
     /** The image itself is in `FoyerHistoryStorage.images`. */
     hasImage?: true;
+    file?: FileOffer;
   }[];
   acks: [created: number, agents: AgentPubKeyB64[]][];
   cuts: FoyerCut[];
@@ -123,9 +124,9 @@ export class FoyerHistory {
 
   private restore(stored: StoredFoyer | undefined) {
     if (!stored) return;
-    for (const { created, text, from, received, hasImage } of stored.messages) {
+    for (const { created, text, from, received, hasImage, file } of stored.messages) {
       this.stream.addMessage({
-        payload: { type: 'Msg', created, text },
+        payload: { type: 'Msg', created, text, attachment: file },
         from: decodeHashFromBase64(from),
         received,
       });
@@ -183,6 +184,7 @@ function toStored(stream: Stream, cuts: FoyerCut[], withImage: Set<number>): Sto
       from: encodeHashToBase64(from),
       received,
       ...(withImage.has(created) ? { hasImage: true as const } : {}),
+      ...(payload.attachment?.kind === 'file' ? { file: payload.attachment } : {}),
     });
     const ack = allAcks[created];
     if (ack) acks.unshift([created, Array.from(ack.keys()).map((a) => encodeHashToBase64(a))]);

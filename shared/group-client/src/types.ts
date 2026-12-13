@@ -369,7 +369,26 @@ export type GroupRemoteSignal =
   | {
       type: 'tool-transfer';
       payload: ToolTransferMessage;
+    }
+  | {
+      type: 'file-transfer';
+      payload: FileTransferMessage;
     };
+
+/**
+ * Moves a file that one member offered to another member who accepted it.
+ * `transferId` is chosen by the receiver and ties the replies to one download.
+ */
+export type FileTransferMessage =
+  | {
+      kind: 'chunk-request';
+      transferId: string;
+      fileId: string;
+      from: AgentPubKey;
+      index: number;
+    }
+  | { kind: 'chunk'; transferId: string; index: number; bytes: Uint8Array }
+  | { kind: 'unavailable'; transferId: string };
 
 /**
  * A gate that decides who may join a group. Mirrors `JoinGate` in the group

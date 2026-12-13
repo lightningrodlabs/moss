@@ -319,6 +319,7 @@ export class FoyerStream extends LitElement {
   private _openImage: ImageAttachment | undefined;
 
   renderAttachment(attachment: Attachment) {
+    if (attachment.kind === 'file') return html`${fallbackText(attachment)}`;
     return html`
       <button
         class="image-button"

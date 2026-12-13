@@ -57,6 +57,7 @@ import {
   WeaveLocation,
   ZomeCallLogInfo,
 } from '@theweave/api';
+import { FileShares } from './groups/file-transfer/file-shares.js';
 import { GroupStore } from './groups/group-store.js';
 import { DnaLocation, HrlLocation, locateHrl } from './processes/hrl/locate-hrl.js';
 import {
@@ -238,6 +239,21 @@ export class MossStore {
   version: string;
 
   persistedStore: PersistedStore = new PersistedStore();
+
+  private _fileShares = new DnaHashMap<FileShares>();
+
+  /**
+   * The files offered to a group. They live here because a GroupStore is
+   * replaced whenever groups or Tools change, and offers must outlast that.
+   */
+  fileShares(groupDnaHash: DnaHash): FileShares {
+    let shares = this._fileShares.get(groupDnaHash);
+    if (!shares) {
+      shares = new FileShares();
+      this._fileShares.set(groupDnaHash, shares);
+    }
+    return shares;
+  }
 
   mossCache: MossCache = new MossCache();
 
@@ -1202,6 +1218,7 @@ export class MossStore {
     );
 
     await this.reloadManualStores();
+    this._fileShares.delete(groupDnaHash);
     this.persistedStore.removeFoyerHistory(encodeHashToBase64(groupDnaHash));
   }
 
