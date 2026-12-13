@@ -9,7 +9,7 @@ import {
   MAX_STORED_MESSAGES,
   type StoredFoyer,
 } from './foyer-history.js';
-import type { ImageAttachment } from './foyer-attachment.js';
+import type { Attachment, ImageAttachment } from './foyer-attachment.js';
 import { OFFLINE_THRESHOLD } from './ping-schedule.js';
 import { type Message, Stream } from './stream.js';
 
@@ -192,6 +192,23 @@ describe('FoyerHistory with images', () => {
     const fourth = launch(storage, T0 + 3000);
     await settle();
     expect(attachments(fourth.stream)).toEqual([image]);
+  });
+
+  it('restores a file offer', () => {
+    const storage = memoryStorage();
+    const offer: Attachment = {
+      kind: 'file',
+      fileId: 'f',
+      name: 'a.pdf',
+      size: 5,
+      sha256: 'a'.repeat(64),
+    };
+    launch(storage, T0).receive({
+      payload: { type: 'Msg', created: T0 + 1, text: '[file: a.pdf]', attachment: offer },
+      from: ANA,
+      received: T0 + 1,
+    });
+    expect(attachments(launch(storage, T0 + 1000).stream)).toEqual([offer]);
   });
 
   it('keeps image data out of the JSON storage', () => {

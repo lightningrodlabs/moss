@@ -90,6 +90,7 @@ import {
   zomeCallGateOf,
 } from '@theweave/utils';
 import { GroupToolTransferTransport } from './tool-transfer/group-transport';
+import { GroupFileTransferTransport } from './file-transfer/group-transport';
 import { requestToolFromPeers, RequesterEvent } from './tool-transfer/requester';
 import { decode, encode } from '@msgpack/msgpack';
 import {
@@ -129,6 +130,7 @@ export class GroupStore {
 
   groupClient: GroupClient;
   toolTransfer: GroupToolTransferTransport;
+  fileTransfer: GroupFileTransferTransport;
 
   private directPeerStatus: DirectPeerStatus;
 
@@ -231,6 +233,10 @@ export class GroupStore {
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
+    this.fileTransfer = new GroupFileTransferTransport(
+      this.groupClient,
+      mossStore.fileShares(groupDnaHash),
+    );
 
     this.directPeerStatus = new DirectPeerStatus(appWebsocket, groupDnaHash);
     this.profilesStore = new ProfilesStore(new ProfilesClient(appWebsocket, 'group'));
@@ -399,6 +405,8 @@ export class GroupStore {
           );
         } else if (signalContent.type === 'tool-transfer') {
           this.toolTransfer.receive(signalContent.payload);
+        } else if (signalContent.type === 'file-transfer') {
+          this.fileTransfer.receive(signalContent.payload);
         }
       }
     });

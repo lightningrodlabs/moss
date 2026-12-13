@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fallbackText, parseAttachment } from './foyer-attachment.js';
+import { fallbackText, MAX_FILE_BYTES, parseAttachment } from './foyer-attachment.js';
 import { fitWithin } from './elements/scale-image.js';
 
 describe('parseAttachment for images', () => {
@@ -37,6 +37,40 @@ describe('parseAttachment for images', () => {
 
   it('has a text for a Moss that cannot show images', () => {
     expect(fallbackText(parseAttachment(ok)!)).toBe('[image]');
+  });
+});
+
+describe('parseAttachment for files', () => {
+  const ok = { kind: 'file', fileId: 'f-1', name: 'a.pdf', size: 5, sha256: 'a'.repeat(64) };
+  const nameOf = (name: unknown) => {
+    const parsed = parseAttachment({ ...ok, name });
+    return parsed?.kind === 'file' ? parsed.name : undefined;
+  };
+
+  it('accepts an offer, also for an empty file', () => {
+    expect(parseAttachment(ok)).toEqual(ok);
+    expect(parseAttachment({ ...ok, size: 0 })).toEqual({ ...ok, size: 0 });
+    expect(fallbackText(parseAttachment(ok)!)).toBe('[file: a.pdf]');
+  });
+
+  it('rejects an impossible size, hash or id', () => {
+    for (const size of [-1, 1.5, MAX_FILE_BYTES + 1, '5', undefined]) {
+      expect(parseAttachment({ ...ok, size })).toBeUndefined();
+    }
+    for (const sha256 of ['a'.repeat(63), 'z'.repeat(64), 5]) {
+      expect(parseAttachment({ ...ok, sha256 })).toBeUndefined();
+    }
+    expect(parseAttachment({ ...ok, fileId: '' })).toBeUndefined();
+  });
+
+  it('cleans the name', () => {
+    expect(nameOf('../../a\u202egnp.exe')).toBe('agnp.exe');
+    expect(nameOf('C:\\dir\\b.txt')).toBe('b.txt');
+    expect(nameOf('a\nb.txt')).toBe('ab.txt');
+    for (const empty of ['', '..', '  ', '/', 7]) expect(nameOf(empty)).toBe('file');
+    const long = nameOf('x'.repeat(500) + '.pdf')!;
+    expect(long).toHaveLength(200);
+    expect(long.endsWith('.pdf')).toBe(true);
   });
 });
 
