@@ -29,6 +29,7 @@ import { currentColorScheme } from '../../theme/color-scheme.js';
 import { applyMossTheme, followThemeChoices, groupThemeOfUser } from '../../theme/theme-choice.js';
 import { broadcastThemeHints } from '../../applets/ui-hints.js';
 import { groupThemeToDraw } from '../../theme/theme-draft.js';
+import { SHOELACE_ROLES_ATTRIBUTE, shoelaceRoleStyles } from '../../theme/shoelace-roles.js';
 
 /** Carries `{ color }`: the frame color of the selected group, if its theme sets one. */
 export const GROUP_FRAME_COLOR_EVENT = 'group-frame-color';
@@ -97,6 +98,7 @@ export class GroupContainer extends LitElement {
     const area = this.shadowRoot?.querySelector<HTMLElement>('moss-profile-prompt');
     if (!area) return;
     const colors = applyMossTheme(area.style, groupTheme, scheme, () => false);
+    area.toggleAttribute(SHOELACE_ROLES_ATTRIBUTE, colors !== undefined);
     this._frameColor = colors?.['app-bg'];
     if (this.isSelected()) this.announceFrameColor();
     const drawn = JSON.stringify([groupTheme ?? null, scheme]);
@@ -249,6 +251,7 @@ export class GroupContainer extends LitElement {
 
   static styles = [
     mossStyles,
+    shoelaceRoleStyles,
     css`
       :host {
       }

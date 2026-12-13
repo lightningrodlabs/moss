@@ -14,6 +14,7 @@ import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { mdiAlert } from '@mdi/js';
 
+import { SHOELACE_ROLES_ATTRIBUTE, shoelaceRoleStyles } from '../shoelace-roles.js';
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import type { MossStore } from '../../moss-store.js';
@@ -149,6 +150,7 @@ export class MossThemeEditor extends LitElement {
   private pinOwnColors() {
     const scheme = currentColorScheme();
     applyMossTheme(this.style, defaultTheme(), scheme, () => false);
+    this.toggleAttribute(SHOELACE_ROLES_ATTRIBUTE, true);
     if (this._editing) this._scheme = editedScheme(this._editing.draft, scheme);
   }
 
@@ -589,5 +591,5 @@ export class MossThemeEditor extends LitElement {
     </moss-floating-panel>`;
   }
 
-  static styles = [mossStyles, themeEditorStyles];
+  static styles = [mossStyles, shoelaceRoleStyles, themeEditorStyles];
 }

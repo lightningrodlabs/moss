@@ -1,4 +1,5 @@
 import { followUserTheme } from './theme/theme-choice.js';
+import { installShoelaceRoles } from './theme/shoelace-roles.js';
 import { broadcastThemeHints } from './applets/ui-hints.js';
 import { importCurationUrls } from './tool-library/fetch-unified-tools.js';
 import { provide } from '@lit/context';
@@ -184,6 +185,7 @@ export class MossApp extends LitElement {
     this._stopFollowingColorScheme = followColorScheme((colorScheme) =>
       this._mossStore?.broadcastUiHintsChange({ colorScheme }),
     );
+    installShoelaceRoles();
     this._stopFollowingUserTheme = followUserTheme(() => {
       if (!this._mossStore) return;
       broadcastThemeHints(this._mossStore).catch((e) =>
