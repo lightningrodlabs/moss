@@ -1,4 +1,4 @@
-import { themeKey, type LibraryTheme } from './theme-library.js';
+import { isDefaultTheme, themeKey, type LibraryTheme } from './theme-library.js';
 
 /** The source of a theme that the user made on this device, by clone or by import. */
 export const USER_THEME_SOURCE = 'moss:mine';
@@ -73,4 +73,9 @@ export function withMyTheme(themes: LibraryTheme[], theme: LibraryTheme): Librar
   return themes.some((other) => themeKey(other) === key)
     ? themes.map((other) => (themeKey(other) === key ? theme : other))
     : [...themes, theme];
+}
+
+/** What the user can do with a theme of My Themes. */
+export function myThemeActions(theme: LibraryTheme): { remove: boolean; askBeforeRemove: boolean } {
+  return { remove: !isDefaultTheme(theme), askBeforeRemove: isUserTheme(theme) };
 }

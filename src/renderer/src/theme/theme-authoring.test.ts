@@ -3,6 +3,7 @@ import {
   USER_THEME_SOURCE,
   cloneTheme,
   isUserTheme,
+  myThemeActions,
   newThemeId,
   renameTheme,
   sameTheme,
@@ -157,5 +158,22 @@ describe('the source of a stored theme', () => {
     const theme: LibraryTheme = { ...defaultTheme(), source: 's'.repeat(200) };
     expect(parseLibraryTheme(theme)).toBeDefined();
     expect(parseLibraryTheme({ ...theme, source: 's'.repeat(201) })).toBeUndefined();
+  });
+});
+
+describe('myThemeActions', () => {
+  const published: LibraryTheme = { ...defaultTheme(), source: 'https://example.org/c.json' };
+  const mine = cloneTheme(defaultTheme(), 'Mine', random);
+
+  it('never removes the Moss default', () => {
+    expect(myThemeActions(defaultTheme())).toEqual({ remove: false, askBeforeRemove: false });
+  });
+
+  it('removes a theme from the Library with no question, because the Library still has it', () => {
+    expect(myThemeActions(published)).toEqual({ remove: true, askBeforeRemove: false });
+  });
+
+  it('asks before it removes a theme of the user, because My Themes has the only copy', () => {
+    expect(myThemeActions(mine)).toEqual({ remove: true, askBeforeRemove: true });
   });
 });

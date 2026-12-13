@@ -1,8 +1,14 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
+import { msg } from '@lit/localize';
+import { wrapPathInSvg } from '@holochain-open-dev/elements';
+import { mdiAlert } from '@mdi/js';
+import '@shoelace-style/shoelace/dist/components/icon/icon.js';
+import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { ColorScheme } from '@theweave/api';
 
 import { resolveLibraryTheme, themeSchemes, type LibraryTheme } from '../theme-library.js';
+import { hasContrastProblem } from '../contrast.js';
 
 function renderSample(theme: LibraryTheme, scheme: ColorScheme) {
   const colors = resolveLibraryTheme(theme, scheme)?.colors ?? {};
@@ -32,7 +38,20 @@ export function renderThemeSamples(theme: LibraryTheme) {
   </div>`;
 }
 
+/** A warning mark for a theme in which some text is hard to read. Nothing for a theme that reads well. */
+export function renderContrastWarning(theme: LibraryTheme) {
+  if (!hasContrastProblem(theme)) return nothing;
+  const text = msg('Some text is hard to read in this theme.');
+  return html`<sl-tooltip content=${text}>
+    <sl-icon class="contrast-warning" .src=${wrapPathInSvg(mdiAlert)} label=${text}></sl-icon>
+  </sl-tooltip>`;
+}
+
 export const themeSampleStyles = css`
+  .contrast-warning {
+    vertical-align: -2px;
+    color: var(--moss-color-warning);
+  }
   .samples {
     display: flex;
     height: 56px;

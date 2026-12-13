@@ -16,6 +16,7 @@ import {
   themeSchemes,
   themesFromCuration,
 } from './theme-library';
+import { themeContrastProblems } from './contrast';
 import { MOSS_ROLES, mossRoleColors, toolTheme } from './moss-roles';
 import {
   applyMossTheme,
@@ -51,16 +52,6 @@ const published = themesFromCuration(
 );
 /** The Moss default and the published themes. */
 const knownThemes = () => [defaultTheme(), ...published];
-
-function luminance(hex: string): number {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
-}
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 describe('parseThemeDefinition', () => {
   it('accepts a theme with one usable scheme', () => {
@@ -144,27 +135,11 @@ describe('the Moss default and the published themes', () => {
   });
 
   it('have readable text', () => {
-    const pairs: [string, string, number][] = [
-      ['text', 'surface', 4.5],
-      ['text', 'app-bg', 4.5],
-      ['text-muted', 'surface', 4.5],
-      ['text-subtle', 'surface', 3],
-      ['text-on-accent', 'button-bg', 4.5],
-      ['text-on-accent', 'accent', 3],
-    ];
     for (const theme of knownThemes()) {
       for (const scheme of themeSchemes(theme.definition)) {
-        const tokens = theme.definition.schemes[scheme]!.color;
-        const hex = (role: string): string => {
-          const value = tokens[role].$value;
-          return typeof value === 'string' ? hex(value.slice(7, -1)) : value.hex!;
-        };
-        for (const [fg, bg, min] of pairs) {
-          expect(
-            contrast(hex(fg), hex(bg)),
-            `${theme.definition.id} ${scheme}: ${fg} on ${bg}`,
-          ).toBeGreaterThanOrEqual(min);
-        }
+        expect(themeContrastProblems(theme, scheme), `${theme.definition.id} ${scheme}`).toEqual(
+          [],
+        );
       }
     }
   });

@@ -4,7 +4,7 @@ import { localized, msg } from '@lit/localize';
 
 import { mossStyles } from '../../shared-styles.js';
 import { themeKey, themeSchemes, type LibraryTheme } from '../theme-library.js';
-import { renderThemeSamples, themeSampleStyles } from './theme-sample.js';
+import { renderContrastWarning, renderThemeSamples, themeSampleStyles } from './theme-sample.js';
 
 export type ThemeSelectedEvent = CustomEvent<{ theme: LibraryTheme | undefined }>;
 
@@ -55,7 +55,7 @@ export class MossThemePicker extends LitElement {
       @click=${() => this.select(theme)}
     >
       ${renderThemeSamples(theme)}
-      <div class="name">${theme.definition.name}</div>
+      <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
       <div class="note">${only}</div>
     </button>`;
   }
