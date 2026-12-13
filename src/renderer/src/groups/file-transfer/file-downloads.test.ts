@@ -33,8 +33,8 @@ function setup() {
   );
   const downloads = new FileDownloads(transport, ME, download);
   const states: string[] = [];
-  downloads.state('f').subscribe((s) => states.push(s.state));
-  return { calls, download, downloads, states, state: () => get(downloads.state('f')) };
+  downloads.state(SENDER, offer).subscribe((s) => states.push(s.state));
+  return { calls, download, downloads, states, state: () => get(downloads.state(SENDER, offer)) };
 }
 
 describe('FileDownloads', () => {
@@ -61,7 +61,7 @@ describe('FileDownloads', () => {
   it('returns to offered after cancel, and can be accepted again', async () => {
     const { calls, downloads, state } = setup();
     const accepted = downloads.accept(SENDER, offer);
-    downloads.cancel('f');
+    downloads.cancel(SENDER, offer);
     expect(await accepted).toBeUndefined();
     expect(calls[0].signal.aborted).toBe(true);
     expect(state()).toEqual({ state: 'offered' });
@@ -93,5 +93,17 @@ describe('FileDownloads', () => {
     void downloads.accept(SENDER, offer);
     downloads.cleanup();
     expect(calls[0].signal.aborted).toBe(true);
+  });
+
+  it('keeps offers apart that reuse a file id', async () => {
+    const { calls, downloads, state } = setup();
+    const other = new Uint8Array(39).fill(3);
+    const copied = { ...offer, sha256: 'b'.repeat(64) };
+    const accepted = downloads.accept(other, copied);
+    calls[0].resolve(new Uint8Array(3));
+    await accepted;
+    expect(get(downloads.state(other, copied)).state).toBe('done');
+    expect(state()).toEqual({ state: 'offered' });
+    expect(get(downloads.state(SENDER, copied))).toEqual({ state: 'offered' });
   });
 });

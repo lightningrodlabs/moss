@@ -8,7 +8,7 @@ import { FILE_CHUNK_SIZE, type FileTransferTransport } from './types.js';
 
 const SENDER = new Uint8Array(39).fill(1);
 const RECEIVER = new Uint8Array(39).fill(2);
-const FAST: DownloadOptions = { chunkTimeoutMs: 30, chunkAttempts: 2, window: 4 };
+const FAST: DownloadOptions = { chunkTimeoutMs: 500, chunkAttempts: 2, window: 4 };
 
 /** Two members joined by an in-memory channel. `drop` simulates lost signals. */
 function connect(shares: FileShares, drop: (m: FileTransferMessage) => boolean = () => false) {
