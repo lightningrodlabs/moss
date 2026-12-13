@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { THEME_COLOR_ROLES, type ThemeDefinition } from '@theweave/api';
 import {
   BUILTIN_THEME_SOURCE,
-  builtinThemes,
   defaultTheme,
   effectiveTheme,
   fetchLibraryThemes,
@@ -11,7 +12,6 @@ import {
   parseLibraryTheme,
   parseThemeDefinition,
   resolveLibraryTheme,
-  sampleThemes,
   themeKey,
   themeSchemes,
   themesFromCuration,
@@ -38,6 +38,19 @@ const definition = (extra: Partial<ThemeDefinition> = {}): ThemeDefinition => ({
   ...extra,
 });
 const URL = 'https://example.org/curations.json';
+
+/** The themes of the curation file that the e2e fixture serves: the ones the library published first. */
+const published = themesFromCuration(
+  URL,
+  JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, '../../../../tests/e2e/fixtures/curation-themes.json'),
+      'utf-8',
+    ),
+  ),
+);
+/** The Moss default and the published themes. */
+const knownThemes = () => [defaultTheme(), ...published];
 
 function luminance(hex: string): number {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -95,28 +108,33 @@ describe('themesFromCuration', () => {
 });
 
 describe('fetchLibraryThemes', () => {
-  it('offers the sample themes even when a curation file fails', async () => {
+  it('gives the themes of each curation file that can be read, and not the Moss default', async () => {
     const themes = await fetchLibraryThemes(['bad', URL], async (url) => {
       if (url === 'bad') throw new Error('offline');
       return { themes: [definition()] };
     });
-    expect(themes.slice(0, sampleThemes().length)).toEqual(sampleThemes());
-    expect(themes.some(isDefaultTheme)).toBe(false);
-    expect(themes.at(-1)).toEqual({ source: URL, definition: definition() });
+    expect(themes).toEqual([{ source: URL, definition: definition() }]);
+  });
+
+  it('is empty with no curation file in reach', async () => {
+    const themes = await fetchLibraryThemes([URL], async () => {
+      throw new Error('offline');
+    });
+    expect(themes).toEqual([]);
   });
 });
 
-describe('built-in themes', () => {
-  it('are valid, with the Moss default first', () => {
-    expect(builtinThemes()[0]).toEqual(defaultTheme());
-    for (const theme of builtinThemes()) {
+describe('the Moss default and the published themes', () => {
+  it('are valid, and only the default is built in', () => {
+    expect(published.map((theme) => theme.definition.id)).toEqual(['dusk', 'sand']);
+    expect(defaultTheme().source).toBe(BUILTIN_THEME_SOURCE);
+    for (const theme of knownThemes()) {
       expect(parseThemeDefinition(theme.definition), theme.definition.id).toBeDefined();
-      expect(theme.source).toBe(BUILTIN_THEME_SOURCE);
     }
   });
 
   it('define every role of the vocabulary in each scheme they have', () => {
-    for (const theme of builtinThemes()) {
+    for (const theme of knownThemes()) {
       for (const scheme of themeSchemes(theme.definition)) {
         const colors = resolveLibraryTheme(theme, scheme)!.colors;
         const missing = THEME_COLOR_ROLES.filter((role) => !colors[role]);
@@ -134,7 +152,7 @@ describe('built-in themes', () => {
       ['text-on-accent', 'button-bg', 4.5],
       ['text-on-accent', 'accent', 3],
     ];
-    for (const theme of builtinThemes()) {
+    for (const theme of knownThemes()) {
       for (const scheme of themeSchemes(theme.definition)) {
         const tokens = theme.definition.schemes[scheme]!.color;
         const hex = (role: string): string => {
@@ -184,7 +202,7 @@ describe('Moss roles', () => {
   });
 
   it('gives every Moss role for a theme with the whole vocabulary', () => {
-    const dusk = builtinThemes().find((t) => t.definition.id === 'dusk')!;
+    const dusk = published.find((t) => t.definition.id === 'dusk')!;
     const colors = mossRoleColors(resolveLibraryTheme(dusk, 'dark')!.colors);
     expect(Object.keys(colors).sort()).toEqual([...MOSS_ROLES].sort());
   });

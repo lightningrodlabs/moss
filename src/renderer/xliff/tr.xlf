@@ -4067,10 +4067,6 @@ starts now</source>
   <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
   <target>Bunlar Temalarım. Kitaplıkta başka temalar var. Yalnızca açık veya yalnızca koyu renkleri olan bir tema o renk düzeninde uygulanır. Diğerinde Moss varsayılan renklerini kullanır.</target>
 </trans-unit>
-<trans-unit id="s4c16b9e8dbb4d3a7">
-  <source>Included with Moss</source>
-  <target>Moss ile birlikte gelir</target>
-</trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
   <target>Açık ve koyu</target>
@@ -4106,6 +4102,10 @@ starts now</source>
 <trans-unit id="s91e3a47599412f51">
   <source>Sources</source>
   <target>Kaynaklar</target>
+</trans-unit>
+<trans-unit id="se919d93381bf4d3b">
+  <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Hiçbir tema yüklenemedi. Temalar, ağ bağlantısı gerektiren Kitaplık kaynaklarından gelir.</target>
 </trans-unit>
 </body>
 </file>

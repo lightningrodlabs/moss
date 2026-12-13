@@ -4067,10 +4067,6 @@ commence maintenant</target>
   <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
   <target>Voici Mes thèmes. La Bibliothèque propose d’autres thèmes. Un thème qui n’a que des couleurs claires ou que des couleurs sombres s’applique dans ce mode. Dans l’autre, Moss utilise ses couleurs par défaut.</target>
 </trans-unit>
-<trans-unit id="s4c16b9e8dbb4d3a7">
-  <source>Included with Moss</source>
-  <target>Inclus avec Moss</target>
-</trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
   <target>Clair et sombre</target>
@@ -4106,6 +4102,10 @@ commence maintenant</target>
 <trans-unit id="s91e3a47599412f51">
   <source>Sources</source>
   <target>Sources</target>
+</trans-unit>
+<trans-unit id="se919d93381bf4d3b">
+  <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Aucun thème n'a pu être chargé. Les thèmes viennent des sources de la Bibliothèque, qui ont besoin d'une connexion réseau.</target>
 </trans-unit>
 </body>
 </file>

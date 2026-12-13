@@ -4,8 +4,8 @@ import { toolLibraryFetch } from '../tool-library/library-fetch.js';
 import { fetchLibraryThemes, themeKey, type LibraryTheme } from './theme-library.js';
 
 /**
- * The themes that the Library offers: the samples Moss carries and those of
- * the curation files that Moss reads Tools from.
+ * The themes that the Library offers: those of the curation files that Moss
+ * reads Tools from.
  */
 export async function loadLibraryThemes(mossStore: MossStore): Promise<LibraryTheme[]> {
   const urls = activeToolCurationConfigs(mossStore).map((config) => config.url);

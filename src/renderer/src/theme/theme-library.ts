@@ -4,7 +4,7 @@ import {
   type ResolvedTheme,
   type ThemeDefinition,
 } from '@theweave/api';
-import { MOSS_DEFAULT_THEME, SAMPLE_THEME_DEFINITIONS } from './builtin-themes.js';
+import { MOSS_DEFAULT_THEME } from './builtin-themes.js';
 
 /** Where the themes that Moss carries itself come from, in place of a curation URL. */
 export const BUILTIN_THEME_SOURCE = 'moss:builtin';
@@ -73,24 +73,9 @@ export function themesFromCuration(source: string, curation: unknown): LibraryTh
   return result;
 }
 
-const builtin = (definition: ThemeDefinition): LibraryTheme => ({
-  source: BUILTIN_THEME_SOURCE,
-  definition,
-});
-
 /** The Moss default theme. It is always one of the user's themes. */
 export function defaultTheme(): LibraryTheme {
-  return builtin(MOSS_DEFAULT_THEME);
-}
-
-/** The themes that the Library offers with no network. */
-export function sampleThemes(): LibraryTheme[] {
-  return SAMPLE_THEME_DEFINITIONS.map(builtin);
-}
-
-/** Every theme that Moss carries itself. */
-export function builtinThemes(): LibraryTheme[] {
-  return [defaultTheme(), ...sampleThemes()];
+  return { source: BUILTIN_THEME_SOURCE, definition: MOSS_DEFAULT_THEME };
 }
 
 export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
@@ -98,9 +83,9 @@ export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
 }
 
 /**
- * The themes that the Library offers: the samples Moss carries, then the ones
- * of each curation file that can be read. A file that fails costs only its
- * own themes. The Moss default is not among them, because every user has it.
+ * The themes that the Library offers: the ones of each curation file that can
+ * be read. A file that fails costs only its own themes. The Moss default is
+ * not among them, because every user has it.
  */
 export async function fetchLibraryThemes(
   curationUrls: string[],
@@ -116,7 +101,7 @@ export async function fetchLibraryThemes(
       }
     }),
   );
-  return [...sampleThemes(), ...fetched.flat()];
+  return fetched.flat();
 }
 
 /** The theme's colors in one scheme. Undefined if the theme lacks that scheme. */

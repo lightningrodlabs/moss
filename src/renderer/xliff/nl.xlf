@@ -4067,10 +4067,6 @@ begint nu</target>
   <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
   <target>Dit zijn Mijn thema’s. De Bibliotheek heeft meer thema’s. Een thema met alleen lichte of alleen donkere kleuren geldt in dat kleurenschema. In het andere gebruikt Moss zijn standaardkleuren.</target>
 </trans-unit>
-<trans-unit id="s4c16b9e8dbb4d3a7">
-  <source>Included with Moss</source>
-  <target>Meegeleverd met Moss</target>
-</trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
   <target>Licht en donker</target>
@@ -4106,6 +4102,10 @@ begint nu</target>
 <trans-unit id="s91e3a47599412f51">
   <source>Sources</source>
   <target>Bronnen</target>
+</trans-unit>
+<trans-unit id="se919d93381bf4d3b">
+  <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Er konden geen thema's worden geladen. Thema's komen uit de bronnen van de Bibliotheek, die een netwerkverbinding nodig hebben.</target>
 </trans-unit>
 </body>
 </file>

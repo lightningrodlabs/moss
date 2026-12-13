@@ -7,13 +7,7 @@ import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { addMyTheme, followThemeChoices, readMyThemes, removeMyTheme } from '../theme-choice.js';
-import {
-  BUILTIN_THEME_SOURCE,
-  sampleThemes,
-  themeKey,
-  themeSchemes,
-  type LibraryTheme,
-} from '../theme-library.js';
+import { themeKey, themeSchemes, type LibraryTheme } from '../theme-library.js';
 import { loadLibraryThemes } from '../load-library-themes.js';
 import { renderThemeSamples, themeSampleStyles } from './theme-sample.js';
 
@@ -27,8 +21,9 @@ export class MossLibraryThemes extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })
   private _mossStore: MossStore | undefined;
 
+  /** Undefined until the curation files answered or failed. */
   @state()
-  private _themes: LibraryTheme[] = sampleThemes();
+  private _themes: LibraryTheme[] | undefined;
 
   @state()
   private _myThemeKeys = new Set<string>();
@@ -48,16 +43,15 @@ export class MossLibraryThemes extends LitElement {
   }
 
   async firstUpdated() {
-    if (!this._mossStore) return;
     try {
-      this._themes = await loadLibraryThemes(this._mossStore);
+      this._themes = this._mossStore ? await loadLibraryThemes(this._mossStore) : [];
     } catch (e) {
       console.warn('Failed to load the themes of the Library:', e);
+      this._themes = [];
     }
   }
 
   private sourceLabel(theme: LibraryTheme): string {
-    if (theme.source === BUILTIN_THEME_SOURCE) return msg('Included with Moss');
     try {
       return new URL(theme.source).hostname;
     } catch {
@@ -105,7 +99,15 @@ export class MossLibraryThemes extends LitElement {
           'Add a theme to My Themes. You can then select it in Settings > Appearance, and as a steward in the settings of a group.',
         )}
       </div>
-      <div class="themes">${this._themes.map((theme) => this.renderTheme(theme))}</div>
+      ${this._themes?.length === 0
+        ? html`<div class="hint">
+            ${msg(
+              'No themes could be loaded. Themes come from the sources of the Library, which need a network connection.',
+            )}
+          </div>`
+        : html`<div class="themes">
+            ${(this._themes ?? []).map((theme) => this.renderTheme(theme))}
+          </div>`}
     </div>`;
   }
 

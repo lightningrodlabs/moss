@@ -334,7 +334,7 @@ Each step is one PR. Each starts with failing unit tests (vitest, `yarn test:uni
 12. A member adds the group theme to My Themes. Tests: the stored source is `group:<group hash>`, and the key rule on a collision. Capture `group-theme-add-to-my-themes`.
 13. Group theme shelf, storage only: the group client functions and the store. Tests: parsing of the stored shape, the size check before the parse, the limit of 12, a bad entry costs only itself, a `moss:` source is replaced. If `setGroupTheme` has a test in the `tests` workspace, the shelf gets one beside it.
 14. Group theme shelf, UI: the group sections in the Library and "Share with <group>", with the read before the write. Test: the list that the component shows after a write is the stored list. Capture `library-group-themes`.
-15. Not planned now: offer by signal (option D). The shelf is enough for the first version.
+15. Later, after the first version: offer by signal (option D).
 
 ### Localization
 
@@ -360,7 +360,7 @@ The user accepted each recommended answer on 2026-12-13.
 1. The editor is a floating panel that is not a `moss-dialog`. `sl-dialog` cannot be non-modal, and the panel reuses the dialog surface styles.
 2. A Save button with Revert. The preview is immediate, and a button keeps a half-made theme out of a group picker.
 3. No export of hex-string token files in the first version. The 2025.10 file carries a `hex` field, and the import reads hex strings.
-4. The steward-written shelf is enough for sharing for now. The offer by signal is not planned.
+4. The steward-written shelf is enough for sharing for now. The offer by signal comes later.
 5. Any member of a group with no progenitor can write to the shelf. It is the rule that the DNA already applies to the group theme.
 6. A contrast problem does not block "set as group theme". Moss shows the warning and asks the steward before the save.
 7. The editor opens from an Edit button on each user-made card, in the My Themes area of the Library and in both theme pickers.

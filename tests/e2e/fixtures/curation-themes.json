@@ -3,7 +3,7 @@
     {
       "id": "dusk",
       "name": "Dusk",
-      "description": "Blue and violet. A sample theme.",
+      "description": "Blue and violet.",
       "vocabulary": 1,
       "schemes": {
         "light": {
@@ -494,7 +494,7 @@
     {
       "id": "sand",
       "name": "Sand",
-      "description": "Warm paper tones. A sample theme with light colors only.",
+      "description": "Warm paper tones. Light colors only.",
       "vocabulary": 1,
       "schemes": {
         "light": {
