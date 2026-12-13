@@ -9,6 +9,7 @@ import {
   MAX_STORED_MESSAGES,
   type StoredFoyer,
 } from './foyer-history.js';
+import type { ImageAttachment } from './foyer-attachment.js';
 import { OFFLINE_THRESHOLD } from './ping-schedule.js';
 import { type Message, Stream } from './stream.js';
 
@@ -23,8 +24,23 @@ const message = (created: number, text = 'hi', received = created, from = ANA): 
   received,
 });
 
-function memoryStorage(): FoyerHistoryStorage & { stored?: StoredFoyer; alive?: number } {
+type MemoryStorage = FoyerHistoryStorage & {
+  stored?: StoredFoyer;
+  alive?: number;
+  imageMap: Map<number, ImageAttachment>;
+};
+
+function memoryStorage(): MemoryStorage {
+  const imageMap = new Map<number, ImageAttachment>();
   return {
+    imageMap,
+    images: {
+      put: async (created, image) => void imageMap.set(created, image),
+      get: async (created) => imageMap.get(created),
+      keepOnly: async (created) => {
+        for (const key of imageMap.keys()) if (!created.includes(key)) imageMap.delete(key);
+      },
+    },
     load() {
       return this.stored;
     },
@@ -131,7 +147,7 @@ describe('FoyerHistory', () => {
       throw new Error('QuotaExceededError');
     };
     const { stream, receive } = launch(
-      { load: fail, save: fail, loadLastAlive: fail, saveLastAlive: fail },
+      { ...memoryStorage(), load: fail, save: fail, loadLastAlive: fail, saveLastAlive: fail },
       T0,
     );
     receive(message(T0 + 1, 'still here'));
@@ -145,6 +161,64 @@ describe('FoyerHistory', () => {
     receive(message(T0 + 1));
     expect(storage.stored).toBeUndefined();
     expect(storage.alive).toBe(T0);
+  });
+});
+
+describe('FoyerHistory with images', () => {
+  const image: ImageAttachment = {
+    kind: 'image',
+    dataUrl: 'data:image/webp;base64,AAAA',
+    width: 4,
+    height: 3,
+  };
+  const imageMessage = (created: number): Message => ({
+    payload: { type: 'Msg', created, text: '[image]', attachment: image },
+    from: ANA,
+    received: created,
+  });
+  const attachments = (stream: Stream) =>
+    get(stream.messages).map((m) => (m.payload.type === 'Msg' ? m.payload.attachment : null));
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('restores a message with its image after a reload', async () => {
+    const storage = memoryStorage();
+    launch(storage, T0).receive(imageMessage(T0 + 1));
+    const second = launch(storage, T0 + 1000);
+    // A save before the image is loaded must not forget that there is one.
+    second.history.save();
+    await settle();
+    expect(attachments(second.stream)).toEqual([image]);
+    expect(attachments(launch(storage, T0 + 2000).stream)).toEqual([undefined]);
+    const fourth = launch(storage, T0 + 3000);
+    await settle();
+    expect(attachments(fourth.stream)).toEqual([image]);
+  });
+
+  it('keeps image data out of the JSON storage', () => {
+    const storage = memoryStorage();
+    launch(storage, T0).receive(imageMessage(T0 + 1));
+    expect(storage.stored!.messages).toHaveLength(1);
+    expect(JSON.stringify(storage.stored)).not.toContain('data:');
+  });
+
+  it('shows the fallback text when the image is missing from the store', async () => {
+    const storage = memoryStorage();
+    launch(storage, T0).receive(imageMessage(T0 + 1));
+    storage.imageMap.clear();
+    const second = launch(storage, T0 + 1000);
+    await settle();
+    expect(attachments(second.stream)).toEqual([undefined]);
+    expect(texts(second.stream)).toEqual(['[image]']);
+  });
+
+  it('removes the image when its message expires', async () => {
+    const storage = memoryStorage();
+    const { history, receive } = launch(storage, T0);
+    receive(imageMessage(T0 + 1));
+    expect(storage.imageMap.size).toBe(1);
+    history.beat(T0 + 2 + FOYER_RETENTION_MS);
+    await settle();
+    expect(storage.imageMap.size).toBe(0);
   });
 });
 

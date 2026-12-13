@@ -23,6 +23,7 @@ import { type Message, Stream, type Payload } from './stream';
 import { derived } from 'svelte/store';
 import { FrameNotification, GroupProfile } from '@theweave/api';
 import { GroupStore } from './group-store';
+import { parseAttachment } from './foyer-attachment';
 import { FoyerHistory } from './foyer-history';
 import { mentions } from './elements/foyer-mentions';
 
@@ -278,6 +279,7 @@ export class FoyerStore {
         const streamId = signal.stream_id;
         // @ts-ignore
         const payload: Payload = JSON.parse(signal.content);
+        if (payload.type === 'Msg') payload.attachment = parseAttachment(payload.attachment);
         const message: Message = {
           payload,
           from,

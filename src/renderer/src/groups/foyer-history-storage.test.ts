@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { KeyValueStore } from '../persisted-store.js';
 import { FOYER_RETENTION_MS } from './foyer-history.js';
 import { foyerHistoryStorage, removeExpiredFoyerHistories } from './foyer-history-storage.js';
@@ -18,18 +18,24 @@ describe('removeExpiredFoyerHistories', () => {
   it('removes only the histories that cannot hold an unexpired message', () => {
     const now = 1_700_000_000_000;
     const store = memoryStore();
+    const images = {
+      put: vi.fn(async () => {}),
+      get: vi.fn(async () => undefined),
+      keepOnly: vi.fn(async () => {}),
+    };
     const empty = { messages: [], acks: [], cuts: [] };
-    const old = foyerHistoryStorage(store, 'old');
+    const old = foyerHistoryStorage(store, images, 'old');
     old.save(empty);
     old.saveLastAlive(now - FOYER_RETENTION_MS - 1);
-    const recent = foyerHistoryStorage(store, 'recent');
+    const recent = foyerHistoryStorage(store, images, 'recent');
     recent.save(empty);
     recent.saveLastAlive(now - 1000);
 
-    removeExpiredFoyerHistories(store, now);
+    removeExpiredFoyerHistories(store, images, now);
 
     expect(old.load()).toBeUndefined();
     expect(old.loadLastAlive()).toBeUndefined();
     expect(recent.load()).toEqual(empty);
+    expect(images.keepOnly.mock.calls).toEqual([['old', []]]);
   });
 });

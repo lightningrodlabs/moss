@@ -32,6 +32,7 @@ import { mdiChat, mdiMessageCog, mdiFireplace } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
 import './foyer-input.js';
+import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-attachment.js';
 import type { FoyerDraft } from './foyer-input.js';
 import type { MentionMember } from './foyer-mentions.js';
 import { foyerMessageHtml } from './foyer-text.js';
@@ -217,7 +218,13 @@ export class FoyerStream extends LitElement {
   convertMessageText = (text: string): string => foyerMessageHtml(text);
 
   sendDraft = async (draft: FoyerDraft): Promise<void> => {
-    const payload: Payload = { type: 'Msg', text: draft.text, created: Date.now() };
+    const { attachment } = draft;
+    const payload: Payload = {
+      type: 'Msg',
+      text: attachment && !draft.text.trim() ? fallbackText(attachment) : draft.text,
+      created: Date.now(),
+      attachment,
+    };
     await this.groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, this.getRecipients());
   };
 
@@ -310,6 +317,43 @@ export class FoyerStream extends LitElement {
     `;
   }
 
+  @state()
+  private _openImage: ImageAttachment | undefined;
+
+  renderAttachment(attachment: Attachment) {
+    return html`
+      <button
+        class="image-button"
+        aria-label=${msg('Show the image at full size')}
+        @click=${() => {
+          this._openImage = attachment;
+        }}
+      >
+        <img
+          src=${attachment.dataUrl}
+          width=${attachment.width}
+          height=${attachment.height}
+          alt=""
+        />
+      </button>
+    `;
+  }
+
+  renderOpenImage() {
+    return html`
+      <sl-dialog
+        class="image-dialog"
+        no-header
+        ?open=${!!this._openImage}
+        @sl-after-hide=${() => {
+          this._openImage = undefined;
+        }}
+      >
+        ${this._openImage ? html`<img src=${this._openImage.dataUrl} alt="" />` : ''}
+      </sl-dialog>
+    `;
+  }
+
   renderStream() {
     if (!this._messages) return html`...`;
     if (this._conversationContainer) {
@@ -334,6 +378,7 @@ export class FoyerStream extends LitElement {
     return foyerTimeline(this._messages.value, this._cuts?.value ?? []).map((item) => {
       if (item.type === 'cut') return this.renderCut(item.cuts);
       const msg = item.message;
+      const attachment = msg.payload.type === 'Msg' ? msg.payload.attachment : undefined;
       const isMyMessage = encodeHashToBase64(msg.from) == this.groupStore.foyerStore.myPubKeyB64;
       const msgText = this.convertMessageText((msg.payload as any).text);
       const ackCount = this._acks ? this.getAckCount(this._acks.value, msg.payload.created) : 0;
@@ -354,7 +399,10 @@ export class FoyerStream extends LitElement {
             <div class="msg-content">
               ${msg.payload.type === 'Msg'
                 ? html`
-                    ${unsafeHTML(msgText)}
+                    ${attachment ? this.renderAttachment(attachment) : ''}
+                    ${attachment && msg.payload.text === fallbackText(attachment)
+                      ? ''
+                      : unsafeHTML(msgText)}
                     <div class="msg-meta">
                       <span
                         class="msg-timestamp"
@@ -415,7 +463,7 @@ export class FoyerStream extends LitElement {
 
   render() {
     return html`
-      ${this.renderFoyerInfo()}
+      ${this.renderFoyerInfo()} ${this.renderOpenImage()}
       <div class="person-feed">
         <div class="header">
           <div class="column">
@@ -604,6 +652,32 @@ export class FoyerStream extends LitElement {
       .stream::-webkit-scrollbar-thumb {
         background: rgba(0, 0, 0, 0.2);
         border-radius: 3px;
+      }
+      .image-button {
+        all: unset;
+        display: flex;
+        cursor: zoom-in;
+        margin: 4px 0;
+      }
+      .image-button:focus-visible {
+        outline: 2px solid currentColor;
+      }
+      .image-button img {
+        /* The attributes give the shape before the image is decoded, so the
+           stream does not jump. */
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 240px;
+        border-radius: 6px;
+      }
+      .image-dialog {
+        --width: fit-content;
+      }
+      .image-dialog img {
+        display: block;
+        max-width: 100%;
+        max-height: 80vh;
       }
       .before-cut {
         opacity: 0.6;

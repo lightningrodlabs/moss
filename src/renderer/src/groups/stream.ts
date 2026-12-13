@@ -1,9 +1,11 @@
 import { AgentPubKey, HoloHashMap } from '@holochain/client';
 import { get, writable, type Readable, type Writable, derived } from 'svelte/store';
+import type { Attachment } from './foyer-attachment.js';
 
 export type Msg = {
   created: number;
   text: string;
+  attachment?: Attachment;
 };
 
 export type Payload =
@@ -53,6 +55,13 @@ export class Stream {
       }
     }
     return false;
+  }
+  /** Completes a message whose attachment was loaded after its text. */
+  setAttachment(created: number, attachment: Attachment) {
+    const message: Message | undefined = this._store[created];
+    if (message?.payload.type !== 'Msg') return;
+    message.payload.attachment = attachment;
+    this.store.update((messages) => messages);
   }
   /** Returns whether any message was removed. */
   removeReceivedBefore(time: number): boolean {
