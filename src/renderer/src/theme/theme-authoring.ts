@@ -75,7 +75,49 @@ export function withMyTheme(themes: LibraryTheme[], theme: LibraryTheme): Librar
     : [...themes, theme];
 }
 
+/** The start of the source of a theme that a member took from a group. The group hash follows. */
+export const GROUP_THEME_SOURCE_PREFIX = 'group:';
+
+export function isFromGroup(theme: LibraryTheme | undefined): boolean {
+  return !!theme?.source.startsWith(GROUP_THEME_SOURCE_PREFIX);
+}
+
+/**
+ * A theme of a group as a member stores it in My Themes. The source names
+ * the group, so a theme that a steward stored with a `moss:` source cannot
+ * pass as a theme of Moss or as a theme that the member made.
+ */
+export function themeFromGroup(theme: LibraryTheme, groupDnaHash: string): LibraryTheme {
+  return { source: `${GROUP_THEME_SOURCE_PREFIX}${groupDnaHash}`, definition: theme.definition };
+}
+
+/** Whether My Themes lacks the content of a theme of a group, under any key. */
+export function canAddFromGroup(myThemes: LibraryTheme[], theme: LibraryTheme): boolean {
+  const content = JSON.stringify(theme.definition);
+  return (
+    !isDefaultTheme(theme) && !myThemes.some((mine) => JSON.stringify(mine.definition) === content)
+  );
+}
+
 /** What the user can do with a theme of My Themes. */
 export function myThemeActions(theme: LibraryTheme): { remove: boolean; askBeforeRemove: boolean } {
   return { remove: !isDefaultTheme(theme), askBeforeRemove: isUserTheme(theme) };
+}
+
+/** A picker value that marks no card: neither a theme nor the "none" card. */
+export const NO_CARD_SELECTED = '';
+
+/**
+ * The key of the card to mark in a picker whose cards are `themes`, for the
+ * theme that is in use. A card counts only if it has the same content: an
+ * edited theme of the same key is not what is in use, and a click on its card
+ * must be able to put it in use.
+ */
+export function selectedCardKey(
+  themes: LibraryTheme[],
+  inUse: LibraryTheme | undefined,
+): string | undefined {
+  if (!inUse) return undefined;
+  const card = themes.find((theme) => themeKey(theme) === themeKey(inUse));
+  return !card || sameTheme(card, inUse) ? themeKey(inUse) : NO_CARD_SELECTED;
 }

@@ -3,17 +3,26 @@ import { customElement, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
 
-import { notifyError } from '@holochain-open-dev/elements';
+import { notify, notifyError } from '@holochain-open-dev/elements';
+import type { ColorScheme } from '@theweave/api';
 
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { addMyTheme, followThemeChoices, readMyThemes, removeMyTheme } from '../theme-choice.js';
-import { isDefaultTheme, themeKey, themeSchemes, type LibraryTheme } from '../theme-library.js';
-import { cloneTheme, isUserTheme, myThemeActions } from '../theme-authoring.js';
+import {
+  isDefaultTheme,
+  themeKey,
+  themeSchemes,
+  type LibraryTheme,
+  type ThemeCurator,
+} from '../theme-library.js';
+import { cloneTheme, isFromGroup, isUserTheme, myThemeActions } from '../theme-authoring.js';
 import { dialogMessagebox } from '../../electron-api.js';
 import { editTheme } from './theme-editor.js';
 import { loadLibraryThemes } from '../load-library-themes.js';
+import { importThemeFile } from '../theme-file.js';
+import { importErrorMessage, rolesFoundMessage, type PickedThemeFile } from './theme-files.js';
 import { renderContrastWarning, renderThemeSamples, themeSampleStyles } from './theme-sample.js';
 
 /**
@@ -34,6 +43,10 @@ export class MossLibraryThemes extends LitElement {
   @state()
   private _myThemes: LibraryTheme[] = [];
 
+  /** The curator of each curation file that answered, by the URL of the file. */
+  @state()
+  private _curators: Record<string, ThemeCurator> = {};
+
   private _stopFollowing: (() => void) | undefined;
 
   connectedCallback() {
@@ -50,16 +63,30 @@ export class MossLibraryThemes extends LitElement {
 
   async firstUpdated() {
     try {
-      this._themes = this._mossStore ? await loadLibraryThemes(this._mossStore) : [];
+      const offer = this._mossStore
+        ? await loadLibraryThemes(this._mossStore)
+        : { themes: [], curators: {} };
+      this._curators = offer.curators;
+      this._themes = offer.themes;
     } catch (e) {
       console.warn('Failed to load the themes of the Library:', e);
       this._themes = [];
     }
   }
 
-  private sourceLabel(theme: LibraryTheme): string {
+  /**
+   * Where a theme comes from. For a theme of a curation file it is the
+   * curator, with a link to the curator's website, as in the details of a Tool.
+   */
+  private renderSource(theme: LibraryTheme) {
     if (isDefaultTheme(theme)) return msg('Moss');
     if (isUserTheme(theme)) return msg('Made by you');
+    if (isFromGroup(theme)) return msg('From a group');
+    const curator = this._curators[theme.source];
+    if (curator) {
+      return html`${msg('curator:')}
+      ${curator.website ? html`<a href=${curator.website}>${curator.name}</a>` : curator.name}`;
+    }
     try {
       return new URL(theme.source).hostname;
     } catch {
@@ -76,6 +103,31 @@ export class MossLibraryThemes extends LitElement {
   private cloneAsMine(theme: LibraryTheme) {
     const copy = cloneTheme(theme, msg(str`Copy of ${theme.definition.name}`));
     if (!addMyTheme(copy)) notifyError(msg('The theme was not saved.'));
+  }
+
+  /** Makes a theme of the user from a file. Asks for the scheme of a token file that does not name it. */
+  private async importFile(file: PickedThemeFile) {
+    let result = importThemeFile(file.text, file.name);
+    if (!result.ok && result.error === 'no-scheme') {
+      const answer = await dialogMessagebox({
+        message: msg('Are the colors of this file for light mode or for dark mode?'),
+        type: 'question',
+        buttons: [msg('Cancel'), msg('Light'), msg('Dark')],
+      });
+      if (answer.response === 0) return;
+      const scheme: ColorScheme = answer.response === 2 ? 'dark' : 'light';
+      result = importThemeFile(file.text, file.name, scheme);
+    }
+    if (!result.ok) {
+      notifyError(importErrorMessage(result.error));
+      return;
+    }
+    if (!addMyTheme(result.theme)) {
+      notifyError(msg('The theme was not saved.'));
+      return;
+    }
+    const added = msg(str`"${result.theme.definition.name}" is in My Themes.`);
+    notify(result.scheme ? `${added} ${rolesFoundMessage(result)}` : added);
   }
 
   private async removeFromMine(theme: LibraryTheme) {
@@ -119,7 +171,7 @@ export class MossLibraryThemes extends LitElement {
       ${renderThemeSamples(theme)}
       <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
       <div class="description">${theme.definition.description ?? ''}</div>
-      <div class="details">${this.schemesLabel(theme)} · ${this.sourceLabel(theme)}</div>
+      <div class="details">${this.schemesLabel(theme)} · ${this.renderSource(theme)}</div>
       <div class="buttons">${buttons}</div>
     </div>`;
   }
@@ -128,17 +180,18 @@ export class MossLibraryThemes extends LitElement {
     return this.renderCard(
       theme,
       html`${isUserTheme(theme)
-        ? html`<button
-            type="button"
-            class="moss-button"
-            aria-label=${msg(str`Edit ${theme.definition.name}`)}
-            @click=${() => editTheme(theme)}
-          >
-            ${msg('Edit')}
-          </button>`
-        : html``}
-      ${this.renderCloneButton(theme)}
-      ${myThemeActions(theme).remove ? this.renderRemoveButton(theme) : html``}`,
+          ? html`<button
+              type="button"
+              class="moss-button"
+              aria-label=${msg(str`Edit ${theme.definition.name}`)}
+              @click=${() => editTheme(theme)}
+            >
+              ${msg('Edit')}
+            </button>`
+          : html``}
+        ${this.renderCloneButton(theme)}
+        <moss-theme-export .theme=${theme}></moss-theme-export>
+        ${myThemeActions(theme).remove ? this.renderRemoveButton(theme) : html``}`,
     );
   }
 
@@ -168,6 +221,10 @@ export class MossLibraryThemes extends LitElement {
           'You can select these themes in Settings > Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.',
         )}
       </div>
+      <moss-theme-import
+        .label=${msg('Import theme')}
+        @theme-file-picked=${(e: CustomEvent<PickedThemeFile>) => this.importFile(e.detail)}
+      ></moss-theme-import>
       <div class="themes" id="my-themes">
         ${this._myThemes.map((theme) => this.renderMyTheme(theme))}
       </div>
@@ -203,8 +260,13 @@ export class MossLibraryThemes extends LitElement {
         flex-wrap: wrap;
         gap: 8px;
       }
-      .buttons button {
+      .buttons button,
+      .buttons moss-theme-export {
         flex: 1;
+      }
+      moss-theme-import {
+        align-self: flex-start;
+        margin-bottom: 16px;
       }
       .hint {
         margin: 8px 0 16px 0;
@@ -239,6 +301,9 @@ export class MossLibraryThemes extends LitElement {
         font-size: 14px;
         padding: 8px 12px;
         text-align: center;
+      }
+      .details a {
+        color: inherit;
       }
       .details {
         margin: 8px 0 12px 0;

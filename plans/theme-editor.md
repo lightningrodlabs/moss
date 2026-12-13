@@ -1,6 +1,6 @@
 # Theme editor
 
-Status on 2026-12-13: a plan. Nothing here is built. It follows `plans/themes.md`, where steps 1 to 7 are done. Step 12 of that plan names an editor, a contrast warning and "a member adds the group's theme to My Themes".
+Status on 2026-12-13: steps 1 to 12 are built on the branch `feat/themes`. Steps 13 and 14 (the group theme shelf) are not built. Step 15 comes later. The section "Build status" at the end has the details. It follows `plans/themes.md`, where steps 1 to 7 are done. Step 12 of that plan names an editor, a contrast warning and "a member adds the group's theme to My Themes".
 
 The editor must do four things:
 
@@ -366,3 +366,22 @@ The user accepted each recommended answer on 2026-12-13.
 7. The editor opens from an Edit button on each user-made card, in the My Themes area of the Library and in both theme pickers.
 8. A new scheme starts from the Moss default.
 9. The shelf holds 12 themes at most.
+
+## Build status
+
+On 2026-12-13, steps 1 to 12 are built. Each has unit tests, and the tour checks each in the running app.
+
+Differences from the design text:
+
+- The Edit button is on the cards of the My Themes area of the Library only. The two theme pickers sit in modal dialogs, and the editor panel is not usable while such a dialog is open.
+- The editor has no hex text field for a role. The color picker has one.
+- The role row is part of `theme-editor.ts`. The styles of the editor are in `theme-editor-styles.ts`, and the Export menu and Import button are in `theme-files.ts`.
+- `importThemeFile` takes the scheme as a third argument. For a token file that does not name its scheme, it gives the error `no-scheme`, the Library asks the user, and it imports again.
+- An alias from one role to another role stays an alias after an import. An alias to any other token becomes the color that it points to.
+- A theme from a group that has the key of a stored theme replaces the stored one. It does not get a new id.
+- "Add to My Themes" shows only while My Themes lacks the content of the group theme.
+
+Not checked yet:
+
+- The native save dialog of an export. The tour reads the file from the download link, because it cannot answer a native dialog. One person must export a file in a build.
+- The Figma round trip of step 11.

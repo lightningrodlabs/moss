@@ -295,6 +295,38 @@ async function captureContrastWarning(w: Page, picker: Locator) {
 }
 
 /**
+ * A member who lacks the theme of the group can add it to My Themes. The
+ * steward of the tour has it, so the capture takes it out of My Themes first
+ * and puts the stored list back at the end.
+ */
+async function captureAddGroupTheme(w: Page) {
+  const setMyThemes = (value: string | null) =>
+    w.evaluate((stored) => {
+      if (stored === null) window.localStorage.removeItem('moss-my-themes');
+      else window.localStorage.setItem('moss-my-themes', stored);
+      window.dispatchEvent(new Event('moss-theme-change'));
+    }, value);
+  const myThemes = () => w.evaluate(() => window.localStorage.getItem('moss-my-themes'));
+  const before = await myThemes();
+  const add = w.locator('group-theme-settings').getByRole('button', { name: 'Add to My Themes' });
+  await expect(add).toHaveCount(0);
+  const others: { definition: { id: string } }[] = JSON.parse(before ?? '[]');
+  await setMyThemes(JSON.stringify(others.filter((theme) => theme.definition.id !== 'dusk')));
+  try {
+    await expect(add).toBeVisible();
+    await themeShot(w, 'group-theme-add-to-my-themes');
+    await add.click();
+    await expect(add).toHaveCount(0);
+    const stored: { source: string; definition: { id: string } }[] = JSON.parse(
+      (await myThemes()) ?? '[]',
+    );
+    expect(stored.find((theme) => theme.definition.id === 'dusk')?.source).toMatch(/^group:u/);
+  } finally {
+    await setMyThemes(before);
+  }
+}
+
+/**
  * A group drawn in the theme its steward selected. Expects the
  * General tab of the group settings open, as a steward. Removes the theme again.
  */
@@ -319,6 +351,7 @@ export async function captureGroupTheme(w: Page) {
     // The frame around the group area and the border of its icon join the area.
     expect(await frameColor(w)).toBe(await groupRole());
     await themeShot(w, 'group-theme-dusk');
+    await captureAddGroupTheme(w);
   } finally {
     await picker.getByRole('button', { name: 'No group theme' }).click();
     await expect.poll(groupRole, { timeout: 30_000 }).toBe('');
@@ -349,12 +382,68 @@ async function captureThemeEditor(w: Page, mine: Locator) {
   expect(await stored()).toEqual(before);
   await expect(editor.getByRole('button', { name: 'Save' })).toBeEnabled();
   await themeShot(w, 'theme-editor-open');
+  // The other scheme tab has Moss draw in that scheme, and the stored choice of the user stays.
+  const drawnScheme = () =>
+    w.evaluate(() => document.documentElement.getAttribute('data-moss-color-scheme'));
+  const storedScheme = () => w.evaluate(() => window.localStorage.getItem('moss-color-scheme'));
+  const [schemeBefore, storedBefore] = [await drawnScheme(), await storedScheme()];
+  const otherTab = editor.locator('button.mode[data-scheme]:not(.selected)');
+  const otherScheme = await otherTab.getAttribute('data-scheme');
+  await otherTab.click();
+  await expect.poll(drawnScheme).toBe(otherScheme);
+  expect(await storedScheme()).toBe(storedBefore);
+  await editor.locator(`button.mode[data-scheme="${schemeBefore}"]`).click();
+  await expect.poll(drawnScheme).toBe(schemeBefore);
+
+  // A role that only Moss uses is automatic until the user sets a color for it.
+  const mossRoles = editor.locator('sl-details.moss-roles');
+  await mossRoles.evaluate((details) => ((details as HTMLElement & { open: boolean }).open = true));
+  await expect(mossRoles.locator('sl-color-picker')).toHaveCount(0);
+  await mossRoles.getByRole('button', { name: 'Set a color for panel' }).click();
+  await expect(mossRoles.locator('sl-color-picker[data-role="panel"]')).toBeVisible();
+  await mossRoles.locator('[data-automatic="panel"]').click();
+  await expect(mossRoles.locator('sl-color-picker')).toHaveCount(0);
+
   // Revert first: a close with changes asks in a native dialog.
   await editor.getByRole('button', { name: 'Revert' }).click();
   await editor.getByRole('button', { name: 'Close' }).click();
   await expect(editor.getByRole('dialog')).toHaveCount(0);
   await expect.poll(() => rootRole(w)).toBe('');
   expect(await stored()).toEqual(before);
+}
+
+/**
+ * Export writes a file that Import reads back as a new theme of the user. The
+ * save dialog is native, so the capture takes the file from the link that
+ * starts the download.
+ */
+async function captureThemeFiles(w: Page, themes: Locator, mine: Locator) {
+  await w.evaluate(() => {
+    const exported: { name: string; text: Promise<string> }[] = [];
+    (window as unknown as { __exported: typeof exported }).__exported = exported;
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+      exported.push({ name: this.download, text: fetch(this.href).then((r) => r.text()) });
+    };
+  });
+  await mine.getByRole('button', { name: 'Export Copy of Dusk' }).click();
+  await w.getByRole('menuitem', { name: 'Moss theme file' }).click();
+  const file = await w.evaluate(async () => {
+    const [first] = (window as unknown as { __exported: { name: string; text: Promise<string> }[] })
+      .__exported;
+    return first && { name: first.name, text: await first.text };
+  });
+  expect(file?.name).toBe('copy-of-dusk.moss-theme.json');
+  const exported = JSON.parse(file?.text ?? '{}');
+  expect(exported.name).toBe('Copy of Dusk');
+
+  await themes.locator('moss-theme-import input').setInputFiles({
+    name: 'Round trip.moss-theme.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...exported, name: 'Round trip' })),
+  });
+  await expect(mine.getByText('Round trip', { exact: true })).toBeVisible();
+  await expect(mine.getByText('Made by you')).toHaveCount(2);
+  await themeShot(w, 'library-import-theme');
 }
 
 /**
@@ -372,6 +461,8 @@ export async function captureLibraryThemes(w: Page) {
   await offered.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
   await expect(offered.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
   await expect(mine.getByText('Dusk', { exact: true })).toBeVisible();
+  // The curator of a theme is a link to the curator's website, as in the details of a Tool.
+  await expect(offered.getByRole('link').first()).toHaveAttribute('href', /^https?:\/\//);
   await themeShot(w, 'library-themes');
 
   // A clone is a theme of the user, in My Themes. Removing one asks in a native
@@ -382,6 +473,7 @@ export async function captureLibraryThemes(w: Page) {
     await expect(mine.getByText('Made by you')).toBeVisible();
     await themeShot(w, 'library-my-themes-clone');
     await captureThemeEditor(w, mine);
+    await captureThemeFiles(w, themes, mine);
   } finally {
     await w.evaluate(() => {
       const stored: { source: string }[] = JSON.parse(

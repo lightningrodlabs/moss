@@ -4,6 +4,7 @@ import path from 'node:path';
 import { THEME_COLOR_ROLES, type ThemeDefinition } from '@theweave/api';
 import {
   BUILTIN_THEME_SOURCE,
+  curatorOfCuration,
   defaultTheme,
   effectiveTheme,
   fetchLibraryThemes,
@@ -99,19 +100,45 @@ describe('themesFromCuration', () => {
 });
 
 describe('fetchLibraryThemes', () => {
+  const curator = { name: 'Example Labs', contact: { website: 'https://example.org' } };
+
   it('gives the themes of each curation file that can be read, and not the Moss default', async () => {
-    const themes = await fetchLibraryThemes(['bad', URL], async (url) => {
+    const offer = await fetchLibraryThemes(['bad', URL], async (url) => {
       if (url === 'bad') throw new Error('offline');
-      return { themes: [definition()] };
+      return { curator, themes: [definition()] };
     });
-    expect(themes).toEqual([{ source: URL, definition: definition() }]);
+    expect(offer.themes).toEqual([{ source: URL, definition: definition() }]);
+    expect(offer.curators).toEqual({
+      [URL]: { name: 'Example Labs', website: 'https://example.org/' },
+    });
   });
 
   it('is empty with no curation file in reach', async () => {
-    const themes = await fetchLibraryThemes([URL], async () => {
+    const offer = await fetchLibraryThemes([URL], async () => {
       throw new Error('offline');
     });
-    expect(themes).toEqual([]);
+    expect(offer).toEqual({ themes: [], curators: {} });
+  });
+});
+
+describe('curatorOfCuration', () => {
+  it('keeps the website only if it is a web address', () => {
+    const withSite = (website: unknown) =>
+      curatorOfCuration({ curator: { name: 'Labs', contact: { website } } });
+    expect(withSite('https://example.org/a')).toEqual({
+      name: 'Labs',
+      website: 'https://example.org/a',
+    });
+    for (const bad of ['javascript:alert(1)', 'file:///etc/passwd', 'not a url', 7, undefined]) {
+      expect(withSite(bad), String(bad)).toEqual({ name: 'Labs' });
+    }
+  });
+
+  it('gives nothing for a file with no usable curator name', () => {
+    expect(curatorOfCuration({})).toBeUndefined();
+    expect(curatorOfCuration(null)).toBeUndefined();
+    expect(curatorOfCuration({ curator: { name: '' } })).toBeUndefined();
+    expect(curatorOfCuration({ curator: { name: 'n'.repeat(101) } })).toBeUndefined();
   });
 });
 

@@ -1,0 +1,10 @@
+{
+  "$extensions": { "social.theweave.theme": { "name": "Brand", "scheme": "light" } },
+  "color": {
+    "$type": "color",
+    "app-bg": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+    "text": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } },
+    "accent": { "$value": { "colorSpace": "oklch", "components": [0.6, 0.2, 250], "alpha": 0.5 } },
+    "button-bg": { "$value": "{color.accent}" }
+  }
+}

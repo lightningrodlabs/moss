@@ -19,7 +19,10 @@ const DERIVED_ROLES: Record<string, (c: Record<string, string>) => string | unde
   'nav-selected': (c) => c['surface-raised'] ?? c.surface,
 };
 
-export const MOSS_ROLES: readonly string[] = [...THEME_COLOR_ROLES, ...Object.keys(DERIVED_ROLES)];
+/** The roles that only Moss uses. Tools never receive them. */
+export const MOSS_ONLY_ROLES: readonly string[] = Object.keys(DERIVED_ROLES);
+
+export const MOSS_ROLES: readonly string[] = [...THEME_COLOR_ROLES, ...MOSS_ONLY_ROLES];
 
 /**
  * The color of every Moss role that a theme gives, directly or by derivation.

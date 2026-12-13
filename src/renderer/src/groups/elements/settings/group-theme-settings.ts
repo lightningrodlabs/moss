@@ -1,18 +1,24 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
-import { localized, msg } from '@lit/localize';
-import { notifyError } from '@holochain-open-dev/elements';
+import { localized, msg, str } from '@lit/localize';
+import { encodeHashToBase64 } from '@holochain/client';
+import { notify, notifyError } from '@holochain-open-dev/elements';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 
 import { mossStyles } from '../../../shared-styles.js';
 import { GroupStore } from '../../group-store.js';
 import { groupStoreContext } from '../../context.js';
 import { amIPrivileged, myStewardPermissionHash } from '../../accountability-utils.js';
-import { themeKey, LibraryTheme } from '../../../theme/theme-library.js';
+import { LibraryTheme } from '../../../theme/theme-library.js';
 import { withTheme } from '../../../theme/load-library-themes.js';
-import { sameTheme } from '../../../theme/theme-authoring.js';
-import { followThemeChoices, readMyThemes } from '../../../theme/theme-choice.js';
+import {
+  canAddFromGroup,
+  sameTheme,
+  selectedCardKey,
+  themeFromGroup,
+} from '../../../theme/theme-authoring.js';
+import { addMyTheme, followThemeChoices, readMyThemes } from '../../../theme/theme-choice.js';
 import '../../../theme/elements/theme-picker.js';
 import type { ThemeSelectedEvent } from '../../../theme/elements/theme-picker.js';
 
@@ -88,6 +94,13 @@ export class GroupThemeSettings extends LitElement {
     this._saving = false;
   }
 
+  /** Any member can keep the theme of the group, for their own use and as a start for a clone. */
+  private addToMyThemes(theme: LibraryTheme) {
+    const stored = themeFromGroup(theme, encodeHashToBase64(this._groupStore.groupDnaHash));
+    if (addMyTheme(stored)) notify(msg(str`"${theme.definition.name}" is in My Themes.`));
+    else notifyError(msg('The theme was not saved.'));
+  }
+
   render() {
     const current = this.currentTheme();
     return html`
@@ -95,11 +108,20 @@ export class GroupThemeSettings extends LitElement {
         <div class="title">${msg('Group theme')}</div>
         <moss-theme-picker
           .themes=${withTheme(this._myThemes, current)}
-          .selected=${current ? themeKey(current) : undefined}
+          .selected=${selectedCardKey(this._myThemes, current)}
           none-label=${msg('No group theme')}
           ?disabled=${!this.canChange() || this._saving}
           @theme-selected=${(e: ThemeSelectedEvent) => this.selectTheme(e.detail.theme)}
         ></moss-theme-picker>
+        ${current && canAddFromGroup(this._myThemes, current)
+          ? html`<button
+              type="button"
+              class="moss-button-secondary add-to-mine"
+              @click=${() => this.addToMyThemes(current)}
+            >
+              ${msg('Add to My Themes')}
+            </button>`
+          : html``}
         <div class="hint">
           ${this.canChange()
             ? msg(
@@ -117,6 +139,12 @@ export class GroupThemeSettings extends LitElement {
       .title {
         font-weight: 500;
         margin-bottom: 12px;
+      }
+      .add-to-mine {
+        align-self: flex-start;
+        margin-top: 12px;
+        font-size: 14px;
+        padding: 8px 12px;
       }
       .hint {
         margin-top: 12px;

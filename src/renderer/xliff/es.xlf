@@ -4183,14 +4183,6 @@ comienza ahora</target>
   <source>Description</source>
   <target>Descripción</target>
 </trans-unit>
-<trans-unit id="s2a18facbb1f6aae2">
-  <source>These are the colors of the dark scheme.</source>
-  <target>Estos son los colores del esquema oscuro.</target>
-</trans-unit>
-<trans-unit id="s5ca3bf876c2d23f0">
-  <source>These are the colors of the light scheme.</source>
-  <target>Estos son los colores del esquema claro.</target>
-</trans-unit>
 <trans-unit id="sd89a2e529b31ef43">
   <source>Revert</source>
   <target>Revertir</target>
@@ -4298,6 +4290,142 @@ comienza ahora</target>
 <trans-unit id="sacc775771c3791b6">
   <source>Shadows</source>
   <target>Sombras</target>
+</trans-unit>
+<trans-unit id="s370aa0468dbf1ecd">
+  <source>curator:</source>
+  <target>curador:</target>
+</trans-unit>
+<trans-unit id="s078a31033464ef65">
+  <source>The group theme is updated.</source>
+  <target>El tema del grupo se actualizó.</target>
+</trans-unit>
+<trans-unit id="s28f1cc381f9a4124">
+  <source>Hard to read on <x id="0" equiv-text="${problem.background}"/>: contrast <x id="1" equiv-text="${problem.ratio}"/>, and <x id="2" equiv-text="${problem.min}"/> is needed.</source>
+  <target>Difícil de leer sobre <x id="0" equiv-text="${problem.background}"/>: contraste <x id="1" equiv-text="${problem.ratio}"/>, se necesita <x id="2" equiv-text="${problem.min}"/>.</target>
+</trans-unit>
+<trans-unit id="sc38a61ad2dda5d90">
+  <source>Back to automatic</source>
+  <target>Volver a automático</target>
+</trans-unit>
+<trans-unit id="sd200028b9f6015e4">
+  <source>Automatic</source>
+  <target>Automático</target>
+</trans-unit>
+<trans-unit id="sa73554a86dc4bb72">
+  <source>Set a color for <x id="0" equiv-text="${role}"/></source>
+  <target>Definir un color para <x id="0" equiv-text="${role}"/></target>
+</trans-unit>
+<trans-unit id="s8e372f8a804eaa0f">
+  <source>More colors for Moss</source>
+  <target>Más colores para Moss</target>
+</trans-unit>
+<trans-unit id="sfee16e1bf12ccd9d">
+  <source>Moss derives these colors from the ones above. A color that you set here applies to Moss only. Tools do not receive it.</source>
+  <target>Moss deriva estos colores de los de arriba. Un color que definas aquí se aplica solo a Moss. Los Tools no lo reciben.</target>
+</trans-unit>
+<trans-unit id="s93c64dae6be9963c">
+  <source>Add dark colors</source>
+  <target>Añadir colores oscuros</target>
+</trans-unit>
+<trans-unit id="s28c17c9e4f16f46c">
+  <source>Add light colors</source>
+  <target>Añadir colores claros</target>
+</trans-unit>
+<trans-unit id="s28920f959d185e46">
+  <source>Colors for</source>
+  <target>Colores para</target>
+</trans-unit>
+<trans-unit id="s119465f502dace26">
+  <source>Remove the dark colors</source>
+  <target>Quitar los colores oscuros</target>
+</trans-unit>
+<trans-unit id="s5314124788080e36">
+  <source>Remove the light colors</source>
+  <target>Quitar los colores claros</target>
+</trans-unit>
+<trans-unit id="s30adc9e91e835eb1">
+  <source>This theme has colors for one scheme. In the other scheme, Moss uses the next theme in line.</source>
+  <target>Este tema tiene colores para un esquema. En el otro esquema, Moss usa el siguiente tema de la lista.</target>
+</trans-unit>
+<trans-unit id="se5a6e06a597e6177">
+  <source><x id="0" equiv-text="${problems.length}"/> color pairs are hard to read. You can still save.</source>
+  <target><x id="0" equiv-text="${problems.length}"/> pares de colores son difíciles de leer. Puedes guardar de todos modos.</target>
+</trans-unit>
+<trans-unit id="s7504444b4d8befb7">
+  <source>This group still shows the theme as it was before your changes.</source>
+  <target>Este grupo todavía muestra el tema como era antes de tus cambios.</target>
+</trans-unit>
+<trans-unit id="sabcec0b36b0b2bba">
+  <source>Update group theme</source>
+  <target>Actualizar el tema del grupo</target>
+</trans-unit>
+<trans-unit id="s7802cbfa6d82d317">
+  <source>Are the colors of this file for light mode or for dark mode?</source>
+  <target>¿Los colores de este archivo son para el modo claro o para el modo oscuro?</target>
+</trans-unit>
+<trans-unit id="sd1631c86b9e145e8">
+  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
+  <target>«<x id="0" equiv-text="${result.theme.definition.name}"/>» está en Mis temas.</target>
+</trans-unit>
+<trans-unit id="s3d8a01ff4d6edbd9">
+  <source>Import theme</source>
+  <target>Importar tema</target>
+</trans-unit>
+<trans-unit id="s4a08d33005c67f3e">
+  <source>Import tokens</source>
+  <target>Importar tokens</target>
+</trans-unit>
+<trans-unit id="s0deb7f9363718cd5">
+  <source>The file is too large. The limit is 1 MB.</source>
+  <target>El archivo es demasiado grande. El límite es 1 MB.</target>
+</trans-unit>
+<trans-unit id="s88f1a08f59c13dba">
+  <source>The file is not a JSON file.</source>
+  <target>El archivo no es un archivo JSON.</target>
+</trans-unit>
+<trans-unit id="s31278234d3a54b6a">
+  <source>Moss cannot use this theme file.</source>
+  <target>Moss no puede usar este archivo de tema.</target>
+</trans-unit>
+<trans-unit id="se93ae0a45546a0b1">
+  <source>The file has no color for a role of a theme.</source>
+  <target>El archivo no tiene ningún color para un rol de tema.</target>
+</trans-unit>
+<trans-unit id="s50cf5c43284f0617">
+  <source>The file does not say if its colors are light or dark.</source>
+  <target>El archivo no indica si sus colores son claros u oscuros.</target>
+</trans-unit>
+<trans-unit id="scd6bc678a8c9802d">
+  <source><x id="0" equiv-text="${found}"/> of <x id="1" equiv-text="${roles.length}"/> roles found.</source>
+  <target><x id="0" equiv-text="${found}"/> de <x id="1" equiv-text="${roles.length}"/> roles encontrados.</target>
+</trans-unit>
+<trans-unit id="s7e83882f63227c35">
+  <source>Export <x id="0" equiv-text="${this.theme.definition.name}"/></source>
+  <target>Exportar <x id="0" equiv-text="${this.theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s293aa6a6446fb153">
+  <source>Export</source>
+  <target>Exportar</target>
+</trans-unit>
+<trans-unit id="scb2f12bdda39f60c">
+  <source>Moss theme file</source>
+  <target>Archivo de tema de Moss</target>
+</trans-unit>
+<trans-unit id="s8a12966ed8170217">
+  <source>Design tokens, dark</source>
+  <target>Design tokens, oscuro</target>
+</trans-unit>
+<trans-unit id="s2e3f66d9c168c9a9">
+  <source>Design tokens, light</source>
+  <target>Design tokens, claro</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Añadir a Mis temas</target>
+</trans-unit>
+<trans-unit id="sc6428fd80465e6b1">
+  <source>From a group</source>
+  <target>De un grupo</target>
 </trans-unit>
 </body>
 </file>

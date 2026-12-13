@@ -1,21 +1,29 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
 import { decodeHashFromBase64, type DnaHashB64 } from '@holochain/client';
-import { notifyError } from '@holochain-open-dev/elements';
+import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { toPromise } from '@holochain-open-dev/stores';
 import type { ColorScheme } from '@theweave/api';
 import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
 import '@shoelace-style/shoelace/dist/components/input/input.js';
+import '@shoelace-style/shoelace/dist/components/details/details.js';
+import '@shoelace-style/shoelace/dist/components/icon/icon.js';
+import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import { mdiAlert } from '@mdi/js';
 
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import type { MossStore } from '../../moss-store.js';
 import { dialogMessagebox } from '../../electron-api.js';
 import '../../ui/moss-floating-panel.js';
-import { currentColorScheme } from '../color-scheme.js';
-import { isUserTheme, renameTheme } from '../theme-authoring.js';
+import { chosenColorScheme, currentColorScheme, setColorSchemeOverride } from '../color-scheme.js';
+import { isUserTheme, renameTheme, sameTheme } from '../theme-authoring.js';
+import { themeContrastProblems, type ContrastProblem } from '../contrast.js';
+import { MOSS_ONLY_ROLES, mossRoleColors } from '../moss-roles.js';
+import { amIPrivileged, myStewardPermissionHash } from '../../groups/accountability-utils.js';
 import {
   addMyTheme,
   applyMossTheme,
@@ -24,7 +32,15 @@ import {
   readUseGroupThemes,
 } from '../theme-choice.js';
 import { setThemeDraft, type PreviewPlace } from '../theme-draft.js';
-import { checkedForSave, roleColor, setRoleColor } from '../theme-edit.js';
+import {
+  addScheme,
+  checkedForSave,
+  clearRole,
+  cssToHex,
+  removeScheme,
+  roleColor,
+  setRoleColor,
+} from '../theme-edit.js';
 import {
   editedScheme,
   isDirty,
@@ -33,8 +49,17 @@ import {
   startEditing,
   type EditorState,
 } from '../theme-editor-state.js';
-import { defaultTheme, themeKey, type LibraryTheme } from '../theme-library.js';
+import {
+  defaultTheme,
+  resolveLibraryTheme,
+  themeKey,
+  themeSchemes,
+  type LibraryTheme,
+} from '../theme-library.js';
+import { themeEditorStyles } from './theme-editor-styles.js';
 import { ROLE_GROUPS, roleGroupLabel, rolePurpose } from './theme-roles.js';
+import { importTokensInto } from '../theme-file.js';
+import { importErrorMessage, rolesFoundMessage, type PickedThemeFile } from './theme-files.js';
 
 /** Fired on the window, with `{ key }` of a theme of the user, to open the editor on it. */
 export const EDIT_THEME_EVENT = 'moss-edit-theme';
@@ -70,8 +95,16 @@ export class MossThemeEditor extends LitElement {
   @state()
   private _scheme: ColorScheme = 'light';
 
+  /** The stored theme of the open group, if it has one. */
   @state()
-  private _openGroupHasTheme = false;
+  private _openGroupTheme: LibraryTheme | undefined;
+
+  /** Whether the user can change the theme of the open group. */
+  @state()
+  private _canChangeGroupTheme = false;
+
+  @state()
+  private _updatingGroup = false;
 
   private _drawTimer: number | undefined;
 
@@ -94,7 +127,7 @@ export class MossThemeEditor extends LitElement {
     window.removeEventListener(EDIT_THEME_EVENT, this._onEdit);
     this._stopFollowing?.();
     window.clearTimeout(this._drawTimer);
-    if (this._editing) setThemeDraft(undefined);
+    if (this._editing) this.stopPreview();
   }
 
   protected willUpdate(changed: Map<string, unknown>) {
@@ -119,24 +152,66 @@ export class MossThemeEditor extends LitElement {
     if (this._editing) this._scheme = editedScheme(this._editing.draft, scheme);
   }
 
+  private async openGroupStore() {
+    return this.openGroup && this._mossStore
+      ? this._mossStore.groupStore(decodeHashFromBase64(this.openGroup))
+      : undefined;
+  }
+
   private async readOpenGroupTheme() {
     const openGroup = this.openGroup;
-    let hasTheme = false;
-    if (openGroup && this._mossStore) {
-      try {
-        const groupStore = await this._mossStore.groupStore(decodeHashFromBase64(openGroup));
-        hasTheme = !!(groupStore && (await toPromise(groupStore.groupTheme)));
-      } catch (e) {
-        console.warn('Failed to read the group theme:', e);
+    let theme: LibraryTheme | undefined;
+    let canChange = false;
+    try {
+      const groupStore = await this.openGroupStore();
+      if (groupStore) {
+        theme = await toPromise(groupStore.groupTheme);
+        canChange = amIPrivileged(await toPromise(groupStore.myAccountabilities));
       }
+    } catch (e) {
+      console.warn('Failed to read the group theme:', e);
     }
-    if (openGroup === this.openGroup) this._openGroupHasTheme = hasTheme;
+    if (openGroup !== this.openGroup) return;
+    this._openGroupTheme = theme;
+    this._canChangeGroupTheme = canChange;
+  }
+
+  /**
+   * Whether the open group draws an older copy of the saved theme. A save
+   * changes My Themes only: the group keeps its copy until a steward updates it.
+   */
+  private groupHasOlderCopy(state: EditorState): boolean {
+    const groupTheme = this._openGroupTheme;
+    return (
+      this._canChangeGroupTheme &&
+      !!groupTheme &&
+      themeKey(groupTheme) === themeKey(state.saved) &&
+      !sameTheme(groupTheme, state.saved)
+    );
+  }
+
+  private async updateGroupTheme(theme: LibraryTheme) {
+    this._updatingGroup = true;
+    try {
+      const groupStore = await this.openGroupStore();
+      if (!groupStore) return;
+      const accountabilities = await toPromise(groupStore.myAccountabilities);
+      await groupStore.groupClient.setGroupTheme(myStewardPermissionHash(accountabilities), theme);
+      await groupStore.groupTheme.reload();
+      await this.readOpenGroupTheme();
+      notify(msg('The group theme is updated.'));
+    } catch (e) {
+      console.error('Failed to save the group theme:', e);
+      notifyError(msg('Failed to change the group theme.'));
+    } finally {
+      this._updatingGroup = false;
+    }
   }
 
   private async open(theme: LibraryTheme) {
     if (this._editing && !(await this.mayDiscard())) return;
     this._editing = startEditing(theme);
-    this._scheme = editedScheme(theme, currentColorScheme());
+    this.showScheme(editedScheme(theme, chosenColorScheme()));
     this.drawNow();
   }
 
@@ -157,7 +232,35 @@ export class MossThemeEditor extends LitElement {
     window.clearTimeout(this._drawTimer);
     this._drawTimer = undefined;
     this._editing = undefined;
+    this.stopPreview();
+  }
+
+  private stopPreview() {
     setThemeDraft(undefined);
+    setColorSchemeOverride(undefined);
+  }
+
+  /**
+   * Shows the colors of one scheme of the draft, and has Moss draw in that
+   * scheme so that each change is in view. The user's own choice of scheme
+   * comes back after the editor closes.
+   */
+  private showScheme(scheme: ColorScheme) {
+    this._scheme = scheme;
+    setColorSchemeOverride(scheme === chosenColorScheme() ? undefined : scheme);
+  }
+
+  private addScheme(scheme: ColorScheme) {
+    if (!this._editing) return;
+    this.setDraft(addScheme(this._editing.draft, scheme));
+    this.showScheme(scheme);
+  }
+
+  private removeShownScheme() {
+    if (!this._editing) return;
+    const draft = removeScheme(this._editing.draft, this._scheme);
+    this.setDraft(draft);
+    this.showScheme(themeSchemes(draft.definition)[0]);
   }
 
   private drawNow() {
@@ -187,6 +290,7 @@ export class MossThemeEditor extends LitElement {
   private revert() {
     if (!this._editing) return;
     this._editing = { ...this._editing, draft: this._editing.saved };
+    this.showScheme(editedScheme(this._editing.saved, this._scheme));
     this.drawNow();
   }
 
@@ -202,29 +306,162 @@ export class MossThemeEditor extends LitElement {
     return true;
   }
 
-  private renderRole(draft: LibraryTheme, role: string) {
+  /** Puts the role colors of a token file into the shown scheme of the draft. */
+  private importTokens(file: PickedThemeFile) {
+    if (!this._editing) return;
+    const result = importTokensInto(this._editing.draft, this._scheme, file.text);
+    if (!result.ok) {
+      notifyError(importErrorMessage(result.error));
+      return;
+    }
+    this.setDraft(result.theme);
+    notify(rolesFoundMessage(result));
+  }
+
+  private renderFiles(draft: LibraryTheme) {
+    return html`<div class="row files">
+      <moss-theme-import
+        .label=${msg('Import tokens')}
+        @theme-file-picked=${(e: CustomEvent<PickedThemeFile>) => this.importTokens(e.detail)}
+      ></moss-theme-import>
+      <moss-theme-export .theme=${draft}></moss-theme-export>
+    </div>`;
+  }
+
+  private renderContrastMark(problems: ContrastProblem[], role: string) {
+    const mine = problems.filter((problem) => problem.text === role);
+    if (mine.length === 0) return nothing;
+    const text = mine
+      .map((problem) =>
+        msg(
+          str`Hard to read on ${problem.background}: contrast ${problem.ratio}, and ${problem.min} is needed.`,
+        ),
+      )
+      .join(' ');
+    return html`<sl-tooltip content=${text}>
+      <sl-icon class="contrast-mark" .src=${wrapPathInSvg(mdiAlert)} label=${text}></sl-icon>
+    </sl-tooltip>`;
+  }
+
+  private renderPicker(draft: LibraryTheme, role: string, hex: string | undefined) {
+    return html`<sl-color-picker
+      hoist
+      size="small"
+      format="hex"
+      opacity
+      no-format-toggle
+      label=${role}
+      data-role=${role}
+      .value=${hex ?? '#808080'}
+      @sl-input=${(e: Event) =>
+        this.setDraft(
+          setRoleColor(draft, this._scheme, role, (e.target as HTMLInputElement).value),
+        )}
+    ></sl-color-picker>`;
+  }
+
+  private renderRole(draft: LibraryTheme, role: string, problems: ContrastProblem[]) {
     const color = roleColor(draft, this._scheme, role);
     return html`<div class="role row">
       <div class="column role-text">
-        <span class="role-name">${role}</span>
+        <span class="role-name">${role} ${this.renderContrastMark(problems, role)}</span>
         <span class="role-purpose">
           ${color.alias ? msg(str`Same as ${color.alias}`) : rolePurpose(role)}
         </span>
       </div>
-      <sl-color-picker
-        hoist
-        size="small"
-        format="hex"
-        opacity
-        no-format-toggle
-        label=${role}
-        data-role=${role}
-        .value=${color.hex ?? '#808080'}
-        @sl-input=${(e: Event) =>
-          this.setDraft(
-            setRoleColor(draft, this._scheme, role, (e.target as HTMLInputElement).value),
-          )}
-      ></sl-color-picker>
+      ${this.renderPicker(draft, role, color.hex)}
+    </div>`;
+  }
+
+  /**
+   * A role that only Moss uses. With no color of its own in the theme, Moss
+   * derives it from the roles of the vocabulary, and the row shows that color.
+   */
+  private renderMossRole(draft: LibraryTheme, role: string, derived: Record<string, string>) {
+    const own = roleColor(draft, this._scheme, role);
+    const custom = own.css !== undefined;
+    return html`<div class="role row">
+      <div class="column role-text">
+        <span class="role-name">${role}</span>
+        ${custom
+          ? html`<button
+              type="button"
+              class="link"
+              data-automatic=${role}
+              @click=${() => this.setDraft(clearRole(draft, this._scheme, role))}
+            >
+              ${msg('Back to automatic')}
+            </button>`
+          : html`<span class="role-purpose">${msg('Automatic')}</span>`}
+      </div>
+      ${custom
+        ? this.renderPicker(draft, role, own.hex)
+        : html`<button
+            type="button"
+            class="swatch"
+            aria-label=${msg(str`Set a color for ${role}`)}
+            style=${styleMap({ background: derived[role] })}
+            @click=${() =>
+              this.setDraft(
+                setRoleColor(draft, this._scheme, role, cssToHex(derived[role]) ?? '#808080'),
+              )}
+          ></button>`}
+    </div>`;
+  }
+
+  private renderMossRoles(draft: LibraryTheme) {
+    const colors = resolveLibraryTheme(draft, this._scheme)?.colors ?? {};
+    // Without the theme's own values for these roles, so that the row shows what "automatic" gives.
+    const vocabularyOnly = Object.fromEntries(
+      Object.entries(colors).filter(([role]) => !MOSS_ONLY_ROLES.includes(role)),
+    );
+    const derived = mossRoleColors(vocabularyOnly);
+    return html`<sl-details class="moss-roles" summary=${msg('More colors for Moss')}>
+      <span class="note">
+        ${msg(
+          'Moss derives these colors from the ones above. A color that you set here applies to Moss only. Tools do not receive it.',
+        )}
+      </span>
+      ${MOSS_ONLY_ROLES.map((role) => this.renderMossRole(draft, role, derived))}
+    </sl-details>`;
+  }
+
+  private renderSchemes(draft: LibraryTheme) {
+    const schemes = themeSchemes(draft.definition);
+    const label = (scheme: ColorScheme) => (scheme === 'dark' ? msg('Dark') : msg('Light'));
+    const tab = (scheme: ColorScheme) =>
+      schemes.includes(scheme)
+        ? html`<button
+            type="button"
+            class="mode ${this._scheme === scheme ? 'selected' : ''}"
+            aria-pressed=${this._scheme === scheme ? 'true' : 'false'}
+            data-scheme=${scheme}
+            @click=${() => this.showScheme(scheme)}
+          >
+            ${label(scheme)}
+          </button>`
+        : html`<button
+            type="button"
+            class="mode"
+            data-add-scheme=${scheme}
+            @click=${() => this.addScheme(scheme)}
+          >
+            ${scheme === 'dark' ? msg('Add dark colors') : msg('Add light colors')}
+          </button>`;
+    return html`<div class="field column">
+      <span class="field-label">${msg('Colors for')}</span>
+      <div class="row mode-switch">${tab('light')} ${tab('dark')}</div>
+      ${schemes.length === 2
+        ? html`<button type="button" class="link" @click=${() => this.removeShownScheme()}>
+            ${this._scheme === 'dark'
+              ? msg('Remove the dark colors')
+              : msg('Remove the light colors')}
+          </button>`
+        : html`<span class="note">
+            ${msg(
+              'This theme has colors for one scheme. In the other scheme, Moss uses the next theme in line.',
+            )}
+          </span>`}
     </div>`;
   }
 
@@ -232,7 +469,7 @@ export class MossThemeEditor extends LitElement {
     const places = previewPlaces({
       openGroup: this.openGroup,
       useGroupThemes: readUseGroupThemes(window.localStorage),
-      openGroupHasTheme: this._openGroupHasTheme,
+      openGroupHasTheme: !!this._openGroupTheme,
     });
     const inGroup = state.place.type === 'group';
     return html`<div class="field column">
@@ -276,6 +513,7 @@ export class MossThemeEditor extends LitElement {
     if (!state) return nothing;
     const { draft } = state;
     const dirty = isDirty(state);
+    const problems = themeContrastProblems(draft, this._scheme);
     return html`<moss-floating-panel
       open
       label=${msg('Edit theme')}
@@ -307,18 +545,34 @@ export class MossThemeEditor extends LitElement {
               renameTheme(draft, draft.definition.name, (e.target as HTMLInputElement).value),
             )}
         ></sl-input>
-        ${this.renderPreviewPlace(state)}
-        <span class="note">
-          ${this._scheme === 'dark'
-            ? msg('These are the colors of the dark scheme.')
-            : msg('These are the colors of the light scheme.')}
-        </span>
+        ${this.renderPreviewPlace(state)} ${this.renderSchemes(draft)} ${this.renderFiles(draft)}
         ${ROLE_GROUPS.map(
           (group) =>
             html`<div class="group-title">${roleGroupLabel(group.id)}</div>
-              ${group.roles.map((role) => this.renderRole(draft, role))}`,
+              ${group.roles.map((role) => this.renderRole(draft, role, problems))}`,
         )}
+        ${this.renderMossRoles(draft)}
+        ${problems.length > 0
+          ? html`<span class="note contrast-count">
+              ${msg(str`${problems.length} color pairs are hard to read. You can still save.`)}
+            </span>`
+          : nothing}
       </div>
+      ${!dirty && this.groupHasOlderCopy(state)
+        ? html`<div class="column group-update" slot="footer">
+            <span class="note">
+              ${msg('This group still shows the theme as it was before your changes.')}
+            </span>
+            <button
+              type="button"
+              class="moss-button-secondary"
+              ?disabled=${this._updatingGroup}
+              @click=${() => this.updateGroupTheme(state.saved)}
+            >
+              ${msg('Update group theme')}
+            </button>
+          </div>`
+        : nothing}
       <div class="row actions" slot="footer">
         <button
           type="button"
@@ -335,55 +589,5 @@ export class MossThemeEditor extends LitElement {
     </moss-floating-panel>`;
   }
 
-  static styles = [
-    mossStyles,
-    css`
-      sl-input {
-        margin-bottom: 10px;
-      }
-      .field {
-        margin: 4px 0 10px 0;
-        gap: 6px;
-      }
-      .field-label {
-        font-size: 14px;
-      }
-      .note {
-        font-size: 12px;
-        color: var(--moss-color-text-muted);
-      }
-      .group-title {
-        margin: 14px 0 4px 0;
-        font-size: 13px;
-        font-weight: 600;
-      }
-      .role {
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        min-height: 44px;
-      }
-      .role-text {
-        min-width: 0;
-      }
-      .role-name {
-        font-family: monospace;
-        font-size: 13px;
-      }
-      .role-purpose {
-        font-size: 12px;
-        color: var(--moss-color-text-muted);
-      }
-      .actions {
-        justify-content: flex-end;
-        gap: 8px;
-        padding-top: 10px;
-        border-top: 1px solid var(--moss-color-border);
-      }
-      .actions button {
-        font-size: 14px;
-        padding: 8px 16px;
-      }
-    `,
-  ];
+  static styles = [mossStyles, themeEditorStyles];
 }

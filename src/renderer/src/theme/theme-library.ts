@@ -85,6 +85,34 @@ export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
   return !theme || themeKey(theme) === themeKey(defaultTheme());
 }
 
+/** Who published a curation file, as shown on its themes. */
+export type ThemeCurator = { name: string; website?: string };
+
+/**
+ * The curator of a curation file, checked like every other part of the file.
+ * The website is kept only if it is a web address, because it becomes a link.
+ */
+export function curatorOfCuration(curation: unknown): ThemeCurator | undefined {
+  const curator = (curation as { curator?: { name?: unknown; contact?: { website?: unknown } } })
+    ?.curator;
+  const name = curator?.name;
+  if (typeof name !== 'string' || name.trim() === '' || name.length > 100) return undefined;
+  const website = curator?.contact?.website;
+  let link: string | undefined;
+  if (typeof website === 'string' && website.length <= 500) {
+    try {
+      const url = new URL(website);
+      if (url.protocol === 'https:' || url.protocol === 'http:') link = url.href;
+    } catch {
+      // Not an address: the curator shows without a link.
+    }
+  }
+  return { name: name.trim(), ...(link ? { website: link } : {}) };
+}
+
+/** The themes that the Library offers, and the curator of each source that named one. */
+export type LibraryOffer = { themes: LibraryTheme[]; curators: Record<string, ThemeCurator> };
+
 /**
  * The themes that the Library offers: the ones of each curation file that can
  * be read. A file that fails costs only its own themes. The Moss default is
@@ -93,18 +121,29 @@ export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
 export async function fetchLibraryThemes(
   curationUrls: string[],
   fetchJson: (url: string) => Promise<unknown>,
-): Promise<LibraryTheme[]> {
+): Promise<LibraryOffer> {
+  const offer: LibraryOffer = { themes: [], curators: {} };
   const fetched = await Promise.all(
     curationUrls.map(async (url) => {
       try {
-        return themesFromCuration(url, await fetchJson(url));
+        const curation = await fetchJson(url);
+        return {
+          url,
+          themes: themesFromCuration(url, curation),
+          curator: curatorOfCuration(curation),
+        };
       } catch (e) {
         console.warn('Failed to read the themes of curation file', url, ':', e);
-        return [];
+        return undefined;
       }
     }),
   );
-  return fetched.flat();
+  for (const file of fetched) {
+    if (!file) continue;
+    offer.themes.push(...file.themes);
+    if (file.curator) offer.curators[file.url] = file.curator;
+  }
+  return offer;
 }
 
 /** The theme's colors in one scheme. Undefined if the theme lacks that scheme. */

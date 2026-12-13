@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   USER_THEME_SOURCE,
+  canAddFromGroup,
+  isFromGroup,
+  themeFromGroup,
   cloneTheme,
+  NO_CARD_SELECTED,
   isUserTheme,
+  selectedCardKey,
   myThemeActions,
   newThemeId,
   renameTheme,
@@ -175,5 +180,54 @@ describe('myThemeActions', () => {
 
   it('asks before it removes a theme of the user, because My Themes has the only copy', () => {
     expect(myThemeActions(mine)).toEqual({ remove: true, askBeforeRemove: true });
+  });
+});
+
+describe('selectedCardKey', () => {
+  const mine = cloneTheme(defaultTheme(), 'Mine', random);
+  const edited = renameTheme(mine, 'Mine 2');
+
+  it('marks the "none" card with no theme in use', () => {
+    expect(selectedCardKey([mine], undefined)).toBeUndefined();
+  });
+
+  it('marks the card of the theme in use', () => {
+    expect(selectedCardKey([defaultTheme(), mine], mine)).toBe(themeKey(mine));
+    expect(selectedCardKey([defaultTheme()], mine)).toBe(themeKey(mine));
+  });
+
+  it('marks no card if the card of that key has other content', () => {
+    expect(selectedCardKey([defaultTheme(), edited], mine)).toBe(NO_CARD_SELECTED);
+  });
+});
+
+describe('a theme from a group', () => {
+  const stewardMade = cloneTheme(defaultTheme(), 'Team colors', () => 'aaaa');
+
+  it('is stored with the group as its source, never with a source of Moss', () => {
+    const stored = themeFromGroup(stewardMade, 'uhC0kGroup');
+    expect(stored.source).toBe('group:uhC0kGroup');
+    expect(stored.definition).toEqual(stewardMade.definition);
+    expect(isFromGroup(stored)).toBe(true);
+    expect(isUserTheme(stored)).toBe(false);
+    expect(parseLibraryTheme(JSON.parse(JSON.stringify(stored)))).toBeDefined();
+  });
+
+  it('replaces the stored theme of the same key after the group changed it', () => {
+    const first = themeFromGroup(stewardMade, 'uhC0kGroup');
+    const changed = themeFromGroup(renameTheme(stewardMade, 'Team colors 2'), 'uhC0kGroup');
+    const list = withMyTheme(withMyTheme([defaultTheme()], first), changed);
+    expect(list).toHaveLength(2);
+    expect(list[1].definition.name).toBe('Team colors 2');
+  });
+
+  it('can be added only while My Themes lacks its content', () => {
+    expect(canAddFromGroup([defaultTheme()], stewardMade)).toBe(true);
+    // The steward who made the theme has it already, under the key of their own theme.
+    expect(canAddFromGroup([defaultTheme(), stewardMade], stewardMade)).toBe(false);
+    const stored = themeFromGroup(stewardMade, 'uhC0kGroup');
+    expect(canAddFromGroup([stored], stewardMade)).toBe(false);
+    expect(canAddFromGroup([stored], renameTheme(stewardMade, 'Changed'))).toBe(true);
+    expect(canAddFromGroup([], defaultTheme())).toBe(false);
   });
 });
