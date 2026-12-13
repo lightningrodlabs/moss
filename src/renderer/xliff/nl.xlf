@@ -4091,10 +4091,6 @@ begint nu</target>
   <source>Sources</source>
   <target>Bronnen</target>
 </trans-unit>
-<trans-unit id="se919d93381bf4d3b">
-  <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
-  <target>Er konden geen thema's worden geladen. Thema's komen uit de bronnen van de Bibliotheek, die een netwerkverbinding nodig hebben.</target>
-</trans-unit>
 <trans-unit id="s37a6f6aec56f1653">
   <source>Moss</source>
   <target>Moss</target>
@@ -4119,29 +4115,9 @@ begint nu</target>
   <source>Remove</source>
   <target>Verwijderen</target>
 </trans-unit>
-<trans-unit id="sc3faccbfd93d2848">
-  <source>Clone <x id="0" equiv-text="${theme.definition.name}"/></source>
-  <target><x id="0" equiv-text="${theme.definition.name}"/> klonen</target>
-</trans-unit>
-<trans-unit id="sf2f918aceae54f87">
-  <source>My Themes</source>
-  <target>Mijn thema’s</target>
-</trans-unit>
-<trans-unit id="sb3255ebf3a5b2485">
-  <source>You can select these themes in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
-  <target>Je kunt deze thema’s kiezen in Instellingen &gt; Weergave, en als verzorger in de instellingen van een groep. Kloon een thema om er zelf een te maken.</target>
-</trans-unit>
-<trans-unit id="sfb6ac68e2e791dfb">
-  <source>Themes to add</source>
-  <target>Thema’s om toe te voegen</target>
-</trans-unit>
 <trans-unit id="sf0e48502eebcb9d0">
   <source>Some text is hard to read in this theme.</source>
   <target>Sommige tekst is moeilijk te lezen in dit thema.</target>
-</trans-unit>
-<trans-unit id="sa80933980d6bd0c7">
-  <source>Edit <x id="0" equiv-text="${theme.definition.name}"/></source>
-  <target><x id="0" equiv-text="${theme.definition.name}"/> bewerken</target>
 </trans-unit>
 <trans-unit id="s3148e7d84a5d0b9c">
   <source>This theme has changes that are not saved.</source>
@@ -4447,13 +4423,37 @@ begint nu</target>
   <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
   <target>Gedeeld in <x id="0" equiv-text="${use.groupName}"/></target>
 </trans-unit>
-<trans-unit id="s0bfd92afb58eb686">
-  <source>Share <x id="0" equiv-text="${this.theme.definition.name}"/> with a group</source>
-  <target><x id="0" equiv-text="${this.theme.definition.name}"/> delen met een groep</target>
-</trans-unit>
 <trans-unit id="sdc0178ba5ed3da87">
   <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
   <target>Door jou gedeeld in <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s9f6c516e9c21b166">
+  <source>More actions for <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Meer acties voor <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s37a9e8aec5713460">
+  <source>More</source>
+  <target>Meer</target>
+</trans-unit>
+<trans-unit id="sd0e0c217a1e8b340">
+  <source>Share with a group</source>
+  <target>Delen met een groep</target>
+</trans-unit>
+<trans-unit id="sb82c4ea7509defce">
+  <source>In My Themes</source>
+  <target>In Mijn thema's</target>
+</trans-unit>
+<trans-unit id="s880a354f2dbadf2a">
+  <source>Available themes</source>
+  <target>Beschikbare thema's</target>
+</trans-unit>
+<trans-unit id="sf7b75896747aa309">
+  <source>Add a theme to My Themes to select it in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Voeg een thema toe aan Mijn thema's om het te selecteren in Instellingen &gt; Weergave en, als verzorger, in de instellingen van een groep. Kloon een thema om er zelf een te maken.</target>
+</trans-unit>
+<trans-unit id="sbe04d505f0814a42">
+  <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Er konden geen andere thema's worden geladen. Thema's komen uit de bronnen van de Bibliotheek, die een netwerkverbinding nodig hebben.</target>
 </trans-unit>
 </body>
 </file>

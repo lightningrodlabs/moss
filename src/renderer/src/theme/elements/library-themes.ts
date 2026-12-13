@@ -12,23 +12,22 @@ import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { addMyTheme, followThemeChoices, readMyThemes, removeMyTheme } from '../theme-choice.js';
 import { isDefaultTheme, type LibraryTheme, type ThemeCurator } from '../theme-library.js';
-import { cloneTheme, isFromGroup, isUserTheme, myThemeActions } from '../theme-authoring.js';
+import { isFromGroup, isUserTheme, myThemeActions } from '../theme-authoring.js';
 import { dialogMessagebox } from '../../electron-api.js';
-import { editTheme } from './theme-editor.js';
 import { loadLibraryThemes } from '../load-library-themes.js';
 import { importThemeFile } from '../theme-file.js';
 import { importErrorMessage, rolesFoundMessage, type PickedThemeFile } from './theme-files.js';
 import { themeSampleStyles } from './theme-sample.js';
 import { renderThemeCard, renderThemeUses, SHARED_BY_ME, themeCardStyles } from './theme-card.js';
-import './theme-share.js';
+import './theme-menu.js';
 import { loadGroupThemes, type LoadedGroupThemes } from '../load-group-themes.js';
-import { shareTargets, themeCatalog, type CatalogCard } from '../theme-catalog.js';
+import { themeCatalog, type CatalogCard } from '../theme-catalog.js';
 
 /**
- * The Themes section of the Library: My Themes, and every other theme that a
- * curation file or a group of the user offers. Each theme shows once, and its
- * card names the groups that use it. Any theme can be cloned into a theme of
- * the user.
+ * The Themes section of the Library: one list of every theme that the user
+ * has, or that a curation file or a group of the user offers. Each theme
+ * shows once. Its card says if it is in My Themes and names the groups that
+ * use it.
  */
 @localized()
 @customElement('moss-library-themes')
@@ -108,11 +107,6 @@ export class MossLibraryThemes extends LitElement {
     }
   }
 
-  private cloneAsMine(theme: LibraryTheme) {
-    const copy = cloneTheme(theme, msg(str`Copy of ${theme.definition.name}`));
-    if (!addMyTheme(copy)) notifyError(msg('The theme was not saved.'));
-  }
-
   /** Makes a theme of the user from a file. Asks for the scheme of a token file that does not name it. */
   private async importFile(file: PickedThemeFile) {
     let result = importThemeFile(file.text, file.name);
@@ -152,17 +146,6 @@ export class MossLibraryThemes extends LitElement {
     removeMyTheme(theme);
   }
 
-  private renderCloneButton(theme: LibraryTheme) {
-    return html`<button
-      type="button"
-      class="moss-button-secondary"
-      aria-label=${msg(str`Clone ${theme.definition.name}`)}
-      @click=${() => this.cloneAsMine(theme)}
-    >
-      ${msg('Clone')}
-    </button>`;
-  }
-
   private renderRemoveButton(theme: LibraryTheme) {
     return html`<button
       type="button"
@@ -183,36 +166,24 @@ export class MossLibraryThemes extends LitElement {
     });
   }
 
-  private renderShareButton(theme: LibraryTheme) {
-    // An element that shows nothing would still take the room of a button in the row.
-    if (shareTargets(theme, this._groups).length === 0) return nothing;
-    return html`<moss-theme-share
+  private renderMenu(theme: LibraryTheme) {
+    return html`<moss-theme-menu
       .theme=${theme}
       .groups=${this._groups}
       @theme-shared=${() => this.loadGroups()}
-    ></moss-theme-share>`;
+    ></moss-theme-menu>`;
   }
 
+  /** A card has one button for its main action, add or remove, and a menu for the rest. */
   private renderMyTheme(card: CatalogCard) {
     const { theme } = card;
     return renderThemeCard(
       theme,
       this.renderSource(card),
-      html`${isUserTheme(theme)
-          ? html`<button
-              type="button"
-              class="moss-button"
-              aria-label=${msg(str`Edit ${theme.definition.name}`)}
-              @click=${() => editTheme(theme)}
-            >
-              ${msg('Edit')}
-            </button>`
-          : html``}
-        ${this.renderCloneButton(theme)}
-        <moss-theme-export .theme=${theme}></moss-theme-export>
-        ${this.renderShareButton(theme)}
-        ${myThemeActions(theme).remove ? this.renderRemoveButton(theme) : html``}`,
+      html`${myThemeActions(theme).remove ? this.renderRemoveButton(theme) : nothing}
+      ${this.renderMenu(theme)}`,
       this.renderUses(card),
+      msg('In My Themes'),
     );
   }
 
@@ -229,37 +200,36 @@ export class MossLibraryThemes extends LitElement {
         >
           ${msg('Add')}
         </button>
-        ${this.renderCloneButton(theme)} ${this.renderShareButton(theme)}`,
+        ${this.renderMenu(theme)}`,
       this.renderUses(card),
     );
   }
 
   render() {
     const catalog = themeCatalog(this._myThemes, this._themes ?? [], this._groups);
+    const empty = this._themes?.length === 0 && catalog.toAdd.length === 0;
     return html`<div class="column">
-      <div class="title">${msg('My Themes')}</div>
+      <div class="title">${msg('Available themes')}</div>
       <div class="hint">
         ${msg(
-          'You can select these themes in Settings > Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.',
+          'Add a theme to My Themes to select it in Settings > Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.',
         )}
       </div>
       <moss-theme-import
         .label=${msg('Import theme')}
         @theme-file-picked=${(e: CustomEvent<PickedThemeFile>) => this.importFile(e.detail)}
       ></moss-theme-import>
-      <div class="themes" id="my-themes">
+      <div class="themes" id="themes">
         ${catalog.mine.map((card) => this.renderMyTheme(card))}
+        ${catalog.toAdd.map((card) => this.renderOfferedTheme(card))}
       </div>
-      <div class="title">${msg('Themes to add')}</div>
-      ${this._themes?.length === 0 && catalog.toAdd.length === 0
+      ${empty
         ? html`<div class="hint">
             ${msg(
-              'No themes could be loaded. Themes come from the sources of the Library, which need a network connection.',
+              'No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.',
             )}
           </div>`
-        : html`<div class="themes" id="offered-themes">
-            ${catalog.toAdd.map((card) => this.renderOfferedTheme(card))}
-          </div>`}
+        : nothing}
     </div>`;
   }
 

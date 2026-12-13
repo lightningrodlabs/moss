@@ -1,5 +1,5 @@
 import { themeFromGroup } from './theme-authoring.js';
-import { isDefaultTheme, themeKey, type LibraryTheme } from './theme-library.js';
+import { isDefaultTheme, themeKey, type LibraryTheme, themeIdentity } from './theme-library.js';
 import { onShelf, type ShelfEntry } from './theme-shelf.js';
 
 /** The themes that one group of the user holds, and whether the user can change its shelf. */
@@ -22,16 +22,14 @@ export type CatalogCard = { theme: LibraryTheme; uses: ThemeUse[] };
 
 export type ThemeCatalog = { mine: CatalogCard[]; toAdd: CatalogCard[] };
 
-const content = (theme: LibraryTheme) => JSON.stringify(theme.definition);
-
 function usesOf(theme: LibraryTheme, groups: GroupThemes[]): ThemeUse[] {
   const uses: ThemeUse[] = [];
   for (const group of groups) {
     const place = { groupDnaHash: group.groupDnaHash, groupName: group.name };
-    if (group.groupTheme && content(group.groupTheme) === content(theme)) {
+    if (group.groupTheme && themeIdentity(group.groupTheme) === themeIdentity(theme)) {
       uses.push({ type: 'group-theme', ...place });
     }
-    const entry = group.shelf.find((other) => content(other.theme) === content(theme));
+    const entry = group.shelf.find((other) => themeIdentity(other.theme) === themeIdentity(theme));
     if (entry) {
       uses.push({
         type: 'shared',
@@ -54,14 +52,14 @@ export function themeCatalog(
   offered: LibraryTheme[],
   groups: GroupThemes[],
 ): ThemeCatalog {
-  const seenContent = new Set<string>();
+  const seenThemes = new Set<string>();
   const seenKeys = new Set<string>();
   const take = (themes: LibraryTheme[]): CatalogCard[] => {
     const cards: CatalogCard[] = [];
     for (const theme of themes) {
       // A theme with the key of a shown one is another version of it, not another theme.
-      if (seenContent.has(content(theme)) || seenKeys.has(themeKey(theme))) continue;
-      seenContent.add(content(theme));
+      if (seenThemes.has(themeIdentity(theme)) || seenKeys.has(themeKey(theme))) continue;
+      seenThemes.add(themeIdentity(theme));
       seenKeys.add(themeKey(theme));
       cards.push({ theme, uses: usesOf(theme, groups) });
     }

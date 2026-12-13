@@ -47,9 +47,11 @@ export function renderThemeCard(
   source: unknown,
   buttons: unknown,
   uses: unknown = nothing,
+  badge: unknown = nothing,
 ) {
   return html`<div class="theme column">
     ${renderThemeSamples(theme)}
+    ${badge === nothing ? nothing : html`<div class="badge">${badge}</div>`}
     <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
     <div class="description">${theme.definition.description ?? ''}</div>
     <div class="details">
@@ -75,6 +77,7 @@ export const themeCardStyles = css`
     gap: 16px;
   }
   .theme {
+    position: relative;
     width: 240px;
     padding: 12px;
     border-radius: 12px;
@@ -83,6 +86,17 @@ export const themeCardStyles = css`
   }
   .samples {
     height: 90px;
+  }
+  .badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--moss-color-accent);
+    color: var(--moss-color-text-on-accent);
   }
   .name {
     margin-top: 10px;
@@ -100,8 +114,7 @@ export const themeCardStyles = css`
     gap: 8px;
   }
   .buttons button,
-  .buttons moss-theme-export,
-  .buttons moss-theme-share {
+  .buttons moss-theme-menu {
     flex: 1;
   }
   .use {

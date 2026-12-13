@@ -372,7 +372,8 @@ async function captureThemeEditor(w: Page, mine: Locator) {
       window.localStorage.getItem('moss-my-themes'),
     ]);
   const before = await stored();
-  await mine.getByRole('button', { name: 'Edit Copy of Dusk' }).click();
+  await mine.getByRole('button', { name: 'More actions for Copy of Dusk' }).click();
+  await w.getByRole('menuitem', { name: 'Edit', exact: true }).click();
   await expect(editor.getByRole('dialog', { name: 'Edit theme' })).toBeVisible();
   await editor.locator('sl-color-picker[data-role="app-bg"]').evaluate((picker) => {
     (picker as HTMLInputElement).value = '#123456';
@@ -425,7 +426,7 @@ async function captureThemeFiles(w: Page, themes: Locator, mine: Locator) {
       exported.push({ name: this.download, text: fetch(this.href).then((r) => r.text()) });
     };
   });
-  await mine.getByRole('button', { name: 'Export Copy of Dusk' }).click();
+  await mine.getByRole('button', { name: 'More actions for Copy of Dusk' }).click();
   await w.getByRole('menuitem', { name: 'Moss theme file' }).click();
   const file = await w.evaluate(async () => {
     const [first] = (window as unknown as { __exported: { name: string; text: Promise<string> }[] })
@@ -453,8 +454,8 @@ async function captureThemeFiles(w: Page, themes: Locator, mine: Locator) {
  */
 async function captureGroupShelf(w: Page, themes: Locator, mine: Locator) {
   const toggleShare = async () => {
-    await mine.getByRole('button', { name: 'Share Dusk with a group' }).click();
-    await mine.locator('moss-theme-share sl-menu-item').first().click();
+    await mine.getByRole('button', { name: 'More actions for Dusk' }).click();
+    await w.getByRole('menuitemcheckbox').filter({ visible: true }).first().click();
   };
   const sharedLine = mine.getByText(/^Shared by you in /);
   await toggleShare();
@@ -475,12 +476,15 @@ export async function captureLibraryThemes(w: Page) {
   const library = w.locator('tool-library');
   await library.getByRole('button', { name: 'Themes', exact: true }).click();
   const themes = library.locator('moss-library-themes');
-  const offered = themes.locator('#offered-themes');
-  const mine = themes.locator('#my-themes');
+  // One list holds every theme. The captures name it by what they do with it.
+  const offered = themes.locator('#themes');
+  const mine = offered;
+  await expect(themes.getByText('In My Themes')).toHaveCount(1);
   await offered.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
-  // A theme shows once: after the add, its card is in My Themes and no longer on offer.
+  // A theme shows once: after the add, the same card carries the badge and the Remove button.
   await expect(mine.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
-  await expect(offered.getByText('Dusk', { exact: true })).toHaveCount(0);
+  await expect(themes.getByText('Dusk', { exact: true })).toHaveCount(1);
+  await expect(themes.getByText('In My Themes')).toHaveCount(2);
   // The curator of a theme is a link to the curator's website, as in the details of a Tool.
   await expect(offered.getByRole('link').first()).toHaveAttribute('href', /^https?:\/\//);
   await themeShot(w, 'library-themes');
@@ -488,7 +492,8 @@ export async function captureLibraryThemes(w: Page) {
 
   // A clone is a theme of the user, in My Themes. Removing one asks in a native
   // dialog, so the capture takes it off through the storage that the button writes.
-  await mine.getByRole('button', { name: 'Clone Dusk' }).click();
+  await mine.getByRole('button', { name: 'More actions for Dusk' }).click();
+  await w.getByRole('menuitem', { name: 'Clone', exact: true }).click();
   try {
     await expect(mine.getByText('Copy of Dusk', { exact: true })).toBeVisible();
     await expect(mine.getByText('Made by you')).toBeVisible();

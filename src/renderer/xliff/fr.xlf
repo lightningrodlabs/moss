@@ -4091,10 +4091,6 @@ commence maintenant</target>
   <source>Sources</source>
   <target>Sources</target>
 </trans-unit>
-<trans-unit id="se919d93381bf4d3b">
-  <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
-  <target>Aucun thème n'a pu être chargé. Les thèmes viennent des sources de la Bibliothèque, qui ont besoin d'une connexion réseau.</target>
-</trans-unit>
 <trans-unit id="s37a6f6aec56f1653">
   <source>Moss</source>
   <target>Moss</target>
@@ -4119,29 +4115,9 @@ commence maintenant</target>
   <source>Remove</source>
   <target>Retirer</target>
 </trans-unit>
-<trans-unit id="sc3faccbfd93d2848">
-  <source>Clone <x id="0" equiv-text="${theme.definition.name}"/></source>
-  <target>Cloner <x id="0" equiv-text="${theme.definition.name}"/></target>
-</trans-unit>
-<trans-unit id="sf2f918aceae54f87">
-  <source>My Themes</source>
-  <target>Mes thèmes</target>
-</trans-unit>
-<trans-unit id="sb3255ebf3a5b2485">
-  <source>You can select these themes in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
-  <target>Vous pouvez choisir ces thèmes dans Paramètres &gt; Apparence, et en tant que référent dans les paramètres d’un groupe. Clonez un thème pour créer le vôtre.</target>
-</trans-unit>
-<trans-unit id="sfb6ac68e2e791dfb">
-  <source>Themes to add</source>
-  <target>Thèmes à ajouter</target>
-</trans-unit>
 <trans-unit id="sf0e48502eebcb9d0">
   <source>Some text is hard to read in this theme.</source>
   <target>Certains textes sont difficiles à lire dans ce thème.</target>
-</trans-unit>
-<trans-unit id="sa80933980d6bd0c7">
-  <source>Edit <x id="0" equiv-text="${theme.definition.name}"/></source>
-  <target>Modifier <x id="0" equiv-text="${theme.definition.name}"/></target>
 </trans-unit>
 <trans-unit id="s3148e7d84a5d0b9c">
   <source>This theme has changes that are not saved.</source>
@@ -4447,13 +4423,37 @@ commence maintenant</target>
   <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
   <target>Partagé dans <x id="0" equiv-text="${use.groupName}"/></target>
 </trans-unit>
-<trans-unit id="s0bfd92afb58eb686">
-  <source>Share <x id="0" equiv-text="${this.theme.definition.name}"/> with a group</source>
-  <target>Partager <x id="0" equiv-text="${this.theme.definition.name}"/> avec un groupe</target>
-</trans-unit>
 <trans-unit id="sdc0178ba5ed3da87">
   <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
   <target>Partagé par vous dans <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s9f6c516e9c21b166">
+  <source>More actions for <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Autres actions pour <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s37a9e8aec5713460">
+  <source>More</source>
+  <target>Plus</target>
+</trans-unit>
+<trans-unit id="sd0e0c217a1e8b340">
+  <source>Share with a group</source>
+  <target>Partager avec un groupe</target>
+</trans-unit>
+<trans-unit id="sb82c4ea7509defce">
+  <source>In My Themes</source>
+  <target>Dans Mes thèmes</target>
+</trans-unit>
+<trans-unit id="s880a354f2dbadf2a">
+  <source>Available themes</source>
+  <target>Thèmes disponibles</target>
+</trans-unit>
+<trans-unit id="sf7b75896747aa309">
+  <source>Add a theme to My Themes to select it in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Ajoutez un thème à Mes thèmes pour le sélectionner dans Paramètres &gt; Apparence et, en tant que référent, dans les paramètres d’un groupe. Clonez un thème pour créer le vôtre.</target>
+</trans-unit>
+<trans-unit id="sbe04d505f0814a42">
+  <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Aucun autre thème n’a pu être chargé. Les thèmes viennent des sources de la Bibliothèque, qui nécessitent une connexion réseau.</target>
 </trans-unit>
 </body>
 </file>

@@ -4,6 +4,7 @@ import {
   parseLibraryTheme,
   themeKey,
   type LibraryTheme,
+  themeIdentity,
 } from './theme-library.js';
 
 /** A shelf is written whole on each change and old entries stay in the group, so it has a limit. */
@@ -90,14 +91,12 @@ export function shelfWith(
   return shelf.length < MAX_SHELF_THEMES ? [...shelf, added] : undefined;
 }
 
-const content = (theme: LibraryTheme) => JSON.stringify(theme.definition);
-
-/** The shelf without the entries that have the content of a theme. */
+/** The shelf without the copies of a theme. */
 export function shelfWithout(shelf: ShelfEntry[], theme: LibraryTheme): ShelfEntry[] {
-  return shelf.filter((other) => content(other.theme) !== content(theme));
+  return shelf.filter((other) => themeIdentity(other.theme) !== themeIdentity(theme));
 }
 
-/** Whether the shelf holds the content of this theme. */
+/** Whether the shelf holds a copy of this theme. */
 export function onShelf(shelf: ShelfEntry[], theme: LibraryTheme): boolean {
-  return shelf.some((other) => content(other.theme) === content(theme));
+  return shelf.some((other) => themeIdentity(other.theme) === themeIdentity(theme));
 }

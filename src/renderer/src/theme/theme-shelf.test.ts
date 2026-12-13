@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cloneTheme, renameTheme } from './theme-authoring';
+import { setRoleColor } from './theme-edit';
 import { defaultTheme, themeKey, type LibraryTheme } from './theme-library';
 import {
   MAX_SHELF_LENGTH,
@@ -106,11 +107,11 @@ describe('shelfWithout and onShelf', () => {
     ]);
   });
 
-  it('sees a theme of the user on the shelf only with the same content', () => {
+  it('sees a theme of the user on the shelf only with the same colors', () => {
     const mine = made('Mine');
     const shelf = shelfWith([], mine, GROUP, ME)!;
     expect(onShelf(shelf, mine)).toBe(true);
-    expect(onShelf(shelf, renameTheme(mine, 'Changed'))).toBe(false);
+    expect(onShelf(shelf, setRoleColor(mine, 'light', 'accent', '#123456')!)).toBe(false);
     expect(onShelf(shelf, curated('one'))).toBe(false);
   });
 });

@@ -22,6 +22,15 @@ export function themeKey(theme: LibraryTheme): string {
   return `${theme.source}#${theme.definition.id}`;
 }
 
+/**
+ * What makes two copies the same theme for the user, wherever each is stored:
+ * the id and the colors. A copy whose name or description was reworded is
+ * still the same theme, and a clone has another id.
+ */
+export function themeIdentity(theme: LibraryTheme): string {
+  return `${theme.definition.id}#${JSON.stringify(theme.definition.schemes)}`;
+}
+
 export function themeSchemes(definition: ThemeDefinition): ColorScheme[] {
   return SCHEMES.filter((scheme) => !!definition.schemes?.[scheme]);
 }

@@ -38,6 +38,19 @@ describe('themeCatalog', () => {
     expect(themeCatalog([curated('dusk')], [newer], []).toAdd).toEqual([]);
   });
 
+  it('treats a copy with other words and the same id and colors as the same theme', () => {
+    const dusk = curated('dusk');
+    const reworded: LibraryTheme = {
+      source: 'group:uhC0kGarden',
+      definition: { ...dusk.definition, description: 'A sample theme.' },
+    };
+    const groups = [group('Garden', { groupTheme: reworded })];
+    const { toAdd } = themeCatalog([defaultTheme()], [dusk], groups);
+    expect(names(toAdd)).toEqual(['dusk']);
+    expect(toAdd[0].uses.map((use) => use.type)).toEqual(['group-theme']);
+    expect(themeCatalog([reworded], [dusk], groups).toAdd).toEqual([]);
+  });
+
   it('names the groups that use a theme on its one card', () => {
     const dusk = curated('dusk');
     const groups = [
