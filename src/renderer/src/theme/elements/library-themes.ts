@@ -1,21 +1,17 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
 
 import { notify, notifyError } from '@holochain-open-dev/elements';
 import type { ColorScheme } from '@theweave/api';
+import { encodeHashToBase64 } from '@holochain/client';
 
 import { mossStyles } from '../../shared-styles.js';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { addMyTheme, followThemeChoices, readMyThemes, removeMyTheme } from '../theme-choice.js';
-import {
-  isDefaultTheme,
-  themeKey,
-  type LibraryTheme,
-  type ThemeCurator,
-} from '../theme-library.js';
+import { isDefaultTheme, type LibraryTheme, type ThemeCurator } from '../theme-library.js';
 import { cloneTheme, isFromGroup, isUserTheme, myThemeActions } from '../theme-authoring.js';
 import { dialogMessagebox } from '../../electron-api.js';
 import { editTheme } from './theme-editor.js';
@@ -23,13 +19,16 @@ import { loadLibraryThemes } from '../load-library-themes.js';
 import { importThemeFile } from '../theme-file.js';
 import { importErrorMessage, rolesFoundMessage, type PickedThemeFile } from './theme-files.js';
 import { themeSampleStyles } from './theme-sample.js';
-import { renderThemeCard, themeCardStyles } from './theme-card.js';
-import './library-group-themes.js';
+import { renderThemeCard, renderThemeUses, SHARED_BY_ME, themeCardStyles } from './theme-card.js';
+import './theme-share.js';
+import { loadGroupThemes, type LoadedGroupThemes } from '../load-group-themes.js';
+import { shareTargets, themeCatalog, type CatalogCard } from '../theme-catalog.js';
 
 /**
- * The Themes section of the Library: My Themes, and every theme on offer with
- * a button that adds it to My Themes or takes it off again. Any theme can be
- * cloned into a theme of the user.
+ * The Themes section of the Library: My Themes, and every other theme that a
+ * curation file or a group of the user offers. Each theme shows once, and its
+ * card names the groups that use it. Any theme can be cloned into a theme of
+ * the user.
  */
 @localized()
 @customElement('moss-library-themes')
@@ -48,6 +47,10 @@ export class MossLibraryThemes extends LitElement {
   @state()
   private _curators: Record<string, ThemeCurator> = {};
 
+  /** The themes of each group of the user. */
+  @state()
+  private _groups: LoadedGroupThemes[] = [];
+
   private _stopFollowing: (() => void) | undefined;
 
   connectedCallback() {
@@ -62,7 +65,17 @@ export class MossLibraryThemes extends LitElement {
     this._stopFollowing?.();
   }
 
+  private async loadGroups() {
+    if (!this._mossStore) return;
+    try {
+      this._groups = await loadGroupThemes(this._mossStore);
+    } catch (e) {
+      console.warn('Failed to load the themes of the groups:', e);
+    }
+  }
+
   async firstUpdated() {
+    void this.loadGroups();
     try {
       const offer = this._mossStore
         ? await loadLibraryThemes(this._mossStore)
@@ -79,10 +92,10 @@ export class MossLibraryThemes extends LitElement {
    * Where a theme comes from. For a theme of a curation file it is the
    * curator, with a link to the curator's website, as in the details of a Tool.
    */
-  private renderSource(theme: LibraryTheme) {
+  private renderSource({ theme, uses }: CatalogCard) {
     if (isDefaultTheme(theme)) return msg('Moss');
     if (isUserTheme(theme)) return msg('Made by you');
-    if (isFromGroup(theme)) return msg('From a group');
+    if (isFromGroup(theme)) return uses.length > 0 ? nothing : msg('From a group');
     const curator = this._curators[theme.source];
     if (curator) {
       return html`${msg('curator:')}
@@ -161,10 +174,30 @@ export class MossLibraryThemes extends LitElement {
     </button>`;
   }
 
-  private renderMyTheme(theme: LibraryTheme) {
+  private renderUses(card: CatalogCard) {
+    const me = (group: LoadedGroupThemes) => encodeHashToBase64(group.store.groupClient.myPubKey);
+    return renderThemeUses(card.uses, (use) => {
+      const group = this._groups.find((other) => other.groupDnaHash === use.groupDnaHash);
+      if (use.type !== 'shared' || !use.sharedBy || !group) return undefined;
+      return use.sharedBy === me(group) ? SHARED_BY_ME : group.nicknames[use.sharedBy];
+    });
+  }
+
+  private renderShareButton(theme: LibraryTheme) {
+    // An element that shows nothing would still take the room of a button in the row.
+    if (shareTargets(theme, this._groups).length === 0) return nothing;
+    return html`<moss-theme-share
+      .theme=${theme}
+      .groups=${this._groups}
+      @theme-shared=${() => this.loadGroups()}
+    ></moss-theme-share>`;
+  }
+
+  private renderMyTheme(card: CatalogCard) {
+    const { theme } = card;
     return renderThemeCard(
       theme,
-      this.renderSource(theme),
+      this.renderSource(card),
       html`${isUserTheme(theme)
           ? html`<button
               type="button"
@@ -177,30 +210,32 @@ export class MossLibraryThemes extends LitElement {
           : html``}
         ${this.renderCloneButton(theme)}
         <moss-theme-export .theme=${theme}></moss-theme-export>
+        ${this.renderShareButton(theme)}
         ${myThemeActions(theme).remove ? this.renderRemoveButton(theme) : html``}`,
+      this.renderUses(card),
     );
   }
 
-  private renderOfferedTheme(theme: LibraryTheme) {
-    const mine = this._myThemes.some((other) => themeKey(other) === themeKey(theme));
+  private renderOfferedTheme(card: CatalogCard) {
+    const { theme } = card;
     return renderThemeCard(
       theme,
-      this.renderSource(theme),
-      html`${mine
-        ? this.renderRemoveButton(theme)
-        : html`<button
-            type="button"
-            class="moss-button"
-            aria-label=${msg(str`Add ${theme.definition.name} to My Themes`)}
-            @click=${() => addMyTheme(theme)}
-          >
-            ${msg('Add')}
-          </button>`}
-      ${this.renderCloneButton(theme)}`,
+      this.renderSource(card),
+      html`<button
+          type="button"
+          class="moss-button"
+          aria-label=${msg(str`Add ${theme.definition.name} to My Themes`)}
+          @click=${() => addMyTheme(theme)}
+        >
+          ${msg('Add')}
+        </button>
+        ${this.renderCloneButton(theme)} ${this.renderShareButton(theme)}`,
+      this.renderUses(card),
     );
   }
 
   render() {
+    const catalog = themeCatalog(this._myThemes, this._themes ?? [], this._groups);
     return html`<div class="column">
       <div class="title">${msg('My Themes')}</div>
       <div class="hint">
@@ -213,18 +248,17 @@ export class MossLibraryThemes extends LitElement {
         @theme-file-picked=${(e: CustomEvent<PickedThemeFile>) => this.importFile(e.detail)}
       ></moss-theme-import>
       <div class="themes" id="my-themes">
-        ${this._myThemes.map((theme) => this.renderMyTheme(theme))}
+        ${catalog.mine.map((card) => this.renderMyTheme(card))}
       </div>
-      <moss-library-group-themes .myThemes=${this._myThemes}></moss-library-group-themes>
       <div class="title">${msg('Themes to add')}</div>
-      ${this._themes?.length === 0
+      ${this._themes?.length === 0 && catalog.toAdd.length === 0
         ? html`<div class="hint">
             ${msg(
               'No themes could be loaded. Themes come from the sources of the Library, which need a network connection.',
             )}
           </div>`
         : html`<div class="themes" id="offered-themes">
-            ${(this._themes ?? []).map((theme) => this.renderOfferedTheme(theme))}
+            ${catalog.toAdd.map((card) => this.renderOfferedTheme(card))}
           </div>`}
     </div>`;
   }

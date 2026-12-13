@@ -380,7 +380,10 @@ Differences from the design text:
 - An alias from one role to another role stays an alias after an import. An alias to any other token becomes the color that it points to.
 - A theme from a group that has the key of a stored theme replaces the stored one. It does not get a new id.
 - "Add to My Themes" shows only while My Themes lacks the content of the group theme.
-- A member who can write group data shares a theme from one menu in the section of the group, "Share a theme with <group>". The cards of My Themes have no button for each group.
+- The Library has no section for each group. Decision of 2026-12-13: the theme is canonical, so the Library shows each theme once. Copies with the same content in My Themes, in a curation file and in groups are one card (`theme-catalog.ts`). The card names the groups that use the theme: "Group theme of <group>", "Shared by <nickname> in <group>". A theme that the user has shows in My Themes only.
+- A card has a Share menu with a checkbox for each group whose shelf the user can change. A check shares the theme, and a second click stops the sharing.
+- Each shelf entry stores the agent key of the member who shared it (`sharedBy`). The writer states it, so it is a claim of a member who can write group data.
+- Later: sort or filter the Library by the groups that use a theme.
 - A theme on the shelf with a `moss:` or `group:` source gets the source `group:<group hash>`. A theme of a curation file keeps its source.
 - The group client gives the stored text of the shelf. The renderer checks the size, parses it and checks each theme (`theme-shelf.ts`).
 

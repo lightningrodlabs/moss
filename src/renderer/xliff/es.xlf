@@ -4364,7 +4364,7 @@ comienza ahora</target>
   <target>¿Los colores de este archivo son para el modo claro o para el modo oscuro?</target>
 </trans-unit>
 <trans-unit id="sd1631c86b9e145e8">
-  <source>"<x id="0" equiv-text="${theme.definition.name}"/>" is in My Themes.</source>
+  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
   <target>«<x id="0" equiv-text="${result.theme.definition.name}"/>» está en Mis temas.</target>
 </trans-unit>
 <trans-unit id="s3d8a01ff4d6edbd9">
@@ -4435,25 +4435,25 @@ comienza ahora</target>
   <source>Failed to change the themes of the group.</source>
   <target>No se pudieron cambiar los temas del grupo.</target>
 </trans-unit>
-<trans-unit id="sba1b68273e6841ac">
-  <source>Share a theme with <x id="0" equiv-text="${this.groupName}"/></source>
-  <target>Compartir un tema con <x id="0" equiv-text="${this.groupName}"/></target>
+<trans-unit id="s513e5dc996f7aac4">
+  <source>Group theme of <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Tema del grupo <x id="0" equiv-text="${use.groupName}"/></target>
 </trans-unit>
-<trans-unit id="sf18b88f7ab29477e">
-  <source>Themes of <x id="0" equiv-text="${this.groupName}"/></source>
-  <target>Temas de <x id="0" equiv-text="${this.groupName}"/></target>
+<trans-unit id="s1897bda85643da84">
+  <source>Shared by <x id="0" equiv-text="${name}"/> in <x id="1" equiv-text="${use.groupName}"/></source>
+  <target>Compartido por <x id="0" equiv-text="${name}"/> en <x id="1" equiv-text="${use.groupName}"/></target>
 </trans-unit>
-<trans-unit id="sac3d791e81da5d3b">
-  <source>Shared in the group</source>
-  <target>Compartido en el grupo</target>
+<trans-unit id="s2f49954bddbb77f5">
+  <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Compartido en <x id="0" equiv-text="${use.groupName}"/></target>
 </trans-unit>
-<trans-unit id="s273b7b32d54e715f">
-  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from the themes of <x id="1" equiv-text="${this.groupName}"/></source>
-  <target>Quitar <x id="0" equiv-text="${theme.definition.name}"/> de los temas de <x id="1" equiv-text="${this.groupName}"/></target>
+<trans-unit id="s0bfd92afb58eb686">
+  <source>Share <x id="0" equiv-text="${this.theme.definition.name}"/> with a group</source>
+  <target>Compartir <x id="0" equiv-text="${this.theme.definition.name}"/> con un grupo</target>
 </trans-unit>
-<trans-unit id="s15256f2408177ed7">
-  <source>a group</source>
-  <target>un grupo</target>
+<trans-unit id="sdc0178ba5ed3da87">
+  <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Compartido por ti en <x id="0" equiv-text="${use.groupName}"/></target>
 </trans-unit>
 </body>
 </file>

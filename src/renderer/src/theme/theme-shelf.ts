@@ -12,6 +12,23 @@ export const MAX_SHELF_THEMES = 12;
 /** The stored text of a full shelf stays under this size. A longer text is not parsed. */
 export const MAX_SHELF_LENGTH = MAX_SHELF_THEMES * MAX_THEME_BYTES;
 
+/** A theme on the shelf of a group, and the member who put it there. */
+export type ShelfEntry = {
+  theme: LibraryTheme;
+  /**
+   * The agent key of the member who shared the theme. The writer of the shelf
+   * states it, so it is a claim of a member who can write group data.
+   */
+  sharedBy?: string;
+};
+
+const AGENT_KEY = /^uhCAk[A-Za-z0-9_-]{48}$/;
+
+/** The shelf in the form that the group stores. */
+export function storedShelf(shelf: ShelfEntry[]): (LibraryTheme & { sharedBy?: string })[] {
+  return shelf.map(({ theme, sharedBy }) => ({ ...theme, ...(sharedBy ? { sharedBy } : {}) }));
+}
+
 /**
  * A theme as it sits on the shelf of a group. A theme with a `moss:` source
  * gets the group as its source, so that no member can pass a theme off as one
@@ -29,7 +46,7 @@ export function shelfTheme(theme: LibraryTheme, groupDnaHash: string): LibraryTh
  * to write group data wrote the text, so each part is checked, and a bad
  * entry costs only itself.
  */
-export function parseThemeShelf(text: string | undefined, groupDnaHash: string): LibraryTheme[] {
+export function parseThemeShelf(text: string | undefined, groupDnaHash: string): ShelfEntry[] {
   if (!text || text.length > MAX_SHELF_LENGTH) return [];
   let stored: unknown;
   try {
@@ -39,44 +56,48 @@ export function parseThemeShelf(text: string | undefined, groupDnaHash: string):
   }
   const entries = (stored as { themes?: unknown } | null)?.themes;
   if (!Array.isArray(entries)) return [];
-  const themes = new Map<string, LibraryTheme>();
+  const themes = new Map<string, ShelfEntry>();
   for (const entry of entries) {
     if (themes.size >= MAX_SHELF_THEMES) break;
     const parsed = parseLibraryTheme(entry);
     if (!parsed) continue;
     const theme = shelfTheme(parsed, groupDnaHash);
-    if (!themes.has(themeKey(theme))) themes.set(themeKey(theme), theme);
+    if (themes.has(themeKey(theme))) continue;
+    const sharedBy = (entry as { sharedBy?: unknown }).sharedBy;
+    themes.set(themeKey(theme), {
+      theme,
+      ...(typeof sharedBy === 'string' && AGENT_KEY.test(sharedBy) ? { sharedBy } : {}),
+    });
   }
   return [...themes.values()];
 }
 
 /**
- * The shelf with a theme on it. A theme of the same key gives way to it, in
- * its place. Undefined if the shelf is full.
+ * The shelf with a theme on it, shared by a member. A theme of the same key
+ * gives way to it, in its place. Undefined if the shelf is full.
  */
 export function shelfWith(
-  shelf: LibraryTheme[],
+  shelf: ShelfEntry[],
   theme: LibraryTheme,
   groupDnaHash: string,
-): LibraryTheme[] | undefined {
-  const added = shelfTheme(theme, groupDnaHash);
-  const key = themeKey(added);
-  if (shelf.some((other) => themeKey(other) === key)) {
-    return shelf.map((other) => (themeKey(other) === key ? added : other));
+  sharedBy: string,
+): ShelfEntry[] | undefined {
+  const added: ShelfEntry = { theme: shelfTheme(theme, groupDnaHash), sharedBy };
+  const key = themeKey(added.theme);
+  if (shelf.some((other) => themeKey(other.theme) === key)) {
+    return shelf.map((other) => (themeKey(other.theme) === key ? added : other));
   }
   return shelf.length < MAX_SHELF_THEMES ? [...shelf, added] : undefined;
 }
 
-export function shelfWithout(shelf: LibraryTheme[], theme: LibraryTheme): LibraryTheme[] {
-  return shelf.filter((other) => themeKey(other) !== themeKey(theme));
+const content = (theme: LibraryTheme) => JSON.stringify(theme.definition);
+
+/** The shelf without the entries that have the content of a theme. */
+export function shelfWithout(shelf: ShelfEntry[], theme: LibraryTheme): ShelfEntry[] {
+  return shelf.filter((other) => content(other.theme) !== content(theme));
 }
 
-/** Whether the shelf holds this theme with the same content. */
-export function onShelf(shelf: LibraryTheme[], theme: LibraryTheme, groupDnaHash: string): boolean {
-  const added = shelfTheme(theme, groupDnaHash);
-  return shelf.some(
-    (other) =>
-      themeKey(other) === themeKey(added) &&
-      JSON.stringify(other.definition) === JSON.stringify(added.definition),
-  );
+/** Whether the shelf holds the content of this theme. */
+export function onShelf(shelf: ShelfEntry[], theme: LibraryTheme): boolean {
+  return shelf.some((other) => content(other.theme) === content(theme));
 }

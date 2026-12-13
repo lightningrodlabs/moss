@@ -447,21 +447,22 @@ async function captureThemeFiles(w: Page, themes: Locator, mine: Locator) {
 }
 
 /**
- * A steward shares one of My Themes with the group, and the Library shows the
- * stored shelf of the group. Takes the theme off the shelf again.
+ * A steward shares one of My Themes with the group. The card of the theme
+ * then names the group and who shared it, and no second card appears. Stops
+ * the sharing again.
  */
-async function captureGroupShelf(w: Page, themes: Locator) {
-  const shelf = themes.locator('moss-group-theme-shelf').first();
-  await shelf.getByRole('button', { name: /^Share a theme with / }).click();
-  await w.getByRole('menuitem', { name: 'Dusk', exact: true }).click();
-  const remove = shelf.getByRole('button', { name: /^Remove Dusk from the themes of / });
-  await expect(remove).toBeVisible({ timeout: 30_000 });
-  await expect(shelf.getByText('Shared in the group')).toBeVisible();
-  // The steward has Dusk already, so the card offers no Add button.
-  await expect(shelf.getByRole('button', { name: 'Add Dusk to My Themes' })).toHaveCount(0);
+async function captureGroupShelf(w: Page, themes: Locator, mine: Locator) {
+  const toggleShare = async () => {
+    await mine.getByRole('button', { name: 'Share Dusk with a group' }).click();
+    await mine.locator('moss-theme-share sl-menu-item').first().click();
+  };
+  const sharedLine = mine.getByText(/^Shared by you in /);
+  await toggleShare();
+  await expect(sharedLine).toBeVisible({ timeout: 30_000 });
+  await expect(themes.getByText('Dusk', { exact: true })).toHaveCount(1);
   await themeShot(w, 'library-group-themes');
-  await remove.click();
-  await expect(shelf.getByText('Shared in the group')).toHaveCount(0, { timeout: 30_000 });
+  await toggleShare();
+  await expect(sharedLine).toHaveCount(0, { timeout: 30_000 });
 }
 
 /**
@@ -477,16 +478,17 @@ export async function captureLibraryThemes(w: Page) {
   const offered = themes.locator('#offered-themes');
   const mine = themes.locator('#my-themes');
   await offered.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
-  await expect(offered.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
-  await expect(mine.getByText('Dusk', { exact: true })).toBeVisible();
+  // A theme shows once: after the add, its card is in My Themes and no longer on offer.
+  await expect(mine.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
+  await expect(offered.getByText('Dusk', { exact: true })).toHaveCount(0);
   // The curator of a theme is a link to the curator's website, as in the details of a Tool.
   await expect(offered.getByRole('link').first()).toHaveAttribute('href', /^https?:\/\//);
   await themeShot(w, 'library-themes');
-  await captureGroupShelf(w, themes);
+  await captureGroupShelf(w, themes, mine);
 
   // A clone is a theme of the user, in My Themes. Removing one asks in a native
   // dialog, so the capture takes it off through the storage that the button writes.
-  await offered.getByRole('button', { name: 'Clone Dusk' }).click();
+  await mine.getByRole('button', { name: 'Clone Dusk' }).click();
   try {
     await expect(mine.getByText('Copy of Dusk', { exact: true })).toBeVisible();
     await expect(mine.getByText('Made by you')).toBeVisible();

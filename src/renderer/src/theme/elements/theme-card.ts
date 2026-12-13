@@ -1,6 +1,7 @@
-import { css, html } from 'lit';
-import { msg } from '@lit/localize';
+import { css, html, nothing } from 'lit';
+import { msg, str } from '@lit/localize';
 
+import type { ThemeUse } from '../theme-catalog.js';
 import { themeSchemes, type LibraryTheme } from '../theme-library.js';
 import { renderContrastWarning, renderThemeSamples } from './theme-sample.js';
 
@@ -11,16 +12,49 @@ export function schemesLabel(theme: LibraryTheme): string {
 }
 
 /**
+/** The user of this device, as the member who shared a theme. */
+export const SHARED_BY_ME = Symbol('shared by me');
+
+/**
+ * A line for each group that uses a theme. `sharer` gives the name to show
+ * for the member who shared it, if Moss knows one.
+ */
+export function renderThemeUses(
+  uses: ThemeUse[],
+  sharer: (use: ThemeUse) => string | typeof SHARED_BY_ME | undefined,
+) {
+  return uses.map((use) => {
+    const name = use.type === 'shared' ? sharer(use) : undefined;
+    const text =
+      use.type === 'group-theme'
+        ? msg(str`Group theme of ${use.groupName}`)
+        : name === SHARED_BY_ME
+          ? msg(str`Shared by you in ${use.groupName}`)
+          : name
+            ? msg(str`Shared by ${name} in ${use.groupName}`)
+            : msg(str`Shared in ${use.groupName}`);
+    return html`<div class="use">${text}</div>`;
+  });
+}
+
+/**
  * A theme in the Library: its picture, name and description, where it comes
  * from, and the buttons for what the user can do with it. The styles are
  * `themeCardStyles`, with `themeSampleStyles`.
  */
-export function renderThemeCard(theme: LibraryTheme, source: unknown, buttons: unknown) {
+export function renderThemeCard(
+  theme: LibraryTheme,
+  source: unknown,
+  buttons: unknown,
+  uses: unknown = nothing,
+) {
   return html`<div class="theme column">
     ${renderThemeSamples(theme)}
     <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
     <div class="description">${theme.definition.description ?? ''}</div>
-    <div class="details">${schemesLabel(theme)} · ${source}</div>
+    <div class="details">
+      ${schemesLabel(theme)}${source === nothing ? nothing : html` · ${source}`} ${uses}
+    </div>
     <div class="buttons">${buttons}</div>
   </div>`;
 }
@@ -66,8 +100,12 @@ export const themeCardStyles = css`
     gap: 8px;
   }
   .buttons button,
-  .buttons moss-theme-export {
+  .buttons moss-theme-export,
+  .buttons moss-theme-share {
     flex: 1;
+  }
+  .use {
+    margin-top: 2px;
   }
   .theme button {
     font-size: 14px;
