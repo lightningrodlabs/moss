@@ -1,10 +1,12 @@
 import type { ParentToAppletMessage, UiHints } from '@theweave/api';
-import { decodeHashFromBase64 } from '@holochain/client';
+import { decodeHashFromBase64, encodeHashToBase64 } from '@holochain/client';
 import { toPromise } from '@holochain-open-dev/stores';
 import { getLocale } from '../locales/localization.js';
 import { currentColorScheme } from '../theme/color-scheme.js';
 import { toolTheme } from '../theme/moss-roles.js';
 import { readThemeChoice, readUseGroupThemes } from '../theme/theme-choice.js';
+import { groupThemeToDraw, userThemeToDraw } from '../theme/theme-draft.js';
+import { hintsChanged } from '../theme/hints-changed.js';
 import { effectiveTheme, type LibraryTheme } from '../theme/theme-library.js';
 import type { GroupStore } from '../groups/group-store.js';
 import type { MossStore } from '../moss-store.js';
@@ -20,7 +22,7 @@ export function currentUiHints(groupTheme?: LibraryTheme): UiHints {
   const colorScheme = currentColorScheme();
   const candidates = [
     readUseGroupThemes(window.localStorage) ? groupTheme : undefined,
-    readThemeChoice(window.localStorage),
+    userThemeToDraw(readThemeChoice(window.localStorage)),
   ];
   return {
     locale: getLocale(),
@@ -29,20 +31,31 @@ export function currentUiHints(groupTheme?: LibraryTheme): UiHints {
   };
 }
 
-/** The group's theme, or none if it cannot be read. */
+/**
+ * The theme that a group's Tools are told: the draft of the editor if it
+ * previews in this group, else the group's stored theme, or none if it cannot be read.
+ */
 export async function groupThemeOf(
   groupStore: GroupStore | undefined,
 ): Promise<LibraryTheme | undefined> {
   if (!groupStore) return undefined;
+  let stored: LibraryTheme | undefined;
   try {
-    return await toPromise(groupStore.groupTheme);
+    stored = await toPromise(groupStore.groupTheme);
   } catch (e) {
     console.warn('Failed to read the group theme:', e);
-    return undefined;
   }
+  return groupThemeToDraw(encodeHashToBase64(groupStore.groupDnaHash), stored);
 }
 
-/** Tells every running Tool the color scheme and the theme that now apply to it. */
+/** What each Tool was told last, so that a Tool hears only of a change. */
+const sentHints = new Map<string, string>();
+
+/**
+ * Tells every running Tool the color scheme and the theme that now apply to
+ * it. A Tool whose hints did not change is not told again, because a color
+ * that the user drags in the editor asks for this many times a second.
+ */
 export async function broadcastThemeHints(mossStore: MossStore): Promise<void> {
   const appletIds = Object.keys(mossStore.iframeStore.appletIframes);
   await Promise.allSettled(
@@ -53,6 +66,7 @@ export async function broadcastThemeHints(mossStore: MossStore): Promise<void> {
       const { colorScheme, theme } = currentUiHints(
         await groupThemeOf(Array.from(groups.values())[0]),
       );
+      if (!hintsChanged(sentHints, appletId, { colorScheme, theme })) return;
       const message: ParentToAppletMessage = {
         type: 'ui-hints-change',
         hints: { colorScheme, theme },

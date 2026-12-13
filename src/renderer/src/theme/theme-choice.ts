@@ -7,6 +7,7 @@ import {
 import { currentColorScheme, followColorScheme } from './color-scheme.js';
 import { mossTheme } from './moss-roles.js';
 import { withMyTheme } from './theme-authoring.js';
+import { THEME_CHANGE_EVENT, userThemeToDraw } from './theme-draft.js';
 import {
   COLOR_SCHEMES,
   THEME_COLORS_STORAGE_KEY,
@@ -36,9 +37,6 @@ export const USE_GROUP_THEMES_STORAGE_KEY = 'moss-use-group-themes';
  * whole, for the same reason as the user's theme.
  */
 export const MY_THEMES_STORAGE_KEY = 'moss-my-themes';
-
-/** Storage events reach only the other windows, so this window gets its own. */
-const LOCAL_CHANGE_EVENT = 'moss-theme-change';
 
 /** The user's theme. Undefined stands for the Moss default. */
 export function readThemeChoice(storage: Pick<Storage, 'getItem'>): LibraryTheme | undefined {
@@ -78,7 +76,7 @@ export function readMyThemes(storage: Pick<Storage, 'getItem'>): LibraryTheme[] 
 
 function saveMyThemes(themes: LibraryTheme[]) {
   window.localStorage.setItem(MY_THEMES_STORAGE_KEY, JSON.stringify(themes));
-  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
 /**
@@ -107,7 +105,7 @@ export function storeMyTheme(
 /** Adds a theme to My Themes, or replaces the one of the same key. Gives false if it was not saved. */
 export function addMyTheme(theme: LibraryTheme): boolean {
   const saved = storeMyTheme(window.localStorage, theme);
-  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   return saved;
 }
 
@@ -124,12 +122,12 @@ export function readUseGroupThemes(storage: Pick<Storage, 'getItem'>): boolean {
 export function saveThemeChoice(theme: LibraryTheme | undefined) {
   if (isDefaultTheme(theme)) window.localStorage.removeItem(THEME_STORAGE_KEY);
   else window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
-  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
 export function saveUseGroupThemes(use: boolean) {
   window.localStorage.setItem(USE_GROUP_THEMES_STORAGE_KEY, String(use));
-  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
 /**
@@ -176,6 +174,8 @@ export function themeColorCache(theme: LibraryTheme | undefined): ThemeColorCach
  */
 export function saveThemeColorCache(theme: LibraryTheme | undefined) {
   const colors = JSON.stringify(themeColorCache(theme));
+  if (colors === reportedColors) return;
+  reportedColors = colors;
   if (window.localStorage.getItem(THEME_COLORS_STORAGE_KEY) !== colors) {
     window.localStorage.setItem(THEME_COLORS_STORAGE_KEY, colors);
   }
@@ -183,6 +183,9 @@ export function saveThemeColorCache(theme: LibraryTheme | undefined) {
     .setThemeColors(colors)
     .catch((e: unknown) => console.warn('Failed to report the theme colors:', e));
 }
+
+/** The colors that this window reported last. The main process starts with none. */
+let reportedColors: string | undefined;
 
 /**
  * Calls back now and after each change of the user's theme choices or of the
@@ -195,13 +198,28 @@ export function followThemeChoices(onChange: () => void): () => void {
     if (e.key && keys.includes(e.key)) onChange();
   };
   window.addEventListener('storage', onStorage);
-  window.addEventListener(LOCAL_CHANGE_EVENT, onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
   onChange();
   return () => {
     stopScheme();
     window.removeEventListener('storage', onStorage);
-    window.removeEventListener(LOCAL_CHANGE_EVENT, onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
   };
+}
+
+/**
+ * Draws the Moss window: in the draft of the editor if there is one for the
+ * window, else in the user's stored theme. Gives the stored theme, which is
+ * the one that the next start and the other windows draw.
+ */
+export function drawUserTheme(
+  style: ThemeStyleTarget,
+  storage: Pick<Storage, 'getItem'>,
+  scheme: ColorScheme,
+): LibraryTheme | undefined {
+  const stored = readThemeChoice(storage);
+  applyMossTheme(style, userThemeToDraw(stored), scheme);
+  return stored;
 }
 
 /** Keeps the window drawn in the user's theme. */
@@ -209,11 +227,9 @@ export function followUserTheme(onChange?: () => void): () => void {
   let first = true;
   return followThemeChoices(() => {
     const style = document.documentElement.style;
-    const theme = readThemeChoice(window.localStorage);
     // The head script wrote the stored colors, which can be older than the choice.
     if (first) removeThemeColorCache(style, readThemeColorCache(window.localStorage));
-    applyMossTheme(style, theme, currentColorScheme());
-    saveThemeColorCache(theme);
+    saveThemeColorCache(drawUserTheme(style, window.localStorage, currentColorScheme()));
     if (!first) onChange?.();
     first = false;
   });

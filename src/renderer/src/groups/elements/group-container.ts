@@ -32,6 +32,7 @@ import {
   readUseGroupThemes,
 } from '../../theme/theme-choice.js';
 import { broadcastThemeHints } from '../../applets/ui-hints.js';
+import { groupThemeToDraw } from '../../theme/theme-draft.js';
 
 /** Carries `{ color }`: the frame color of the selected group, if its theme sets one. */
 export const GROUP_FRAME_COLOR_EVENT = 'group-frame-color';
@@ -89,10 +90,11 @@ export class GroupContainer extends LitElement {
    */
   private drawGroupTheme() {
     const status = this._groupTheme.value;
-    const groupTheme =
+    const stored =
       status?.status === 'complete' && readUseGroupThemes(window.localStorage)
         ? status.value
         : undefined;
+    const groupTheme = groupThemeToDraw(encodeHashToBase64(this.groupDnaHash), stored);
     const scheme = currentColorScheme();
     // The parent template owns this element's style attribute, so the colors
     // go on the root element of the group area instead.
