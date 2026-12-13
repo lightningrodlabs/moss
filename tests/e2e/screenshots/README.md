@@ -87,7 +87,7 @@ The audit does not look inside Tool iframes. It does not know the color behind t
 - The `join-sync-*` shots after the first are posed: the third agent joins an
   empty group, and each later phase is set on the live waiting screen. See
   `captureJoinPhases` in the spec.
-- The foyer dictation button is not captured. It needs the Transcription
+- The dictation entry in the Hearth's add menu is not captured. It needs the Transcription
   switch on and a whisper-server build, which an e2e launch does not have.
 - Selectors track `main-0.7`. If a capture fails, the UI moved — fix the
   selector in the spec or the shared helper, same as for the smoke suite.

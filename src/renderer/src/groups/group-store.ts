@@ -90,6 +90,7 @@ import {
   zomeCallGateOf,
 } from '@theweave/utils';
 import { GroupToolTransferTransport } from './tool-transfer/group-transport';
+import { FileDownloads } from './file-transfer/file-downloads';
 import { GroupFileTransferTransport } from './file-transfer/group-transport';
 import { requestToolFromPeers, RequesterEvent } from './tool-transfer/requester';
 import { decode, encode } from '@msgpack/msgpack';
@@ -131,6 +132,7 @@ export class GroupStore {
   groupClient: GroupClient;
   toolTransfer: GroupToolTransferTransport;
   fileTransfer: GroupFileTransferTransport;
+  fileDownloads: FileDownloads;
 
   private directPeerStatus: DirectPeerStatus;
 
@@ -237,6 +239,7 @@ export class GroupStore {
       this.groupClient,
       mossStore.fileShares(groupDnaHash),
     );
+    this.fileDownloads = new FileDownloads(this.fileTransfer, this.groupClient.myPubKey);
 
     this.directPeerStatus = new DirectPeerStatus(appWebsocket, groupDnaHash);
     this.profilesStore = new ProfilesStore(new ProfilesClient(appWebsocket, 'group'));
@@ -431,6 +434,7 @@ export class GroupStore {
     );
     this._cleanedUp = true;
     this.foyerStore?.cleanup();
+    this.fileDownloads.cleanup();
     this._pingSender.stop();
     if (this._pingIntervalHandle) {
       this._pingIntervalHandle.cancel();

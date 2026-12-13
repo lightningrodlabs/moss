@@ -15,7 +15,7 @@ export type FileOffer = {
 export type Attachment = ImageAttachment | FileOffer;
 
 /** The receiver assembles the file in memory. */
-export const MAX_FILE_BYTES = 100 * 1024 * 1024;
+export const MAX_FILE_BYTES = 100_000_000;
 const MAX_FILE_NAME_LENGTH = 200;
 
 export const MAX_IMAGE_DATA_URL_LENGTH = 500_000;

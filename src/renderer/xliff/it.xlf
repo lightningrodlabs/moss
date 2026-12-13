@@ -4031,6 +4031,70 @@ inizia ora</target>
   <source>Hearth</source>
   <target>Focolare</target>
 </trans-unit>
+<trans-unit id="s75b58577b61d1fae">
+  <source>Add to message</source>
+  <target>Aggiungi al messaggio</target>
+</trans-unit>
+<trans-unit id="sbeb49d25c8f597fb">
+  <source>Send file</source>
+  <target>Invia file</target>
+</trans-unit>
+<trans-unit id="s0efddc00e76a4551">
+  <source>Available while Moss is open</source>
+  <target>Disponibile finché Moss è aperto</target>
+</trans-unit>
+<trans-unit id="s209ea341a698436c">
+  <source>No longer shared</source>
+  <target>Non più condiviso</target>
+</trans-unit>
+<trans-unit id="s752f8d9ba5e51d72">
+  <source>Received</source>
+  <target>Ricevuto</target>
+</trans-unit>
+<trans-unit id="se92059f9f57b9e40">
+  <source>No longer available</source>
+  <target>Non più disponibile</target>
+</trans-unit>
+<trans-unit id="s25eaa8c98bbc9e31">
+  <source>Interrupted</source>
+  <target>Interrotto</target>
+</trans-unit>
+<trans-unit id="sc3ec8e4e3d76466b">
+  <source>Sender is offline</source>
+  <target>Il mittente è offline</target>
+</trans-unit>
+<trans-unit id="s13be1af9766661e9">
+  <source>Accept</source>
+  <target>Accetta</target>
+</trans-unit>
+<trans-unit id="s1fe0e4fe4b57397f">
+  <source>Files can be at most 100 MB</source>
+  <target>I file possono avere una dimensione massima di 100 MB</target>
+</trans-unit>
+<trans-unit id="s2adf9d436a637884">
+  <source>This image cannot be read</source>
+  <target>Impossibile leggere questa immagine</target>
+</trans-unit>
+<trans-unit id="safb106491fdb1a48">
+  <source>Mention a member</source>
+  <target>Menziona un membro</target>
+</trans-unit>
+<trans-unit id="sb68bad0cd49e6469">
+  <source>Pasted image</source>
+  <target>Immagine incollata</target>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+  <target>Rimuovi</target>
+</trans-unit>
+<trans-unit id="s20eb419b9f966ef3">
+  <source>This file cannot be read</source>
+  <target>Impossibile leggere questo file</target>
+</trans-unit>
+<trans-unit id="s86c64f58c1f9f5d9">
+  <source>Show the image at full size</source>
+  <target>Mostra l'immagine a grandezza intera</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
