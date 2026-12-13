@@ -8,12 +8,10 @@ import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '../../ui/moss-dialog.js';
-import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@shoelace-style/shoelace/dist/components/dropdown/dropdown.js';
 import '@shoelace-style/shoelace/dist/components/menu/menu.js';
 import '@shoelace-style/shoelace/dist/components/menu-item/menu-item.js';
-import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { groupStoreContext } from '../context.js';
@@ -33,9 +31,8 @@ import {
 import { mdiChat, mdiMessageCog, mdiFireplace } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
-import { sendIcon } from '../../ui/icons.js';
-import '../../asr/dictation-button.js';
-import { appendTranscript } from '../../asr/dictation.js';
+import './foyer-input.js';
+import type { FoyerDraft } from './foyer-input.js';
 import { foyerMessageHtml } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
 import {
@@ -62,42 +59,8 @@ export class FoyerStream extends LitElement {
   @state()
   stream: Stream | undefined;
 
-  @query('#msg-input')
-  private _msgInput!: SlTextarea;
-
   @query('#stream')
   private _conversationContainer!: HTMLElement;
-
-  // Once the message wraps past one line, the mic and send buttons stack
-  // in a column so the text keeps more width. They go back side by side
-  // only when the input is empty, because stacking widens the input and
-  // could otherwise unwrap the text and flip the layout back and forth.
-  @state()
-  _stackButtons = false;
-
-  private _singleLineInputHeight = 0;
-
-  private _inputResize = new ResizeObserver(() => this._updateButtonStacking());
-
-  private _updateButtonStacking() {
-    const height = this._msgInput?.getBoundingClientRect().height ?? 0;
-    if (height === 0) return; // hidden; nothing to measure
-    if (!this._msgInput.value) {
-      this._singleLineInputHeight = height;
-      this._stackButtons = false;
-    } else if (this._singleLineInputHeight && height > this._singleLineInputHeight + 4) {
-      this._stackButtons = true;
-    }
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    if (this._msgInput) this._inputResize.observe(this._msgInput);
-  }
-
-  firstUpdated() {
-    this._inputResize.observe(this._msgInput);
-  }
 
   private _boundGroupStore: GroupStore | undefined;
 
@@ -155,9 +118,6 @@ export class FoyerStream extends LitElement {
   previousMessageCount: number = 0;
 
   @state()
-  disabled = true;
-
-  @state()
   _notificationSettings: FoyerNotificationSettings = DEFAULT_FOYER_NOTIFICATION_SETTINGS;
 
   @state()
@@ -188,7 +148,6 @@ export class FoyerStream extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._inputResize.disconnect();
     document.removeEventListener('click', this._boundCloseOnOutsideClick);
   }
 
@@ -233,24 +192,9 @@ export class FoyerStream extends LitElement {
 
   convertMessageText = (text: string): string => foyerMessageHtml(text);
 
-  sendMessage = async () => {
-    const payload: Payload = {
-      type: 'Msg',
-      text: this._msgInput.value,
-      created: Date.now(),
-    };
-    const hashes = this.getRecipients();
-    console.log('SENDING TO', hashes, this.groupStore.foyerStore);
-    await this.groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, hashes);
-    this._msgInput.value = '';
-    this.disabled = true;
-    this._msgInput.focus();
-  };
-
-  /** Dictated text goes into the input for the user to edit and send. */
-  appendDictation = (text: string) => {
-    this._msgInput.value = appendTranscript(this._msgInput.value, text);
-    this.disabled = !this._msgInput.value;
+  sendDraft = async (draft: FoyerDraft): Promise<void> => {
+    const payload: Payload = { type: 'Msg', text: draft.text, created: Date.now() };
+    await this.groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, this.getRecipients());
   };
 
   getAckCount = (acks: { [key: number]: HoloHashMap<Uint8Array, boolean> }, msgId): number => {
@@ -579,42 +523,9 @@ export class FoyerStream extends LitElement {
               ${this.newMessages} new message(s)
             </div>`
           : html``}
-        <div class="send-controls">
-          <sl-textarea
-            id="msg-input"
-            class="msg-input"
-            rows="1"
-            resize="auto"
-            @sl-input=${() => {
-              this.disabled = !this._msgInput?.value;
-            }}
-            @keydown=${(e: KeyboardEvent) => {
-              // Enter sends; Shift+Enter starts a new line; Enter that
-              // confirms an IME composition belongs to the IME.
-              if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-                e.preventDefault();
-                this.sendMessage();
-                e.stopPropagation();
-              }
-            }}
-            placeholder=${msg('my message')}
-          ></sl-textarea>
-          <div class="send-buttons ${this._stackButtons ? 'stacked' : ''}">
-            <moss-dictation-button
-              @dictation-text=${(e: CustomEvent<string>) => this.appendDictation(e.detail)}
-            ></moss-dictation-button>
-            <sl-tooltip content=${msg('Send')}>
-              <button
-                class="moss-button send-button"
-                aria-label=${msg('Send')}
-                ?disabled=${this.disabled}
-                @click=${() => this.sendMessage()}
-              >
-                <div class="column center-content" style="padding-top: 2px;">${sendIcon(18)}</div>
-              </button>
-            </sl-tooltip>
-          </div>
-        </div>
+        <foyer-input
+          @foyer-send=${(e: CustomEvent<FoyerDraft>) => this.sendDraft(e.detail)}
+        ></foyer-input>
       </div>
     `;
   }
@@ -740,45 +651,6 @@ export class FoyerStream extends LitElement {
         color: var(--moss-color-text-on-accent);
       }
 
-      .send-controls {
-        display: flex;
-        justify-content: flex-end;
-        /* The input grows upward with its text; the buttons stay one line
-           tall at the bottom. */
-        align-items: flex-end;
-        padding: 5px;
-        gap: 8px;
-      }
-
-      .send-buttons {
-        display: flex;
-        gap: 8px;
-        align-items: flex-end;
-        flex-shrink: 0;
-      }
-      /* One line of the input tall, whether side by side or stacked. */
-      .send-buttons moss-dictation-button,
-      .send-buttons .send-button {
-        height: 40px;
-        box-sizing: border-box;
-      }
-      .send-buttons.stacked {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .msg-input {
-        flex: 1;
-        min-width: 0;
-      }
-      .msg-input::part(textarea) {
-        max-height: 9em;
-        overflow-y: auto;
-      }
-      .send-button {
-        padding: 0 11px;
-        border-radius: 9px;
-        flex-shrink: 0;
-      }
       .msg-meta {
         display: flex;
         flex-direction: row;
