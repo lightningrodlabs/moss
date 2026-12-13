@@ -1,6 +1,18 @@
-import { applyThemeToStyle, type ColorScheme, type ThemeStyleTarget } from '@theweave/api';
+import {
+  applyThemeToStyle,
+  type ColorScheme,
+  type ResolvedTheme,
+  type ThemeStyleTarget,
+} from '@theweave/api';
 import { currentColorScheme, followColorScheme } from './color-scheme.js';
 import { mossTheme } from './moss-roles.js';
+import {
+  COLOR_SCHEMES,
+  THEME_COLORS_STORAGE_KEY,
+  readThemeColorCache,
+  removeThemeColorCache,
+  type ThemeColorCache,
+} from './theme-colors-cache.js';
 import {
   defaultTheme,
   effectiveTheme,
@@ -106,10 +118,44 @@ export function applyMossTheme(
   scheme: ColorScheme,
   inherit = isDefaultTheme,
 ): Record<string, string> | undefined {
-  const drawn = theme && !inherit(theme) ? effectiveTheme([theme], scheme) : undefined;
-  const own = drawn && drawn.theme === theme ? mossTheme(drawn.resolved) : undefined;
+  const own = userMossTheme(theme, scheme, inherit);
   applyThemeToStyle(style, own, 'moss');
   return own?.colors;
+}
+
+/** The theme as Moss draws it in a scheme. Undefined: the stylesheet draws the scheme. */
+function userMossTheme(
+  theme: LibraryTheme | undefined,
+  scheme: ColorScheme,
+  inherit: (theme: LibraryTheme) => boolean = isDefaultTheme,
+): ResolvedTheme | undefined {
+  if (!theme || inherit(theme)) return undefined;
+  const drawn = effectiveTheme([theme], scheme);
+  return drawn && drawn.theme === theme ? mossTheme(drawn.resolved) : undefined;
+}
+
+/** Per scheme the theme has, the colors Moss writes for it. */
+export function themeColorCache(theme: LibraryTheme | undefined): ThemeColorCache {
+  const cache: ThemeColorCache = {};
+  for (const scheme of COLOR_SCHEMES) {
+    const colors = userMossTheme(theme, scheme)?.colors;
+    if (colors) cache[scheme] = colors;
+  }
+  return cache;
+}
+
+/**
+ * Stores the colors of the user's theme for the next start of each window,
+ * and reports them to the main process for the windows it opens.
+ */
+export function saveThemeColorCache(theme: LibraryTheme | undefined) {
+  const colors = JSON.stringify(themeColorCache(theme));
+  if (window.localStorage.getItem(THEME_COLORS_STORAGE_KEY) !== colors) {
+    window.localStorage.setItem(THEME_COLORS_STORAGE_KEY, colors);
+  }
+  window.electronAPI
+    .setThemeColors(colors)
+    .catch((e: unknown) => console.warn('Failed to report the theme colors:', e));
 }
 
 /**
@@ -136,11 +182,12 @@ export function followThemeChoices(onChange: () => void): () => void {
 export function followUserTheme(onChange?: () => void): () => void {
   let first = true;
   return followThemeChoices(() => {
-    applyMossTheme(
-      document.documentElement.style,
-      readThemeChoice(window.localStorage),
-      currentColorScheme(),
-    );
+    const style = document.documentElement.style;
+    const theme = readThemeChoice(window.localStorage);
+    // The head script wrote the stored colors, which can be older than the choice.
+    if (first) removeThemeColorCache(style, readThemeColorCache(window.localStorage));
+    applyMossTheme(style, theme, currentColorScheme());
+    saveThemeColorCache(theme);
     if (!first) onChange?.();
     first = false;
   });

@@ -1,9 +1,9 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { mossStyles } from './shared-styles';
-import { followColorScheme } from './theme/color-scheme.js';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
 
-followColorScheme();
+followCachedTheme();
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiClose, mdiCog, mdiLockOpenOutline, mdiLockOpenVariantOutline } from '@mdi/js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';

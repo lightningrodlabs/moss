@@ -234,9 +234,18 @@ export async function captureUserTheme(w: Page) {
   const picker = w.locator('moss-appearance-settings moss-theme-picker');
   await picker.getByRole('button', { name: 'Dusk' }).click();
   await expect.poll(() => rootRole(w)).not.toBe('');
+  // The colors that each window reads before its first paint are the ones Moss drew.
+  const storedAppBg = () =>
+    w.evaluate(() => {
+      const scheme = document.documentElement.getAttribute('data-moss-color-scheme') ?? '';
+      const stored = JSON.parse(window.localStorage.getItem('moss-theme-colors') ?? '{}');
+      return (stored[scheme]?.['app-bg'] as string | undefined) ?? '';
+    });
+  expect(await storedAppBg()).toBe(await rootRole(w));
   await themeShot(w, 'settings-appearance-theme-dusk');
   await picker.getByRole('button', { name: 'Moss', exact: true }).click();
   await expect.poll(() => rootRole(w)).toBe('');
+  expect(await storedAppBg()).toBe('');
 }
 
 /**

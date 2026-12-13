@@ -4,9 +4,9 @@ import { localized, msg, str } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 
 import { mossStyles } from './shared-styles';
-import { followColorScheme } from './theme/color-scheme.js';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
 
-followColorScheme();
+followCachedTheme();
 import {
   CAL_URL,
   COPYRIGHT_HOLDER,
