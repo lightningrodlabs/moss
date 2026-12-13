@@ -1290,22 +1290,6 @@
   <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
   <target>Rien dans votre Poche. Cherchez les icônes de Poche pour ajouter des assets à votre Poche.</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Foyer</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>Le Foyer est un espace pour envoyer des messages éphémères aux autres membres du groupe.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Aucun de ces messages n'est stocké, et ils ne sont envoyés qu'aux autres membres qui apparaissent en ligne dans la liste des membres du groupe.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Messages du Foyer :</target>
-</trans-unit>
 <trans-unit id="s2535b903f4f0e868">
   <source>You need to create or join a Group before you can install Tools.</source>
   <target>Vous devez créer ou rejoindre un groupe avant de pouvoir installer des outils.</target>
@@ -2299,10 +2283,6 @@ commence maintenant</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Options</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Hall (chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4014,6 +3994,42 @@ commence maintenant</target>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> de plus</target>
+</trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>Les messages sont envoyés uniquement aux membres affichés en ligne dans la liste des membres du groupe. Si vous êtes absent, vous ne pouvez pas les récupérer plus tard.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss conserve les messages envoyés et reçus sur cet ordinateur pendant 24 heures. Une ligne dans la conversation indique quand vous étiez absent.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Vous étiez absent : <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Vous avez été absent <x id="0" equiv-text="${cuts.length}"/> fois : <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Foyer (chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>Le Foyer est un espace pour envoyer des messages éphémères aux autres membres du groupe.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>Le Foyer ne rattrape pas les messages envoyés pendant votre absence</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Messages du Foyer :</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Foyer</target>
 </trans-unit>
 </body>
 </file>

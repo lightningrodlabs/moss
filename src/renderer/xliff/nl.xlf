@@ -646,22 +646,6 @@
   <source>received by:</source>
   <target>ontvangen door:</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Foyer</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>De Foyer is een ruimte om tijdelijke berichten te sturen naar andere leden van de groep.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Geen van deze berichten wordt ooit opgeslagen en ze gaan alleen naar andere leden die als online verschijnen in de ledenlijst van de groep.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Foyer-berichten:</target>
-</trans-unit>
 <trans-unit id="s92c66a30f352bb00">
   <source>my message</source>
   <target>mijn bericht</target>
@@ -2299,10 +2283,6 @@ begint nu</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Opties</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Foyer (chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4014,6 +3994,42 @@ begint nu</target>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> meer</target>
+</trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>Berichten gaan alleen naar leden die in de ledenlijst van de groep als online worden weergegeven. Als je afwezig bent, kun je ze later niet ophalen.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss bewaart de berichten die je hebt verzonden en ontvangen 24 uur op deze computer. Een lijn in het gesprek laat zien wanneer je afwezig was.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Je was afwezig: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Je was <x id="0" equiv-text="${cuts.length}"/> keer afwezig: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Haard (chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>De Haard is een ruimte om tijdelijke berichten te sturen naar andere leden van de groep.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>De Haard haalt berichten van tijdens je afwezigheid niet op</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Haard-berichten:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Haard</target>
 </trans-unit>
 </body>
 </file>

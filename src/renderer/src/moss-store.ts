@@ -1202,6 +1202,7 @@ export class MossStore {
     );
 
     await this.reloadManualStores();
+    this.persistedStore.removeFoyerHistory(encodeHashToBase64(groupDnaHash));
   }
 
   /**
@@ -1328,6 +1329,8 @@ export class MossStore {
     } else {
       onlineDebugLog('[OnlineDebug] groupStores.reload(): initial load (no previous stores)');
     }
+
+    this.persistedStore.removeExpiredFoyerHistories();
 
     const groupStores = new DnaHashMap<GroupStore>();
     const apps = await this.adminWebsocket.listApps({});

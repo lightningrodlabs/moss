@@ -1290,22 +1290,6 @@
   <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
   <target>Nada no seu bolso. Procure os ícones de bolso para adicionar recursos ao seu bolso.</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Foyer</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>O Foyer é um espaço para enviar mensagens efêmeras a outros membros do grupo.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Nenhuma dessas mensagens é armazenada, e elas só são enviadas para outros membros que aparecem online na lista de membros do grupo.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Mensagens do Foyer:</target>
-</trans-unit>
 <trans-unit id="s2535b903f4f0e868">
   <source>You need to create or join a Group before you can install Tools.</source>
   <target>Você precisa criar ou entrar em um grupo antes de poder instalar ferramentas.</target>
@@ -2299,10 +2283,6 @@ começa agora</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Opções</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Saguão (chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4014,6 +3994,42 @@ começa agora</target>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> mais</target>
+</trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>As mensagens só chegam aos membros que aparecem online na lista de membros do grupo. Se você estiver ausente, não poderá recuperá-las depois.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>O Moss guarda neste computador, por 24 horas, as mensagens que você enviou e recebeu. Uma linha na conversa mostra quando você esteve ausente.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Você esteve ausente: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Você esteve ausente <x id="0" equiv-text="${cuts.length}"/> vezes: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Lareira (chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>A Lareira é um espaço para enviar mensagens efêmeras a outros membros do grupo.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>A Lareira não recupera as mensagens enviadas durante a sua ausência</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Mensagens da Lareira:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Lareira</target>
 </trans-unit>
 </body>
 </file>
