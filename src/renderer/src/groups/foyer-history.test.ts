@@ -1,0 +1,204 @@
+import { describe, expect, it } from 'vitest';
+import { get } from 'svelte/store';
+import { encodeHashToBase64 } from '@holochain/client';
+import {
+  FOYER_RETENTION_MS,
+  FoyerHistory,
+  type FoyerHistoryStorage,
+  foyerTimeline,
+  MAX_STORED_MESSAGES,
+  type StoredFoyer,
+} from './foyer-history.js';
+import { OFFLINE_THRESHOLD } from './ping-schedule.js';
+import { type Message, Stream } from './stream.js';
+
+const ANA = new Uint8Array(39).fill(1);
+const BEN = new Uint8Array(39).fill(2);
+const T0 = 1_700_000_000_000;
+const MINUTE = 60_000;
+
+const message = (created: number, text = 'hi', received = created, from = ANA): Message => ({
+  payload: { type: 'Msg', created, text },
+  from,
+  received,
+});
+
+function memoryStorage(): FoyerHistoryStorage & { stored?: StoredFoyer; alive?: number } {
+  return {
+    load() {
+      return this.stored;
+    },
+    save(value) {
+      this.stored = structuredClone(value);
+    },
+    loadLastAlive() {
+      return this.alive;
+    },
+    saveLastAlive(value) {
+      this.alive = value;
+    },
+  };
+}
+
+/** A foyer as one launch of Moss sees it. */
+function launch(storage: FoyerHistoryStorage, now: number) {
+  const stream = new Stream('_all');
+  const history = new FoyerHistory(stream, storage, now);
+  const receive = (m: Message) => {
+    history.beat(m.received);
+    stream.addMessage(m);
+    history.save();
+  };
+  return { stream, history, receive };
+}
+
+const texts = (stream: Stream) => get(stream.messages).map((m) => (m.payload as any).text);
+
+describe('FoyerHistory', () => {
+  it('restores messages and acks after a reload, without a cut', () => {
+    const storage = memoryStorage();
+    const first = launch(storage, T0);
+    first.receive(message(T0 + 1, 'one'));
+    first.receive({ payload: { type: 'Ack', created: T0 + 1 }, from: BEN, received: T0 + 2 });
+
+    const second = launch(storage, T0 + 5_000);
+    expect(texts(second.stream)).toEqual(['one']);
+    expect(get(second.stream.messages)[0].from).toEqual(ANA);
+    const acks = get(second.stream.acks())[T0 + 1];
+    expect(Array.from(acks.keys()).map(encodeHashToBase64)).toEqual([encodeHashToBase64(BEN)]);
+    expect(get(second.history.cuts)).toEqual([]);
+  });
+
+  it('records a cut from the last sign of life to the relaunch', () => {
+    const storage = memoryStorage();
+    const first = launch(storage, T0);
+    first.receive(message(T0 + 1));
+    first.history.beat(T0 + 10_000);
+
+    const second = launch(storage, T0 + 60 * MINUTE);
+    expect(get(second.history.cuts)).toEqual([{ from: T0 + 10_000, to: T0 + 60 * MINUTE }]);
+    // The cut is still there after a quick reload that follows it.
+    const third = launch(storage, T0 + 60 * MINUTE + 1_000);
+    expect(get(third.history.cuts)).toHaveLength(1);
+  });
+
+  it('records a cut when the computer slept while Moss was running', () => {
+    const { history, receive } = launch(memoryStorage(), T0);
+    receive(message(T0 + 1));
+    history.beat(T0 + OFFLINE_THRESHOLD);
+    expect(get(history.cuts)).toEqual([]);
+    history.beat(T0 + 30 * MINUTE);
+    expect(get(history.cuts)).toEqual([{ from: T0 + OFFLINE_THRESHOLD, to: T0 + 30 * MINUTE }]);
+  });
+
+  it('records no cut when there is no earlier message to cut from', () => {
+    const storage = memoryStorage();
+    launch(storage, T0);
+    expect(get(launch(storage, T0 + 60 * MINUTE).history.cuts)).toEqual([]);
+  });
+
+  it('drops messages, their acks and orphaned cuts after the retention time', () => {
+    const storage = memoryStorage();
+    const { stream, history, receive } = launch(storage, T0);
+    receive(message(T0 + 1, 'old'));
+    receive({ payload: { type: 'Ack', created: T0 + 1 }, from: BEN, received: T0 + 2 });
+    history.beat(T0 + 60 * MINUTE);
+    receive(message(T0 + 61 * MINUTE, 'new'));
+
+    const later = T0 + FOYER_RETENTION_MS + MINUTE;
+    const second = launch(storage, later);
+    expect(texts(second.stream)).toEqual(['new']);
+    expect(get(second.stream.acks())).toEqual({});
+    // Only the cut after 'new' is left.
+    expect(get(second.history.cuts).map((c) => c.to)).toEqual([later]);
+    expect(storage.stored!.messages.map((m) => m.text)).toEqual(['new']);
+
+    history.beat(later);
+    expect(texts(stream)).toEqual(['new']);
+  });
+
+  it('stores only the newest messages', () => {
+    const storage = memoryStorage();
+    const { stream, history } = launch(storage, T0);
+    for (let i = 1; i <= MAX_STORED_MESSAGES + 5; i++) stream.addMessage(message(T0 + i, `${i}`));
+    history.save();
+    expect(storage.stored!.messages).toHaveLength(MAX_STORED_MESSAGES);
+    expect(storage.stored!.messages[0].text).toBe('6');
+  });
+
+  it('keeps working when the storage is full or unreadable', () => {
+    const fail = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const { stream, receive } = launch(
+      { load: fail, save: fail, loadLastAlive: fail, saveLastAlive: fail },
+      T0,
+    );
+    receive(message(T0 + 1, 'still here'));
+    expect(texts(stream)).toEqual(['still here']);
+  });
+
+  it('writes nothing after it is stopped', () => {
+    const storage = memoryStorage();
+    const { history, receive } = launch(storage, T0);
+    history.stop();
+    receive(message(T0 + 1));
+    expect(storage.stored).toBeUndefined();
+    expect(storage.alive).toBe(T0);
+  });
+});
+
+describe('Stream.addMessage', () => {
+  it('tells a new message from one that was sent again', () => {
+    const stream = new Stream('_all');
+    expect(stream.addMessage(message(T0))).toBe(true);
+    expect(stream.addMessage(message(T0))).toBe(false);
+  });
+});
+
+describe('foyerTimeline', () => {
+  const shape = (messages: Message[], cuts: { from: number; to: number }[]) =>
+    foyerTimeline(messages, cuts).map((item) =>
+      item.type === 'cut'
+        ? `cut x${item.cuts.length}`
+        : `${(item.message.payload as any).text}${item.beforeCut ? ' (before)' : ''}`,
+    );
+
+  it('marks no message when there was no cut', () => {
+    expect(shape([message(T0, 'a')], [])).toEqual(['a']);
+  });
+
+  it('puts the cut between the messages around it', () => {
+    expect(
+      shape([message(T0, 'a'), message(T0 + 100, 'b')], [{ from: T0 + 10, to: T0 + 90 }]),
+    ).toEqual(['a (before)', 'cut x1', 'b']);
+  });
+
+  it('shows a cut that nothing followed yet', () => {
+    expect(shape([message(T0, 'a')], [{ from: T0 + 10, to: T0 + 90 }])).toEqual([
+      'a (before)',
+      'cut x1',
+    ]);
+  });
+
+  it('groups cuts with no message between them', () => {
+    const cuts = [
+      { from: T0 + 10, to: T0 + 20 },
+      { from: T0 + 30, to: T0 + 40 },
+    ];
+    expect(shape([message(T0, 'a'), message(T0 + 100, 'b')], cuts)).toEqual([
+      'a (before)',
+      'cut x2',
+      'b',
+    ]);
+  });
+
+  it('puts a message that was sent during the cut but arrived later after it', () => {
+    expect(
+      shape(
+        [message(T0, 'a'), message(T0 + 50, 'late', T0 + 95)],
+        [{ from: T0 + 10, to: T0 + 90 }],
+      ),
+    ).toEqual(['a (before)', 'cut x1', 'late']);
+  });
+});

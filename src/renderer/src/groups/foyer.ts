@@ -23,6 +23,7 @@ import { type Message, Stream, type Payload } from './stream';
 import { derived } from 'svelte/store';
 import { FrameNotification, GroupProfile } from '@theweave/api';
 import { GroupStore } from './group-store';
+import { FoyerHistory } from './foyer-history';
 
 export const time = readable(Date.now(), function start(set) {
   const interval = setInterval(() => {
@@ -35,6 +36,9 @@ export const time = readable(Date.now(), function start(set) {
 });
 
 const ZOME_NAME = 'foyer';
+const HEARTBEAT_MS = 5000;
+/** The stream that every member of the group is in. */
+export const GROUP_STREAM = '_all';
 
 export class FoyerClient {
   constructor(
@@ -77,6 +81,10 @@ export class FoyerStore {
   lastSeen: Writable<HoloHashMap<AgentPubKey, number>> = writable(new HoloHashMap());
   lastActivity: Writable<{ [key: string]: number }> = writable({});
   expectations: HoloHashMap<AgentPubKey, Array<number>> = new HoloHashMap();
+  /** What the group stream keeps on this computer across reloads and restarts. */
+  history: FoyerHistory;
+  private _heartbeat: ReturnType<typeof setInterval>;
+  private _signalUnsub: () => void;
   private _activeAgents: HoloHashMap<AgentPubKey, boolean> = new HoloHashMap();
   agentActive: Readable<HoloHashMap<AgentPubKey, boolean>> = derived(time, ($time) => {
     Array.from(get(this.lastSeen).entries()).forEach(([agent, lastSeen]) =>
@@ -104,6 +112,20 @@ export class FoyerStore {
       this.expectations.set(agent, messageList);
     }
     await this.client.sendMessage(streamId, payload, agents);
+  }
+
+  /**
+   * Tells a peer that we can receive messages again. A peer that sent us
+   * messages we did not confirm sends them again when it hears from us.
+   */
+  async announceTo(agent: AgentPubKey) {
+    await this.client.sendMessage(GROUP_STREAM, { type: 'Ping', created: Date.now() }, [agent]);
+  }
+
+  cleanup() {
+    clearInterval(this._heartbeat);
+    this._signalUnsub();
+    this.history.stop();
   }
 
   newStream(streamId: string): Stream {
@@ -137,7 +159,9 @@ export class FoyerStore {
       stream = this.newStream(streamId);
     }
 
-    stream.addMessage(message);
+    if (streamId === GROUP_STREAM) this.history.beat(message.received);
+    const isNew = stream.addMessage(message);
+    if (streamId === GROUP_STREAM && message.payload.type != 'Ping') this.history.save();
     if (message.payload.type == 'Msg') {
       const b64From = encodeHashToBase64(message.from);
 
@@ -155,8 +179,8 @@ export class FoyerStore {
         // Determine urgency based on whether user is mentioned
         const messageUrgency = amIMentioned ? settings.mentions : settings.allMessages;
 
-        // Skip notification entirely if urgency is 'none'
-        if (messageUrgency !== 'none') {
+        // Skip notification entirely if urgency is 'none', or if a peer sent the message again
+        if (isNew && messageUrgency !== 'none') {
           const urgency = messageUrgency;
           // Send OS notification for high urgency only
           const sendOSNotification = urgency === 'high';
@@ -192,7 +216,7 @@ export class FoyerStore {
               updateUnreadCount: !foyerVisible,
               sendOSNotification: sendOSNotification && !mainWindowFocused,
               playSound: !foyerVisible,
-              sourceName: `${this.groupProfile?.name || ''} ${msg('Foyer')}`,
+              sourceName: `${this.groupProfile?.name || ''} ${msg('Hearth')}`,
             },
           );
         }
@@ -236,9 +260,13 @@ export class FoyerStore {
   ) {
     this.client = new FoyerClient(clientIn, this.roleName, this.zomeName);
 
-    this.newStream('_all');
+    this.history = new FoyerHistory(
+      this.newStream(GROUP_STREAM),
+      groupStore.mossStore.persistedStore.foyerHistory(encodeHashToBase64(groupStore.groupDnaHash)),
+    );
+    this._heartbeat = setInterval(() => this.history.beat(), HEARTBEAT_MS);
 
-    this.client.client.on('signal', async (sig) => {
+    this._signalUnsub = this.client.client.on('signal', async (sig) => {
       if (sig.type !== 'app') return;
       const signal = sig.value.payload;
       // @ts-ignore

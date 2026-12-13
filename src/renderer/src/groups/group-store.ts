@@ -82,7 +82,7 @@ import { FoyerStore } from './foyer.js';
 import { partitionAppletsByStatus } from './applet-status.js';
 import { liveAgentIdsFromAgentInfo } from './agent-info.js';
 import { TimerBag } from './sync-final-sequence.js';
-import { PacedPingSender, shouldAttemptGrant } from './ping-schedule.js';
+import { OFFLINE_THRESHOLD, PacedPingSender, shouldAttemptGrant } from './ping-schedule.js';
 import { reloadableStore } from './reloadable-store.js';
 import {
   appIdFromAppletHash,
@@ -112,7 +112,7 @@ import {
 export const NEW_APPLETS_POLLING_FREQUENCY = 10000;
 const PING_AGENTS_FREQUENCY_MS = 8000;
 const GET_AGENT_INFO_FREQUENCY_MS = 10000; // Poll agentInfo to discover agents in network
-export const OFFLINE_THRESHOLD = 26000; // Peer is considered offline if they did not respond to 3 consecutive pings
+export { OFFLINE_THRESHOLD };
 export const IDLE_THRESHOLD = 300000; // Peer is considered inactive after 5 minutes without interaction inside Moss
 const ASSET_RELATION_POLLING_PERIOD = 10000;
 
@@ -176,6 +176,9 @@ export class GroupStore {
   );
 
   foyerStore!: FoyerStore;
+  /** Resolves when foyerStore is set. */
+  foyerReady: Promise<FoyerStore>;
+  private _cleanedUp = false;
 
   /**
    * If this exceeds a certain number, agents get refetched from the DHT
@@ -238,12 +241,17 @@ export class GroupStore {
     this.profilesStore.myProfile = reloadableStore(() => this.buildMyProfileStore());
     this.customViewsStore = new CustomViewsStore(new CustomViewsClient(appWebsocket, 'group'));
 
-    FoyerStore.create(this, this.profilesStore, appWebsocket, authenticationToken, 'foyer').then(
-      (instance) => {
-        this.foyerStore = instance;
-        // Use the instance
-      },
-    );
+    this.foyerReady = FoyerStore.create(
+      this,
+      this.profilesStore,
+      appWebsocket,
+      authenticationToken,
+      'foyer',
+    ).then((instance) => {
+      this.foyerStore = instance;
+      if (this._cleanedUp) instance.cleanup();
+      return instance;
+    });
 
     // Load persisted foyer notification settings
     this.loadFoyerNotificationSettings();
@@ -415,6 +423,8 @@ export class GroupStore {
     onlineDebugLog(
       `[OnlineDebug][${this._groupIdShort}] GroupStore cleanup called (instance=${this._instanceId})`,
     );
+    this._cleanedUp = true;
+    this.foyerStore?.cleanup();
     this._pingSender.stop();
     if (this._pingIntervalHandle) {
       this._pingIntervalHandle.cancel();
@@ -1059,10 +1069,17 @@ export class GroupStore {
   }
 
   updatePeerStatus(agent: AgentPubKey, status: string, tzUtcOffset?: number) {
+    const agentB64 = encodeHashToBase64(agent);
+    const previous = get(this._peerStatuses)?.[agentB64]?.status ?? 'offline';
+    if (previous === 'offline' && status !== 'offline') {
+      this.foyerReady
+        .then((foyer) => foyer.announceTo(agent))
+        .catch((e) => console.warn('Foyer announcement failed: ', e));
+    }
     this._peerStatuses.update((value) => {
       // Create a new object to ensure derived stores detect the change
       const newValue = value ? { ...value } : {};
-      newValue[encodeHashToBase64(agent)] = {
+      newValue[agentB64] = {
         lastSeen: Date.now(),
         status,
         tzUtcOffset,

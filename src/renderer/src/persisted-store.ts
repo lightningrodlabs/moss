@@ -4,6 +4,12 @@ import { AppletNotificationSettings, GlobalNotificationSoundSettings } from './a
 import { destringifyAndDecode, encodeAndStringify } from './utils';
 import { WalInPocket } from './moss-store';
 import { Profile } from '@holochain-open-dev/profiles';
+import type { FoyerHistoryStorage } from './groups/foyer-history';
+import {
+  foyerHistoryStorage,
+  removeExpiredFoyerHistories,
+  removeFoyerHistory,
+} from './groups/foyer-history-storage';
 import { DEFAULT_NOTIFICATION_SOUND_SETTINGS } from './services/notification-audio';
 
 /**
@@ -304,6 +310,21 @@ export class PersistedStore {
       this.store.setItem(`foyerWidth#${groupDnaHashB64}`, value);
     },
   };
+
+  /**
+   * Recent foyer messages of a group, kept for a limited time.
+   */
+  foyerHistory(groupDnaHashB64: DnaHashB64): FoyerHistoryStorage {
+    return foyerHistoryStorage(this.store, groupDnaHashB64);
+  }
+
+  removeFoyerHistory(groupDnaHashB64: DnaHashB64) {
+    removeFoyerHistory(this.store, groupDnaHashB64);
+  }
+
+  removeExpiredFoyerHistories() {
+    removeExpiredFoyerHistories(this.store);
+  }
 
   /**
    * Global on/off for the Moss-hosted local AI (ASR today, more later).

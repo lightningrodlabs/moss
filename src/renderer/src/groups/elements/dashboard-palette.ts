@@ -163,7 +163,7 @@ export class DashboardPalette extends LitElement {
               .checked=${this.foyerEnabled}
               @change=${(e: Event) => this._toggleFoyer((e.target as HTMLInputElement).checked)}
             />
-            ${msg('Foyer (chat)')}
+            ${msg('Hearth (chat)')}
           </label>
         </div>
       </div>

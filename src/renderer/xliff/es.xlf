@@ -1266,22 +1266,6 @@
   <source>drop to add to pocket</source>
   <target>soltar para añadir al bolsillo</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Vestíbulo</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>El Vestíbulo es un espacio para enviar mensajes efímeros a otros miembros del grupo.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Ninguno de estos mensajes se almacena, y solo se envían a otros miembros que aparecen en línea en la lista de miembros del grupo.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Mensajes del Vestíbulo:</target>
-</trans-unit>
 <trans-unit id="s2535b903f4f0e868">
   <source>You need to create or join a Group before you can install Tools.</source>
   <target>Necesitas crear o unirte a un grupo antes de poder instalar herramientas.</target>
@@ -2271,10 +2255,6 @@ comienza ahora</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Opciones</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Vestíbulo (chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4458,6 +4438,42 @@ comienza ahora</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Fecha y hora</target>
+</trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>Los mensajes solo llegan a los miembros que aparecen en línea en la lista de miembros del grupo. Si estás ausente, no puedes recuperarlos más tarde.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss guarda en este equipo durante 24 horas los mensajes que enviaste y recibiste. Una línea en la conversación muestra cuándo estuviste ausente.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Estuviste ausente: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Estuviste ausente <x id="0" equiv-text="${cuts.length}"/> veces: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Fogón (chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>El Fogón es un espacio para enviar mensajes efímeros a otros miembros del grupo.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>El Fogón no recupera los mensajes enviados durante tu ausencia</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Mensajes del Fogón:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Fogón</target>
 </trans-unit>
 </body>
 </file>

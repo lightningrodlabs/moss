@@ -1266,22 +1266,6 @@
   <source>drop to add to pocket</source>
   <target>Ablegen, um zur Tasche hinzuzufügen</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Foyer</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>Das Foyer ist ein Bereich zum Senden von flüchtigen Nachrichten an andere Gruppenmitglieder.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Keine dieser Nachrichten wird jemals gespeichert, und sie werden nur an andere Mitglieder gesendet, die in der Mitgliederliste der Gruppe als online angezeigt werden.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Foyer-Nachrichten:</target>
-</trans-unit>
 <trans-unit id="s2535b903f4f0e868">
   <source>You need to create or join a Group before you can install Tools.</source>
   <target>Sie müssen eine Gruppe erstellen oder beitreten, bevor Sie Tools installieren können.</target>
@@ -2271,10 +2255,6 @@ beginnt jetzt</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Optionen</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Foyer (Chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4458,6 +4438,42 @@ beginnt jetzt</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Datum und Uhrzeit</target>
+</trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>Nachrichten gehen nur an Mitglieder, die in der Mitgliederliste der Gruppe als online angezeigt werden. Wenn du abwesend bist, kannst du sie später nicht abrufen.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss behält die Nachrichten, die du gesendet und empfangen hast, 24 Stunden lang auf diesem Computer. Eine Linie in der Unterhaltung zeigt, wann du abwesend warst.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Du warst abwesend: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Du warst <x id="0" equiv-text="${cuts.length}"/>-mal abwesend: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Kamin (Chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>Der Kamin ist ein Bereich zum Senden von flüchtigen Nachrichten an andere Gruppenmitglieder.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>Der Kamin holt Nachrichten aus deiner Abwesenheit nicht nach</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Kamin-Nachrichten:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Kamin</target>
 </trans-unit>
 </body>
 </file>
