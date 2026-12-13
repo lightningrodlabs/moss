@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { DIALOG_SETTLE_MS, themeShot } from '../helpers/screenshots';
+import { CAPTURE_VIEWPORT, DIALOG_SETTLE_MS, themeShot } from '../helpers/screenshots';
 import { enterGroup, hideDialog, openGroupSettings } from '../helpers/tourSteps';
 import { loudTheme } from '../helpers/themeAuditReport';
 
@@ -327,11 +327,72 @@ async function captureAddGroupTheme(w: Page) {
 }
 
 /**
- * A group drawn in the theme its steward selected. Expects the
- * General tab of the group settings open, as a steward. Removes the theme again.
+ * A member selects another theme for the group, for that member only: the
+ * group area changes and the default of the group stays. Expects Dusk as the
+ * default of the group.
+ */
+async function captureOwnGroupTheme(w: Page, groupRole: () => Promise<string | null>) {
+  const settings = w.locator('group-theme-settings');
+  const picker = settings.locator('moss-theme-picker');
+  const dusk = await groupRole();
+  const stored = () => w.evaluate(() => window.localStorage.getItem('moss-group-theme-choices'));
+  await picker.getByRole('button', { name: 'Moss', exact: true }).click();
+  try {
+    await expect.poll(groupRole).not.toBe(dusk);
+    expect(await groupRole()).toBeTruthy();
+    expect(await frameColor(w)).toBe(await groupRole());
+    expect(JSON.parse((await stored()) ?? '{}')).not.toEqual({});
+    // Dusk is still the default, and the steward can replace it with their choice.
+    await expect(picker.locator('.mark')).toHaveCount(1);
+    await expect(picker.locator('.card', { has: w.locator('.mark') })).toContainText('Dusk');
+    await expect(settings.locator('.make-default')).toContainText('Moss');
+    await themeShot(w, 'group-theme-own-choice');
+  } finally {
+    await picker.getByRole('button', { name: 'Group default' }).click();
+    await expect.poll(groupRole).toBe(dusk);
+    expect(JSON.parse((await stored()) ?? '{}')).toEqual({});
+  }
+}
+
+/** In a narrow window the tabs of the group settings take a second line and stay in the dialog. */
+async function captureNarrowGroupSettings(w: Page) {
+  await w.setViewportSize({ ...CAPTURE_VIEWPORT, width: 900 });
+  try {
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+    const tabs = await w.locator('group-settings .tab-bar').evaluate((bar) => {
+      const box = bar.getBoundingClientRect();
+      const rects = Array.from(bar.querySelectorAll('.tab')).map((tab) =>
+        tab.getBoundingClientRect(),
+      );
+      return {
+        outside: rects.filter((rect) => rect.right > box.right + 1).length,
+        lines: new Set(rects.map((rect) => Math.round(rect.top))).size,
+        scrolls: bar.scrollWidth > bar.clientWidth,
+        bar: Math.round(box.width),
+        widths: rects.map((rect) => Math.round(rect.width)),
+        view: window.innerWidth,
+      };
+    });
+    console.log('[theme-audit] narrow group settings tabs:', JSON.stringify(tabs));
+    expect(tabs.outside).toBe(0);
+    expect(tabs.scrolls).toBe(false);
+    expect(tabs.lines).toBeGreaterThan(1);
+    expect(tabs.lines).toBeLessThan(tabs.widths.length);
+    await themeShot(w, 'group-settings-narrow');
+  } finally {
+    await w.setViewportSize(CAPTURE_VIEWPORT);
+    await w.waitForTimeout(DIALOG_SETTLE_MS);
+  }
+}
+
+/**
+ * A group drawn in the theme that its steward made the default. Expects the
+ * group settings open, as a steward. Removes the default again.
  */
 export async function captureGroupTheme(w: Page) {
-  const picker = w.locator('group-theme-settings moss-theme-picker');
+  await w.locator('group-settings').getByRole('button', { name: 'Appearance' }).click();
+  const settings = w.locator('group-theme-settings');
+  const picker = settings.locator('moss-theme-picker');
   // The role property that Moss wrote on the root of the group area that holds the picker.
   const groupRole = () =>
     picker.evaluate((el) => {
@@ -344,16 +405,26 @@ export async function captureGroupTheme(w: Page) {
       );
       return area?.style.getPropertyValue('--moss-color-app-bg') ?? null;
     });
+  const ownChoices = () =>
+    w.evaluate(() => JSON.parse(window.localStorage.getItem('moss-group-theme-choices') ?? '{}'));
   await picker.scrollIntoViewIfNeeded();
+  // The steward sees the group in Dusk first, and then makes Dusk the default.
   await picker.getByRole('button', { name: 'Dusk' }).click();
+  await expect.poll(groupRole, { timeout: 30_000 }).toBeTruthy();
+  await expect(picker.locator('.mark')).toHaveCount(0);
+  await settings.locator('.make-default').click();
   try {
+    await expect(picker.locator('.mark')).toHaveCount(1, { timeout: 30_000 });
+    await expect.poll(ownChoices).toEqual({});
     await expect.poll(groupRole, { timeout: 30_000 }).toBeTruthy();
     // The frame around the group area and the border of its icon join the area.
     expect(await frameColor(w)).toBe(await groupRole());
     await themeShot(w, 'group-theme-dusk');
     await captureAddGroupTheme(w);
+    await captureOwnGroupTheme(w, groupRole);
+    await captureNarrowGroupSettings(w);
   } finally {
-    await picker.getByRole('button', { name: 'No group theme' }).click();
+    await settings.locator('.remove-default').click();
     await expect.poll(groupRole, { timeout: 30_000 }).toBe('');
     await expect.poll(() => frameColor(w)).toBe('');
   }

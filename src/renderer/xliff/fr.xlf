@@ -4027,25 +4027,9 @@ commence maintenant</target>
   <source>Failed to change the group theme.</source>
   <target>Impossible de modifier le thème du groupe.</target>
 </trans-unit>
-<trans-unit id="s1f1d8cdec36c3cf1">
-  <source>Group theme</source>
-  <target>Thème du groupe</target>
-</trans-unit>
-<trans-unit id="s3f219a35f8f8b1ac">
-  <source>No group theme</source>
-  <target>Aucun thème de groupe</target>
-</trans-unit>
-<trans-unit id="s90679d3bbbfdef9f">
-  <source>Only stewards can change the group theme.</source>
-  <target>Seuls les Référents peuvent modifier le thème du groupe.</target>
-</trans-unit>
 <trans-unit id="saab875d8cfcfe712">
   <source>Theme</source>
   <target>Thème</target>
-</trans-unit>
-<trans-unit id="se41693756398cef3">
-  <source>Show each group in the theme its stewards selected</source>
-  <target>Afficher chaque groupe dans le thème choisi par ses Référents</target>
 </trans-unit>
 <trans-unit id="s6fc8c91bb21af24f">
   <source>Light only</source>
@@ -4058,14 +4042,6 @@ commence maintenant</target>
 <trans-unit id="se8026f1f188de555">
   <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
   <target>Ce groupe n'a encore aucun Outil installé. Allez dans la Bibliothèque (l'icône </target>
-</trans-unit>
-<trans-unit id="s84f8422316f65f11">
-  <source>Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.</source>
-  <target>Les membres voient ce groupe et ses Outils dans le thème que vous choisissez ici, parmi Mes thèmes. La Bibliothèque propose d’autres thèmes. Un membre peut désactiver les thèmes de groupe dans les Paramètres.</target>
-</trans-unit>
-<trans-unit id="sc1351e7abb663f4a">
-  <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
-  <target>Voici Mes thèmes. La Bibliothèque propose d’autres thèmes. Un thème qui n’a que des couleurs claires ou que des couleurs sombres s’applique dans ce mode. Dans l’autre, Moss utilise ses couleurs par défaut.</target>
 </trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
@@ -4454,6 +4430,46 @@ commence maintenant</target>
 <trans-unit id="sbe04d505f0814a42">
   <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
   <target>Aucun autre thème n’a pu être chargé. Les thèmes viennent des sources de la Bibliothèque, qui nécessitent une connexion réseau.</target>
+</trans-unit>
+<trans-unit id="s0cd15a508d835bc0">
+  <source>My theme for this group</source>
+  <target>Mon thème pour ce groupe</target>
+</trans-unit>
+<trans-unit id="s04cdde6eb186a259">
+  <source>Group default</source>
+  <target>Par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="se41728c825ae1988">
+  <source>Make "<x id="0" equiv-text="${mine.definition.name}"/>" the group default</source>
+  <target>Faire de « <x id="0" equiv-text="${mine.definition.name}"/> » le thème par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="sdcba45c7126faa8c">
+  <source>Remove the group default</source>
+  <target>Retirer le thème par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="s11326fd2590f4e5e">
+  <source>Default</source>
+  <target>Par défaut</target>
+</trans-unit>
+<trans-unit id="s7e81efc6992ec09f">
+  <source>You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.</source>
+  <target>Vous voyez ce groupe et ses Tools dans le thème que vous choisissez ici. Vous seul voyez votre choix. Il est enregistré sur cet appareil.</target>
+</trans-unit>
+<trans-unit id="sc665d929e76f85d9">
+  <source>As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.</source>
+  <target>En tant que référent, vous pouvez faire de votre thème le thème par défaut du groupe. Les membres voient le thème par défaut, sauf s'ils en choisissent un autre pour eux-mêmes.</target>
+</trans-unit>
+<trans-unit id="sdd18593c4fa6b261">
+  <source>Stewards set the group default.</source>
+  <target>Les référents définissent le thème par défaut du groupe.</target>
+</trans-unit>
+<trans-unit id="s8718ee209a6555fd">
+  <source>The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>La Bibliothèque propose d’autres thèmes. Un thème qui n’a que des couleurs claires ou que des couleurs sombres s’applique dans ce mode. Dans l’autre, Moss utilise ses couleurs par défaut.</target>
+</trans-unit>
+<trans-unit id="sb79d1b845297240f">
+  <source>Show each group in its default theme</source>
+  <target>Afficher chaque groupe dans son thème par défaut</target>
 </trans-unit>
 </body>
 </file>

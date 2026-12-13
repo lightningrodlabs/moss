@@ -1,3 +1,4 @@
+import type { DnaHashB64 } from '@holochain/client';
 import {
   applyThemeToStyle,
   type ColorScheme,
@@ -6,6 +7,12 @@ import {
 } from '@theweave/api';
 import { currentColorScheme, followColorScheme } from './color-scheme.js';
 import { mossTheme } from './moss-roles.js';
+import {
+  GROUP_THEME_CHOICES_STORAGE_KEY,
+  groupThemeForMember,
+  refreshGroupThemeChoices,
+  storeGroupThemeChoice,
+} from './group-theme-choice.js';
 import { withMyTheme } from './theme-authoring.js';
 import { THEME_CHANGE_EVENT, userThemeToDraw } from './theme-draft.js';
 import {
@@ -96,6 +103,7 @@ export function storeMyTheme(
     if (choice && themeKey(choice) === themeKey(theme)) {
       storage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
     }
+    refreshGroupThemeChoices(storage, theme);
     return true;
   } catch (e) {
     console.warn('Failed to store the theme:', e);
@@ -129,6 +137,25 @@ export function saveThemeChoice(theme: LibraryTheme | undefined) {
 export function saveUseGroupThemes(use: boolean) {
   window.localStorage.setItem(USE_GROUP_THEMES_STORAGE_KEY, String(use));
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
+
+/** Stores the user's own theme for a group. Undefined returns the user to the default of the group. */
+export function saveGroupThemeChoice(groupDnaHash: DnaHashB64, theme: LibraryTheme | undefined) {
+  storeGroupThemeChoice(window.localStorage, groupDnaHash, theme);
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
+
+/** The theme that this user sees a group in, given the default that its stewards set. */
+export function groupThemeOfUser(
+  groupDnaHash: DnaHashB64,
+  groupDefault: LibraryTheme | undefined,
+): LibraryTheme | undefined {
+  return groupThemeForMember(
+    window.localStorage,
+    groupDnaHash,
+    groupDefault,
+    readUseGroupThemes(window.localStorage),
+  );
 }
 
 /**
@@ -195,7 +222,12 @@ let reportedColors: string | undefined;
 export function followThemeChoices(onChange: () => void): () => void {
   const stopScheme = followColorScheme(() => onChange());
   const onStorage = (e: StorageEvent) => {
-    const keys = [THEME_STORAGE_KEY, USE_GROUP_THEMES_STORAGE_KEY, MY_THEMES_STORAGE_KEY];
+    const keys = [
+      THEME_STORAGE_KEY,
+      USE_GROUP_THEMES_STORAGE_KEY,
+      MY_THEMES_STORAGE_KEY,
+      GROUP_THEME_CHOICES_STORAGE_KEY,
+    ];
     if (e.key && keys.includes(e.key)) onChange();
   };
   window.addEventListener('storage', onStorage);

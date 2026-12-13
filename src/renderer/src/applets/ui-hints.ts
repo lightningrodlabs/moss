@@ -4,7 +4,7 @@ import { toPromise } from '@holochain-open-dev/stores';
 import { getLocale } from '../locales/localization.js';
 import { currentColorScheme } from '../theme/color-scheme.js';
 import { toolTheme } from '../theme/moss-roles.js';
-import { readThemeChoice, readUseGroupThemes } from '../theme/theme-choice.js';
+import { groupThemeOfUser, readThemeChoice } from '../theme/theme-choice.js';
 import { groupThemeToDraw, userThemeToDraw } from '../theme/theme-draft.js';
 import { hintsChanged } from '../theme/hints-changed.js';
 import { effectiveTheme, type LibraryTheme } from '../theme/theme-library.js';
@@ -13,17 +13,14 @@ import type { MossStore } from '../moss-store.js';
 
 /**
  * How Moss presents its UI right now, as told to a Tool iframe when it loads.
- * A Tool of a group that has a theme gets that theme, unless the user turned
- * group themes off. A change of locale or color scheme must also be announced
+ * A Tool of a group gets the theme that the user sees the group in (see
+ * `groupThemeOf`), else the user's own theme. A change of locale or color scheme must also be announced
  * with `MossStore.broadcastUiHintsChange`, and a change of theme with
  * `broadcastThemeHints`.
  */
 export function currentUiHints(groupTheme?: LibraryTheme): UiHints {
   const colorScheme = currentColorScheme();
-  const candidates = [
-    readUseGroupThemes(window.localStorage) ? groupTheme : undefined,
-    userThemeToDraw(readThemeChoice(window.localStorage)),
-  ];
+  const candidates = [groupTheme, userThemeToDraw(readThemeChoice(window.localStorage))];
   return {
     locale: getLocale(),
     colorScheme,
@@ -33,7 +30,9 @@ export function currentUiHints(groupTheme?: LibraryTheme): UiHints {
 
 /**
  * The theme that a group's Tools are told: the draft of the editor if it
- * previews in this group, else the group's stored theme, or none if it cannot be read.
+ * previews in this group, else the user's own choice for the group, else the
+ * default of the group, which is none if it cannot be read or the user turned
+ * group themes off.
  */
 export async function groupThemeOf(
   groupStore: GroupStore | undefined,
@@ -45,7 +44,8 @@ export async function groupThemeOf(
   } catch (e) {
     console.warn('Failed to read the group theme:', e);
   }
-  return groupThemeToDraw(encodeHashToBase64(groupStore.groupDnaHash), stored);
+  const groupDnaHash = encodeHashToBase64(groupStore.groupDnaHash);
+  return groupThemeToDraw(groupDnaHash, groupThemeOfUser(groupDnaHash, stored));
 }
 
 /** What each Tool was told last, so that a Tool hears only of a change. */

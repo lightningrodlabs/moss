@@ -384,6 +384,7 @@ Differences from the design text:
 - A theme that the user has carries the badge "In My Themes" and sorts first.
 - A card has one main button, Add or Remove, and a "More" menu (`theme-menu.ts`) with Edit, Clone, the export formats and "Share with a group". The share items are checkboxes, one for each group whose shelf the user can change.
 - Each shelf entry stores the agent key of the member who shared it (`sharedBy`). The writer states it, so it is a claim of a member who can write group data.
+- The stewards set the default theme of a group. Each member can select another theme for the group under "My theme for this group". That choice stays on the member's device (`group-theme-choice.ts`, storage key `moss-group-theme-choices`), goes before the default, and holds also while the member has group themes turned off. The Appearance tab of the group settings has one picker for this. Its first card follows the default, a badge marks the theme that is the default, and a steward makes their own choice the default with a button.
 - Later: sort or filter the Library by the groups that use a theme.
 - A theme on the shelf with a `moss:` or `group:` source gets the source `group:<group hash>`. A theme of a curation file keeps its source.
 - The group client gives the stored text of the shelf. The renderer checks the size, parses it and checks each theme (`theme-shelf.ts`).

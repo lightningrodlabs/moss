@@ -100,7 +100,7 @@ A script in the head of each window writes the stored colors of the user's theme
 1. Done. Apply the patch. Add `colorTokenFromHex` and `vocabularyTheme`.
 2. Done. The theme library in the renderer: validation, built-in themes, derivation of the Moss roles. Tests make sure that the default theme equals `tokens.css`, and that each built-in theme has readable text.
 3. Done. The user's theme: storage, the picker in Settings > Appearance, and the switch for group themes.
-4. Done. The group's theme: storage in group metadata, the picker in the General tab of the group settings, and the themed group area.
+4. Done. The group's theme: storage in group metadata, the picker in the group settings (now in the Appearance tab), and the themed group area.
 5. Done. Tools: each Tool gets the theme of its group at load, and again after each change of theme or color scheme.
 6. Done. The window frame, the border of the selected group's icon and the notch between them take the frame color of the group's theme. The example Tool uses `--weave-color-*` and shows the theme it received.
 7. Done. The Library with a Themes section, and My Themes as the source of both pickers.

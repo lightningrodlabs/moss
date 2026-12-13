@@ -109,7 +109,7 @@ export class MossAppearanceSettings extends LitElement {
         ></moss-theme-picker>
         <div class="hint">
           ${msg(
-            'These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.',
+            'The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.',
           )}
         </div>
         <sl-switch
@@ -117,7 +117,7 @@ export class MossAppearanceSettings extends LitElement {
           ?checked=${this._useGroupThemes}
           @sl-change=${(e: Event) => this.setUseGroupThemes((e.target as SlSwitch).checked)}
         >
-          ${msg('Show each group in the theme its stewards selected')}
+          ${msg('Show each group in its default theme')}
         </sl-switch>
       </div>
     `;
@@ -133,6 +133,10 @@ export class MossAppearanceSettings extends LitElement {
       .hint {
         margin-top: 16px;
         opacity: 0.8;
+      }
+      /* The thumb of the switch is taller than its row, and must stay inside the scrolling area. */
+      sl-switch {
+        margin-bottom: 4px;
       }
     `,
   ];

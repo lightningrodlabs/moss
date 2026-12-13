@@ -10,7 +10,7 @@ import { mossStyles } from '../../../shared-styles.js';
 import { GroupStore } from '../../group-store.js';
 import { groupStoreContext } from '../../context.js';
 import { amIPrivileged, myStewardPermissionHash } from '../../accountability-utils.js';
-import { LibraryTheme } from '../../../theme/theme-library.js';
+import { LibraryTheme, themeKey } from '../../../theme/theme-library.js';
 import { withTheme } from '../../../theme/load-library-themes.js';
 import {
   canAddFromGroup,
@@ -18,14 +18,21 @@ import {
   selectedCardKey,
   themeFromGroup,
 } from '../../../theme/theme-authoring.js';
-import { addMyTheme, followThemeChoices, readMyThemes } from '../../../theme/theme-choice.js';
+import {
+  addMyTheme,
+  followThemeChoices,
+  readMyThemes,
+  saveGroupThemeChoice,
+} from '../../../theme/theme-choice.js';
+import { readGroupThemeChoice } from '../../../theme/group-theme-choice.js';
 import '../../../theme/elements/theme-picker.js';
 import type { ThemeSelectedEvent } from '../../../theme/elements/theme-picker.js';
 
 /**
- * Group settings: the theme the group is drawn in for its members. Stewards
- * select it from My Themes. The group stores the whole theme, so members do
- * not need to have it.
+ * Group settings: the theme this member sees the group in, in one list. The
+ * first card follows the default of the group, and a badge marks the theme
+ * that is the default. A steward can make their own choice the default. The
+ * group stores the whole theme, so members do not need to have it.
  */
 @localized()
 @customElement('group-theme-settings')
@@ -48,6 +55,10 @@ export class GroupThemeSettings extends LitElement {
   @state()
   private _myThemes: LibraryTheme[] = [];
 
+  /** The theme this member selected for the group. Undefined: the default of the group. */
+  @state()
+  private _myChoice: LibraryTheme | undefined;
+
   @state()
   private _saving = false;
 
@@ -57,6 +68,10 @@ export class GroupThemeSettings extends LitElement {
     super.connectedCallback();
     this._stopFollowingThemes = followThemeChoices(() => {
       this._myThemes = readMyThemes(window.localStorage);
+      this._myChoice = readGroupThemeChoice(
+        window.localStorage,
+        encodeHashToBase64(this._groupStore.groupDnaHash),
+      );
     });
   }
 
@@ -101,33 +116,76 @@ export class GroupThemeSettings extends LitElement {
     else notifyError(msg('The theme was not saved.'));
   }
 
+  /** A steward makes the theme that they see the group in the default for every member. */
+  private async makeDefault(theme: LibraryTheme) {
+    await this.selectTheme(theme);
+    if (sameTheme(theme, this.currentTheme())) {
+      saveGroupThemeChoice(encodeHashToBase64(this._groupStore.groupDnaHash), undefined);
+    }
+  }
+
+  private renderStewardButtons(current: LibraryTheme | undefined) {
+    if (!this.canChange()) return html``;
+    const mine = this._myChoice;
+    return html`${mine && !sameTheme(mine, current)
+      ? html`<button
+          type="button"
+          class="moss-button-secondary action make-default"
+          ?disabled=${this._saving}
+          @click=${() => this.makeDefault(mine)}
+        >
+          ${msg(str`Make "${mine.definition.name}" the group default`)}
+        </button>`
+      : html``}
+    ${current
+      ? html`<button
+          type="button"
+          class="moss-button-secondary action remove-default"
+          ?disabled=${this._saving}
+          @click=${() => this.selectTheme(undefined)}
+        >
+          ${msg('Remove the group default')}
+        </button>`
+      : html``}`;
+  }
+
   render() {
     const current = this.currentTheme();
+    const groupDnaHash = encodeHashToBase64(this._groupStore.groupDnaHash);
+    const themes = withTheme(withTheme(this._myThemes, current), this._myChoice);
     return html`
       <div class="column">
-        <div class="title">${msg('Group theme')}</div>
+        <div class="title">${msg('My theme for this group')}</div>
         <moss-theme-picker
-          .themes=${withTheme(this._myThemes, current)}
-          .selected=${selectedCardKey(this._myThemes, current)}
-          none-label=${msg('No group theme')}
-          ?disabled=${!this.canChange() || this._saving}
-          @theme-selected=${(e: ThemeSelectedEvent) => this.selectTheme(e.detail.theme)}
+          .themes=${themes}
+          .selected=${selectedCardKey(themes, this._myChoice)}
+          .marked=${current ? themeKey(current) : undefined}
+          mark-label=${msg('Default')}
+          none-label=${msg('Group default')}
+          @theme-selected=${(e: ThemeSelectedEvent) =>
+            saveGroupThemeChoice(groupDnaHash, e.detail.theme)}
         ></moss-theme-picker>
-        ${current && canAddFromGroup(this._myThemes, current)
-          ? html`<button
-              type="button"
-              class="moss-button-secondary add-to-mine"
-              @click=${() => this.addToMyThemes(current)}
-            >
-              ${msg('Add to My Themes')}
-            </button>`
-          : html``}
+        <div class="row actions">
+          ${this.renderStewardButtons(current)}
+          ${current && canAddFromGroup(this._myThemes, current)
+            ? html`<button
+                type="button"
+                class="moss-button-secondary action add-to-mine"
+                @click=${() => this.addToMyThemes(current)}
+              >
+                ${msg('Add to My Themes')}
+              </button>`
+            : html``}
+        </div>
         <div class="hint">
+          ${msg(
+            'You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.',
+          )}
           ${this.canChange()
             ? msg(
-                'Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.',
+                'As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.',
               )
-            : msg('Only stewards can change the group theme.')}
+            : msg('Stewards set the group default.')}
         </div>
       </div>
     `;
@@ -140,9 +198,15 @@ export class GroupThemeSettings extends LitElement {
         font-weight: 500;
         margin-bottom: 12px;
       }
-      .add-to-mine {
-        align-self: flex-start;
+      .actions {
+        flex-wrap: wrap;
+        gap: 8px;
         margin-top: 12px;
+      }
+      .actions:empty {
+        display: none;
+      }
+      .action {
         font-size: 14px;
         padding: 8px 12px;
       }

@@ -4027,25 +4027,9 @@ starts now</source>
   <source>Failed to change the group theme.</source>
   <target>グループのテーマを変更できませんでした。</target>
 </trans-unit>
-<trans-unit id="s1f1d8cdec36c3cf1">
-  <source>Group theme</source>
-  <target>グループのテーマ</target>
-</trans-unit>
-<trans-unit id="s3f219a35f8f8b1ac">
-  <source>No group theme</source>
-  <target>グループのテーマなし</target>
-</trans-unit>
-<trans-unit id="s90679d3bbbfdef9f">
-  <source>Only stewards can change the group theme.</source>
-  <target>世話人のみがグループのテーマを変更できます。</target>
-</trans-unit>
 <trans-unit id="saab875d8cfcfe712">
   <source>Theme</source>
   <target>テーマ</target>
-</trans-unit>
-<trans-unit id="se41693756398cef3">
-  <source>Show each group in the theme its stewards selected</source>
-  <target>各グループを世話人が選んだテーマで表示する</target>
 </trans-unit>
 <trans-unit id="s6fc8c91bb21af24f">
   <source>Light only</source>
@@ -4058,14 +4042,6 @@ starts now</source>
 <trans-unit id="se8026f1f188de555">
   <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
   <target>このグループにはまだツールがインストールされていません。ライブラリ(上の </target>
-</trans-unit>
-<trans-unit id="s84f8422316f65f11">
-  <source>Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.</source>
-  <target>メンバーには、このグループとそのツールが、ここでマイテーマから選んだテーマで表示されます。ライブラリにはほかのテーマもあります。メンバーは設定でグループのテーマをオフにできます。</target>
-</trans-unit>
-<trans-unit id="sc1351e7abb663f4a">
-  <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
-  <target>これがマイテーマです。ライブラリにはほかのテーマもあります。ライトまたはダークの色しかないテーマは、その配色でのみ適用されます。もう一方では、Moss は既定の色を使います。</target>
 </trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
@@ -4454,6 +4430,46 @@ starts now</source>
 <trans-unit id="sbe04d505f0814a42">
   <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
   <target>ほかのテーマを読み込めませんでした。テーマはライブラリのソースから取得され、ネットワーク接続が必要です。</target>
+</trans-unit>
+<trans-unit id="s0cd15a508d835bc0">
+  <source>My theme for this group</source>
+  <target>このグループでの自分のテーマ</target>
+</trans-unit>
+<trans-unit id="s04cdde6eb186a259">
+  <source>Group default</source>
+  <target>グループの既定</target>
+</trans-unit>
+<trans-unit id="se41728c825ae1988">
+  <source>Make "<x id="0" equiv-text="${mine.definition.name}"/>" the group default</source>
+  <target>「<x id="0" equiv-text="${mine.definition.name}"/>」をグループの既定にする</target>
+</trans-unit>
+<trans-unit id="sdcba45c7126faa8c">
+  <source>Remove the group default</source>
+  <target>グループの既定を解除</target>
+</trans-unit>
+<trans-unit id="s11326fd2590f4e5e">
+  <source>Default</source>
+  <target>既定</target>
+</trans-unit>
+<trans-unit id="s7e81efc6992ec09f">
+  <source>You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.</source>
+  <target>このグループとそのツールは、ここで選んだテーマで表示されます。この選択はあなただけに表示され、この端末に保存されます。</target>
+</trans-unit>
+<trans-unit id="sc665d929e76f85d9">
+  <source>As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.</source>
+  <target>世話人は、自分のテーマをグループの既定にできます。メンバーは、自分用に別のテーマを選ばない限り、既定のテーマで表示します。</target>
+</trans-unit>
+<trans-unit id="sdd18593c4fa6b261">
+  <source>Stewards set the group default.</source>
+  <target>グループの既定は世話人が設定します。</target>
+</trans-unit>
+<trans-unit id="s8718ee209a6555fd">
+  <source>The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>ライブラリにはほかのテーマもあります。ライトまたはダークの色しかないテーマは、その配色でのみ適用されます。もう一方では、Moss は既定の色を使います。</target>
+</trans-unit>
+<trans-unit id="sb79d1b845297240f">
+  <source>Show each group in its default theme</source>
+  <target>各グループを既定のテーマで表示</target>
 </trans-unit>
 </body>
 </file>

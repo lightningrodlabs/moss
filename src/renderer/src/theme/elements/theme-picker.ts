@@ -28,6 +28,13 @@ export class MossThemePicker extends LitElement {
   @property({ attribute: 'none-label' })
   noneLabel: string | undefined;
 
+  /** The key of a theme that carries a badge, and the text of the badge. */
+  @property({ attribute: false })
+  marked: string | undefined;
+
+  @property({ attribute: 'mark-label' })
+  markLabel: string | undefined;
+
   @property({ type: Boolean })
   disabled = false;
 
@@ -55,6 +62,9 @@ export class MossThemePicker extends LitElement {
       @click=${() => this.select(theme)}
     >
       ${renderThemeSamples(theme)}
+      ${this.markLabel && this.marked === themeKey(theme)
+        ? html`<div class="mark">${this.markLabel}</div>`
+        : html``}
       <div class="name">${theme.definition.name} ${renderContrastWarning(theme)}</div>
       <div class="note">${only}</div>
     </button>`;
@@ -106,6 +116,20 @@ export class MossThemePicker extends LitElement {
       .card.selected,
       .card.selected:hover:not([disabled]) {
         border-color: var(--moss-color-accent);
+      }
+      .card {
+        position: relative;
+      }
+      .mark {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--moss-color-accent);
+        color: var(--moss-color-text-on-accent);
       }
       .card[disabled] {
         cursor: not-allowed;

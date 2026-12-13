@@ -26,11 +26,7 @@ import { MyProfileSettings } from './settings/my-profile-settings.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
 import { currentColorScheme } from '../../theme/color-scheme.js';
-import {
-  applyMossTheme,
-  followThemeChoices,
-  readUseGroupThemes,
-} from '../../theme/theme-choice.js';
+import { applyMossTheme, followThemeChoices, groupThemeOfUser } from '../../theme/theme-choice.js';
 import { broadcastThemeHints } from '../../applets/ui-hints.js';
 import { groupThemeToDraw } from '../../theme/theme-draft.js';
 
@@ -90,11 +86,11 @@ export class GroupContainer extends LitElement {
    */
   private drawGroupTheme() {
     const status = this._groupTheme.value;
-    const stored =
-      status?.status === 'complete' && readUseGroupThemes(window.localStorage)
-        ? status.value
-        : undefined;
-    const groupTheme = groupThemeToDraw(encodeHashToBase64(this.groupDnaHash), stored);
+    const groupDnaHash = encodeHashToBase64(this.groupDnaHash);
+    const groupTheme = groupThemeToDraw(
+      groupDnaHash,
+      groupThemeOfUser(groupDnaHash, status?.status === 'complete' ? status.value : undefined),
+    );
     const scheme = currentColorScheme();
     // The parent template owns this element's style attribute, so the colors
     // go on the root element of the group area instead.

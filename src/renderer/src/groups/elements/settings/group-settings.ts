@@ -22,6 +22,7 @@ import { ToolsSettings } from './tools-settings.js';
 
 enum TabsState {
   General,
+  Appearance,
   Tools,
   Members,
   MyProfile,
@@ -50,10 +51,11 @@ export class GroupSettings extends LitElement {
   }
 
   renderGeneral() {
-    return html`<div class="column">
-      <group-general-settings style="margin-top: 45px;"></group-general-settings>
-      <group-theme-settings style="margin: 36px 0 8px 0;"></group-theme-settings>
-    </div>`;
+    return html`<group-general-settings style="margin-top: 45px;"></group-general-settings>`;
+  }
+
+  renderAppearance() {
+    return html`<group-theme-settings style="margin: 40px 0 8px 0;"></group-theme-settings>`;
   }
 
   renderMembers() {
@@ -76,6 +78,8 @@ export class GroupSettings extends LitElement {
     switch (this.tabsState) {
       case TabsState.General:
         return this.renderGeneral();
+      case TabsState.Appearance:
+        return this.renderAppearance();
       case TabsState.Members:
         return this.renderMembers();
       case TabsState.Tools:
@@ -97,6 +101,14 @@ export class GroupSettings extends LitElement {
           }}
         >
           ${msg('General')}
+        </button>
+        <button
+          class="tab ${this.tabsState === TabsState.Appearance ? 'tab-selected' : ''}"
+          @click=${() => {
+            this.tabsState = TabsState.Appearance;
+          }}
+        >
+          ${msg('Appearance')}
         </button>
         <button
           class="tab ${this.tabsState === TabsState.Tools ? 'tab-selected' : ''}"
@@ -137,5 +149,13 @@ export class GroupSettings extends LitElement {
     `;
   }
 
-  static styles = [mossStyles, css``];
+  static styles = [
+    mossStyles,
+    css`
+      /* In a narrow dialog the tabs go on a second line. */
+      .tab-bar {
+        flex-wrap: wrap;
+      }
+    `,
+  ];
 }
