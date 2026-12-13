@@ -42,6 +42,10 @@ export function indexedDbImageStore(): FoyerImageStore {
   const images = async (mode: IDBTransactionMode): Promise<IDBObjectStore> =>
     (await open()).transaction(IMAGES, mode).objectStore(IMAGES);
 
+  // Creating the database is slower than writing an image. Doing it now means
+  // that a reload right after the first image arrives does not lose it.
+  open().catch((e) => console.warn('Cannot open the image store:', e));
+
   return {
     async put(group, created, image) {
       await settled((await images('readwrite')).put(image, [group, created]));
