@@ -4475,6 +4475,66 @@ começa agora</target>
   <source>Hearth</source>
   <target>Lareira</target>
 </trans-unit>
+<trans-unit id="s75b58577b61d1fae">
+  <source>Add to message</source>
+  <target>Adicionar à mensagem</target>
+</trans-unit>
+<trans-unit id="sbeb49d25c8f597fb">
+  <source>Send file</source>
+  <target>Enviar arquivo</target>
+</trans-unit>
+<trans-unit id="s0efddc00e76a4551">
+  <source>Available while Moss is open</source>
+  <target>Disponível enquanto o Moss estiver aberto</target>
+</trans-unit>
+<trans-unit id="s209ea341a698436c">
+  <source>No longer shared</source>
+  <target>Não é mais compartilhado</target>
+</trans-unit>
+<trans-unit id="s752f8d9ba5e51d72">
+  <source>Received</source>
+  <target>Recebido</target>
+</trans-unit>
+<trans-unit id="se92059f9f57b9e40">
+  <source>No longer available</source>
+  <target>Não está mais disponível</target>
+</trans-unit>
+<trans-unit id="s25eaa8c98bbc9e31">
+  <source>Interrupted</source>
+  <target>Interrompido</target>
+</trans-unit>
+<trans-unit id="sc3ec8e4e3d76466b">
+  <source>Sender is offline</source>
+  <target>O remetente está offline</target>
+</trans-unit>
+<trans-unit id="s13be1af9766661e9">
+  <source>Accept</source>
+  <target>Aceitar</target>
+</trans-unit>
+<trans-unit id="s1fe0e4fe4b57397f">
+  <source>Files can be at most 100 MB</source>
+  <target>Os arquivos podem ter no máximo 100 MB</target>
+</trans-unit>
+<trans-unit id="s2adf9d436a637884">
+  <source>This image cannot be read</source>
+  <target>Não é possível ler esta imagem</target>
+</trans-unit>
+<trans-unit id="safb106491fdb1a48">
+  <source>Mention a member</source>
+  <target>Mencionar um membro</target>
+</trans-unit>
+<trans-unit id="sb68bad0cd49e6469">
+  <source>Pasted image</source>
+  <target>Imagem colada</target>
+</trans-unit>
+<trans-unit id="s20eb419b9f966ef3">
+  <source>This file cannot be read</source>
+  <target>Não é possível ler este arquivo</target>
+</trans-unit>
+<trans-unit id="s86c64f58c1f9f5d9">
+  <source>Show the image at full size</source>
+  <target>Mostrar a imagem em tamanho real</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

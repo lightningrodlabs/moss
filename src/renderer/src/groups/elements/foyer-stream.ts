@@ -1,7 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { localized, msg, str } from '@lit/localize';
-import { sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { consume } from '@lit/context';
 import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
@@ -31,6 +31,7 @@ import {
 import { mdiChat, mdiMessageCog, mdiFireplace } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
+import './foyer-file-offer.js';
 import './foyer-input.js';
 import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-attachment.js';
 import type { FoyerDraft } from './foyer-input.js';
@@ -218,14 +219,24 @@ export class FoyerStream extends LitElement {
   convertMessageText = (text: string): string => foyerMessageHtml(text);
 
   sendDraft = async (draft: FoyerDraft): Promise<void> => {
-    const { attachment } = draft;
+    const { groupStore } = this;
+    let attachment: Attachment | undefined = draft.image;
+    if (draft.file) {
+      try {
+        attachment = await this.mossStore.fileShares(groupStore.groupDnaHash).offer(draft.file);
+      } catch (e) {
+        console.warn('Failed to offer a file:', e);
+        notifyError(msg('This file cannot be read'));
+        return;
+      }
+    }
     const payload: Payload = {
       type: 'Msg',
       text: attachment && !draft.text.trim() ? fallbackText(attachment) : draft.text,
       created: Date.now(),
       attachment,
     };
-    await this.groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, this.getRecipients());
+    await groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, this.getRecipients());
   };
 
   getAckCount = (acks: { [key: number]: HoloHashMap<Uint8Array, boolean> }, msgId): number => {
@@ -318,8 +329,23 @@ export class FoyerStream extends LitElement {
   @state()
   private _openImage: ImageAttachment | undefined;
 
-  renderAttachment(attachment: Attachment) {
-    if (attachment.kind === 'file') return html`${fallbackText(attachment)}`;
+  renderAttachment(attachment: Attachment, sender: AgentPubKey) {
+    if (attachment.kind === 'file') {
+      const senderB64 = encodeHashToBase64(sender);
+      const status = this._peersStatus.value?.[senderB64]?.status;
+      return html`
+        <foyer-file-offer
+          .offer=${attachment}
+          .sender=${sender}
+          .downloads=${this.groupStore.fileDownloads}
+          .isMine=${senderB64 === encodeHashToBase64(this.groupStore.groupClient.myPubKey)}
+          .isShared=${this.mossStore
+            .fileShares(this.groupStore.groupDnaHash)
+            .has(attachment.fileId)}
+          .senderOnline=${!!status && status !== 'offline'}
+        ></foyer-file-offer>
+      `;
+    }
     return html`
       <button
         class="image-button"
@@ -398,7 +424,7 @@ export class FoyerStream extends LitElement {
             <div class="msg-content">
               ${msg.payload.type === 'Msg'
                 ? html`
-                    ${attachment ? this.renderAttachment(attachment) : ''}
+                    ${attachment ? this.renderAttachment(attachment, msg.from) : ''}
                     ${attachment && msg.payload.text === fallbackText(attachment)
                       ? ''
                       : unsafeHTML(msgText)}
@@ -723,6 +749,7 @@ export class FoyerStream extends LitElement {
         color: var(--moss-color-text);
         padding: 3px 10px;
         flex-shrink: 1;
+        min-width: 0;
         align-self: flex-start;
         background-color: var(--moss-color-surface);
         max-width: calc(100% - 10px);

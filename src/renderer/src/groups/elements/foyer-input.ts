@@ -11,10 +11,12 @@ import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 
 import { mossStyles } from '../../shared-styles.js';
-import type { Attachment, ImageAttachment } from '../foyer-attachment.js';
+import { cleanFileName, type ImageAttachment, MAX_FILE_BYTES } from '../foyer-attachment.js';
+import './file-name.js';
+import { fileSize } from './file-size.js';
+import './foyer-attach-menu.js';
 import { scaleImage } from './scale-image.js';
 import { sendIcon } from '../../ui/icons.js';
-import '../../asr/dictation-button.js';
 import { appendTranscript } from '../../asr/dictation.js';
 import {
   insertMention,
@@ -24,7 +26,7 @@ import {
 } from './foyer-mentions.js';
 
 /** What the user wants to send, before it becomes a message. */
-export type FoyerDraft = { text: string; attachment?: Attachment };
+export type FoyerDraft = { text: string; image?: ImageAttachment; file?: File };
 
 export const FOYER_SEND_EVENT = 'foyer-send';
 
@@ -51,6 +53,10 @@ export class FoyerInput extends LitElement {
   /** A pasted image that waits for Send. */
   @state()
   private _image: ImageAttachment | undefined;
+
+  /** A chosen file that waits for Send. A message carries an image or a file, not both. */
+  @state()
+  private _file: File | undefined;
 
   /** The mention being typed, if any: where its `@` is and what follows it. */
   @state()
@@ -108,19 +114,30 @@ export class FoyerInput extends LitElement {
   }
 
   private get _canSend(): boolean {
-    return this._text.trim() !== '' || !!this._image;
+    return this._text.trim() !== '' || !!this._image || !!this._file;
   }
 
   private _send() {
     if (!this._canSend) return;
     this.dispatchEvent(
       new CustomEvent<FoyerDraft>(FOYER_SEND_EVENT, {
-        detail: { text: this._text, attachment: this._image },
+        detail: { text: this._text, image: this._image, file: this._file },
       }),
     );
     this._setText('');
     this._mention = undefined;
     this._dismissedMention = undefined;
+    this._image = undefined;
+    this._file = undefined;
+    this.focusInput();
+  }
+
+  private _chooseFile(file: File) {
+    if (file.size > MAX_FILE_BYTES) {
+      notifyError(msg('Files can be at most 100 MB'));
+      return;
+    }
+    this._file = file;
     this._image = undefined;
     this.focusInput();
   }
@@ -133,6 +150,7 @@ export class FoyerInput extends LitElement {
     e.preventDefault();
     try {
       this._image = await scaleImage(image);
+      this._file = undefined;
     } catch (error) {
       console.warn('Failed to read the pasted image:', error);
       notifyError(msg('This image cannot be read'));
@@ -245,17 +263,25 @@ export class FoyerInput extends LitElement {
     `;
   }
 
-  private _renderImagePreview() {
-    if (!this._image) return html``;
+  private _renderAttachment() {
+    if (!this._image && !this._file) return html``;
     return html`
-      <div class="image-preview">
-        <img src=${this._image.dataUrl} alt=${msg('Pasted image')} />
+      <div class="attachment">
+        ${this._image
+          ? html`<img src=${this._image.dataUrl} alt=${msg('Pasted image')} />`
+          : html`
+              <div class="file">
+                <file-name .name=${cleanFileName(this._file!.name)}></file-name>
+                <span class="file-size">${fileSize(this._file!.size)}</span>
+              </div>
+            `}
         <sl-tooltip content=${msg('Remove')}>
           <button
             class="moss-button remove-attachment"
             aria-label=${msg('Remove')}
             @click=${() => {
               this._image = undefined;
+              this._file = undefined;
               this.focusInput();
             }}
           >
@@ -268,7 +294,7 @@ export class FoyerInput extends LitElement {
 
   render() {
     return html`
-      ${this._renderMentionPopup()} ${this._renderImagePreview()}
+      ${this._renderMentionPopup()} ${this._renderAttachment()}
       <div class="send-controls">
         <sl-textarea
           id="msg-input"
@@ -293,11 +319,12 @@ export class FoyerInput extends LitElement {
           placeholder=${msg('my message')}
         ></sl-textarea>
         <div class="send-buttons ${this._stackButtons ? 'stacked' : ''}">
-          <moss-dictation-button
+          <foyer-attach-menu
+            @file-chosen=${(e: CustomEvent<File>) => this._chooseFile(e.detail)}
             @dictation-text=${(e: CustomEvent<string>) =>
               // Dictated text goes into the input for the user to edit and send.
               this._setText(appendTranscript(this._msgInput.value, e.detail))}
-          ></moss-dictation-button>
+          ></foyer-attach-menu>
           <sl-tooltip content=${msg('Send')}>
             <button
               class="moss-button send-button"
@@ -361,13 +388,27 @@ export class FoyerInput extends LitElement {
         overflow: hidden;
         clip-path: inset(50%);
       }
-      .image-preview {
+      .attachment {
         display: flex;
         align-items: flex-start;
         gap: 6px;
         padding: 5px 5px 0;
       }
-      .image-preview img {
+      .file {
+        display: flex;
+        gap: 8px;
+        min-width: 0;
+        padding: 6px 8px;
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
+      }
+      .file-size {
+        flex-shrink: 0;
+        color: var(--moss-color-text-muted);
+      }
+      .attachment img {
         height: 64px;
         max-width: 70%;
         object-fit: contain;
@@ -395,7 +436,6 @@ export class FoyerInput extends LitElement {
         flex-shrink: 0;
       }
       /* One line of the input tall, whether side by side or stacked. */
-      .send-buttons moss-dictation-button,
       .send-buttons .send-button {
         height: 40px;
         box-sizing: border-box;
@@ -411,6 +451,10 @@ export class FoyerInput extends LitElement {
       .msg-input::part(textarea) {
         max-height: 9em;
         overflow-y: auto;
+      }
+      /* A placeholder that wraps would make the empty input two lines tall. */
+      .msg-input::part(textarea)::placeholder {
+        white-space: nowrap;
       }
       .send-button {
         padding: 0 11px;
