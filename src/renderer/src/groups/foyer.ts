@@ -24,6 +24,7 @@ import { derived } from 'svelte/store';
 import { FrameNotification, GroupProfile } from '@theweave/api';
 import { GroupStore } from './group-store';
 import { FoyerHistory } from './foyer-history';
+import { mentions } from './elements/foyer-mentions';
 
 export const time = readable(Date.now(), function start(set) {
   const interval = setInterval(() => {
@@ -169,9 +170,9 @@ export class FoyerStore {
         const senderProfile = await toPromise(this.profilesStore.profiles.get(message.from)!);
         const senderNickname = senderProfile ? senderProfile.entry.nickname : b64From;
         const myProfile = await toPromise(this.profilesStore.myProfile);
-        const myNickName = myProfile ? myProfile.entry.nickname.toLowerCase() : undefined;
+        const myNickname = myProfile?.entry.nickname ?? '';
 
-        const amIMentioned = message.payload.text.toLowerCase().includes(`@${myNickName}`);
+        const amIMentioned = mentions(message.payload.text, myNickname);
 
         // Get the user's notification settings for this group's foyer
         const settings = this.groupStore.getFoyerNotificationSettingsValue();

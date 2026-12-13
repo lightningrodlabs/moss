@@ -1,5 +1,6 @@
 import { css, html, LitElement } from 'lit';
-import { customElement, query, state } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { decodeHashFromBase64 } from '@holochain/client';
 import { localized, msg } from '@lit/localize';
 import { sharedStyles } from '@holochain-open-dev/elements';
 
@@ -11,6 +12,12 @@ import { mossStyles } from '../../shared-styles.js';
 import { sendIcon } from '../../ui/icons.js';
 import '../../asr/dictation-button.js';
 import { appendTranscript } from '../../asr/dictation.js';
+import {
+  insertMention,
+  mentionCandidates,
+  type MentionMember,
+  mentionQuery,
+} from './foyer-mentions.js';
 
 /** What the user wants to send, before it becomes a message. */
 export type FoyerDraft = { text: string };
@@ -30,8 +37,22 @@ export class FoyerInput extends LitElement {
   @query('#msg-input')
   private _msgInput!: SlTextarea;
 
+  /** The members that can be mentioned. */
+  @property({ attribute: false })
+  members: MentionMember[] = [];
+
   @state()
   private _text = '';
+
+  /** The mention being typed, if any: where its `@` is and what follows it. */
+  @state()
+  private _mention: { start: number; query: string } | undefined;
+
+  @state()
+  private _selectedCandidate = 0;
+
+  /** The `@` whose popup the user closed with Escape. */
+  private _dismissedMention: number | undefined;
 
   // Once the message wraps past one line, the mic and send buttons stack
   // in a column so the text keeps more width. They go back side by side
@@ -88,10 +109,76 @@ export class FoyerInput extends LitElement {
       new CustomEvent<FoyerDraft>(FOYER_SEND_EVENT, { detail: { text: this._text } }),
     );
     this._setText('');
+    this._mention = undefined;
+    this._dismissedMention = undefined;
     this.focusInput();
   }
 
+  private get _textarea(): HTMLTextAreaElement | null {
+    return this._msgInput?.shadowRoot?.querySelector('textarea') ?? null;
+  }
+
+  private get _candidates(): MentionMember[] {
+    return this._mention ? mentionCandidates(this._mention.query, this.members) : [];
+  }
+
+  private _updateMention() {
+    const mention = mentionQuery(this._msgInput.value, this._textarea?.selectionStart ?? 0);
+    if (mention?.start !== this._dismissedMention) this._dismissedMention = undefined;
+    if (mention?.start !== this._mention?.start || mention?.query !== this._mention?.query) {
+      this._selectedCandidate = 0;
+    }
+    this._mention = this._dismissedMention === undefined ? mention : undefined;
+  }
+
+  private async _pickMention(member: MentionMember) {
+    const textarea = this._textarea;
+    if (!this._mention || !textarea) return;
+    const { text, caret } = insertMention(
+      this._msgInput.value,
+      textarea.selectionStart,
+      this._mention.start,
+      member.nickname,
+    );
+    this._mention = undefined;
+    this._setText(text);
+    await this._msgInput.updateComplete;
+    this.focusInput();
+    textarea.setSelectionRange(caret, caret);
+  }
+
+  /** Returns whether the key was for the mention popup. */
+  private _onMentionKey(e: KeyboardEvent): boolean {
+    const candidates = this._candidates;
+    if (candidates.length === 0 || e.isComposing) return false;
+    const selected = Math.min(this._selectedCandidate, candidates.length - 1);
+    switch (e.key) {
+      case 'ArrowDown':
+        this._selectedCandidate = (selected + 1) % candidates.length;
+        return true;
+      case 'ArrowUp':
+        this._selectedCandidate = (selected + candidates.length - 1) % candidates.length;
+        return true;
+      case 'Enter':
+      case 'Tab':
+        if (e.shiftKey) return false;
+        void this._pickMention(candidates[selected]);
+        return true;
+      case 'Escape':
+        this._dismissedMention = this._mention?.start;
+        this._mention = undefined;
+        return true;
+      default:
+        return false;
+    }
+  }
+
   private _onKeydown(e: KeyboardEvent) {
+    if (this._onMentionKey(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     // Enter sends; Shift+Enter starts a new line; Enter that
     // confirms an IME composition belongs to the IME.
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -101,8 +188,41 @@ export class FoyerInput extends LitElement {
     }
   }
 
+  private _renderMentionPopup() {
+    const candidates = this._candidates;
+    if (candidates.length === 0) return html``;
+    const selected = Math.min(this._selectedCandidate, candidates.length - 1);
+    return html`
+      <div class="mention-popup" role="listbox" aria-label=${msg('Mention a member')}>
+        ${candidates.map(
+          (member, i) => html`
+            <div
+              class="mention-option ${i === selected ? 'selected' : ''}"
+              role="option"
+              aria-selected=${i === selected ? 'true' : 'false'}
+              @mousedown=${(e: MouseEvent) => {
+                // Keep the focus, and with it the caret, in the text.
+                e.preventDefault();
+                void this._pickMention(member);
+              }}
+            >
+              <agent-avatar
+                disable-copy=${true}
+                .size=${20}
+                .agentPubKey=${decodeHashFromBase64(member.agent)}
+              ></agent-avatar>
+              <span class="mention-name">${member.nickname}</span>
+            </div>
+          `,
+        )}
+      </div>
+      <div class="visually-hidden" aria-live="polite">${candidates[selected].nickname}</div>
+    `;
+  }
+
   render() {
     return html`
+      ${this._renderMentionPopup()}
       <div class="send-controls">
         <sl-textarea
           id="msg-input"
@@ -111,6 +231,16 @@ export class FoyerInput extends LitElement {
           resize="auto"
           @sl-input=${() => {
             this._text = this._msgInput.value;
+            this._updateMention();
+          }}
+          @keyup=${(e: KeyboardEvent) => {
+            if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') {
+              this._updateMention();
+            }
+          }}
+          @click=${() => this._updateMention()}
+          @sl-blur=${() => {
+            this._mention = undefined;
           }}
           @keydown=${(e: KeyboardEvent) => this._onKeydown(e)}
           placeholder=${msg('my message')}
@@ -144,6 +274,45 @@ export class FoyerInput extends LitElement {
         display: block;
         position: relative;
         min-width: 0;
+      }
+      .mention-popup {
+        position: absolute;
+        bottom: 100%;
+        left: 5px;
+        right: 5px;
+        z-index: 2;
+        max-height: 240px;
+        overflow-y: auto;
+        border-radius: 8px;
+        padding: 4px;
+        background: var(--moss-color-surface-raised);
+        color: var(--moss-color-text);
+        box-shadow: 0 4px 12px var(--moss-color-shadow);
+      }
+      .mention-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .mention-option.selected,
+      .mention-option:hover {
+        background: var(--moss-color-surface-hover);
+      }
+      .mention-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
       .send-controls {
         display: flex;
