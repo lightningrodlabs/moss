@@ -1,5 +1,9 @@
 import { AgentPubKey } from '@holochain/client';
-import { ToolTransferManifest, ToolTransferMessage, ToolTransferRequest } from '@theweave/moss-types';
+import {
+  ToolTransferManifest,
+  ToolTransferMessage,
+  ToolTransferRequest,
+} from '@theweave/moss-types';
 import {
   streamLayout,
   TOOL_TRANSFER_CHUNK_SIZE,
@@ -118,8 +122,7 @@ export async function requestToolFromPeer(
     totalSize: streamLayout(manifest).totalSize,
     chunkSize: options.chunkSize,
     window: options.window,
-    fetchChunk: (index) =>
-      fetchChunk(transport, me, peer, requestId, request, index, options),
+    fetchChunk: (index) => fetchChunk(transport, me, peer, requestId, request, index, options),
     onProgress: (chunksDone, chunksTotal) =>
       onEvent({ type: 'progress', peer, chunksDone, chunksTotal }),
   });
