@@ -467,9 +467,9 @@ export class WalEmbed extends LitElement {
         width: 100%;
       }
       .container {
-        border-right: 2px solid #8595bf;
-        border-left: 2px solid #8595bf;
-        border-bottom: 2px solid #8595bf;
+        border-right: 2px solid var(--weave-color-border, #8595bf);
+        border-left: 2px solid var(--weave-color-border, #8595bf);
+        border-bottom: 2px solid var(--weave-color-border, #8595bf);
         border-radius: 3px;
         font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
         overflow: auto;
@@ -493,7 +493,8 @@ export class WalEmbed extends LitElement {
 
       .top-bar {
         height: 30px;
-        background: #8595bf;
+        background: var(--weave-color-surface-sunken, #8595bf);
+        color: var(--weave-color-text, inherit);
         position: relative;
       }
 
@@ -501,19 +502,20 @@ export class WalEmbed extends LitElement {
         height: 26px;
         margin-left: 5px;
         border-radius: 3px;
-        background: #e7eeff;
+        background: var(--weave-color-surface, #e7eeff);
+        color: var(--weave-color-text, inherit);
         cursor: pointer;
       }
 
       .open-btn:hover {
-        background: #b1bedf;
+        background: var(--weave-color-surface-hover, #b1bedf);
       }
 
       .close-btn {
         height: 26px;
         margin-left: 5px;
         border-radius: 3px;
-        background: #ed3c3c;
+        background: var(--weave-color-danger, #ed3c3c);
         cursor: pointer;
       }
 
@@ -531,7 +533,7 @@ export class WalEmbed extends LitElement {
         height: 100%;
         text-align: center;
         font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
-        color: #283c70;
+        color: var(--weave-color-text, #283c70);
       }
 
       .centered-message-title {
@@ -549,8 +551,8 @@ export class WalEmbed extends LitElement {
       }
 
       .activate-button {
-        background: #283c70;
-        color: white;
+        background: var(--weave-color-button-bg, #283c70);
+        color: var(--weave-color-text-on-accent, white);
         border: none;
         border-radius: 6px;
         padding: 6px 18px;
@@ -560,7 +562,7 @@ export class WalEmbed extends LitElement {
       }
 
       .activate-button:hover {
-        background: #3a528f;
+        background: var(--weave-color-button-bg-hover, #3a528f);
       }
     `,
   ];

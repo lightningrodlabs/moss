@@ -55,7 +55,8 @@ export class ShareWal extends LitElement {
       .btn {
         align-items: center;
         justify-content: center;
-        background: var(--bg-color, white);
+        background: var(--bg-color, var(--weave-color-surface, white));
+        color: var(--weave-color-text, inherit);
         padding: 9px;
         border-radius: 50%;
         box-shadow: 1px 1px 3px #6b6b6b;
@@ -63,7 +64,7 @@ export class ShareWal extends LitElement {
       }
 
       .btn:hover {
-        background: var(--bg-color-hover, #e4e4e4);
+        background: var(--bg-color-hover, var(--weave-color-surface-hover, #e4e4e4));
       }
     `,
   ];
