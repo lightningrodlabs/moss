@@ -73,6 +73,21 @@ export function applyThemeColorCache(
   }
 }
 
+/** On the root element while it carries the colors of a theme of the user. */
+export const USER_THEME_ATTRIBUTE = 'data-moss-user-theme';
+
+/**
+ * Tells the stylesheets whether a theme of the user is drawn on the root, so
+ * that a picture made for the Moss colors can give way to the theme's colors.
+ */
+export function markUserTheme(root: {
+  style: Pick<CSSStyleDeclaration, 'getPropertyValue'>;
+  toggleAttribute: Element['toggleAttribute'];
+}) {
+  const themed = root.style.getPropertyValue(themeColorProperty('app-bg', 'moss')) !== '';
+  root.toggleAttribute(USER_THEME_ATTRIBUTE, themed);
+}
+
 /**
  * Keeps a window other than the main one drawn in the user's theme. The main
  * window resolves the theme and stores its colors. This window only reads them.

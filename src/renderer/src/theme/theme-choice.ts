@@ -11,6 +11,7 @@ import { THEME_CHANGE_EVENT, userThemeToDraw } from './theme-draft.js';
 import {
   COLOR_SCHEMES,
   THEME_COLORS_STORAGE_KEY,
+  markUserTheme,
   readThemeColorCache,
   removeThemeColorCache,
   type ThemeColorCache,
@@ -230,6 +231,7 @@ export function followUserTheme(onChange?: () => void): () => void {
     // The head script wrote the stored colors, which can be older than the choice.
     if (first) removeThemeColorCache(style, readThemeColorCache(window.localStorage));
     saveThemeColorCache(drawUserTheme(style, window.localStorage, currentColorScheme()));
+    markUserTheme(document.documentElement);
     if (!first) onChange?.();
     first = false;
   });

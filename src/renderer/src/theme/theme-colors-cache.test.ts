@@ -8,7 +8,9 @@ import { MOSS_ROLES } from './moss-roles';
 import {
   THEME_COLORS_QUERY_KEY,
   THEME_COLORS_STORAGE_KEY,
+  USER_THEME_ATTRIBUTE,
   applyThemeColorCache,
+  markUserTheme,
   parseThemeColorCache,
   readThemeColorCache,
   removeThemeColorCache,
@@ -172,5 +174,38 @@ describe('the script that draws the theme before the first paint', () => {
         }
       }
     }
+  });
+});
+
+describe('markUserTheme', () => {
+  const root = (appBg: string) => {
+    const attributes = new Set<string>();
+    return {
+      attributes,
+      style: { getPropertyValue: (name: string) => (name === '--moss-color-app-bg' ? appBg : '') },
+      toggleAttribute: (name: string, on?: boolean) => {
+        if (on) attributes.add(name);
+        else attributes.delete(name);
+        return !!on;
+      },
+    };
+  };
+
+  it('marks a root that carries the colors of a theme', () => {
+    const themed = root('#f4ecd8');
+    markUserTheme(themed);
+    expect(themed.attributes.has(USER_THEME_ATTRIBUTE)).toBe(true);
+  });
+
+  it('takes the mark off a root that the stylesheet draws', () => {
+    const plain = root('');
+    plain.attributes.add(USER_THEME_ATTRIBUTE);
+    markUserTheme(plain);
+    expect(plain.attributes.has(USER_THEME_ATTRIBUTE)).toBe(false);
+  });
+
+  it('is the attribute that the launch screen reads', () => {
+    const app = fs.readFileSync(path.join(__dirname, '../moss-app.ts'), 'utf8');
+    expect(app).toContain(`html[${USER_THEME_ATTRIBUTE}]) .launch-bg`);
   });
 });

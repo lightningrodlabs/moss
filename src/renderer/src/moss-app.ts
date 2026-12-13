@@ -1053,6 +1053,12 @@ export class MossApp extends LitElement {
           filter: invert(1);
         }
 
+        /* The picture has the Moss colors, so a theme of the user draws its own background. */
+        :host-context(html[data-moss-user-theme]) .launch-bg {
+          background: var(--moss-color-app-bg);
+          color: var(--moss-color-text);
+        }
+
         .main-bg {
           background: linear-gradient(180deg, #1c251e 0%, #2c3a1c 69.5%, #4c461b 95%);
         }
