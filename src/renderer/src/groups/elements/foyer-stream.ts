@@ -33,6 +33,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
 import './foyer-input.js';
 import type { FoyerDraft } from './foyer-input.js';
+import type { MentionMember } from './foyer-mentions.js';
 import { foyerMessageHtml } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
 import {
@@ -53,6 +54,12 @@ export class FoyerStream extends LitElement {
   _peersStatus = new StoreSubscriber(
     this,
     () => this.groupStore.peerStatuses(),
+    () => [this.groupStore],
+  );
+
+  _profiles = new StoreSubscriber(
+    this,
+    () => this.groupStore.allProfiles,
     () => [this.groupStore],
   );
 
@@ -183,11 +190,28 @@ export class FoyerStream extends LitElement {
     else {
       for (const key in peers) {
         const status = peers[key];
-        if (key != this.groupStore.foyerStore.myPubKeyB64 && status.status !== 'offline')
+        if (
+          key != encodeHashToBase64(this.groupStore.groupClient.myPubKey) &&
+          status.status !== 'offline'
+        )
           agents.push(decodeHashFromBase64(key));
       }
     }
     return agents;
+  }
+
+  /** Only online members, because nobody else receives the message. */
+  getMentionMembers(): MentionMember[] {
+    if (this._profiles.value?.status !== 'complete') return [];
+    const online = new Set(this.getRecipients().map((agent) => encodeHashToBase64(agent)));
+    const members: MentionMember[] = [];
+    for (const [key, profile] of this._profiles.value.value.entries()) {
+      const agent = encodeHashToBase64(key);
+      if (profile.type === 'profile' && online.has(agent)) {
+        members.push({ agent, nickname: profile.profile.entry.nickname });
+      }
+    }
+    return members;
   }
 
   convertMessageText = (text: string): string => foyerMessageHtml(text);
@@ -526,6 +550,7 @@ export class FoyerStream extends LitElement {
             </div>`
           : html``}
         <foyer-input
+          .members=${this.getMentionMembers()}
           @foyer-send=${(e: CustomEvent<FoyerDraft>) => this.sendDraft(e.detail)}
         ></foyer-input>
       </div>
