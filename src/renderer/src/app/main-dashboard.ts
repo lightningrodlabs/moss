@@ -1738,10 +1738,10 @@ export class MainDashboard extends LitElement {
           >
             <div class="column center-content">${magnifyingGlassIcon(20)}</div>
           </button>
-          <sl-tooltip .content="${msg('Tool Library')}" placement="right" hoist>
+          <sl-tooltip .content="${msg('Library')}" placement="right" hoist>
             <button
               class="moss-sidebar-button ${this.isLibrarySelected() ? 'library-selected' : ''}"
-              aria-label=${msg('Tool Library')}
+              aria-label=${msg('Library')}
               style="position: relative;"
               @click=${() => {
                 this._mossStore.setDashboardState({

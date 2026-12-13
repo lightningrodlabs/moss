@@ -214,10 +214,6 @@
   <source>Published by:</source>
   <target>Yayınlayan:</target>
 </trans-unit>
-<trans-unit id="s3d4ca40eab578130">
-  <source>Tool Library</source>
-  <target>Araç Kitaplığı</target>
-</trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
   <target>Cebe Ekle</target>
@@ -2112,10 +2108,6 @@ starts now</source>
   <source>Confirm Reset</source>
   <target>Sıfırlamayı Onayla</target>
 </trans-unit>
-<trans-unit id="s255ac18852a2c391">
-  <source>Tool Sources</source>
-  <target>Araç Kaynakları</target>
-</trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
   <target>'web2-tool-list' dışında bir dağıtım türünden Araç güncellenemiyor</target>
@@ -3838,10 +3830,6 @@ starts now</source>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Hata: Katılınmamış Araçlar alınamadı</target>
 </trans-unit>
-<trans-unit id="sc078f4d431663a8d">
-  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
-  <target>Bu grupta henüz yüklü Araç yok. Araç Kitaplığına gidin (yukarıdaki </target>
-</trans-unit>
 <trans-unit id="sc5d0d0801938afa3">
   <source> icon above) to install Tools to this group.</source>
   <target> simgesi) ve bu gruba Araç yükleyin.</target>
@@ -4047,10 +4035,6 @@ starts now</source>
   <source>No group theme</source>
   <target>Grup teması yok</target>
 </trans-unit>
-<trans-unit id="s39f1b872b039f650">
-  <source>Members see this group and its Tools in the theme you select here. A member can turn group themes off in Settings.</source>
-  <target>Üyeler bu grubu ve Araçlarını burada seçtiğiniz temayla görür. Bir üye grup temalarını Ayarlar’dan kapatabilir.</target>
-</trans-unit>
 <trans-unit id="s90679d3bbbfdef9f">
   <source>Only stewards can change the group theme.</source>
   <target>Yalnızca Rehberler grup temasını değiştirebilir.</target>
@@ -4058,10 +4042,6 @@ starts now</source>
 <trans-unit id="saab875d8cfcfe712">
   <source>Theme</source>
   <target>Tema</target>
-</trans-unit>
-<trans-unit id="sb95ba80d056be3b8">
-  <source>A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
-  <target>Yalnızca açık veya yalnızca koyu renkleri olan bir tema o renk düzeninde uygulanır. Diğerinde Moss varsayılan renklerini kullanır.</target>
 </trans-unit>
 <trans-unit id="se41693756398cef3">
   <source>Show each group in the theme its stewards selected</source>
@@ -4074,6 +4054,58 @@ starts now</source>
 <trans-unit id="s4bed2bfc53f9ccc1">
   <source>Dark only</source>
   <target>Yalnızca koyu</target>
+</trans-unit>
+<trans-unit id="se8026f1f188de555">
+  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
+  <target>Bu grupta henüz yüklü Araç yok. Kitaplığa gidin (yukarıdaki </target>
+</trans-unit>
+<trans-unit id="s84f8422316f65f11">
+  <source>Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.</source>
+  <target>Üyeler bu grubu ve Araçlarını burada Temalarım arasından seçtiğiniz temayla görür. Kitaplıkta başka temalar var. Bir üye grup temalarını Ayarlar’dan kapatabilir.</target>
+</trans-unit>
+<trans-unit id="sc1351e7abb663f4a">
+  <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>Bunlar Temalarım. Kitaplıkta başka temalar var. Yalnızca açık veya yalnızca koyu renkleri olan bir tema o renk düzeninde uygulanır. Diğerinde Moss varsayılan renklerini kullanır.</target>
+</trans-unit>
+<trans-unit id="s4c16b9e8dbb4d3a7">
+  <source>Included with Moss</source>
+  <target>Moss ile birlikte gelir</target>
+</trans-unit>
+<trans-unit id="s59759c25cee3f326">
+  <source>Light and dark</source>
+  <target>Açık ve koyu</target>
+</trans-unit>
+<trans-unit id="s5f53f0a2033b3aed">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> temasını Temalarım’dan kaldır</target>
+</trans-unit>
+<trans-unit id="sc4d2c03dad38f073">
+  <source>Remove from My Themes</source>
+  <target>Temalarım’dan kaldır</target>
+</trans-unit>
+<trans-unit id="s49f7ac8996676a47">
+  <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> temasını Temalarım’a ekle</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Temalarım’a ekle</target>
+</trans-unit>
+<trans-unit id="sf869e9b6711348c8">
+  <source>Add a theme to My Themes. You can then select it in Settings &gt; Appearance, and as a steward in the settings of a group.</source>
+  <target>Temalarım’a bir tema ekleyin. Sonra onu Ayarlar &gt; Görünüm’de ve Rehber olarak bir grubun ayarlarında seçebilirsiniz.</target>
+</trans-unit>
+<trans-unit id="sc0672135930a14f0">
+  <source>Library</source>
+  <target>Kitaplık</target>
+</trans-unit>
+<trans-unit id="se757a0691e4629d3">
+  <source>Themes</source>
+  <target>Temalar</target>
+</trans-unit>
+<trans-unit id="s91e3a47599412f51">
+  <source>Sources</source>
+  <target>Kaynaklar</target>
 </trans-unit>
 </body>
 </file>

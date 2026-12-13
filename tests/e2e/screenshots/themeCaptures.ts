@@ -48,9 +48,9 @@ export async function captureInstallDialog(w: Page) {
   await themeShot(w, 'install-tool-dialog');
 }
 
-/** Tool Sources: the curation lists of the Tool Library, with their links. */
+/** Sources: the curation lists of the Library, with their links. */
 export async function captureToolSources(w: Page) {
-  await w.locator('tool-library').getByRole('button', { name: 'Tool Sources' }).click();
+  await w.locator('tool-library').getByRole('button', { name: 'Sources', exact: true }).click();
   await expect(w.locator('#curation-dialog sl-dialog[open]')).toBeVisible({ timeout: 10_000 });
   await expect(w.locator('curation-list-manager')).toBeVisible({ timeout: 10_000 });
   await w.waitForTimeout(DIALOG_SETTLE_MS);
@@ -269,4 +269,21 @@ export async function captureGroupTheme(w: Page) {
     await expect.poll(groupRole, { timeout: 30_000 }).toBe('');
     await expect.poll(() => frameColor(w)).toBe('');
   }
+}
+
+/**
+ * The Themes section of the Library, after Dusk was added to My Themes. The
+ * later theme captures select Dusk, so this one must run before them. Goes
+ * back to the group.
+ */
+export async function captureLibraryThemes(w: Page) {
+  await w.getByRole('button', { name: 'Library', exact: true }).click();
+  const library = w.locator('tool-library');
+  await library.getByRole('button', { name: 'Themes', exact: true }).click();
+  const themes = library.locator('moss-library-themes');
+  await themes.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
+  await expect(themes.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
+  await themeShot(w, 'library-themes');
+  await library.getByRole('button', { name: 'Tools', exact: true }).click();
+  await enterGroup(w);
 }

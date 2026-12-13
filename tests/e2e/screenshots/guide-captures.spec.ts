@@ -34,6 +34,7 @@ import {
   captureCreatablePalette,
   captureGroupGeneralSettings,
   captureGroupTheme,
+  captureLibraryThemes,
   captureUserTheme,
   captureGroupMyProfile,
   captureInstallDialog,
@@ -974,6 +975,8 @@ test('guide captures', async ({ moss, secondAgent }) => {
     await w1.locator('group-home').click({ position: { x: 400, y: 10 } });
   }
   await expect(w1.locator('groups-sidebar .context-menu')).toHaveCount(0, { timeout: 10_000 });
+
+  await optionalShot('library-themes', () => captureLibraryThemes(w1));
 
   // ---- group settings → Members / My Profile / Danger Zone ----------------
   await openGroupSettings(w1);

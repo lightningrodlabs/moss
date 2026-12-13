@@ -6,26 +6,23 @@ import { notifyError } from '@holochain-open-dev/elements';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 
 import { mossStyles } from '../../../shared-styles.js';
-import { mossStoreContext } from '../../../context.js';
-import { MossStore } from '../../../moss-store.js';
 import { GroupStore } from '../../group-store.js';
 import { groupStoreContext } from '../../context.js';
 import { amIPrivileged, myStewardPermissionHash } from '../../accountability-utils.js';
-import { builtinThemes, themeKey, LibraryTheme } from '../../../theme/theme-library.js';
-import { loadLibraryThemes, withTheme } from '../../../theme/load-library-themes.js';
+import { themeKey, LibraryTheme } from '../../../theme/theme-library.js';
+import { withTheme } from '../../../theme/load-library-themes.js';
+import { followThemeChoices, readMyThemes } from '../../../theme/theme-choice.js';
 import '../../../theme/elements/theme-picker.js';
 import type { ThemeSelectedEvent } from '../../../theme/elements/theme-picker.js';
 
 /**
  * Group settings: the theme the group is drawn in for its members. Stewards
- * select it. The group stores the whole theme, so members need no library.
+ * select it from My Themes. The group stores the whole theme, so members do
+ * not need to have it.
  */
 @localized()
 @customElement('group-theme-settings')
 export class GroupThemeSettings extends LitElement {
-  @consume({ context: mossStoreContext, subscribe: true })
-  private _mossStore!: MossStore;
-
   @consume({ context: groupStoreContext, subscribe: true })
   private _groupStore!: GroupStore;
 
@@ -42,17 +39,23 @@ export class GroupThemeSettings extends LitElement {
   );
 
   @state()
-  private _libraryThemes: LibraryTheme[] = builtinThemes();
+  private _myThemes: LibraryTheme[] = [];
 
   @state()
   private _saving = false;
 
-  async firstUpdated() {
-    try {
-      this._libraryThemes = await loadLibraryThemes(this._mossStore);
-    } catch (e) {
-      console.warn('Failed to load the theme library:', e);
-    }
+  private _stopFollowingThemes: (() => void) | undefined;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._stopFollowingThemes = followThemeChoices(() => {
+      this._myThemes = readMyThemes(window.localStorage);
+    });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopFollowingThemes?.();
   }
 
   private currentTheme(): LibraryTheme | undefined {
@@ -90,7 +93,7 @@ export class GroupThemeSettings extends LitElement {
       <div class="column">
         <div class="title">${msg('Group theme')}</div>
         <moss-theme-picker
-          .themes=${withTheme(this._libraryThemes, current)}
+          .themes=${withTheme(this._myThemes, current)}
           .selected=${current ? themeKey(current) : undefined}
           none-label=${msg('No group theme')}
           ?disabled=${!this.canChange() || this._saving}
@@ -99,7 +102,7 @@ export class GroupThemeSettings extends LitElement {
         <div class="hint">
           ${this.canChange()
             ? msg(
-                'Members see this group and its Tools in the theme you select here. A member can turn group themes off in Settings.',
+                'Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.',
               )
             : msg('Only stewards can change the group theme.')}
         </div>

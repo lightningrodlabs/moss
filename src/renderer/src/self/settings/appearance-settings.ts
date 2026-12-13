@@ -3,20 +3,19 @@ import { css, html, LitElement } from 'lit';
 import { localized, msg } from '@lit/localize';
 import { notifyError } from '@holochain-open-dev/elements';
 
-import { consume } from '@lit/context';
 import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import type SlSwitch from '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import { mossStyles } from '../../shared-styles.js';
-import { mossStoreContext } from '../../context.js';
-import { MossStore } from '../../moss-store.js';
 import {
+  followThemeChoices,
+  readMyThemes,
   readThemeChoice,
   readUseGroupThemes,
   saveThemeChoice,
   saveUseGroupThemes,
 } from '../../theme/theme-choice.js';
-import { builtinThemes, defaultTheme, themeKey, LibraryTheme } from '../../theme/theme-library.js';
-import { loadLibraryThemes, withTheme } from '../../theme/load-library-themes.js';
+import { defaultTheme, themeKey, LibraryTheme } from '../../theme/theme-library.js';
+import { withTheme } from '../../theme/load-library-themes.js';
 import '../../theme/elements/theme-picker.js';
 import type { ThemeSelectedEvent } from '../../theme/elements/theme-picker.js';
 import {
@@ -34,25 +33,28 @@ export class MossAppearanceSettings extends LitElement {
   @state()
   private _preference: ColorSchemePreference = readColorSchemePreference(window.localStorage);
 
-  @consume({ context: mossStoreContext, subscribe: true })
-  private _mossStore: MossStore | undefined;
-
   @state()
   private _theme: LibraryTheme = readThemeChoice(window.localStorage) ?? defaultTheme();
 
+  /** My Themes, with the theme in use if the user took it off the list. */
   @state()
-  private _themes: LibraryTheme[] = withTheme(builtinThemes(), this._theme);
+  private _themes: LibraryTheme[] = [];
 
   @state()
   private _useGroupThemes = readUseGroupThemes(window.localStorage);
 
-  async firstUpdated() {
-    if (!this._mossStore) return;
-    try {
-      this._themes = await loadLibraryThemes(this._mossStore, this._theme);
-    } catch (e) {
-      console.warn('Failed to load the theme library:', e);
-    }
+  private _stopFollowingThemes: (() => void) | undefined;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._stopFollowingThemes = followThemeChoices(() => {
+      this._themes = withTheme(readMyThemes(window.localStorage), this._theme);
+    });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopFollowingThemes?.();
   }
 
   private selectTheme(theme: LibraryTheme | undefined) {
@@ -107,7 +109,7 @@ export class MossAppearanceSettings extends LitElement {
         ></moss-theme-picker>
         <div class="hint">
           ${msg(
-            'A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.',
+            'These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.',
           )}
         </div>
         <sl-switch

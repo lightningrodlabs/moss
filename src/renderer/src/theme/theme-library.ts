@@ -4,7 +4,7 @@ import {
   type ResolvedTheme,
   type ThemeDefinition,
 } from '@theweave/api';
-import { BUILTIN_THEME_DEFINITIONS } from './builtin-themes.js';
+import { MOSS_DEFAULT_THEME, SAMPLE_THEME_DEFINITIONS } from './builtin-themes.js';
 
 /** Where the themes that Moss carries itself come from, in place of a curation URL. */
 export const BUILTIN_THEME_SOURCE = 'moss:builtin';
@@ -73,15 +73,24 @@ export function themesFromCuration(source: string, curation: unknown): LibraryTh
   return result;
 }
 
-export function builtinThemes(): LibraryTheme[] {
-  return BUILTIN_THEME_DEFINITIONS.map((definition) => ({
-    source: BUILTIN_THEME_SOURCE,
-    definition,
-  }));
+const builtin = (definition: ThemeDefinition): LibraryTheme => ({
+  source: BUILTIN_THEME_SOURCE,
+  definition,
+});
+
+/** The Moss default theme. It is always one of the user's themes. */
+export function defaultTheme(): LibraryTheme {
+  return builtin(MOSS_DEFAULT_THEME);
 }
 
-export function defaultTheme(): LibraryTheme {
-  return builtinThemes().find((theme) => theme.definition.id === DEFAULT_THEME_ID)!;
+/** The themes that the Library offers with no network. */
+export function sampleThemes(): LibraryTheme[] {
+  return SAMPLE_THEME_DEFINITIONS.map(builtin);
+}
+
+/** Every theme that Moss carries itself. */
+export function builtinThemes(): LibraryTheme[] {
+  return [defaultTheme(), ...sampleThemes()];
 }
 
 export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
@@ -89,8 +98,9 @@ export function isDefaultTheme(theme: LibraryTheme | undefined): boolean {
 }
 
 /**
- * The themes on offer: the ones Moss carries, then the ones of each curation
- * file that can be read. A file that fails costs only its own themes.
+ * The themes that the Library offers: the samples Moss carries, then the ones
+ * of each curation file that can be read. A file that fails costs only its
+ * own themes. The Moss default is not among them, because every user has it.
  */
 export async function fetchLibraryThemes(
   curationUrls: string[],
@@ -106,7 +116,7 @@ export async function fetchLibraryThemes(
       }
     }),
   );
-  return [...builtinThemes(), ...fetched.flat()];
+  return [...sampleThemes(), ...fetched.flat()];
 }
 
 /** The theme's colors in one scheme. Undefined if the theme lacks that scheme. */

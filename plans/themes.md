@@ -1,6 +1,6 @@
 # Themes
 
-Status on 2026-12-12: steps 1 to 5 are built on branch `feat/themes`. The branch is stacked on `feat/light-dark-phase-5-shell`. Steps 6 to 10 are not started.
+Status on 2026-12-12: steps 1 to 7 are built on branch `feat/themes`. The branch is stacked on `feat/light-dark-phase-5-shell`. Steps 8 to 12 are not started.
 
 A theme is a named set of colors. A person selects a theme for Moss. A steward selects a theme for a group. Tools receive the theme that applies to them. Curation files offer themes, in the same way that they offer Tools.
 
@@ -55,9 +55,19 @@ For each place, the first theme in this list that has the current color scheme a
 
 A user can turn group themes off in Settings > Appearance. The group theme then drops out of the list for that user.
 
+### The Library and My Themes
+
+The Tool Library is now the Library. It has a Tools section and a Themes section, and later sections can hold group templates and other things.
+
+- The Themes section lists the themes on offer: two samples that Moss carries (Dusk, Sand) and the themes of the active curation files.
+- A user adds a theme from there to My Themes. My Themes always holds the Moss default.
+- The picker in Settings > Appearance and the picker in the group settings show My Themes only. A theme in use stays in its picker after the user removes it from My Themes.
+- A member does not need a group's theme in My Themes. The group stores the theme.
+
 ### Where a theme is stored
 
 - The user's theme: `localStorage`, key `moss-theme`, as `{ source, definition }`. No entry means the Moss default.
+- My Themes: `localStorage`, key `moss-my-themes`, as a list of `{ source, definition }`.
 - The switch for group themes: `localStorage`, key `moss-use-group-themes`.
 - The group's theme: a `GroupMetaData` entry with the name `theme`. Its data is `{ schemaVersion: 1, savedAt, theme }`. `theme` is `{ source, definition }`, or `null` for no group theme. `savedAt` makes each choice a new entry, so that the latest choice wins.
 
@@ -88,15 +98,17 @@ Moss writes the role colors as inline custom properties, `--moss-color-<role>`. 
 3. Done. The user's theme: storage, the picker in Settings > Appearance, and the switch for group themes.
 4. Done. The group's theme: storage in group metadata, the picker in the General tab of the group settings, and the themed group area.
 5. Done. Tools: each Tool gets the theme of its group at load, and again after each change of theme or color scheme.
-6. Publish the built-in themes in the curation file of the tool library, as the `themes` field. Then remove the two samples from Moss, or keep them. This is a product decision.
-7. `@theweave/elements` and the example Tool use `--weave-color-*` with fallbacks. Document the roles for Tool developers at the next release.
-8. Run the theme audit a third time, with a test theme in loud colors, and report each element that keeps a Moss color. Make the report a baseline, like the dark scheme report.
-9. Draw the theme before first paint, and in the other windows.
-10. Later: a theme editor, upload of a theme to a curation file, a contrast warning in the picker, non-color tokens in vocabulary 2.
+6. Done. The window frame, the border of the selected group's icon and the notch between them take the frame color of the group's theme. The example Tool uses `--weave-color-*` and shows the theme it received.
+7. Done. The Library with a Themes section, and My Themes as the source of both pickers.
+8. Publish Dusk and Sand in the curation file of the library, as the `themes` field. Then remove them from Moss.
+9. `@theweave/elements` uses `--weave-color-*` with fallbacks. Document the roles for Tool developers at the next release. Update the user guide: "Tool Library" is now "Library".
+10. Run the theme audit a third time, with a test theme in loud colors, and report each element that keeps a Moss color. Make the report a baseline, like the dark scheme report.
+11. Draw the theme before first paint, and in the other windows.
+12. Later: a member adds the group's theme to My Themes, a theme editor, upload of a theme to a curation file, a contrast warning in the picker, non-color tokens in vocabulary 2.
 
 ## Tests
 
 - `libs/api/src/theme.test.ts`: color conversion, aliases, cycles, the custom properties on the Tool root.
 - `src/renderer/src/theme/theme-library.test.ts`: validation, curation files, the built-in themes, the order of themes, storage, the properties Moss writes.
 - `scripts/theme-tokens.test.ts`: the Moss default theme equals `tokens.css` in both schemes, for all 29 roles.
-- The tour has two new capture points. `settings-appearance-theme-dusk` selects a theme as the user. `group-theme-dusk` selects a theme as a steward. Each makes sure that Moss wrote the theme on the right element, and each sets the default back.
+- The tour has three new capture points. `library-themes` adds a theme to My Themes in the Library. `settings-appearance-theme-dusk` selects a theme as the user. `group-theme-dusk` selects a theme as a steward. Each makes sure that Moss wrote the theme on the right element, and each sets the default back.

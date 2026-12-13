@@ -4,21 +4,17 @@ import { toolLibraryFetch } from '../tool-library/library-fetch.js';
 import { fetchLibraryThemes, themeKey, type LibraryTheme } from './theme-library.js';
 
 /**
- * The themes the user can pick from: the built-in ones and those of the
- * curation files that Moss reads Tools from. `current` is a theme in use; it
- * stays on offer when its curation file no longer lists it.
+ * The themes that the Library offers: the samples Moss carries and those of
+ * the curation files that Moss reads Tools from.
  */
-export async function loadLibraryThemes(
-  mossStore: MossStore,
-  current?: LibraryTheme,
-): Promise<LibraryTheme[]> {
+export async function loadLibraryThemes(mossStore: MossStore): Promise<LibraryTheme[]> {
   const urls = activeToolCurationConfigs(mossStore).map((config) => config.url);
-  const themes = await fetchLibraryThemes(urls, async (url) =>
+  return fetchLibraryThemes(urls, async (url) =>
     (await toolLibraryFetch.fetch(url, { cache: 'no-cache' })).json(),
   );
-  return withTheme(themes, current);
 }
 
+/** The list with `current` on it. A theme in use stays selectable after it left the list. */
 export function withTheme(themes: LibraryTheme[], current?: LibraryTheme): LibraryTheme[] {
   if (!current || themes.some((theme) => themeKey(theme) === themeKey(current))) return themes;
   return [...themes, current];

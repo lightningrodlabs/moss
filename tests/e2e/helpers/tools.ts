@@ -20,11 +20,11 @@ export type InstallToolOptions = {
 };
 
 /**
- * Open the in-app Tool Library by clicking the sidebar button. Locator is the
+ * Open the in-app Library by clicking the sidebar button. Locator is the
  * sl-tooltip wrapping the moss-sidebar-button — see main-dashboard.ts:1596.
  */
 export async function openToolLibrary(page: Page) {
-  await page.getByRole('button', { name: 'Tool Library' }).click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
   // why: tool-library fetches curation lists asynchronously in firstUpdated;
   // wait for at least one tool card before we try to click one.
   await expect(page.locator('installable-tools')).toBeVisible({ timeout: 30_000 });

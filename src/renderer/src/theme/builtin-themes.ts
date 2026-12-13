@@ -18,7 +18,7 @@ const tokens = (scheme: HexScheme): ThemeTokens => ({
  * window in its default colors while another part has a different theme.
  * `scripts/theme-tokens.test.ts` keeps it equal to tokens.css.
  */
-const mossDefault: ThemeDefinition = {
+export const MOSS_DEFAULT_THEME: ThemeDefinition = {
   id: 'moss-default',
   name: 'Moss',
   description: 'The Moss default colors.',
@@ -175,5 +175,8 @@ const sand: ThemeDefinition = {
   },
 };
 
-/** The themes that Moss carries itself, so that a choice exists with no network. */
-export const BUILTIN_THEME_DEFINITIONS: readonly ThemeDefinition[] = [mossDefault, dusk, sand];
+/**
+ * Themes that the Library offers with no network, next to the themes of the
+ * curation files. A user adds one to My Themes like any other.
+ */
+export const SAMPLE_THEME_DEFINITIONS: readonly ThemeDefinition[] = [dusk, sand];

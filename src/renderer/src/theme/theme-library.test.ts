@@ -11,12 +11,19 @@ import {
   parseLibraryTheme,
   parseThemeDefinition,
   resolveLibraryTheme,
+  sampleThemes,
   themeKey,
   themeSchemes,
   themesFromCuration,
 } from './theme-library';
 import { MOSS_ROLES, mossRoleColors, toolTheme } from './moss-roles';
-import { applyMossTheme, readThemeChoice, readUseGroupThemes } from './theme-choice';
+import {
+  applyMossTheme,
+  parseMyThemes,
+  readMyThemes,
+  readThemeChoice,
+  readUseGroupThemes,
+} from './theme-choice';
 
 /** A token that has only a hex value, valid or not. */
 const color = (hex: string) => ({
@@ -88,12 +95,13 @@ describe('themesFromCuration', () => {
 });
 
 describe('fetchLibraryThemes', () => {
-  it('offers the built-in themes even when a curation file fails', async () => {
+  it('offers the sample themes even when a curation file fails', async () => {
     const themes = await fetchLibraryThemes(['bad', URL], async (url) => {
       if (url === 'bad') throw new Error('offline');
       return { themes: [definition()] };
     });
-    expect(themes.slice(0, builtinThemes().length)).toEqual(builtinThemes());
+    expect(themes.slice(0, sampleThemes().length)).toEqual(sampleThemes());
+    expect(themes.some(isDefaultTheme)).toBe(false);
     expect(themes.at(-1)).toEqual({ source: URL, definition: definition() });
   });
 });
@@ -199,6 +207,14 @@ describe('theme choice', () => {
     expect(readThemeChoice(storage({ 'moss-theme': '{"source":"x"}' }))).toBeUndefined();
     expect(readThemeChoice(storage({}))).toBeUndefined();
     expect(parseLibraryTheme({ source: '', definition: definition() })).toBeUndefined();
+  });
+
+  it('lists the Moss default first, then the themes the user added, each once', () => {
+    const saved = JSON.stringify([night, { source: 'x' }, night, defaultTheme()]);
+    expect(readMyThemes(storage({ 'moss-my-themes': saved }))).toEqual([defaultTheme(), night]);
+    expect(readMyThemes(storage({}))).toEqual([defaultTheme()]);
+    expect(parseMyThemes('{')).toEqual([]);
+    expect(parseMyThemes('{"a":1}')).toEqual([]);
   });
 
   it('uses group themes unless the user turned them off', () => {

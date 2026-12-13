@@ -1,16 +1,10 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { styleMap } from 'lit/directives/style-map.js';
 import { localized, msg } from '@lit/localize';
-import type { ColorScheme } from '@theweave/api';
 
 import { mossStyles } from '../../shared-styles.js';
-import {
-  resolveLibraryTheme,
-  themeKey,
-  themeSchemes,
-  type LibraryTheme,
-} from '../theme-library.js';
+import { themeKey, themeSchemes, type LibraryTheme } from '../theme-library.js';
+import { renderThemeSamples, themeSampleStyles } from './theme-sample.js';
 
 export type ThemeSelectedEvent = CustomEvent<{ theme: LibraryTheme | undefined }>;
 
@@ -43,27 +37,6 @@ export class MossThemePicker extends LitElement {
     );
   }
 
-  private renderSample(theme: LibraryTheme, scheme: ColorScheme) {
-    const colors = resolveLibraryTheme(theme, scheme)?.colors ?? {};
-    return html`<div
-      class="sample"
-      style=${styleMap({
-        '--sample-bg': colors['app-bg'],
-        '--sample-surface': colors.surface,
-        '--sample-text': colors.text,
-        '--sample-border': colors.border,
-        '--sample-accent': colors.accent,
-        '--sample-button': colors['button-bg'],
-      })}
-    >
-      <div class="sample-surface">
-        <span>Aa</span>
-        <span class="sample-accent"></span>
-        <span class="sample-button"></span>
-      </div>
-    </div>`;
-  }
-
   private renderCard(theme: LibraryTheme) {
     const schemes = themeSchemes(theme.definition);
     const selected = this.selected === themeKey(theme);
@@ -81,9 +54,7 @@ export class MossThemePicker extends LitElement {
       ?disabled=${this.disabled}
       @click=${() => this.select(theme)}
     >
-      <div class="samples" aria-hidden="true">
-        ${schemes.map((scheme) => this.renderSample(theme, scheme))}
-      </div>
+      ${renderThemeSamples(theme)}
       <div class="name">${theme.definition.name}</div>
       <div class="note">${only}</div>
     </button>`;
@@ -111,6 +82,7 @@ export class MossThemePicker extends LitElement {
 
   static styles = [
     mossStyles,
+    themeSampleStyles,
     css`
       .cards {
         display: flex;
@@ -139,48 +111,12 @@ export class MossThemePicker extends LitElement {
         cursor: not-allowed;
         opacity: 0.7;
       }
-      .samples {
-        display: flex;
-        height: 56px;
-        border-radius: 8px;
-        overflow: hidden;
-        border: 1px solid var(--moss-color-border);
-      }
-      .sample {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--sample-bg);
-      }
       .sample.none {
         background: repeating-linear-gradient(
           135deg,
           var(--moss-color-surface-sunken) 0 8px,
           var(--moss-color-surface-muted) 8px 16px
         );
-      }
-      .sample-surface {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 6px;
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        background: var(--sample-surface);
-        color: var(--sample-text);
-        border: 1px solid var(--sample-border);
-      }
-      .sample-accent,
-      .sample-button {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--sample-accent);
-      }
-      .sample-button {
-        background: var(--sample-button);
       }
       .name {
         margin-top: 6px;

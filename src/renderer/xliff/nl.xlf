@@ -278,10 +278,6 @@
   <source>Published by:</source>
   <target>Gepubliceerd door:</target>
 </trans-unit>
-<trans-unit id="s3d4ca40eab578130">
-  <source>Tool Library</source>
-  <target>Tool Bibliotheek</target>
-</trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
   <target>Toevoegen aan Pocket</target>
@@ -2112,10 +2108,6 @@ begint nu</target>
   <source>Confirm Reset</source>
   <target>Reset bevestigen</target>
 </trans-unit>
-<trans-unit id="s255ac18852a2c391">
-  <source>Tool Sources</source>
-  <target>Toolbronnen</target>
-</trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
   <target>Kan tool niet bijwerken vanuit een ander distributietype dan 'web2-tool-list'</target>
@@ -3838,10 +3830,6 @@ begint nu</target>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Fout: kan niet-deelgenomen Tools niet ophalen</target>
 </trans-unit>
-<trans-unit id="sc078f4d431663a8d">
-  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
-  <target>Deze groep heeft nog geen Tools geïnstalleerd. Ga naar de Tool Bibliotheek (het </target>
-</trans-unit>
 <trans-unit id="sc5d0d0801938afa3">
   <source> icon above) to install Tools to this group.</source>
   <target> pictogram hierboven) om Tools in deze groep te installeren.</target>
@@ -4047,10 +4035,6 @@ begint nu</target>
   <source>No group theme</source>
   <target>Geen groepsthema</target>
 </trans-unit>
-<trans-unit id="s39f1b872b039f650">
-  <source>Members see this group and its Tools in the theme you select here. A member can turn group themes off in Settings.</source>
-  <target>Leden zien deze groep en haar Tools in het thema dat je hier kiest. Een lid kan groepsthema’s uitzetten in Instellingen.</target>
-</trans-unit>
 <trans-unit id="s90679d3bbbfdef9f">
   <source>Only stewards can change the group theme.</source>
   <target>Alleen verzorgers kunnen het groepsthema wijzigen.</target>
@@ -4058,10 +4042,6 @@ begint nu</target>
 <trans-unit id="saab875d8cfcfe712">
   <source>Theme</source>
   <target>Thema</target>
-</trans-unit>
-<trans-unit id="sb95ba80d056be3b8">
-  <source>A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
-  <target>Een thema met alleen lichte of alleen donkere kleuren geldt in dat kleurenschema. In het andere gebruikt Moss zijn standaardkleuren.</target>
 </trans-unit>
 <trans-unit id="se41693756398cef3">
   <source>Show each group in the theme its stewards selected</source>
@@ -4074,6 +4054,58 @@ begint nu</target>
 <trans-unit id="s4bed2bfc53f9ccc1">
   <source>Dark only</source>
   <target>Alleen donker</target>
+</trans-unit>
+<trans-unit id="se8026f1f188de555">
+  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
+  <target>Deze groep heeft nog geen Tools geïnstalleerd. Ga naar de Bibliotheek (het </target>
+</trans-unit>
+<trans-unit id="s84f8422316f65f11">
+  <source>Members see this group and its Tools in the theme you select here, from My Themes. The Library has more themes to add. A member can turn group themes off in Settings.</source>
+  <target>Leden zien deze groep en haar Tools in het thema dat je hier kiest uit Mijn thema’s. De Bibliotheek heeft meer thema’s. Een lid kan groepsthema’s uitzetten in Instellingen.</target>
+</trans-unit>
+<trans-unit id="sc1351e7abb663f4a">
+  <source>These are My Themes. The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>Dit zijn Mijn thema’s. De Bibliotheek heeft meer thema’s. Een thema met alleen lichte of alleen donkere kleuren geldt in dat kleurenschema. In het andere gebruikt Moss zijn standaardkleuren.</target>
+</trans-unit>
+<trans-unit id="s4c16b9e8dbb4d3a7">
+  <source>Included with Moss</source>
+  <target>Meegeleverd met Moss</target>
+</trans-unit>
+<trans-unit id="s59759c25cee3f326">
+  <source>Light and dark</source>
+  <target>Licht en donker</target>
+</trans-unit>
+<trans-unit id="s5f53f0a2033b3aed">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> verwijderen uit Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="sc4d2c03dad38f073">
+  <source>Remove from My Themes</source>
+  <target>Verwijderen uit Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="s49f7ac8996676a47">
+  <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> toevoegen aan Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Toevoegen aan Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="sf869e9b6711348c8">
+  <source>Add a theme to My Themes. You can then select it in Settings &gt; Appearance, and as a steward in the settings of a group.</source>
+  <target>Voeg een thema toe aan Mijn thema’s. Daarna kun je het kiezen in Instellingen &gt; Weergave en, als verzorger, in de instellingen van een groep.</target>
+</trans-unit>
+<trans-unit id="sc0672135930a14f0">
+  <source>Library</source>
+  <target>Bibliotheek</target>
+</trans-unit>
+<trans-unit id="se757a0691e4629d3">
+  <source>Themes</source>
+  <target>Thema’s</target>
+</trans-unit>
+<trans-unit id="s91e3a47599412f51">
+  <source>Sources</source>
+  <target>Bronnen</target>
 </trans-unit>
 </body>
 </file>

@@ -2,9 +2,11 @@ import { applyThemeToStyle, type ColorScheme, type ThemeStyleTarget } from '@the
 import { currentColorScheme, followColorScheme } from './color-scheme.js';
 import { mossTheme } from './moss-roles.js';
 import {
+  defaultTheme,
   effectiveTheme,
   isDefaultTheme,
   parseLibraryTheme,
+  themeKey,
   type LibraryTheme,
 } from './theme-library.js';
 
@@ -15,6 +17,12 @@ import {
 export const THEME_STORAGE_KEY = 'moss-theme';
 /** Whether a group that has a theme is drawn in it. Stored as 'false' when off. */
 export const USE_GROUP_THEMES_STORAGE_KEY = 'moss-use-group-themes';
+
+/**
+ * My Themes: the themes the user added from the Library. Each is stored
+ * whole, for the same reason as the user's theme.
+ */
+export const MY_THEMES_STORAGE_KEY = 'moss-my-themes';
 
 /** Storage events reach only the other windows, so this window gets its own. */
 const LOCAL_CHANGE_EVENT = 'moss-theme-change';
@@ -28,6 +36,47 @@ export function readThemeChoice(storage: Pick<Storage, 'getItem'>): LibraryTheme
   } catch {
     return undefined;
   }
+}
+
+/** The valid themes of a stored My Themes list, each once, without the Moss default. */
+export function parseMyThemes(saved: string | null): LibraryTheme[] {
+  let entries: unknown;
+  try {
+    entries = saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(entries)) return [];
+  const seen = new Set<string>([themeKey(defaultTheme())]);
+  const themes: LibraryTheme[] = [];
+  for (const entry of entries) {
+    const theme = parseLibraryTheme(entry);
+    if (!theme || seen.has(themeKey(theme))) continue;
+    seen.add(themeKey(theme));
+    themes.push(theme);
+  }
+  return themes;
+}
+
+/** The themes the user can select: the Moss default, then the ones added from the Library. */
+export function readMyThemes(storage: Pick<Storage, 'getItem'>): LibraryTheme[] {
+  return [defaultTheme(), ...parseMyThemes(storage.getItem(MY_THEMES_STORAGE_KEY))];
+}
+
+function saveMyThemes(themes: LibraryTheme[]) {
+  window.localStorage.setItem(MY_THEMES_STORAGE_KEY, JSON.stringify(themes));
+  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+}
+
+export function addMyTheme(theme: LibraryTheme) {
+  const added = parseMyThemes(window.localStorage.getItem(MY_THEMES_STORAGE_KEY));
+  saveMyThemes(parseMyThemes(JSON.stringify([...added, theme])));
+}
+
+/** Takes a theme off the list. A place that uses the theme keeps it. */
+export function removeMyTheme(theme: LibraryTheme) {
+  const added = parseMyThemes(window.localStorage.getItem(MY_THEMES_STORAGE_KEY));
+  saveMyThemes(added.filter((other) => themeKey(other) !== themeKey(theme)));
 }
 
 export function readUseGroupThemes(storage: Pick<Storage, 'getItem'>): boolean {
@@ -70,7 +119,8 @@ export function applyMossTheme(
 export function followThemeChoices(onChange: () => void): () => void {
   const stopScheme = followColorScheme(() => onChange());
   const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_STORAGE_KEY || e.key === USE_GROUP_THEMES_STORAGE_KEY) onChange();
+    const keys = [THEME_STORAGE_KEY, USE_GROUP_THEMES_STORAGE_KEY, MY_THEMES_STORAGE_KEY];
+    if (e.key && keys.includes(e.key)) onChange();
   };
   window.addEventListener('storage', onStorage);
   window.addEventListener(LOCAL_CHANGE_EVENT, onChange);
