@@ -6,6 +6,7 @@ import {
 } from '@theweave/api';
 import { currentColorScheme, followColorScheme } from './color-scheme.js';
 import { mossTheme } from './moss-roles.js';
+import { withMyTheme } from './theme-authoring.js';
 import {
   COLOR_SCHEMES,
   THEME_COLORS_STORAGE_KEY,
@@ -80,9 +81,34 @@ function saveMyThemes(themes: LibraryTheme[]) {
   window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
 }
 
-export function addMyTheme(theme: LibraryTheme) {
-  const added = parseMyThemes(window.localStorage.getItem(MY_THEMES_STORAGE_KEY));
-  saveMyThemes(parseMyThemes(JSON.stringify([...added, theme])));
+/**
+ * Puts a theme in My Themes. A stored theme of the same key gives way to it,
+ * and so does the copy that is the user's choice, so that an edited theme is
+ * drawn at once. Gives false if the storage refused the write.
+ */
+export function storeMyTheme(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  theme: LibraryTheme,
+): boolean {
+  const stored = parseMyThemes(storage.getItem(MY_THEMES_STORAGE_KEY));
+  try {
+    storage.setItem(MY_THEMES_STORAGE_KEY, JSON.stringify(withMyTheme(stored, theme)));
+    const choice = readThemeChoice(storage);
+    if (choice && themeKey(choice) === themeKey(theme)) {
+      storage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
+    }
+    return true;
+  } catch (e) {
+    console.warn('Failed to store the theme:', e);
+    return false;
+  }
+}
+
+/** Adds a theme to My Themes, or replaces the one of the same key. Gives false if it was not saved. */
+export function addMyTheme(theme: LibraryTheme): boolean {
+  const saved = storeMyTheme(window.localStorage, theme);
+  window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT));
+  return saved;
 }
 
 /** Takes a theme off the list. A place that uses the theme keeps it. */

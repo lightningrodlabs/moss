@@ -49,11 +49,14 @@ export function parseThemeDefinition(value: unknown): ThemeDefinition | undefine
   return usable ? candidate : undefined;
 }
 
+/** A source is a URL or a short name. The limit keeps a made-up one from growing without end. */
+const MAX_SOURCE_LENGTH = 200;
+
 export function parseLibraryTheme(value: unknown): LibraryTheme | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const { source, definition } = value as LibraryTheme;
   const parsed = parseThemeDefinition(definition);
-  return typeof source === 'string' && source !== '' && parsed
+  return typeof source === 'string' && source !== '' && source.length <= MAX_SOURCE_LENGTH && parsed
     ? { source, definition: parsed }
     : undefined;
 }

@@ -11,6 +11,7 @@ import { groupStoreContext } from '../../context.js';
 import { amIPrivileged, myStewardPermissionHash } from '../../accountability-utils.js';
 import { themeKey, LibraryTheme } from '../../../theme/theme-library.js';
 import { withTheme } from '../../../theme/load-library-themes.js';
+import { sameTheme } from '../../../theme/theme-authoring.js';
 import { followThemeChoices, readMyThemes } from '../../../theme/theme-choice.js';
 import '../../../theme/elements/theme-picker.js';
 import type { ThemeSelectedEvent } from '../../../theme/elements/theme-picker.js';
@@ -72,7 +73,7 @@ export class GroupThemeSettings extends LitElement {
   private async selectTheme(theme: LibraryTheme | undefined) {
     if (this._saving || this._myAccountabilities.value.status !== 'complete') return;
     const current = this.currentTheme();
-    if ((theme && themeKey(theme)) === (current && themeKey(current))) return;
+    if (sameTheme(theme, current)) return;
     this._saving = true;
     try {
       await this._groupStore.groupClient.setGroupTheme(

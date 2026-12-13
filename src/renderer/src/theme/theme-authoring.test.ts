@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import {
+  USER_THEME_SOURCE,
+  cloneTheme,
+  isUserTheme,
+  newThemeId,
+  renameTheme,
+  sameTheme,
+  withMyTheme,
+} from './theme-authoring';
+import {
+  MY_THEMES_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  readMyThemes,
+  storeMyTheme,
+} from './theme-choice';
+import { defaultTheme, parseLibraryTheme, themeKey, type LibraryTheme } from './theme-library';
+
+const random = () => 'abcd1234';
+const fakeStorage = (values: Record<string, string> = {}) => ({
+  values,
+  getItem: (key: string) => values[key] ?? null,
+  setItem: (key: string, value: string) => void (values[key] = value),
+});
+
+describe('newThemeId', () => {
+  it('is a slug of the name and a random part', () => {
+    expect(newThemeId('Copy of Dusk', random)).toBe('copy-of-dusk-abcd1234');
+  });
+
+  it('stays inside the id rule for a long name and for a name with no letters', () => {
+    const long = newThemeId('x'.repeat(80), random);
+    expect(long.length).toBeLessThanOrEqual(64);
+    expect(long.endsWith('-abcd1234')).toBe(true);
+    expect(newThemeId('世話人 !!!', random)).toBe('theme-abcd1234');
+    for (const name of ['x'.repeat(80), '世話人 !!!', '  a  b  ']) {
+      expect(newThemeId(name)).toMatch(/^[a-z0-9-]{1,64}$/);
+    }
+  });
+
+  it('differs between two calls', () => {
+    expect(newThemeId('Dusk')).not.toBe(newThemeId('Dusk'));
+  });
+});
+
+describe('cloneTheme', () => {
+  const original = defaultTheme();
+  const clone = cloneTheme(original, 'Copy of Moss', random);
+
+  it('is a theme of the user with a new id and the given name', () => {
+    expect(clone.source).toBe(USER_THEME_SOURCE);
+    expect(isUserTheme(clone)).toBe(true);
+    expect(isUserTheme(original)).toBe(false);
+    expect(clone.definition.id).toBe('copy-of-moss-abcd1234');
+    expect(clone.definition.name).toBe('Copy of Moss');
+    expect(parseLibraryTheme(clone)).toEqual(clone);
+  });
+
+  it('keeps the vocabulary and every token, and shares nothing with the original', () => {
+    expect(clone.definition.vocabulary).toBe(original.definition.vocabulary);
+    expect(clone.definition.schemes).toEqual(original.definition.schemes);
+    expect(clone.definition.schemes).not.toBe(original.definition.schemes);
+    expect(clone.definition.schemes.light).not.toBe(original.definition.schemes.light);
+  });
+
+  it('cuts a name that is too long', () => {
+    const long = cloneTheme(original, 'n'.repeat(120), random);
+    expect(long.definition.name.length).toBe(80);
+    expect(parseLibraryTheme(long)).toBeDefined();
+  });
+});
+
+describe('renameTheme', () => {
+  const theme = cloneTheme(defaultTheme(), 'Mine', random);
+
+  it('changes the name and the description, and not the id', () => {
+    const renamed = renameTheme(theme, '  Night  ', ' For late hours ');
+    expect(renamed.definition.name).toBe('Night');
+    expect(renamed.definition.description).toBe('For late hours');
+    expect(themeKey(renamed)).toBe(themeKey(theme));
+  });
+
+  it('keeps the old name for an empty one, and drops an empty description', () => {
+    const renamed = renameTheme(theme, '   ', '  ');
+    expect(renamed.definition.name).toBe('Mine');
+    expect('description' in renamed.definition).toBe(false);
+  });
+});
+
+describe('sameTheme', () => {
+  const theme = cloneTheme(defaultTheme(), 'Mine', random);
+
+  it('compares the key and the content', () => {
+    expect(sameTheme(theme, JSON.parse(JSON.stringify(theme)))).toBe(true);
+    expect(sameTheme(theme, renameTheme(theme, 'Other'))).toBe(false);
+    expect(sameTheme(theme, { ...theme, source: 'elsewhere' })).toBe(false);
+    expect(sameTheme(undefined, undefined)).toBe(true);
+    expect(sameTheme(theme, undefined)).toBe(false);
+  });
+});
+
+describe('withMyTheme', () => {
+  const a = cloneTheme(defaultTheme(), 'A', () => '00000001');
+  const b = cloneTheme(defaultTheme(), 'B', () => '00000002');
+
+  it('adds a new theme at the end', () => {
+    expect(withMyTheme([a], b)).toEqual([a, b]);
+  });
+
+  it('replaces the stored theme of the same key, in its place', () => {
+    const edited = renameTheme(a, 'A2');
+    expect(withMyTheme([a, b], edited)).toEqual([edited, b]);
+  });
+});
+
+describe('storeMyTheme', () => {
+  const mine = cloneTheme(defaultTheme(), 'Mine', random);
+  const edited = renameTheme(mine, 'Mine 2');
+
+  it('stores a new theme in My Themes', () => {
+    const storage = fakeStorage();
+    expect(storeMyTheme(storage, mine)).toBe(true);
+    expect(readMyThemes(storage)).toEqual([defaultTheme(), mine]);
+    expect(storage.values[THEME_STORAGE_KEY]).toBeUndefined();
+  });
+
+  it('replaces an edited theme, and also the copy that is the choice of the user', () => {
+    const storage = fakeStorage({
+      [MY_THEMES_STORAGE_KEY]: JSON.stringify([mine]),
+      [THEME_STORAGE_KEY]: JSON.stringify(mine),
+    });
+    storeMyTheme(storage, edited);
+    expect(readMyThemes(storage)).toEqual([defaultTheme(), edited]);
+    expect(JSON.parse(storage.values[THEME_STORAGE_KEY])).toEqual(edited);
+  });
+
+  it('leaves the choice of the user alone if it is another theme', () => {
+    const other = cloneTheme(defaultTheme(), 'Other', () => 'ffffffff');
+    const storage = fakeStorage({ [THEME_STORAGE_KEY]: JSON.stringify(other) });
+    storeMyTheme(storage, mine);
+    expect(JSON.parse(storage.values[THEME_STORAGE_KEY])).toEqual(other);
+  });
+
+  it('says so if the storage is full', () => {
+    const storage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    expect(storeMyTheme(storage, mine)).toBe(false);
+  });
+});
+
+describe('the source of a stored theme', () => {
+  it('has a length limit', () => {
+    const theme: LibraryTheme = { ...defaultTheme(), source: 's'.repeat(200) };
+    expect(parseLibraryTheme(theme)).toBeDefined();
+    expect(parseLibraryTheme({ ...theme, source: 's'.repeat(201) })).toBeUndefined();
+  });
+});
