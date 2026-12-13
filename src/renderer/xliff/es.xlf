@@ -4075,21 +4075,9 @@ comienza ahora</target>
   <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
   <target>Quitar <x id="0" equiv-text="${theme.definition.name}"/> de Mis temas</target>
 </trans-unit>
-<trans-unit id="sc4d2c03dad38f073">
-  <source>Remove from My Themes</source>
-  <target>Quitar de Mis temas</target>
-</trans-unit>
 <trans-unit id="s49f7ac8996676a47">
   <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
   <target>Añadir <x id="0" equiv-text="${theme.definition.name}"/> a Mis temas</target>
-</trans-unit>
-<trans-unit id="s02ca9e451db2f991">
-  <source>Add to My Themes</source>
-  <target>Añadir a Mis temas</target>
-</trans-unit>
-<trans-unit id="sf869e9b6711348c8">
-  <source>Add a theme to My Themes. You can then select it in Settings &gt; Appearance, and as a steward in the settings of a group.</source>
-  <target>Añade un tema a Mis temas. Después puedes elegirlo en Configuración &gt; Apariencia y, como Cuidador, en la configuración de un grupo.</target>
 </trans-unit>
 <trans-unit id="sc0672135930a14f0">
   <source>Library</source>
@@ -4106,6 +4094,210 @@ comienza ahora</target>
 <trans-unit id="se919d93381bf4d3b">
   <source>No themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
   <target>No se pudo cargar ningún tema. Los temas vienen de las fuentes de la Biblioteca, que necesitan una conexión de red.</target>
+</trans-unit>
+<trans-unit id="s37a6f6aec56f1653">
+  <source>Moss</source>
+  <target>Moss</target>
+</trans-unit>
+<trans-unit id="s89e7d25758de75b6">
+  <source>Made by you</source>
+  <target>Creado por ti</target>
+</trans-unit>
+<trans-unit id="se0d282ec78f5142b">
+  <source>Copy of <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Copia de <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s65bd9b4356434a3c">
+  <source>The theme was not saved.</source>
+  <target>El tema no se guardó.</target>
+</trans-unit>
+<trans-unit id="sfaed3be7e11497b4">
+  <source>Remove "<x id="0" equiv-text="${theme.definition.name}"/>"? You made this theme, and My Themes has the only copy.</source>
+  <target>¿Quitar «<x id="0" equiv-text="${theme.definition.name}"/>»? Tú creaste este tema, y Mis temas tiene la única copia.</target>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+  <target>Quitar</target>
+</trans-unit>
+<trans-unit id="sc3faccbfd93d2848">
+  <source>Clone <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Clonar <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="sf2f918aceae54f87">
+  <source>My Themes</source>
+  <target>Mis temas</target>
+</trans-unit>
+<trans-unit id="sb3255ebf3a5b2485">
+  <source>You can select these themes in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Puedes elegir estos temas en Ajustes &gt; Apariencia, y como cuidador en los ajustes de un grupo. Clona un tema para crear uno propio.</target>
+</trans-unit>
+<trans-unit id="sfb6ac68e2e791dfb">
+  <source>Themes to add</source>
+  <target>Temas para añadir</target>
+</trans-unit>
+<trans-unit id="sf0e48502eebcb9d0">
+  <source>Some text is hard to read in this theme.</source>
+  <target>Parte del texto es difícil de leer en este tema.</target>
+</trans-unit>
+<trans-unit id="sa80933980d6bd0c7">
+  <source>Edit <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Editar <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s3148e7d84a5d0b9c">
+  <source>This theme has changes that are not saved.</source>
+  <target>Este tema tiene cambios sin guardar.</target>
+</trans-unit>
+<trans-unit id="sf471ec2496f904cc">
+  <source>Discard changes</source>
+  <target>Descartar cambios</target>
+</trans-unit>
+<trans-unit id="sc4494728c38f212f">
+  <source>Same as <x id="0" equiv-text="${color.alias}"/></source>
+  <target>Igual que <x id="0" equiv-text="${color.alias}"/></target>
+</trans-unit>
+<trans-unit id="sc79017abcf33fece">
+  <source>Preview in</source>
+  <target>Vista previa en</target>
+</trans-unit>
+<trans-unit id="s4b99753befa5a6ea">
+  <source>This group</source>
+  <target>Este grupo</target>
+</trans-unit>
+<trans-unit id="s67a8a7a6d95253df">
+  <source>This group has its own theme, so the preview does not show here. Select "This group" to see it.</source>
+  <target>Este grupo tiene su propio tema, así que la vista previa no se muestra aquí. Selecciona «Este grupo» para verla.</target>
+</trans-unit>
+<trans-unit id="s82568e6cbb7f3fda">
+  <source>Only you see this preview. The group theme does not change.</source>
+  <target>Solo tú ves esta vista previa. El tema del grupo no cambia.</target>
+</trans-unit>
+<trans-unit id="s934db4e7208236dc">
+  <source>Edit theme</source>
+  <target>Editar tema</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Nombre</target>
+</trans-unit>
+<trans-unit id="s63d894b1ddb06289">
+  <source>Description</source>
+  <target>Descripción</target>
+</trans-unit>
+<trans-unit id="s2a18facbb1f6aae2">
+  <source>These are the colors of the dark scheme.</source>
+  <target>Estos son los colores del esquema oscuro.</target>
+</trans-unit>
+<trans-unit id="s5ca3bf876c2d23f0">
+  <source>These are the colors of the light scheme.</source>
+  <target>Estos son los colores del esquema claro.</target>
+</trans-unit>
+<trans-unit id="sd89a2e529b31ef43">
+  <source>Revert</source>
+  <target>Revertir</target>
+</trans-unit>
+<trans-unit id="s7b936339df9bfd0a">
+  <source>Backgrounds</source>
+  <target>Fondos</target>
+</trans-unit>
+<trans-unit id="s2492f5fb1b05b45e">
+  <source>Text</source>
+  <target>Texto</target>
+</trans-unit>
+<trans-unit id="sfa31adc78eb90e2c">
+  <source>Borders</source>
+  <target>Bordes</target>
+</trans-unit>
+<trans-unit id="s73c329dcdaa813b3">
+  <source>Buttons and accent</source>
+  <target>Botones y acento</target>
+</trans-unit>
+<trans-unit id="sad3e3c8146fc920f">
+  <source>Status</source>
+  <target>Estado</target>
+</trans-unit>
+<trans-unit id="sf1ce28b968b995e6">
+  <source>Overlay and shadow</source>
+  <target>Superposición y sombra</target>
+</trans-unit>
+<trans-unit id="sff204ac178603ceb">
+  <source>Window background</source>
+  <target>Fondo de la ventana</target>
+</trans-unit>
+<trans-unit id="s852dbd098736dca9">
+  <source>Cards, dialogs and inputs</source>
+  <target>Tarjetas, diálogos y campos</target>
+</trans-unit>
+<trans-unit id="scfeeddc183e0ab80">
+  <source>Menus, tooltips and popovers</source>
+  <target>Menús, descripciones emergentes y popovers</target>
+</trans-unit>
+<trans-unit id="s434ccd250e1504ac">
+  <source>Fields and wells</source>
+  <target>Campos y zonas hundidas</target>
+</trans-unit>
+<trans-unit id="se82fb4ed230460a8">
+  <source>A row or item under the pointer</source>
+  <target>Una fila o un elemento bajo el puntero</target>
+</trans-unit>
+<trans-unit id="s6763fdc65132fd9f">
+  <source>Main text</source>
+  <target>Texto principal</target>
+</trans-unit>
+<trans-unit id="s35b679156b635a64">
+  <source>Secondary text</source>
+  <target>Texto secundario</target>
+</trans-unit>
+<trans-unit id="sbdab80fa8b928668">
+  <source>Placeholders and hints</source>
+  <target>Marcadores de posición y pistas</target>
+</trans-unit>
+<trans-unit id="s0468d57daa9348a9">
+  <source>Text on the accent color and on strong buttons</source>
+  <target>Texto sobre el color de acento y sobre botones fuertes</target>
+</trans-unit>
+<trans-unit id="sd68d1071b2229060">
+  <source>Default border</source>
+  <target>Borde predeterminado</target>
+</trans-unit>
+<trans-unit id="s6cc22cf7b9e91a99">
+  <source>Border of an input in use</source>
+  <target>Borde de un campo en uso</target>
+</trans-unit>
+<trans-unit id="s1859ea18106b4e03">
+  <source>Primary button</source>
+  <target>Botón principal</target>
+</trans-unit>
+<trans-unit id="sd24eaece47e9775b">
+  <source>Primary button under the pointer</source>
+  <target>Botón principal bajo el puntero</target>
+</trans-unit>
+<trans-unit id="s7163f0cdef1b20e7">
+  <source>Selection, focus ring and links</source>
+  <target>Selección, anillo de foco y enlaces</target>
+</trans-unit>
+<trans-unit id="s3166b89fdb02ac3f">
+  <source>Tinted background of the accent</source>
+  <target>Fondo teñido del acento</target>
+</trans-unit>
+<trans-unit id="s92a0d19a28995530">
+  <source>Success</source>
+  <target>Éxito</target>
+</trans-unit>
+<trans-unit id="s34be76c6b1eadbef">
+  <source>Warning</source>
+  <target>Advertencia</target>
+</trans-unit>
+<trans-unit id="sae3cfc89fe745812">
+  <source>Danger and errors</source>
+  <target>Peligro y errores</target>
+</trans-unit>
+<trans-unit id="sb207a170028a1cda">
+  <source>Backdrop behind a dialog</source>
+  <target>Fondo detrás de un diálogo</target>
+</trans-unit>
+<trans-unit id="sacc775771c3791b6">
+  <source>Shadows</source>
+  <target>Sombras</target>
 </trans-unit>
 </body>
 </file>

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { DIALOG_SETTLE_MS, themeShot } from '../helpers/screenshots';
 import { enterGroup, hideDialog, openGroupSettings } from '../helpers/tourSteps';
+import { loudTheme } from '../helpers/themeAuditReport';
 
 /**
  * Capture points that only the theme audit needs: screens and states that
@@ -232,6 +233,7 @@ const rootRole = (w: Page) =>
  */
 export async function captureUserTheme(w: Page) {
   const picker = w.locator('moss-appearance-settings moss-theme-picker');
+  await captureContrastWarning(w, picker);
   await picker.getByRole('button', { name: 'Dusk' }).click();
   await expect.poll(() => rootRole(w)).not.toBe('');
   // The colors that each window reads before its first paint are the ones Moss drew.
@@ -246,6 +248,50 @@ export async function captureUserTheme(w: Page) {
   await picker.getByRole('button', { name: 'Moss', exact: true }).click();
   await expect.poll(() => rootRole(w)).toBe('');
   expect(await storedAppBg()).toBe('');
+}
+
+/**
+ * A theme in which the text has the color of its surface carries a warning
+ * mark on its card. Puts the theme in My Themes through the storage that the
+ * Library writes, and takes it off again.
+ */
+async function captureContrastWarning(w: Page, picker: Locator) {
+  const theme = loudTheme() as {
+    source: string;
+    definition: {
+      id: string;
+      name: string;
+      schemes: { light: { color: Record<string, unknown> } };
+    };
+  };
+  theme.definition.id = 'low-contrast';
+  theme.definition.name = 'Low contrast';
+  theme.definition.schemes.light.color.text = theme.definition.schemes.light.color.surface;
+  const setMyThemes = (change: 'add' | 'remove') =>
+    w.evaluate(
+      ([added, how]) => {
+        const stored: { definition: { id: string } }[] = JSON.parse(
+          window.localStorage.getItem('moss-my-themes') ?? '[]',
+        );
+        const others = stored.filter((t) => t.definition.id !== 'low-contrast');
+        const next = how === 'add' ? [...others, JSON.parse(added)] : others;
+        window.localStorage.setItem('moss-my-themes', JSON.stringify(next));
+        window.dispatchEvent(new Event('moss-theme-change'));
+      },
+      [JSON.stringify(theme), change] as const,
+    );
+  await setMyThemes('add');
+  try {
+    const card = picker.getByRole('button', { name: 'Low contrast' });
+    await expect(card.locator('.contrast-warning')).toBeVisible();
+    await expect(
+      picker.getByRole('button', { name: 'Dusk' }).locator('.contrast-warning'),
+    ).toHaveCount(0);
+    await themeShot(w, 'theme-picker-contrast-warning');
+  } finally {
+    await setMyThemes('remove');
+    await expect(picker.getByRole('button', { name: 'Low contrast' })).toHaveCount(0);
+  }
 }
 
 /**
@@ -281,6 +327,37 @@ export async function captureGroupTheme(w: Page) {
 }
 
 /**
+ * The theme editor on the clone of Dusk. A change of a color shows on the
+ * Moss window at once, as a draft that is not stored, and is gone after the
+ * editor closes. Expects the My Themes area with the clone in view.
+ */
+async function captureThemeEditor(w: Page, mine: Locator) {
+  const editor = w.locator('moss-theme-editor');
+  const stored = () =>
+    w.evaluate(() => [
+      window.localStorage.getItem('moss-theme-colors'),
+      window.localStorage.getItem('moss-my-themes'),
+    ]);
+  const before = await stored();
+  await mine.getByRole('button', { name: 'Edit Copy of Dusk' }).click();
+  await expect(editor.getByRole('dialog', { name: 'Edit theme' })).toBeVisible();
+  await editor.locator('sl-color-picker[data-role="app-bg"]').evaluate((picker) => {
+    (picker as HTMLInputElement).value = '#123456';
+    picker.dispatchEvent(new CustomEvent('sl-input', { bubbles: true, composed: true }));
+  });
+  await expect.poll(() => rootRole(w)).toBe('rgb(18 52 86)');
+  expect(await stored()).toEqual(before);
+  await expect(editor.getByRole('button', { name: 'Save' })).toBeEnabled();
+  await themeShot(w, 'theme-editor-open');
+  // Revert first: a close with changes asks in a native dialog.
+  await editor.getByRole('button', { name: 'Revert' }).click();
+  await editor.getByRole('button', { name: 'Close' }).click();
+  await expect(editor.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(() => rootRole(w)).toBe('');
+  expect(await stored()).toEqual(before);
+}
+
+/**
  * The Themes section of the Library, after Dusk was added to My Themes. The
  * later theme captures select Dusk, so this one must run before them. Goes
  * back to the group.
@@ -290,9 +367,34 @@ export async function captureLibraryThemes(w: Page) {
   const library = w.locator('tool-library');
   await library.getByRole('button', { name: 'Themes', exact: true }).click();
   const themes = library.locator('moss-library-themes');
-  await themes.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
-  await expect(themes.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
+  const offered = themes.locator('#offered-themes');
+  const mine = themes.locator('#my-themes');
+  await offered.getByRole('button', { name: 'Add Dusk to My Themes' }).click();
+  await expect(offered.getByRole('button', { name: 'Remove Dusk from My Themes' })).toBeVisible();
+  await expect(mine.getByText('Dusk', { exact: true })).toBeVisible();
   await themeShot(w, 'library-themes');
+
+  // A clone is a theme of the user, in My Themes. Removing one asks in a native
+  // dialog, so the capture takes it off through the storage that the button writes.
+  await offered.getByRole('button', { name: 'Clone Dusk' }).click();
+  try {
+    await expect(mine.getByText('Copy of Dusk', { exact: true })).toBeVisible();
+    await expect(mine.getByText('Made by you')).toBeVisible();
+    await themeShot(w, 'library-my-themes-clone');
+    await captureThemeEditor(w, mine);
+  } finally {
+    await w.evaluate(() => {
+      const stored: { source: string }[] = JSON.parse(
+        window.localStorage.getItem('moss-my-themes') ?? '[]',
+      );
+      window.localStorage.setItem(
+        'moss-my-themes',
+        JSON.stringify(stored.filter((theme) => theme.source !== 'moss:mine')),
+      );
+      window.dispatchEvent(new Event('moss-theme-change'));
+    });
+    await expect(mine.getByText('Copy of Dusk', { exact: true })).toHaveCount(0);
+  }
   await library.getByRole('button', { name: 'Tools', exact: true }).click();
   await enterGroup(w);
 }

@@ -62,6 +62,7 @@ import './debugging-panel/debugging-panel.js';
 import '../ui/moss-dialog.js';
 import '../self/settings/moss-settings.js';
 import './design-feedback/design-feedback-controller.js';
+import '../theme/elements/theme-editor.js';
 import './dialogs/tool-info-dialog.js';
 import '../audio-sources/audio-source-chips.js';
 import { initAudioSourceGrantsStore } from '../audio-sources/grants-store.js';
@@ -1517,6 +1518,11 @@ export class MainDashboard extends LitElement {
         </div>
       </moss-dialog>
       <design-feedback-controller></design-feedback-controller>
+      <moss-theme-editor
+        .openGroup=${this._dashboardState.value.viewType === 'group'
+          ? encodeHashToBase64(this._dashboardState.value.groupHash)
+          : undefined}
+      ></moss-theme-editor>
       <moss-audio-source-chips></moss-audio-source-chips>
       <tag-selection-dialog
         id="tag-selection-dialog"

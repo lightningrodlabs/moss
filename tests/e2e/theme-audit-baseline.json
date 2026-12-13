@@ -1,12 +1,13 @@
 {
   "lowContrastLight": [
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > looking-for-peers:0 >> > div:2 > div:0 > span:2",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > div:2 > div:0 > div:2 > div:0 > div:0 > div:0 > div:0 > div:0 > group-dashboard:0 > div:1",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > div:2 > div:0 > div:2 > div:0 > div:0 > div:0 > div:0 > div:0 > group-dashboard:0 > div:1 > span:0",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > moss-dialog:1 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > slot:1 > group-settings:0 >> > div:1 > danger-zone:0 >> > div:2 > div:2 > button:0 > div:0 > div:1",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > div:1 > div:11 > div:0 > div:1 > div:1 > p:2 > a:0",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:12 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > moss-dialog:0 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > div:0 > slot:0 > div:0 > div:1",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:5"
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > looking-for-peers:0 >> > div:2 > div:0 > span:2",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > div:2 > div:0 > div:2 > div:0 > div:0 > div:0 > div:0 > div:0 > group-dashboard:0 > div:1",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > div:2 > div:0 > div:2 > div:0 > div:0 > div:0 > div:0 > div:0 > group-dashboard:0 > div:1 > span:0",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > div:4 > group-context:0 >> > slot:0 > group-container:0 >> > moss-profile-prompt:0 >> > slot:0 > div:1 > group-home:2 >> > moss-profile-prompt:0 >> > slot:0 > moss-dialog:1 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > slot:1 > group-settings:0 >> > div:1 > danger-zone:0 >> > div:2 > div:2 > button:0 > div:0 > div:1",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > div:1 > div:11 > div:0 > div:1 > div:1 > p:2 > a:0",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > moss-dialog:0 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > div:0 > slot:0 > div:0 > div:1",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:14 > div:5",
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > moss-dialog:1 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > slot:1 > div:0 > moss-settings:0 >> > div:1 > moss-appearance-settings:0 >> > div:0 > moss-theme-picker:4 >> > div:0 > button:2 > div:0 > div:0 > div:0 > span:0"
   ],
   "unrendered": [
     "abandoned-applet-settings-card",
@@ -96,6 +97,7 @@
     "join-sync-synced",
     "join-sync-unreachable",
     "launch-screen",
+    "library-my-themes-clone",
     "library-themes",
     "member-profile-hide",
     "member-profile-unhide",
@@ -116,6 +118,8 @@
     "settings-services-local-discovery",
     "settings-services-transcription",
     "side-panel-debugging",
+    "theme-editor-open",
+    "theme-picker-contrast-warning",
     "tool-details-dialog",
     "tool-installed-in-group",
     "tool-library",
