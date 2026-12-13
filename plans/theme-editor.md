@@ -281,21 +281,60 @@ The stored shape follows the group theme: `{ schemaVersion: 1, savedAt, themes: 
 
 Each element file stays under about 250 lines. `library-themes.ts` keeps the themes on offer and gets the Clone button only.
 
+## Rules from the review
+
+A review of this plan against the code found no wrong claim about the group DNA and no need for a redesign. It found the cases below. Each rule here overrides the design text above if the two differ.
+
+### Preview
+
+- A draft never reaches storage. `saveThemeColorCache` gets the stored choice from `readThemeChoice`, not the theme that `followUserTheme` draws. Without this rule a draft goes to `moss-theme-colors`, to the other windows and to the next start.
+- The scheme override of the editor dispatches the color scheme event (`moss-color-scheme-change`) as well as the theme event. `followColorScheme` listens only to the first, and it sets `data-moss-color-scheme` and tells Tools the scheme.
+- `groupThemeToDraw` is applied in the two places that tell Tools the theme: `broadcastThemeHints` and the applet configuration in `applet-host.ts`. `currentUiHints` has no group hash, so the callers do it.
+- A broadcast to a Tool is skipped if its hints did not change. Today a change of a group draft sends two broadcasts per draw, one from `moss-app.ts` and one from `group-container.ts`.
+- "Preview in: Moss" while the open group has its own theme changes nothing that the user can see. The editor says so and offers "This group".
+- "Preview in: This group" is disabled if the user turned group themes off.
+- If the draft lacks the scheme that Moss draws in, the preview shows the next theme in line, as a saved theme does. The editor says so on the tab of that scheme.
+
+### Ids, sources and keys
+
+- A clone id is a slug of the name, cut at 55 characters, plus a short random suffix. An empty slug becomes `theme`. The id rule is `^\S{1,64}$`, and `parseMyThemes` drops a theme that breaks it without a message, so the authoring test covers a name of 80 characters and a name with no letters.
+- `parseLibraryTheme` limits the length of `source` to 200 characters.
+- A theme that comes from a group, as the group theme or from the shelf, never keeps a `moss:` source. Moss stores it with the source `group:<group hash>`. A member can therefore not claim `moss:builtin` or `moss:mine`.
+- Only a `moss:mine` theme opens in the editor. A theme from a group, a curation file or Moss is cloned first.
+- If a theme added to My Themes has the key of a stored theme and other content, it replaces the stored one. `parseMyThemes` keeps the first entry of a key today, which drops a theme that was edited and shared again.
+- The group picker marks a theme as selected only if the group draws the same content, not only the same key.
+- Removing a user-made theme that is the user's choice asks first. The choice keeps its own copy, as for other themes.
+- `saveMyThemes` catches a storage quota error and tells the user that the theme was not saved.
+
+### Colors and files
+
+- `colorTokenFromHex` throws on a hex color of 3 or 4 digits. The import and the hex field of the editor expand such a value to 6 or 8 digits first, and treat any other failure as a bad value.
+- A swatch in the editor shows the resolved CSS color from `dtcgColorToCss`, never a raw `hex` or `$value` string of a file.
+
+### Shelf
+
+- Before a write, the shelf is read again from the network (`local = false`), and the new theme goes onto that list. Each write replaces the whole list and the latest link wins, so two stewards who write at the same moment can still lose one theme. The UI reloads the shelf after the write and shows what is stored.
+- The shelf read checks the size of the stored text before it parses it, at 12 times `MAX_THEME_BYTES`. `MAX_THEME_BYTES` counts UTF-16 units, so the entry can pass 1 MB in bytes. It stays under the entry limit of 4 MB.
+
 ## Steps
 
-Each step is one PR. Each starts with failing unit tests (vitest, `yarn test:unit`), then the code. Steps with UI add a capture point to `tests/e2e/screenshots/themeCaptures.ts`. Each capture makes sure of one fact in the DOM and puts the state back, as the three existing theme captures do.
+Each step is one PR. Each starts with failing unit tests (vitest, `yarn test:unit`), then the code. A capture point in `tests/e2e/screenshots/themeCaptures.ts` runs as an optional shot and cannot fail CI, so no step relies on a capture alone: each step names a unit test.
 
-1. Authoring module. Tests: a clone has a new id, the source `moss:mine`, the name rule and all tokens. `updateMyTheme` replaces by key. If the keys match, it also rewrites the user's choice. `sameTheme` sees a change of content. The group picker saves a theme whose key is stored but whose content changed.
-2. Clone in the Library, and the My Themes area with Clone and Remove. Capture `library-my-themes-clone`: clone Dusk, and expect a card "Copy of Dusk".
-3. Draft and preview. Tests with a fake storage and a fake style target: with a window draft, `userThemeToDraw` gives the draft. With a group draft, `groupThemeToDraw` gives it for that group only. Clearing the draft gives the stored themes back. Then change the three call sites. No UI.
+1. Authoring module. Tests: a clone has a new id inside the id rule for a long name and for a name with no letters, the source `moss:mine`, the name rule and all tokens. `updateMyTheme` replaces by key. If the keys match, it also rewrites the user's choice. `sameTheme` sees a change of content. An added theme with a stored key and other content replaces the stored one. A `source` over the limit is refused.
+2. Clone in the Library, and the My Themes area with Clone and Remove. Tests: the card list of the component for a stored clone, and the question before the removal of the theme in use. Capture `library-my-themes-clone`: clone Dusk, and expect a card "Copy of Dusk".
+3. Draft and preview. Tests with a fake storage and a fake style target: with a window draft, `userThemeToDraw` gives the draft. With a group draft, `groupThemeToDraw` gives it for that group only. Clearing the draft gives the stored themes back. The stored first-paint colors do not change while a draft is drawn. An unchanged hint is not broadcast. Then change the call sites. No UI.
 4. Contrast module, and the warning icon on theme cards. Tests: known ratios, the pairs, a color that cannot be computed gives no warning. `theme-library.test.ts` imports the module. Capture `theme-picker-contrast-warning` with a test theme of low contrast.
-5. Editing functions (`theme-edit.ts`), the floating panel and the editor with the 20 roles, name, description, save, revert and "Preview in". Tests: set a role writes an sRGB token and leaves other tokens untouched, an alias becomes a color, a save refuses a bad theme. Capture `theme-editor-open`: change `app-bg` and expect `--moss-color-app-bg` on `<html>`, then close and expect it gone.
-6. Schemes and Moss roles in the editor: tabs, the scheme override, add and remove a scheme, the "More colors for Moss" section, contrast marks on rows, and "Update group theme". Tests: an added scheme has the Moss default roles, a cleared Moss role is derived again, the scheme override does not touch storage. Capture `theme-editor-dark-tab` and `group-theme-preview`: with "This group", expect the color on the group area and not on `<html>`.
-7. File functions (`theme-file.ts`). The tests use fixture files in `src/renderer/src/theme/fixtures/`. The good files are a Moss theme file, a 2025.10 token file, a hex-string token file, and a file with foreign tokens and aliases. The bad files are a file with a cycle, a file over the limit, and text that is not JSON. An export followed by an import gives the same colors.
-8. Export and import in the UI. Before the merge, one person takes an exported token file through Figma: import, change a value, export. That person imports the result into Moss and records the outcome in this plan. Capture `library-import-theme` with a fixture file.
-9. A member adds the group theme to My Themes. Test: the key rule on a collision. Capture `group-theme-add-to-my-themes`.
-10. Group theme shelf. Tests: parsing of the stored shape, the limit of 12, a bad entry costs only itself. If `setGroupTheme` has a test in the `tests` workspace, the shelf gets one beside it. Then the group sections in the Library and "Share with <group>". Capture `library-group-themes`.
-11. Optional: offer by signal (option D). The answer to open question 4 decides this step.
+5. Editing functions (`theme-edit.ts`), no UI. Tests: set a role writes an sRGB token and leaves other tokens untouched, an alias becomes a color, a hex value of 3 digits is expanded, a save refuses a bad theme.
+6. The floating panel: drag, close, focus and keyboard, with no editor content. Test: the position stays inside the window. Measure the geometry of an `sl-color-picker` popup inside the panel before the editor is built on it.
+7. The editor in the panel with the 20 roles, name, description, save, revert and "Preview in", with the three preview rules above. Tests: the editor state functions (dirty, revert, which preview targets are offered). Capture `theme-editor-open`: change `app-bg` and expect `--moss-color-app-bg` on `<html>`, then close and expect it gone.
+8. Schemes in the editor: tabs, the scheme override, add and remove a scheme. Tests: an added scheme has the Moss default roles, the scheme override does not touch storage and dispatches both events. Capture `theme-editor-dark-tab`.
+9. Moss roles and the group in the editor: the "More colors for Moss" section, contrast marks on rows, and "Update group theme". Tests: a cleared Moss role is derived again, the picker marks a theme by content. Capture `group-theme-preview`: with "This group", expect the color on the group area and not on `<html>`.
+10. File functions (`theme-file.ts`). The tests use fixture files in `src/renderer/src/theme/fixtures/`. The good files are a Moss theme file, a 2025.10 token file, a hex-string token file, and a file with foreign tokens and aliases. The bad files are a file with a cycle, a file over the limit, and text that is not JSON. An export followed by an import gives the same colors.
+11. Export and import in the UI. Test: an imported file becomes a `moss:mine` theme with a new id. Before the merge, one person takes an exported token file through Figma: import, change a value, export. That person imports the result into Moss and records the outcome in this plan. Capture `library-import-theme` with a fixture file.
+12. A member adds the group theme to My Themes. Tests: the stored source is `group:<group hash>`, and the key rule on a collision. Capture `group-theme-add-to-my-themes`.
+13. Group theme shelf, storage only: the group client functions and the store. Tests: parsing of the stored shape, the size check before the parse, the limit of 12, a bad entry costs only itself, a `moss:` source is replaced. If `setGroupTheme` has a test in the `tests` workspace, the shelf gets one beside it.
+14. Group theme shelf, UI: the group sections in the Library and "Share with <group>", with the read before the write. Test: the list that the component shows after a write is the stored list. Capture `library-group-themes`.
+15. Not planned now: offer by signal (option D). The shelf is enough for the first version.
 
 ### Localization
 
@@ -305,23 +344,25 @@ Role names in the editor stay the token names, such as `surface-raised`, because
 
 ### Documentation
 
-The user guide gets a page for the editor at the next release, with the captures of steps 2, 5, 6 and 8. The theme file formats go into the Tool developer documentation at the same time, with the roles (`plans/themes.md`, step 9).
+The user guide gets a page for the editor at the next release, with the captures of steps 2, 7, 8, 9 and 11. The theme file formats go into the Tool developer documentation at the same time, with the roles (`plans/themes.md`, step 9).
 
 ## Risks
 
-- The exact JSON that Figma exports was not seen. Step 8 has the check. If Figma writes hex strings, the import already reads them.
+- The exact JSON that Figma exports was not seen. Step 11 has the check. If Figma writes hex strings, the import already reads them.
 - `sl-color-picker` opens a popup inside a fixed, dragged panel. If the popup is cut off or misplaced, measure the real geometry before a fix (project rule 7).
 - A draft is drawn through inline custom properties on each change. The limit of one draw in 100 ms keeps that cheap. If Tools lag, raise the limit for the broadcast only.
 - Parts of Moss that do not use role tokens do not follow the draft. This is the limit that `plans/themes.md` already names.
 
-## Open questions
+## Decisions
 
-1. Is a floating panel that is not a `moss-dialog` acceptable? Recommended: yes. `sl-dialog` cannot be non-modal, and the panel reuses the dialog surface styles.
-2. Save with a button, or save each change at once? Recommended: a Save button with Revert. The preview is immediate in both cases, and a button keeps a half-made theme out of a group picker.
-3. Does Moss also export hex-string token files for Tokens Studio and Style Dictionary 4? Recommended: no in the first version. The 2025.10 file carries a `hex` field, and the import reads hex strings. Add the export after a user asks for it.
-4. Is the steward-written shelf enough for sharing, or must a member who is not a steward be able to offer a theme inside Moss? Recommended: the shelf is enough for now, and step 11 stays optional.
-5. Can any member of a group with no progenitor write to the shelf? Recommended: yes. It is the rule that the DNA already applies to the group theme.
-6. Does a contrast problem block "set as group theme"? Recommended: no. Show the warning and ask the steward before the save.
-7. Where does the editor open from? Recommended: an Edit button on each user-made card, in the My Themes area of the Library and in both theme pickers.
-8. Does a new scheme start from the Moss default or from the other scheme of the theme? Recommended: the Moss default.
-9. The limit of the shelf: 12 themes? Recommended: yes. At 64 kB a theme, the worst case for one entry is under 1 MB, and a typical theme is under 10 kB.
+The user accepted each recommended answer on 2026-12-13.
+
+1. The editor is a floating panel that is not a `moss-dialog`. `sl-dialog` cannot be non-modal, and the panel reuses the dialog surface styles.
+2. A Save button with Revert. The preview is immediate, and a button keeps a half-made theme out of a group picker.
+3. No export of hex-string token files in the first version. The 2025.10 file carries a `hex` field, and the import reads hex strings.
+4. The steward-written shelf is enough for sharing for now. The offer by signal is not planned.
+5. Any member of a group with no progenitor can write to the shelf. It is the rule that the DNA already applies to the group theme.
+6. A contrast problem does not block "set as group theme". Moss shows the warning and asks the steward before the save.
+7. The editor opens from an Edit button on each user-made card, in the My Themes area of the Library and in both theme pickers.
+8. A new scheme starts from the Moss default.
+9. The shelf holds 12 themes at most.
