@@ -110,12 +110,15 @@ export const themeCardStyles = css`
   }
   .buttons {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
+    /* The cards of a row have one height, and the buttons sit at its bottom. */
+    margin-top: auto;
   }
-  .buttons button,
-  .buttons moss-theme-menu {
+  .buttons button {
     flex: 1;
+  }
+  .buttons moss-theme-menu {
+    margin-left: auto;
   }
   .use {
     margin-top: 2px;
