@@ -2017,6 +2017,7 @@ export class MainDashboard extends LitElement {
           padding: 20px 5px;
           border-radius: 10px;
           background: #dbe755; /* color-check-ignore: on the app frame, which is dark in both schemes */
+          color: black; /* color-check-ignore: on the fixed yellow of the indicator */
           min-width: 200px;
           box-shadow: 0 0 2px 2px #042007b4; /* color-check-ignore: shadow */
         }

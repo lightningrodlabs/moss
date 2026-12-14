@@ -136,7 +136,7 @@ export class AssetView extends LitElement {
                 }
               }}
             >
-              <img src="pocket_white.png" style="height: 35px; fill-color: white;" />
+              <div class="pocket-mark"></div>
             </div>
           </sl-tooltip>
           <sl-tooltip .content=${msg('Share')}>
@@ -212,6 +212,14 @@ export class AssetView extends LitElement {
         border-radius: 20px 0 0 20px;
         background: color-mix(in srgb, var(--moss-color-accent) 30%, transparent);
         box-shadow: 0 0 6px color-mix(in srgb, var(--moss-color-accent) 30%, transparent);
+      }
+
+      /* The pocket picture is used as a mask, so the mark takes the color of the button's icons. */
+      .pocket-mark {
+        height: 35px;
+        width: 35px;
+        background: currentColor;
+        mask: url('pocket_white.png') center / contain no-repeat;
       }
 
       .toolbar-btn {
