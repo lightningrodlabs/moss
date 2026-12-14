@@ -1,11 +1,33 @@
 import type { DnaHashB64 } from '@holochain/client';
 import type { KeyValueStore } from '../persisted-store.js';
 import type { FoyerImageStore } from './foyer-image-store.js';
-import { FOYER_RETENTION_MS, type FoyerHistoryStorage, type StoredFoyer } from './foyer-history.js';
+import {
+  DAY_MS,
+  DEFAULT_RETENTION_DAYS,
+  type FoyerHistoryStorage,
+  MAX_RETENTION_DAYS,
+  type StoredFoyer,
+} from './foyer-history.js';
 
 const HISTORY_PREFIX = 'foyerHistory#';
 /** The last sign of life has its own key because it is written every few seconds. */
 const ALIVE_PREFIX = 'foyerLastAlive#';
+const RETENTION_PREFIX = 'foyerRetentionDays#';
+
+export function foyerRetentionDays(store: KeyValueStore, groupDnaHash: DnaHashB64): number {
+  const days = Math.floor(
+    store.getItem<number>(`${RETENTION_PREFIX}${groupDnaHash}`) || DEFAULT_RETENTION_DAYS,
+  );
+  return Math.min(Math.max(days, 1), MAX_RETENTION_DAYS);
+}
+
+export function setFoyerRetentionDays(
+  store: KeyValueStore,
+  groupDnaHash: DnaHashB64,
+  days: number,
+) {
+  store.setItem(`${RETENTION_PREFIX}${groupDnaHash}`, days);
+}
 
 export function foyerHistoryStorage(
   store: KeyValueStore,
@@ -19,6 +41,7 @@ export function foyerHistoryStorage(
     save: (value) => store.setItem(historyKey, value),
     loadLastAlive: () => store.getItem<number>(aliveKey),
     saveLastAlive: (value) => store.setItem(aliveKey, value),
+    retentionDays: () => foyerRetentionDays(store, groupDnaHash),
     images: {
       put: (created, image) => images.put(groupDnaHash, created, image),
       get: (created) => images.get(groupDnaHash, created),
@@ -51,9 +74,11 @@ export function removeExpiredFoyerHistories(
 ) {
   for (const key of store.keys()) {
     if (!key.startsWith(ALIVE_PREFIX)) continue;
+    const groupDnaHash = key.slice(ALIVE_PREFIX.length);
     const lastAlive = store.getItem<number>(key);
-    if (lastAlive === undefined || now - lastAlive > FOYER_RETENTION_MS) {
-      removeFoyerHistory(store, images, key.slice(ALIVE_PREFIX.length));
+    const retentionMs = foyerRetentionDays(store, groupDnaHash) * DAY_MS;
+    if (lastAlive === undefined || now - lastAlive > retentionMs) {
+      removeFoyerHistory(store, images, groupDnaHash);
     }
   }
 }

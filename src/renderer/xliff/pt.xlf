@@ -4439,10 +4439,6 @@ começa agora</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>As mensagens só chegam aos membros que aparecem online na lista de membros do grupo. Se você estiver ausente, não poderá recuperá-las depois.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>O Moss guarda neste computador, por 24 horas, as mensagens que você enviou e recebeu. Uma linha na conversa mostra quando você esteve ausente.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Você esteve ausente: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ começa agora</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>A mensagem não foi enviada</target>
+  <target>A mensagem não foi enviada</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>para abrir o Pocket</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Por padrão, o Moss guarda neste computador, por 1 dia, as mensagens que você enviou e recebeu. Você pode escolher até 30 dias nas configurações (Lareira). O Moss guarda apenas as 500 mensagens mais recentes. Uma linha na conversa mostra quando você esteve ausente.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Lareira: configurações</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Histórico</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Guardar mensagens por</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 dia</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> dias</target>
 </trans-unit>
 </body>
 </file>

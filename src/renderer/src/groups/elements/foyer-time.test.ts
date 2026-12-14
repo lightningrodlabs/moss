@@ -13,4 +13,11 @@ describe('foyerTime', () => {
     expect(shown).toContain('Fri');
     expect(shown).toContain('18:05');
   });
+
+  it('adds the date when the weekday alone is ambiguous', () => {
+    const shown = foyerTime(new Date(2026, 11, 5, 18, 5).getTime(), now, 'en-GB');
+    expect(shown).toContain('5 Dec');
+    expect(shown).toContain('18:05');
+    expect(foyerTime(new Date(2026, 11, 6, 18, 5).getTime(), now, 'en-GB')).toContain('Sun');
+  });
 });

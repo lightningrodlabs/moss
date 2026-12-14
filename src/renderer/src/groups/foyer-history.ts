@@ -9,8 +9,10 @@ import type { FileOffer, ImageAttachment } from './foyer-attachment.js';
 import { OFFLINE_THRESHOLD, PING_AGENTS_FREQUENCY_MS } from './ping-schedule.js';
 import type { Message, Stream } from './stream.js';
 
-/** How long a foyer message stays on this computer after it was received. */
-export const FOYER_RETENTION_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+/** How many days a foyer message stays on this computer after it was received. */
+export const DEFAULT_RETENTION_DAYS = 1;
+export const MAX_RETENTION_DAYS = 30;
 /** Limits that keep one busy foyer from filling the browser storage all settings share. */
 export const MAX_STORED_MESSAGES = 500;
 export const MAX_STORED_CHARACTERS = 200_000;
@@ -44,6 +46,8 @@ export interface FoyerHistoryStorage {
   save(value: StoredFoyer): void;
   loadLastAlive(): number | undefined;
   saveLastAlive(value: number): void;
+  /** The user can change this while the foyer is in use. */
+  retentionDays(): number;
   /** Images by the time their message was created. */
   images: {
     put(created: number, image: ImageAttachment): Promise<void>;
@@ -63,6 +67,7 @@ export class FoyerHistory {
   cuts: Readable<FoyerCut[]> = this._cuts;
   private lastAlive: number | undefined;
   private stopped = false;
+  private retentionDays = DEFAULT_RETENTION_DAYS;
   /** Messages whose image is in the image store, including those not loaded yet. */
   private withImage = new Set<number>();
 
@@ -93,7 +98,10 @@ export class FoyerHistory {
     this.guarded(() => this.storage.saveLastAlive(now));
     const isCut = last !== undefined && now - last > MAX_HARMLESS_SILENCE_MS;
     if (isCut) this._cuts.update((cuts) => [...cuts, { from: last, to: now }]);
-    const expired = this.stream.removeReceivedBefore(now - FOYER_RETENTION_MS);
+    this.guarded(() => {
+      this.retentionDays = this.storage.retentionDays();
+    });
+    const expired = this.stream.removeReceivedBefore(now - this.retentionDays * DAY_MS);
     if (isCut || expired) this.save();
   }
 
@@ -204,12 +212,19 @@ export type FoyerTimelineItem =
   | { type: 'message'; message: Message; beforeCut: boolean }
   | { type: 'cut'; cuts: FoyerCut[] };
 
+const MINUTE_MS = 60_000;
+
+/** Cuts show clock times in minutes, so a shorter one would start and end at the same time. */
+const isWithinOneMinute = ({ from, to }: FoyerCut) =>
+  Math.floor(from / MINUTE_MS) === Math.floor(to / MINUTE_MS);
+
 /**
  * Places the cuts between the messages. A message that was sent during a cut
  * but arrived later goes after it, because it was received after it. Cuts with
- * no message between them share one item.
+ * no message between them share one item. Cuts within one minute are left out.
  */
-export function foyerTimeline(messages: Message[], cuts: FoyerCut[]): FoyerTimelineItem[] {
+export function foyerTimeline(messages: Message[], allCuts: FoyerCut[]): FoyerTimelineItem[] {
+  const cuts = allCuts.filter((cut) => !isWithinOneMinute(cut));
   const items: FoyerTimelineItem[] = [];
   let next = 0;
   let lastCutIndex = -1;

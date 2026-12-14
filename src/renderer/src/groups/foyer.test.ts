@@ -65,6 +65,7 @@ function network() {
             save: () => {},
             loadLastAlive: () => undefined,
             saveLastAlive: () => {},
+            retentionDays: () => 1,
             images: { put: async () => {}, get: async () => undefined, keepOnly: async () => {} },
           }),
         },

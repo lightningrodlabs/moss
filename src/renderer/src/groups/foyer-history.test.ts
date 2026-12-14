@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { get } from 'svelte/store';
 import { encodeHashToBase64 } from '@holochain/client';
 import {
-  FOYER_RETENTION_MS,
+  DAY_MS,
+  DEFAULT_RETENTION_DAYS,
   FoyerHistory,
   type FoyerHistoryStorage,
   foyerTimeline,
@@ -28,6 +29,7 @@ const message = (created: number, text = 'hi', received = created, from = ANA): 
 type MemoryStorage = FoyerHistoryStorage & {
   stored?: StoredFoyer;
   alive?: number;
+  days: number;
   imageMap: Map<number, ImageAttachment>;
 };
 
@@ -35,6 +37,10 @@ function memoryStorage(): MemoryStorage {
   const imageMap = new Map<number, ImageAttachment>();
   return {
     imageMap,
+    days: DEFAULT_RETENTION_DAYS,
+    retentionDays() {
+      return this.days;
+    },
     images: {
       put: async (created, image) => void imageMap.set(created, image),
       get: async (created) => imageMap.get(created),
@@ -124,7 +130,7 @@ describe('FoyerHistory', () => {
     history.beat(T0 + 60 * MINUTE);
     receive(message(T0 + 61 * MINUTE, 'new'));
 
-    const later = T0 + FOYER_RETENTION_MS + MINUTE;
+    const later = T0 + DAY_MS + MINUTE;
     const second = launch(storage, later);
     expect(texts(second.stream)).toEqual(['new']);
     expect(get(second.stream.acks())).toEqual({});
@@ -134,6 +140,26 @@ describe('FoyerHistory', () => {
 
     history.beat(later);
     expect(texts(stream)).toEqual(['new']);
+  });
+
+  it('keeps messages for the number of days the user picked', () => {
+    const storage = memoryStorage();
+    storage.days = 3;
+    launch(storage, T0).receive(message(T0 + 1, 'old'));
+    expect(texts(launch(storage, T0 + 3 * DAY_MS).stream)).toEqual(['old']);
+    expect(texts(launch(storage, T0 + 3 * DAY_MS + 2).stream)).toEqual([]);
+  });
+
+  it('applies a new number of days while Moss runs', () => {
+    const storage = memoryStorage();
+    storage.days = 3;
+    const { stream, history, receive } = launch(storage, T0);
+    receive(message(T0 + 1, 'old'));
+    history.beat(T0 + 2 * DAY_MS);
+    expect(texts(stream)).toEqual(['old']);
+    storage.days = 1;
+    history.beat(T0 + 2 * DAY_MS + 1);
+    expect(texts(stream)).toEqual([]);
   });
 
   it('stores only the newest messages', () => {
@@ -274,7 +300,7 @@ describe('FoyerHistory with images', () => {
     const { history, receive } = launch(storage, T0);
     receive(imageMessage(T0 + 1));
     expect(storage.imageMap.size).toBe(1);
-    history.beat(T0 + 2 + FOYER_RETENTION_MS);
+    history.beat(T0 + 2 + DAY_MS);
     await settle();
     expect(storage.imageMap.size).toBe(0);
   });
@@ -302,12 +328,15 @@ describe('foyerTimeline', () => {
 
   it('puts the cut between the messages around it', () => {
     expect(
-      shape([message(T0, 'a'), message(T0 + 100, 'b')], [{ from: T0 + 10, to: T0 + 90 }]),
+      shape(
+        [message(T0, 'a'), message(T0 + 100 * MINUTE, 'b')],
+        [{ from: T0 + 10 * MINUTE, to: T0 + 90 * MINUTE }],
+      ),
     ).toEqual(['a (before)', 'cut x1', 'b']);
   });
 
   it('shows a cut that nothing followed yet', () => {
-    expect(shape([message(T0, 'a')], [{ from: T0 + 10, to: T0 + 90 }])).toEqual([
+    expect(shape([message(T0, 'a')], [{ from: T0 + 10 * MINUTE, to: T0 + 90 * MINUTE }])).toEqual([
       'a (before)',
       'cut x1',
     ]);
@@ -315,10 +344,10 @@ describe('foyerTimeline', () => {
 
   it('groups cuts with no message between them', () => {
     const cuts = [
-      { from: T0 + 10, to: T0 + 20 },
-      { from: T0 + 30, to: T0 + 40 },
+      { from: T0 + 10 * MINUTE, to: T0 + 20 * MINUTE },
+      { from: T0 + 30 * MINUTE, to: T0 + 40 * MINUTE },
     ];
-    expect(shape([message(T0, 'a'), message(T0 + 100, 'b')], cuts)).toEqual([
+    expect(shape([message(T0, 'a'), message(T0 + 100 * MINUTE, 'b')], cuts)).toEqual([
       'a (before)',
       'cut x2',
       'b',
@@ -328,9 +357,20 @@ describe('foyerTimeline', () => {
   it('puts a message that was sent during the cut but arrived later after it', () => {
     expect(
       shape(
-        [message(T0, 'a'), message(T0 + 50, 'late', T0 + 95)],
-        [{ from: T0 + 10, to: T0 + 90 }],
+        [message(T0, 'a'), message(T0 + 50 * MINUTE, 'late', T0 + 95 * MINUTE)],
+        [{ from: T0 + 10 * MINUTE, to: T0 + 90 * MINUTE }],
       ),
     ).toEqual(['a (before)', 'cut x1', 'late']);
+  });
+
+  it('shows no cut that starts and ends in the same minute', () => {
+    const minute = new Date(2026, 11, 14, 14, 1).getTime();
+    const messages = [message(minute, 'a'), message(minute + 5 * MINUTE, 'b')];
+    expect(shape(messages, [{ from: minute + 1_000, to: minute + 59_000 }])).toEqual(['a', 'b']);
+    expect(shape(messages, [{ from: minute + 50_000, to: minute + 70_000 }])).toEqual([
+      'a (before)',
+      'cut x1',
+      'b',
+    ]);
   });
 });
