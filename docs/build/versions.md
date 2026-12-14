@@ -8,7 +8,7 @@ This page lists the versions a Tool for Moss 0.16 needs, the steps to move a Too
 
 | Component                      | Version for Moss 0.16 |
 | ------------------------------ | --------------------- |
-| Holochain                      | 0.7.1                 |
+| Holochain                      | 0.7.2                 |
 | HDK / HDI                      | 0.7.1 / 0.8.1         |
 | `@holochain/client`            | 0.21.1                |
 | `@theweave/api`                | 0.7.x                 |
@@ -80,51 +80,33 @@ Two features are present only when the host offers them. Detect them on the clie
 
 ### `searchAssets`
 
-`AppletServices` has an optional member `searchAssets`. It does the same work as `search`, but each hit carries the item's name and icon, and can carry the places where the text matched. Moss then shows the hits without one `getAssetInfo` request per hit, and shows matching text below the name.
+`AppletServices` has an optional member `searchAssets`. It does the same work as `search`, but each hit carries:
 
-```ts
-searchAssets: async (appletClient, appletHash, weaveServices, searchFilter, options) => {
-  const notes = await findNotes(appletClient, searchFilter);
-  return notes.slice(0, options.limit).map((note) => ({
-    wal: { hrl: [dnaHash, note.hash] },
-    assetInfo: { name: note.title, icon_src: noteIcon },
-    matches: note.matches.slice(0, options.maxMatchesPerHit).map((match) => ({
-      snippet: match.snippet,
-      label: 'Note',
-      openContext: { offset: match.offset },
-      timestamp: match.writtenAt,
-    })),
-    matchCount: note.matches.length,
-    lastModified: note.lastModified,
-  }));
-},
-```
+- The name and the icon of the item, so that Moss sends no `getAssetInfo` request for the hit.
+- The matching text, which Moss shows below the name.
+- The time of the last change. Moss lists the hits of all Tools together, the most recent first.
 
-Return one hit per item, with the item's own WAL. Return at most `options.limit` of them, because Moss shows no more than that for one Tool. If more items match, return the most recent ones, most recent first.
+Keep `search` if your Tool also supports an earlier Moss version. A Tool that has only `search` works as before, but Moss puts its hits after all hits that have a time. See [Making Your Tool Searchable](./search).
 
-`matches` lists the places where the text matched in the item's content, at most `options.maxMatchesPerHit` of them. Leave it out when the match is only in the name. Moss decides how many matches it shows and how. Each match has these fields:
+### Themes and UI hints
 
-- `snippet` holds the matching text and the text around it. `snippetAround(text, searchFilter)` from `@theweave/api` makes one for the first match in a text.
-- `label` is an optional short label for where the match is, for example `'Comment'`.
-- `timestamp` is the optional time the matched part was written. See below.
-- `openContext` is an optional value that lets the Tool show the match. When the user opens the hit, Moss opens the item's WAL with this value as its `context`. Moss does not put it into the WAL that the user copies to the pocket, so the pocket holds the item itself.
+Moss 0.16 has a light and a dark color scheme, and themes that users and groups select. A Tool receives both:
 
-`matchCount` is the total number of matches in the item, for the case that it is more than `matches` holds.
+- Moss sets the colors of the theme on the root element of the Tool as CSS custom properties, such as `--weave-color-surface`.
+- Moss sets the attribute `data-weave-color-scheme` on the root element to `light` or `dark`.
+- `weaveClient.getUiHints()` returns the locale, the color scheme and the theme. `weaveClient.onUiHintsChange(callback)` reports each change.
 
-Moss shows the hits of all Tools in one list, with the most recent first. Two optional fields give Moss the time, in milliseconds since the Unix epoch:
+`getLocale` and `onLocaleChange` still work, but they are deprecated. Use `getUiHints().locale` and `onUiHintsChange`.
 
-- `lastModified` on a hit is the time the item last changed.
-- `timestamp` on a match is the time the matched part was written, for example the time of a chat message.
+A Tool that ignores the theme keeps its own colors. If your Tool uses the media query `prefers-color-scheme`, it now follows the color scheme that the user selects in Moss. Before the user selects one, it follows the operating system, which can differ from Moss. See [Following the Moss Theme](./themes).
 
-Moss ranks a hit by the newest of these times. A hit with no time comes after all hits that have one, so set at least `lastModified`. A Holochain action timestamp counts microseconds. Divide it by 1000.
-
-Keep `search` as well, because an earlier Moss version only calls `search`. A Tool that does not define `searchAssets` works as before.
+A curation list can offer themes in its new optional field `themes`. See [Publishing a Theme](./publishing-a-theme).
 
 ### Weave links and invite codes
 
 Links now use the `weave-0.16://` scheme. Do not build link strings by hand. `weaveUrlFromWal(wal)` from `@theweave/api` produces a link with the scheme of the running host. Moss 0.16 also accepts invite codes, a paste-only form of an invite that survives channels which mangle unknown link schemes. Tools do not create invites, so no change is needed in a Tool.
 
-## Installing Tools without the Tool library
+## Installing Tools without a curation list
 
 Moss 0.16 can install a Tool when the curation list is unreachable. It first looks for the Tool's happ, UI and icon already on the computer, then asks group members who have the Tool to send it. Both paths verify the files against the hashes stored in the group's Applet entry, which come from the Tool list. For publishers this means that the hashes in a Tool list entry must be computed with `weave hash-webhapp`, as the curation repository README explains.
 

@@ -5,7 +5,7 @@ To publish a Tool in Moss it needs to be referenced from two web2-hosted JSON fi
 1. A **Tool list** &mdash; published by a developer collective, listing the Tools they maintain and their versions.
 2. A **Curation list** &mdash; published by a curator, picking which Tools (from one or more Tool lists) to recommend to users.
 
-A user adds a curation list URL to their Moss Tool Library, and Moss fetches the curation list, then fetches each referenced Tool list, and displays the curated Tools.
+A user adds a curation list URL to the Library in Moss, and Moss fetches the curation list, then fetches each referenced Tool list, and displays the curated Tools.
 
 If your Tool has settings that must be chosen when it is added to a group, declare them as [install options](./tool-install-options.md) in its `weave.config.json`.
 
@@ -91,6 +91,8 @@ export default defineCurationLists({
 
 Generate this to JSON and host it at a stable URL.
 
+A curation list can also offer color themes, in its optional field `themes`. See [Publishing a Theme](./publishing-a-theme).
+
 ### Reference example
 
 The Lightningrod Labs curation list is open source and is a working example of both the Tool list and curation list patterns, including the build pipeline that generates the JSON files:
@@ -101,13 +103,13 @@ You can fork that repo as a starting point for your own curation list. The lists
 
 ## Adding a Curation List to Moss
 
-Once your curation list is hosted, anyone can add it to their Moss Tool Library:
+Once your curation list is hosted, anyone can add it to the Library in Moss:
 
-1. In Moss, open the **Tool Library**.
-2. Click **Manage Curation Lists**.
+1. In Moss, open the **Library**.
+2. Click **Sources**.
 3. Paste the URL of the curation list JSON and click **Add List**.
 
-The Tools in that curation list will then appear in the Tool Library and can be installed into groups.
+The Tools in that curation list will then appear in the Library and can be installed into groups.
 
 ## Get Your Tool on the LRL Curation List
 
@@ -115,4 +117,4 @@ Want your Tool to be discoverable by everyone using the default Moss curation li
 
 [https://github.com/lightningrodlabs/weave-tool-curation](https://github.com/lightningrodlabs/weave-tool-curation)
 
-Your Tool list URL must already be hosted and stable. The PR adds an entry to the LRL curation list pointing at your Tool, and once merged it will appear in the Tool Library for any Moss user with the LRL list installed (which is the default).
+Your Tool list URL must already be hosted and stable. The PR adds an entry to the LRL curation list pointing at your Tool, and once merged it will appear in the Library for any Moss user with the LRL list installed (which is the default).

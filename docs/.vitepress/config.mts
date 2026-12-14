@@ -41,6 +41,13 @@ function currentSidebar(base: string): DefaultTheme.SidebarItem[] {
           ],
         },
         {
+          text: '🧶 Step 3: Integrate with Moss',
+          items: [
+            { text: 'Making Your Tool Searchable', link: `${base}build/search` },
+            { text: 'Following the Moss Theme', link: `${base}build/themes` },
+          ],
+        },
+        {
           text: '🧩 Services',
           items: [
             { text: 'Audio Capture', link: `${base}build/audio-capture` },
@@ -48,6 +55,7 @@ function currentSidebar(base: string): DefaultTheme.SidebarItem[] {
           ],
         },
         { text: 'Publishing a Tool', link: `${base}build/publishing-a-tool` },
+        { text: 'Publishing a Theme', link: `${base}build/publishing-a-theme` },
       ],
     },
     {

@@ -238,4 +238,4 @@ applets: [
 
 An `agentList` value cannot name other dev agents here, because the registering agent installs before the joining agents exist. Use a literal list or leave it unset.
 
-To exercise the dialog itself, run your Tool with `weave --dev-config` and add it to the group a second time from the Tool Library: the install dialog fetches `weave.config.json` from your UI dev server.
+To exercise the dialog itself, run your Tool with `weave --dev-config` and add it to the group a second time from the Library: the install dialog fetches `weave.config.json` from your UI dev server.
