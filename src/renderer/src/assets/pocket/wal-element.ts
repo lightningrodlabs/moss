@@ -192,9 +192,10 @@ export class WalElement extends LitElement {
       .element {
         flex: 1;
         align-items: center;
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
+        color: var(--moss-color-text);
         border-radius: 8px;
-        box-shadow: 0 0 5px black;
+        box-shadow: 0 0 5px black; /* color-check-ignore: shadow */
         cursor: pointer;
       }
 
@@ -222,11 +223,16 @@ export class WalElement extends LitElement {
       }
 
       .open:hover {
-        background: #e6eeff;
+        background: var(--moss-color-surface-hover);
+      }
+
+      .share,
+      .clear {
+        color: var(--moss-color-text);
       }
 
       .share {
-        background: #a1f374;
+        background: color-mix(in srgb, var(--moss-color-success) 35%, var(--moss-color-surface));
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -236,11 +242,11 @@ export class WalElement extends LitElement {
       }
 
       .share:hover {
-        background: #c8ffaa;
+        background: color-mix(in srgb, var(--moss-color-success) 20%, var(--moss-color-surface));
       }
 
       .clear {
-        background: #ffdbdb;
+        background: color-mix(in srgb, var(--moss-color-danger) 20%, var(--moss-color-surface));
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -250,7 +256,7 @@ export class WalElement extends LitElement {
         cursor: pointer;
       }
       .clear:hover {
-        background: #eaabab;
+        background: color-mix(in srgb, var(--moss-color-danger) 40%, var(--moss-color-surface));
       }
     `,
   ];

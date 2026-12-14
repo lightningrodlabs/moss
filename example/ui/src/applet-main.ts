@@ -345,6 +345,19 @@ export class AppletMain extends LitElement {
         <div><b>My Group Accountabilities: </b>${JSON.stringify(this.myAccountabilitiesPerGroup)}</div>
         <div><b>Locale: </b>${this.uiHints.locale}</div>
         <div><b>Color scheme: </b>${this.uiHints.colorScheme ?? 'no hint'}</div>
+        <div><b>Theme: </b>${this.uiHints.theme?.id ?? 'no hint'}</div>
+        <div class="row theme-swatches">
+          ${Object.entries(this.uiHints.theme?.colors ?? {}).map(
+            ([role, color]) =>
+              html`<div class="theme-swatch" title="${role}: ${color}">
+                <div
+                  class="theme-swatch-color"
+                  style="background: var(--weave-color-${role});"
+                ></div>
+                <span>${role}</span>
+              </div>`,
+          )}
+        </div>
         <div><b>Requested WAL: </b>${
           this.wal
             ? html`${stringifyHrl(this.wal.hrl)} | context: ${JSON.stringify(this.wal.context)}`
@@ -580,9 +593,35 @@ export class AppletMain extends LitElement {
       .cell-card {
         padding: 20px;
         border-radius: 5px;
-        border: 1px solid black;
+        border: 1px solid var(--weave-color-border-strong, black);
         margin: 3px;
-        background: #c3e2ff;
+        background: var(--weave-color-surface, #c3e2ff);
+        color: var(--weave-color-text, black);
+      }
+
+      .theme-swatches {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0;
+      }
+
+      .theme-swatch {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: var(--weave-color-surface, white);
+        color: var(--weave-color-text, black);
+        border: 1px solid var(--weave-color-border, lightgrey);
+      }
+
+      .theme-swatch-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid var(--weave-color-border-strong, black);
       }
     `,
     sharedStyles,

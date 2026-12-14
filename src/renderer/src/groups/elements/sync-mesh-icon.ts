@@ -70,15 +70,15 @@ export const meshIconStyles = css`
     fill: none;
   }
   .mesh line {
-    stroke: #2e7d32;
+    stroke: var(--moss-color-success);
     stroke-width: 0.9;
     stroke-linecap: round;
     stroke-dasharray: 20;
     stroke-dashoffset: 20;
   }
   .mesh circle {
-    fill: #2e7d32;
-    stroke: #fff;
+    fill: var(--moss-color-success);
+    stroke: var(--moss-color-surface);
     stroke-width: 0.8;
     transform: scale(0);
     transform-box: fill-box;
@@ -104,7 +104,7 @@ export const meshIconStyles = css`
   }
 
   .mesh.partial line {
-    stroke: #8a8a8a;
+    stroke: var(--moss-color-text-subtle);
     stroke-dasharray: 1.2 1.2;
     stroke-dashoffset: 0;
     transition:
@@ -112,7 +112,7 @@ export const meshIconStyles = css`
       opacity 400ms ease;
   }
   .mesh.partial line.live {
-    stroke: #2e7d32;
+    stroke: var(--moss-color-success);
   }
   .mesh.partial line.absent {
     opacity: 0;
@@ -127,8 +127,8 @@ export const meshIconStyles = css`
   }
   /* Filled with the screen background so a peer not yet reached reads as an empty ring */
   .mesh.partial circle.hollow {
-    fill: var(--moss-fishy-green, #bac9af);
-    stroke: #8a8a8a;
+    fill: var(--moss-color-panel);
+    stroke: var(--moss-color-text-subtle);
     stroke-width: 0.9;
   }
   .mesh.partial.on circle {

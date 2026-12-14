@@ -122,22 +122,27 @@ export class AppDebuggingDetails extends LitElement {
     const totalTimeouts = peerEntries.reduce((sum, [, pm]) => sum + (pm.peer_timeouts ?? 0), 0);
 
     return html`
-      <div style="margin: 8px 0; padding: 8px; background: #f0f4ff; border-radius: 4px;">
+      <div
+        style="margin: 8px 0; padding: 8px; background: var(--moss-color-surface-sunken); border-radius: 4px;"
+      >
         <div
           style="font-size: 11px; margin-bottom: 6px; display: flex; gap: 12px; flex-wrap: wrap;"
         >
           <span>Rounds: <b>${initiatedCount}</b> init, <b>${acceptedCount}</b> accept</span>
           <span
             >Fetch: <b>${pendingFetchCount}</b> pending${backoffCount > 0
-              ? html`, <span style="color: #c44;">${backoffCount} backoff</span>`
+              ? html`,
+                  <span style="color: var(--moss-color-danger);">${backoffCount} backoff</span>`
               : ''}</span
           >
           <span>Arc: ${arcStr}</span>
           <span>Peers: <b>${peerEntries.length}</b></span>
           <span>Done: <b>${totalCompleted}</b></span>
-          ${totalErrors > 0 ? html`<span style="color: #c44;">Err: ${totalErrors}</span>` : html``}
+          ${totalErrors > 0
+            ? html`<span style="color: var(--moss-color-danger);">Err: ${totalErrors}</span>`
+            : html``}
           ${totalTimeouts > 0
-            ? html`<span style="color: #c44;">T/O: ${totalTimeouts}</span>`
+            ? html`<span style="color: var(--moss-color-danger);">T/O: ${totalTimeouts}</span>`
             : html``}
         </div>
 
@@ -145,7 +150,9 @@ export class AppDebuggingDetails extends LitElement {
           ? html`
               <table style="font-size: 11px; border-collapse: collapse; width: 100%;">
                 <thead>
-                  <tr style="border-bottom: 1px solid #999; text-align: left;">
+                  <tr
+                    style="border-bottom: 1px solid var(--moss-color-text-subtle); text-align: left;"
+                  >
                     <th style="padding: 2px 4px;">Peer</th>
                     <th style="padding: 2px 4px;">Last Gossip</th>
                     <th style="padding: 2px 4px;">Done</th>
@@ -165,17 +172,25 @@ export class AppDebuggingDetails extends LitElement {
                     const hasTimeouts = (pm.peer_timeouts ?? 0) > 0;
 
                     return html`
-                      <tr style="border-bottom: 1px solid #ddd;">
+                      <tr style="border-bottom: 1px solid var(--moss-color-border);">
                         <td style="padding: 2px 4px; font-family: monospace;" title="${peerUrl}">
                           ${extractPeerShortId(peerUrl)}
                         </td>
                         <td style="padding: 2px 4px;">${lastGossip}</td>
                         <td style="padding: 2px 4px;">${pm.completed_rounds ?? 0}</td>
-                        <td style="padding: 2px 4px; ${hasErrors ? 'color: #c44;' : ''}">
+                        <td
+                          style="padding: 2px 4px; ${hasErrors
+                            ? 'color: var(--moss-color-danger);'
+                            : ''}"
+                        >
                           ${(pm.peer_behavior_errors ?? 0) + (pm.local_errors ?? 0)}
                         </td>
                         <td style="padding: 2px 4px;">${pm.peer_busy ?? 0}</td>
-                        <td style="padding: 2px 4px; ${hasTimeouts ? 'color: #c44;' : ''}">
+                        <td
+                          style="padding: 2px 4px; ${hasTimeouts
+                            ? 'color: var(--moss-color-danger);'
+                            : ''}"
+                        >
                           ${pm.peer_timeouts ?? 0}
                         </td>
                         <td style="padding: 2px 4px;">${pm.peer_terminated ?? 0}</td>
@@ -185,7 +200,9 @@ export class AppDebuggingDetails extends LitElement {
                 </tbody>
               </table>
             `
-          : html`<div style="font-size: 11px; color: #999;">No peers discovered yet</div>`}
+          : html`<div style="font-size: 11px; color: var(--moss-color-text-subtle);">
+              No peers discovered yet
+            </div>`}
         ${pendingFetchCount > 0 || backoffCount > 0
           ? html`
               <div
@@ -218,14 +235,14 @@ export class AppDebuggingDetails extends LitElement {
                                     style="padding-left: 8px; margin-bottom: 2px; font-family: monospace;"
                                   >
                                     ${opHash.length > 16 ? `${opHash.slice(0, 12)}...` : opHash}
-                                    <span style="color: #666;">
+                                    <span style="color: var(--moss-color-text-muted);">
                                       from ${(peerUrls as string[]).length} peer(s)</span
                                     >
                                   </div>
                                 `,
                               )}
                             ${pendingFetchCount > 20
-                              ? html`<div style="color: #999;">
+                              ? html`<div style="color: var(--moss-color-text-subtle);">
                                   ...and ${pendingFetchCount - 20} more
                                 </div>`
                               : html``}
@@ -243,7 +260,7 @@ export class AppDebuggingDetails extends LitElement {
                               const expiryNum = typeof expiry === 'number' ? expiry : 0;
                               return html` <div style="padding-left: 8px; font-family: monospace;">
                                 ${extractPeerShortId(String(url))}
-                                <span style="color: #666;">
+                                <span style="color: var(--moss-color-text-muted);">
                                   expires ${new Date(expiryNum / 1000).toLocaleTimeString()}</span
                                 >
                               </div>`;
@@ -272,7 +289,7 @@ export class AppDebuggingDetails extends LitElement {
                 <div style="font-weight: bold; margin-bottom: 4px;">
                   ${cellName}
                   <span
-                    style="font-weight: normal; font-size: 11px; color: #666; margin-left: 8px;"
+                    style="font-weight: normal; font-size: 11px; color: var(--moss-color-text-muted); margin-left: 8px;"
                     title="${dnaHashB64}"
                     >${dnaHashB64.slice(0, 6)}...${dnaHashB64.slice(-4)}</span
                   >

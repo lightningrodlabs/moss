@@ -8,29 +8,29 @@ export const buttonStyles = css`
 
   .moss-button {
     all: unset;
-    background: black;
+    background: var(--moss-color-button-bg);
     border-radius: 16px;
     padding: 16px 20px;
     font-size: 18px;
     font-weight: 500;
     line-height: 20px;
-    color: white;
+    color: var(--moss-color-text-on-accent);
     cursor: pointer;
     text-align: center;
-    --sl-color-neutral-0: black;
-    --sl-color-primary-50: #455b36;
+    --sl-color-neutral-0: var(--moss-color-button-bg);
+    --sl-color-primary-50: var(--moss-color-button-bg-hover);
   }
   .moss-button:hover {
-    background: #455b36;
+    background: var(--moss-color-button-bg-hover);
   }
   .moss-button:disabled {
     opacity: 0.4;
-    background: var(--moss-grey-green);
+    background: var(--moss-color-button-bg-disabled);
     cursor: default;
   }
 
   .moss-button:focus-visible {
-    outline: 2px solid var(--moss-purple);
+    outline: 2px solid var(--moss-color-accent);
   }
 
   /* moss-button-icon — small icon-only variant of moss-button.
@@ -38,26 +38,26 @@ export const buttonStyles = css`
      radius so an 18px glyph reads as a compact action button. */
   .moss-button-icon {
     all: unset;
-    background: black;
-    color: white;
+    background: var(--moss-color-button-bg);
+    color: var(--moss-color-text-on-accent);
     border-radius: 6px;
     padding: 8px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    --sl-color-neutral-0: black;
-    --sl-color-primary-50: #455b36;
+    --sl-color-neutral-0: var(--moss-color-button-bg);
+    --sl-color-primary-50: var(--moss-color-button-bg-hover);
   }
   .moss-button-icon:hover {
-    background: #455b36;
+    background: var(--moss-color-button-bg-hover);
   }
   .moss-button-icon:disabled {
     opacity: 0.4;
     cursor: default;
   }
   .moss-button-icon:focus-visible {
-    outline: 2px solid var(--moss-purple);
+    outline: 2px solid var(--moss-color-accent);
   }
 
   /* moss-button-secondary */
@@ -69,14 +69,14 @@ export const buttonStyles = css`
     font-size: 18px;
     font-weight: 500;
     line-height: 20px;
-    color: black;
-    border: 2px solid #334128;
+    color: var(--moss-color-text);
+    border: 2px solid var(--moss-color-border-strong);
     cursor: pointer;
     background: transparent;
   }
 
   .moss-button-secondary:hover {
-    background: #f2ffd8;
+    background: var(--moss-color-surface-hover);
   }
 
   .moss-button-secondary:disabled {
@@ -86,7 +86,7 @@ export const buttonStyles = css`
   }
 
   .moss-button-secondary:focus-visible {
-    outline: 2px solid var(--moss-purple);
+    outline: 2px solid var(--moss-color-accent);
   }
 
   /* mode-switch: one row of exclusive choices, where picking one replaces
@@ -97,7 +97,7 @@ export const buttonStyles = css`
     gap: 4px;
     padding: 4px;
     border-radius: 10px;
-    background: var(--moss-grey-light, rgba(0, 0, 0, 0.06));
+    background: var(--moss-color-surface-muted);
   }
 
   .mode {
@@ -110,7 +110,7 @@ export const buttonStyles = css`
   }
 
   .mode.selected {
-    background: #fff;
+    background: var(--moss-color-surface);
     opacity: 1;
     font-weight: 600;
   }

@@ -4,9 +4,9 @@ import { localized, msg, str } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 
 import { mossStyles } from './shared-styles';
-import { followColorScheme } from './theme/color-scheme.js';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
 
-followColorScheme();
+followCachedTheme();
 import {
   CAL_URL,
   COPYRIGHT_HOLDER,
@@ -152,12 +152,12 @@ export class MossAbout extends LitElement {
         width: 80px;
         height: 80px;
         border-radius: 20px;
-        box-shadow: 0 2px 8px rgba(21, 26, 17, 0.3);
+        box-shadow: 0 2px 8px rgba(21, 26, 17, 0.3); /* color-check-ignore: shadow */
         margin-bottom: 8px;
       }
       h1 {
         margin: 0;
-        color: var(--Moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         font-family: 'Mossville-v2';
         font-size: 48px;
         font-weight: 400;
@@ -165,7 +165,7 @@ export class MossAbout extends LitElement {
         letter-spacing: -1.44px;
       }
       .muted {
-        color: #666;
+        color: var(--moss-color-text-muted);
         font-size: 13px;
       }
       .copyright {
@@ -178,12 +178,19 @@ export class MossAbout extends LitElement {
         align-items: center;
         gap: 6px;
         margin: 8px 0 16px;
-        color: inherit;
+        color: var(--moss-color-text);
         text-decoration: none;
         font-size: 13px;
       }
       .powered-by img {
         width: 220px;
+      }
+      /* The logo is dark letters on a clear background, so the dark scheme inverts its lightness. */
+      :host-context(html[data-moss-color-scheme='dark']) .powered-by img {
+        filter: invert(1) hue-rotate(180deg);
+      }
+      a {
+        color: var(--moss-color-accent);
       }
       .notices-section {
         width: 100%;
@@ -200,7 +207,7 @@ export class MossAbout extends LitElement {
       }
       ul.notices li {
         padding: 4px 0;
-        border-bottom: 1px solid #e3e3e3;
+        border-bottom: 1px solid var(--moss-color-border-subtle);
         font-size: 13px;
         overflow-wrap: anywhere;
       }
@@ -211,17 +218,17 @@ export class MossAbout extends LitElement {
         font-weight: 600;
       }
       .pkg-version {
-        color: #666;
+        color: var(--moss-color-text-muted);
         margin-left: 4px;
       }
       .pkg-license {
         float: right;
-        color: #444;
+        color: var(--moss-color-text-muted);
       }
       pre {
         white-space: pre-wrap;
         font-size: 11px;
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
         padding: 8px;
         max-height: 240px;
         overflow-y: auto;

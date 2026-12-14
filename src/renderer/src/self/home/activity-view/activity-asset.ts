@@ -6,7 +6,6 @@ import { encodeAndStringify } from '../../../utils.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 
 import '../../../applets/elements/applet-logo.js';
 import '../../../applets/elements/applet-title.js';
@@ -276,19 +275,18 @@ export class ActivityAsset extends LitElement {
       }
 
       .activity-asset-outer:hover > button {
-        background: #193423de;
-        color: white;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
       }
 
       .activity-asset-outer:hover > button:hover {
-        background: var(--moss-hint-green);
-        color: white;
+        background: var(--moss-color-control-hover);
+        color: var(--moss-color-text);
       }
 
       .show-notifications-button,
       .hide-notifications-button {
         background: transparent;
-        color: white;
         border: none;
         border-radius: 0 0 5px 5px;
         padding: 0 0 3px 0;
@@ -300,22 +298,21 @@ export class ActivityAsset extends LitElement {
 
       .hide-notifications-button {
         border-radius: 0;
-        background: var(--moss-hint-green);
-        color: white;
+        background: var(--moss-color-control-hover);
+        color: var(--moss-color-text);
         padding: 3px 0 0 0;
       }
 
       .show-notifications-button:hover,
       .hide-notifications-button:hover {
-        background: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
       }
 
       .activity-asset {
-        background: white;
         border-radius: 5px;
         padding: 10px;
-        background: var(--moss-dark-green);
-        color: #fff;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         min-width: 416px;
         max-width: calc(60vw - 110px);
         display: flex;
@@ -323,7 +320,7 @@ export class ActivityAsset extends LitElement {
 
       .activity-asset:hover {
         cursor: pointer;
-        background: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
       }
 
       .asset-title {
@@ -332,8 +329,8 @@ export class ActivityAsset extends LitElement {
       }
 
       .displayed-notifications-list {
-        background: var(--moss-dark-green);
-        color: #c2f2c1;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text-muted);
         padding-bottom: 4px;
         margin-top: -9px;
         margin-bottom: 10px;

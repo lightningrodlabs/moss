@@ -310,6 +310,36 @@ Status on 2026-12-10: steps 1 and 3 are built on branch `feat/ui-tour`.
 
 Done when: the shared widgets pass the audit in both schemes.
 
+Phase 4 is three PRs:
+
+- 4a: the Shoelace dark theme, the Moss Shoelace scales in dark, the main window background, and the shared classes in `styles/` built from role tokens.
+- 4b: the 14 direct `<sl-dialog>` uses move to `<moss-dialog>`, which gets a `footer` slot and a mode that the user cannot close.
+- 4c: the raw `<button>` elements move to the shared classes.
+
+State of 4a (branch `feat/light-dark-phase-4`):
+
+- New roles, each with its former light value: `surface-muted` and `border-subtle` (`#e8e8e8`), `control-hover` and `focus-ring` (`#e0eed5`), `button-bg-disabled` (`#4c6a39`). Their dark values are drafts from the dark palette.
+- Values merged into a role, a small visible change in light mode: black text to `text` (`#151a11`), the secondary button border `#334128` to `border-strong` (`#151a11`), its hover `#f2ffd8` to `surface-hover` (`#f4fed6`), the dialog dots `#d9d9d9` to `border` (`#dddddd`), the mini button hovers `#a5a5a5` and `#7a7a7a` to `surface-hover` and `button-bg-hover`, and the tab focus background `#2d2941` to `accent-subtle`.
+- The sidebar button stays on hue names. It sits on the app shell, which Phase 5 migrates.
+- The Shoelace dark theme sets `color-scheme: dark`. `tokens.css` sets it back to `light` on `<html>`, because components that are not migrated set no text color.
+- If a shared widget style uses a literal color or a hue name, `scripts/shared-styles.test.ts` fails.
+- Tour, compared with the Phase 2 run: the elements that paint the same in both schemes went from 1006 to 307. Texts with low contrast in dark went from 11 to 111. Light screenshots differ by the listed merges (mostly dialog text, black to `#151a11`) and by the usual noise (avatars, animations).
+- Most of the 111 come from one pattern. A shared container (dialog, tooltip, card) is dark and sets light text. A component inside it that is not migrated paints a light background and inherits that text. Phase 5 removes these area by area. The audit count is the progress measure.
+
+State of 4b (branch `feat/light-dark-phase-4b`):
+
+- The count was 13 uses in 10 files, not 14. The 14th was the `sl-dialog` inside `moss-dialog` itself.
+- `moss-dialog` has a `footer` slot. If the slot is empty, it is hidden. It aligns its actions to the end.
+- `moss-dialog` has a `no-close` attribute. With it, the dialog has no close button, and Escape and the overlay do nothing. The loading dialog uses it.
+- The close button of `moss-dialog` goes through the `sl-request-close` event of Shoelace, as Escape and the overlay do. A guard of the caller (for example, "do not close while leaving the group") now also stops the close button.
+- After the animation ends, `show()` and `hide()` resolve. The feedback dialog waits for `hide()` before the screen capture.
+- Two dead parts were removed instead of migrated: the `creatable-panel` element (never rendered, its `CreatableInfo` type moved to `creatable-view.ts`) and the creatable selection dialog in `creatable-palette.ts` (its state was never set).
+- The splash screen window is never created, but its dialog was migrated anyway. The removal of the splash screen is a separate cleanup, because it touches the main process, the preload and the build files.
+- The foyer info dialog lost its fixed yellow panel and takes the surface color of the scheme.
+- If a renderer file other than `moss-dialog.ts` renders an `sl-dialog`, `scripts/dialogs.test.ts` fails.
+- The tour has a new capture point, `foyer-info-dialog`. No element inside the dialog is in the audit findings in either scheme. The totals did not change: 307 elements do not follow the scheme, and 122 texts have low contrast (11 light, 111 dark).
+- A test page in Chrome showed the footer, `no-close`, the close guard and the awaited `hide()`. The tour does not reach the feedback dialog, because its optional capture step fails on every run since the tour started.
+
 ### Phase 5: migration by area
 
 One PR per row, in this order. The order follows the literal count, after the shell that frames everything else.
@@ -352,7 +382,7 @@ In each PR:
 
 Made on 2026-12-10:
 
-- The default preference is `system`.
+- The default preference is `system`. Changed on 2026-12-11, see below.
 - `@theweave/elements` is part of the first release. Its work moves from Phase 6 to Phase 5, after the app shell.
 - All direct `<sl-dialog>` uses move to `<moss-dialog>`. See "Dialog findings".
 

@@ -18,6 +18,11 @@ export interface CapturePoint {
   target?: Locator;
   /** Look at this region only, in CSS pixels from the top-left of the window. */
   clip?: { x: number; y: number; width: number; height: number };
+  /**
+   * A screen state that the theme audit needs but the user guide does not
+   * show, for example a hover or a debugging view.
+   */
+  themeOnly?: boolean;
 }
 
 export interface TourConsumer {

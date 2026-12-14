@@ -42,8 +42,8 @@ export class CopyHash extends LitElement {
     css`
       .copy-hash {
         font-size: 12px;
-        background: rgba(119, 131, 85, 0.2);
-        color: var(--moss-hint-green);
+        background: color-mix(in srgb, var(--moss-color-text) 12%, transparent);
+        color: var(--moss-color-text);
         border-radius: 4px;
         padding: 5px 8px 3px 8px;
         cursor: pointer;

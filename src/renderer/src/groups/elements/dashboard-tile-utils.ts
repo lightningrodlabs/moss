@@ -51,12 +51,15 @@ export const TILE_COLOR_CYCLE: Array<string | undefined> = [
 
 export const TILE_COLOR_CSS: Record<string, string> = {
   transparent: 'transparent',
-  green: '#e3efd4',
-  blue: '#d5e6f3',
-  yellow: '#fff3c8',
-  pink: '#f9dcdc',
-  lavender: '#e6dcf5',
+  green: '#e3efd4', // color-check-ignore: a tile color the user picks, light in both schemes
+  blue: '#d5e6f3', // color-check-ignore: a tile color the user picks, light in both schemes
+  yellow: '#fff3c8', // color-check-ignore: a tile color the user picks, light in both schemes
+  pink: '#f9dcdc', // color-check-ignore: a tile color the user picks, light in both schemes
+  lavender: '#e6dcf5', // color-check-ignore: a tile color the user picks, light in both schemes
 };
+
+/** Text on the named tile colors, which are light in both color schemes. */
+const TILE_TEXT_COLOR = '#151a11'; // color-check-ignore: the tile colors are light in both schemes
 
 /**
  * Map a tile's `color` field to the inline style string for its tile-content.
@@ -70,7 +73,7 @@ export function tileColorStyle(color: string | undefined): string {
   if (color === 'transparent') {
     return 'background: transparent; border-color: transparent;';
   }
-  return `background: ${css};`;
+  return `background: ${css}; color: ${TILE_TEXT_COLOR};`;
 }
 
 /** Next color in {@link TILE_COLOR_CYCLE} after the current one (wraps). */

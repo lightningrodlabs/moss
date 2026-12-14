@@ -27,3 +27,38 @@ export function rememberColorSchemePreference(preference: NativeThemeSource): vo
 export function colorSchemeQuery(): Record<string, string> {
   return savedPreference ? { [COLOR_SCHEME_QUERY_KEY]: savedPreference } : {};
 }
+
+/** The URL key that the renderer reads the theme colors from (see theme/theme-colors-cache.ts). */
+export const THEME_COLORS_QUERY_KEY = 'moss-theme-colors';
+
+/** A URL carries the colors, so they stay well under the length that a URL can have. */
+const MAX_THEME_COLORS_LENGTH = 16_000;
+
+let savedThemeColors: string | undefined;
+
+/**
+ * The renderer reports the colors of the user's theme at startup and on each
+ * change, as JSON. The page that receives them checks each color, so the main
+ * process only makes sure that the value is JSON of a sane size.
+ */
+export function rememberThemeColors(colors: unknown): void {
+  savedThemeColors = undefined;
+  if (typeof colors !== 'string' || colors.length > MAX_THEME_COLORS_LENGTH) return;
+  try {
+    JSON.parse(colors);
+  } catch {
+    return;
+  }
+  savedThemeColors = colors;
+}
+
+/**
+ * The URL query for windows that load from file://: the color scheme and the
+ * colors of the user's theme.
+ */
+export function windowThemeQuery(): Record<string, string> {
+  return {
+    ...colorSchemeQuery(),
+    ...(savedThemeColors ? { [THEME_COLORS_QUERY_KEY]: savedThemeColors } : {}),
+  };
+}

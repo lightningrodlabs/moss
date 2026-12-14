@@ -273,18 +273,18 @@ export class StateDump extends LitElement {
       }
 
       .warrant-op {
-        background: #b000007c;
+        background: #b000007c; /* color-check-ignore: a status color of the debugging panel */
       }
 
       .long-list {
-        border: solid 1px #aaa;
+        border: solid 1px var(--moss-color-text-subtle);
         max-height: 1000px;
         overflow-y: auto;
         border-radius: 5px;
       }
       .list-item {
         margin-left: 5px;
-        border-bottom: solid 1px #ddd;
+        border-bottom: solid 1px var(--moss-color-border);
         padding: 2px;
         overflow-x: auto;
         line-break: anywhere;
@@ -295,15 +295,15 @@ export class StateDump extends LitElement {
         display: flex;
         justify-content: center;
         align-items: center;
-        background-color: lightgreen;
+        background-color: lightgreen; /* color-check-ignore: a status color of the debugging panel */
         border-radius: 50%;
         cursor: pointer;
         height: 15px;
         width: 15px;
       }
       .pager:hover {
-        background-color: green;
-        border-color: green;
+        background-color: green; /* color-check-ignore: a status color of the debugging panel */
+        border-color: green; /* color-check-ignore: a status color of the debugging panel */
       }
       .action-type {
         font-weight: bold;
@@ -317,11 +317,11 @@ export class StateDump extends LitElement {
       }
       .app-entry {
         padding: 4px;
-        background-color: lightblue;
+        background-color: lightblue; /* color-check-ignore: a status color of the debugging panel */
       }
 
       .hash {
-        background-color: #ccc;
+        background-color: var(--moss-color-surface-muted);
         font-size: 80%;
         border-radius: 5px;
         padding: 2px;

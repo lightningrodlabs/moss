@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   compareSchemes,
+  countByComponent,
+  loudTheme,
   contrastRatio,
   findUnrenderedElements,
   parseColor,
@@ -9,7 +11,14 @@ import {
   compareWithAuditBaseline,
   type PaintRecord,
 } from '../tests/e2e/helpers/themeAuditReport';
-import { selectedConsumerNames } from '../tests/e2e/helpers/tour';
+import { selectedConsumerNames, type CapturePoint } from '../tests/e2e/helpers/tour';
+import { guideConsumer } from '../tests/e2e/helpers/guideCapture';
+import { THEME_COLOR_ROLES } from '../libs/api/src/theme';
+import {
+  defaultTheme,
+  effectiveTheme,
+  parseLibraryTheme,
+} from '../src/renderer/src/theme/theme-library';
 
 const WHITE = 'rgb(255, 255, 255)';
 const BLACK = 'rgb(0, 0, 0)';
@@ -153,12 +162,14 @@ describe('audit baseline', () => {
       { path: 'body:0 > p.other:2', scheme: 'dark' as const },
     ],
     unrendered: ['wal-window', 'asset-view'],
+    capturePoints: ['pocket', 'home-screen'],
   };
 
-  it('holds the light low-contrast texts once each, and the unrendered elements', () => {
+  it('holds the light low-contrast texts once each, the unrendered elements and the capture points', () => {
     expect(toAuditBaseline(report)).toEqual({
       lowContrastLight: ['body:0 > p:1'],
       unrendered: ['asset-view', 'wal-window'],
+      capturePoints: ['home-screen', 'pocket'],
     });
   });
 
@@ -166,16 +177,77 @@ describe('audit baseline', () => {
     const baseline = {
       lowContrastLight: ['body:0 > p:1', 'body:0 > a:3'],
       unrendered: ['asset-view'],
+      capturePoints: ['home-screen', 'pocket'],
     };
     const current = {
       lowContrastLight: ['body:0 > p:1', 'body:0 > b:4'],
       unrendered: ['wal-window'],
+      capturePoints: ['home-screen', 'debugging-panel'],
     };
     expect(compareWithAuditBaseline(current, baseline)).toEqual({
       newLowContrast: ['body:0 > b:4'],
       fixedLowContrast: ['body:0 > a:3'],
       newUnrendered: ['wal-window'],
       nowRendered: ['asset-view'],
+      missingPoints: ['pocket'],
+      newPoints: ['debugging-panel'],
     });
+  });
+});
+
+describe('guide consumer', () => {
+  function fakePage(shots: string[]) {
+    return {
+      screenshot: async ({ path: file }: { path: string }) => {
+        shots.push(file);
+        return Buffer.from('');
+      },
+    } as unknown as CapturePoint['page'];
+  }
+
+  it('writes no guide screenshot for a theme-only capture point', async () => {
+    const shots: string[] = [];
+    await guideConsumer().visit({
+      name: 'debugging-panel',
+      page: fakePage(shots),
+      themeOnly: true,
+    });
+    expect(shots).toEqual([]);
+  });
+});
+
+describe('loudTheme', () => {
+  const loud = parseLibraryTheme(loudTheme());
+
+  it('is a theme that Moss accepts, with every role of the vocabulary', () => {
+    expect(loud).toBeDefined();
+    expect(Object.keys(loud!.definition.schemes.light!.color).sort()).toEqual(
+      [...THEME_COLOR_ROLES].sort(),
+    );
+  });
+
+  it('gives each role a color of its own, which is not the Moss color of any role', () => {
+    const colors = effectiveTheme([loud!], 'light')!.resolved.colors;
+    const moss = effectiveTheme([defaultTheme()], 'light')!.resolved.colors;
+    const values = Object.values(colors);
+    expect(new Set(values).size).toBe(values.length);
+    for (const value of values) expect(Object.values(moss)).not.toContain(value);
+  });
+});
+
+describe('countByComponent', () => {
+  it('counts the findings per component that draws them, most first', () => {
+    expect(
+      countByComponent([
+        'body:0 > moss-app:0 >> > div.a:0 > main-dashboard:1 >> > span:0',
+        'body:0 > moss-app:0 >> > div.a:0 > main-dashboard:1 >> > span:1 > b:0',
+        'body:0 > moss-app:0 >> > div.a:0',
+        'body:0 > div:3',
+      ]),
+    ).toEqual([
+      { component: 'main-dashboard', count: 2 },
+      { component: 'document', count: 1 },
+      { component: 'moss-app', count: 1 },
+    ]);
   });
 });

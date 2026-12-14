@@ -3,7 +3,8 @@ import { customElement, property } from 'lit/decorators.js';
 
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
-import { SlDialog } from '@shoelace-style/shoelace';
+import '../../ui/moss-dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { mossStyles } from '../../shared-styles.js';
 
@@ -13,27 +14,27 @@ export class LoadingDialog extends LitElement {
   loadingText: string = 'Loading...';
 
   show() {
-    (this.shadowRoot!.getElementById('loading-dialog') as SlDialog).show();
+    (this.shadowRoot!.getElementById('loading-dialog') as MossDialog).show();
   }
 
   hide() {
-    (this.shadowRoot!.getElementById('loading-dialog') as SlDialog).hide();
+    (this.shadowRoot!.getElementById('loading-dialog') as MossDialog).hide();
   }
 
   render() {
     return html`
-      <sl-dialog
+      <moss-dialog
         id="loading-dialog"
-        @sl-request-close=${(e) => {
-          e.preventDefault();
-        }}
-        no-header
+        no-close
+        .noHeader=${true}
+        width="31rem"
+        contentPadding="40px 32px"
       >
-        <div class="column center-content">
+        <div slot="content" class="column center-content">
           <sl-spinner style="font-size: 30px;"></sl-spinner>
           <div style="margin-top: 30px;">${this.loadingText}</div>
         </div>
-      </sl-dialog>
+      </moss-dialog>
     `;
   }
 

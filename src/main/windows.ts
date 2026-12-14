@@ -6,7 +6,7 @@ import { withUtf8ContentType } from './assetCharset';
 import { setLinkOpenHandlers } from './utils';
 import { is } from '@electron-toolkit/utils';
 import { ICONS_DIRECTORY } from './paths';
-import { colorSchemeQuery } from './nativeThemeSource';
+import { windowThemeQuery } from './nativeThemeSource';
 
 /**
  * Creates a Window to render a WAL in an applet iframe
@@ -80,7 +80,7 @@ export const createSplashscreenWindow = (): BrowserWindow => {
     splashWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/splashscreen.html`);
   } else {
     splashWindow.loadFile(path.join(__dirname, '../renderer/splashscreen.html'), {
-      query: colorSchemeQuery(),
+      query: windowThemeQuery(),
     });
   }
 

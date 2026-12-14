@@ -5,7 +5,7 @@ export const surfaceStyles = css`
   /* moss-card */
 
   .moss-card {
-    background: white;
+    background: var(--moss-color-surface);
     border-radius: 20px;
     padding: 20px;
   }
@@ -13,12 +13,12 @@ export const surfaceStyles = css`
   /* moss-dialog */
 
   .moss-dialog {
-    color: black;
+    color: var(--moss-color-text);
   }
 
   .moss-dialog::part(panel) {
     border-radius: 20px;
-    background: white;
+    background: var(--moss-color-surface);
   }
 
   .moss-dialog::part(title) {

@@ -38,7 +38,7 @@ export const syncStatusStyles = css`
     padding: 3px 12px;
     border-radius: 999px;
     border: 1.5px solid currentColor;
-    background: white;
+    background: var(--moss-color-surface);
     font-size: 13px;
     font-weight: 600;
   }
@@ -49,30 +49,30 @@ export const syncStatusStyles = css`
     background: currentColor;
   }
   .status-badge.no-peers {
-    color: #6b6b6b;
+    color: var(--moss-color-text-muted);
   }
   .status-badge.found {
-    color: #a86f00;
+    color: var(--moss-color-warning);
   }
   .status-badge.unreachable {
-    color: #c62828;
+    color: var(--moss-color-danger);
   }
   .status-badge.connected {
-    color: #2e7d32;
+    color: var(--moss-color-success);
   }
   .status-badge.synced {
-    color: #2e7d32;
-    background: #e4f3e5;
+    color: var(--moss-color-success);
+    background: color-mix(in srgb, var(--moss-color-success) 13%, var(--moss-color-surface));
   }
   .flow-arrow {
     fill: none;
-    stroke: #8a8a8a;
+    stroke: var(--moss-color-text-subtle);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .flow-arrow.receiving {
-    stroke: #2e7d32;
+    stroke: var(--moss-color-success);
     animation: flow 1s ease-in-out infinite;
   }
   @keyframes flow {

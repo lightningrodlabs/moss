@@ -12,6 +12,23 @@
           preference === 'dark' ||
           (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+        document.documentElement.classList.toggle('sl-theme-dark', dark);
+      })();
+    </script>
+    <script data-moss-theme-init>
+      (function () {
+        try {
+          var saved =
+            new URLSearchParams(location.search).get('moss-theme-colors') ||
+            localStorage.getItem('moss-theme-colors');
+          if (!saved) return;
+          var root = document.documentElement;
+          var colors = JSON.parse(saved)[root.getAttribute('data-moss-color-scheme')];
+          if (!colors || typeof colors !== 'object') return;
+          for (var role in colors)
+            if (/^[a-z][a-z0-9-]*$/.test(role) && typeof colors[role] === 'string')
+              root.style.setProperty('--moss-color-' + role, colors[role]);
+        } catch (e) {}
       })();
     </script>
     <title>Lightningrodlabs Moss Setup</title>
@@ -22,13 +39,14 @@
         padding: 0;
         background-size: 110%;
         background-image: url(moss.jpg);
-        background-color: #002c1d;
+        background-color: #002c1d; /* color-check-ignore: the splash screen window is not in use */
       }
     </style>
   </head>
   <body>
     <script type="module">
       import '@shoelace-style/shoelace/dist/themes/light.css';
+      import '@shoelace-style/shoelace/dist/themes/dark.css';
       import './src/theme/tokens.css';
       import './src/theme/shoelace.css';
       import '@fontsource/aileron';
