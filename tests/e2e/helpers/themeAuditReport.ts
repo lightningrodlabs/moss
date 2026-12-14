@@ -225,19 +225,13 @@ export interface AuditBaseline {
   capturePoints: string[];
 }
 
-/**
- * The day cells of the date picker. Which of them are disabled, and which one
- * is selected, depends on the date of the run, so they cannot be in a baseline.
- */
-const DATE_DEPENDENT = /vaadin-month-calendar\b.* > td\b[^>]*$/;
-
 export function toAuditBaseline(report: {
   lowContrast: Pick<LowContrast, 'path' | 'scheme'>[];
   unrendered: string[];
   capturePoints: string[];
 }): AuditBaseline {
   const light = report.lowContrast
-    .filter((l) => l.scheme === 'light' && !DATE_DEPENDENT.test(l.path))
+    .filter((l) => l.scheme === 'light')
     .map((l) => stablePath(l.path));
   return {
     lowContrastLight: [...new Set(light)].sort(),

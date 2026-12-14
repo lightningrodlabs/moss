@@ -690,14 +690,6 @@
   <source>until:</source>
   <target>şu tarihe kadar:</target>
 </trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>Tarih</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>Saat</target>
-</trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
   <target>sonsuza kadar (süre sonu yok)</target>
@@ -4470,6 +4462,10 @@ starts now</source>
 <trans-unit id="sb79d1b845297240f">
   <source>Show each group in its default theme</source>
   <target>Her grubu varsayılan temasıyla göster</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>Tarih ve saat</target>
 </trans-unit>
 </body>
 </file>

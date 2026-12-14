@@ -726,14 +726,6 @@
   <source>until:</source>
   <target>até:</target>
 </trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>Data</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>Hora</target>
-</trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
   <target>para sempre (sem data de expiração)</target>
@@ -4470,6 +4462,10 @@ começa agora</target>
 <trans-unit id="sb79d1b845297240f">
   <source>Show each group in its default theme</source>
   <target>Mostrar cada grupo no seu tema padrão</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>Data e hora</target>
 </trans-unit>
 </body>
 </file>

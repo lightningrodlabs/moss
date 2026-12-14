@@ -726,14 +726,6 @@
   <source>until:</source>
   <target>期限:</target>
 </trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>日付</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>時間</target>
-</trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
   <target>永久(有効期限なし)</target>
@@ -4470,6 +4462,10 @@ starts now</source>
 <trans-unit id="sb79d1b845297240f">
   <source>Show each group in its default theme</source>
   <target>各グループを既定のテーマで表示</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>日付と時刻</target>
 </trans-unit>
 </body>
 </file>

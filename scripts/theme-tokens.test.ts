@@ -183,27 +183,30 @@ describe('theme loading', () => {
   });
 });
 
-describe('vaadin dark mapping', () => {
-  const css = fs.readFileSync(
-    path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'vaadin-dark.css'),
-    'utf-8',
-  );
-
-  it('is loaded by the main window, which shows the steward date picker', () => {
-    const index = fs.readFileSync(
-      path.join(__dirname, '..', 'src', 'renderer', 'index.html'),
+describe('date and time fields', () => {
+  // A Shoelace input takes its colors from the roles. A component library with
+  // its own color system would need a second mapping.
+  it('do not come from Vaadin', () => {
+    const pkg = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'package.json'),
       'utf-8',
     );
-    expect(index).toContain("import './src/theme/vaadin-dark.css';");
-  });
-
-  it('builds every Lumo color from Moss roles', () => {
-    const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(body).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl)a?\(/);
-    for (const m of body.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
-      expect(m[1], m[1]).toMatch(/^--moss-color-/);
-      expect(declared[m[1]], m[1]).toBeDefined();
-    }
+    expect(pkg).not.toContain('@vaadin/');
+    const list = fs.readFileSync(
+      path.join(
+        __dirname,
+        '..',
+        'src',
+        'renderer',
+        'src',
+        'groups',
+        'elements',
+        'members',
+        'group-member-list.ts',
+      ),
+      'utf-8',
+    );
+    expect(list).toContain('type="datetime-local"');
   });
 });
 

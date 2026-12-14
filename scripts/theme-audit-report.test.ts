@@ -251,20 +251,3 @@ describe('countByComponent', () => {
     ]);
   });
 });
-
-describe('toAuditBaseline and the date of the run', () => {
-  it('leaves out the day cells of the date picker, which differ from day to day', () => {
-    const day =
-      'body:0 > vaadin-date-picker-overlay:4 >> > vaadin-month-calendar:0 >> > table#monthGrid:1 > tbody#days-container:1 > tr:2 > td:1';
-    const header = 'body:0 > vaadin-month-calendar:0 >> > div.header:0';
-    const baseline = toAuditBaseline({
-      lowContrast: [
-        { path: day, scheme: 'light' },
-        { path: header, scheme: 'light' },
-      ],
-      unrendered: [],
-      capturePoints: [],
-    });
-    expect(baseline.lowContrastLight).toEqual([stablePath(header)]);
-  });
-});

@@ -9,7 +9,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@holochain-open-dev/elements/dist/elements/holo-identicon.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
-import '@vaadin/date-time-picker';
+import '@shoelace-style/shoelace/dist/components/input/input.js';
 
 import '../../../ui/copy-hash';
 import '../agent-permission';
@@ -193,16 +193,13 @@ export class GroupMemberList extends LitElement {
                 <sl-radio style="margin-top: 20px;" value="1"
                   ><div class="column">
                     <span style="margin-right: 10px;">${msg('until:')}</span>
-                    <vaadin-date-time-picker
+                    <sl-input
                       id="date-picker"
-                      .min="${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}"
-                      .initialPosition=${formatDateToNearestHour(
-                        new Date(Date.now() + 1000 * 60 * 60),
-                      )}
-                      value="${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}"
-                      date-placeholder="${msg('Date')}"
-                      time-placeholder="${msg('Time')}"
-                    ></vaadin-date-time-picker>
+                      type="datetime-local"
+                      aria-label=${msg('Date and time')}
+                      min=${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}
+                      value=${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}
+                    ></sl-input>
                   </div>
                 </sl-radio>
 

@@ -55,20 +55,20 @@ The audit does not look inside Tool iframes. It does not know the color behind t
 
 `screenshots/themeCaptures.ts` holds capture points that the user guide does not show. Each one is a screen or a state that went wrong in a color scheme once. They call `themeShot`, so the guide consumer writes no PNG for them.
 
-| Capture point                                           | What it holds                                                        |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `launch-screen`                                         | The launch background and the loading animation                      |
-| `install-tool-dialog`                                   | The install dialog of the Tool Library, with its note                |
-| `tool-sources`                                          | The curation lists, with their links                                 |
-| `group-general-settings`                                | The group ID                                                         |
-| `assign-steward`, `assign-steward-date-picker`          | The Steward form and the Vaadin date picker, which opens in the body |
-| `group-tool-advanced-settings`                          | A Tool card with Advanced settings open, and a hovered card          |
-| `group-tools-to-activate`                               | The To Activate tab of another member, with a hovered Tool           |
-| `group-my-profile-dialog`                               | The My Profile dialog of the group                                   |
-| `group-peers-button-hover`, `group-tool-selected-hover` | The hover and the selected colors of the group sidebar               |
-| `creatable-palette`                                     | Create New Asset, with a hovered card                                |
-| `side-panel-debugging`                                  | The side panel, the Debugging Panel and a hovered tab                |
-| `join-local-network-announced`                          | The panel after Announce Myself                                      |
+| Capture point                                           | What it holds                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| `launch-screen`                                         | The launch background and the loading animation             |
+| `install-tool-dialog`                                   | The install dialog of the Tool Library, with its note       |
+| `tool-sources`                                          | The curation lists, with their links                        |
+| `group-general-settings`                                | The group ID                                                |
+| `assign-steward`                                        | The Steward form, with its date field                       |
+| `group-tool-advanced-settings`                          | A Tool card with Advanced settings open, and a hovered card |
+| `group-tools-to-activate`                               | The To Activate tab of another member, with a hovered Tool  |
+| `group-my-profile-dialog`                               | The My Profile dialog of the group                          |
+| `group-peers-button-hover`, `group-tool-selected-hover` | The hover and the selected colors of the group sidebar      |
+| `creatable-palette`                                     | Create New Asset, with a hovered card                       |
+| `side-panel-debugging`                                  | The side panel, the Debugging Panel and a hovered tab       |
+| `join-local-network-announced`                          | The panel after Announce Myself                             |
 
 When you fix a color problem on a screen that the tour does not reach, add a capture point for it here. The baseline then keeps that screen in every later run, for every color scheme.
 

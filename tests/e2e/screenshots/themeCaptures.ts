@@ -67,9 +67,8 @@ export async function captureGroupGeneralSettings(w: Page) {
 }
 
 /**
- * The form that assigns the Steward role, and its open date picker, which
- * Vaadin draws in the document body. Expects the Members tab open. Cancels
- * the form again.
+ * The form that assigns the Steward role, with its date field. Expects the
+ * Members tab open. Cancels the form again.
  */
 export async function captureAssignSteward(w: Page, nickname: string) {
   const list = w.locator('group-member-list');
@@ -77,20 +76,13 @@ export async function captureAssignSteward(w: Page, nickname: string) {
     .locator('.member-block', { hasText: nickname })
     .getByRole('button', { name: 'assign steward role' })
     .click();
-  await expect(list.locator('vaadin-date-time-picker')).toBeVisible({ timeout: 10_000 });
+  const datePicker = list.locator('sl-input#date-picker');
+  await expect(datePicker).toBeVisible({ timeout: 10_000 });
+  // A date in the past would let the member lose the role at once.
+  const value = await datePicker.evaluate((el) => (el as HTMLInputElement).value);
+  expect(new Date(value).getTime()).toBeGreaterThan(Date.now());
   await w.waitForTimeout(DIALOG_SETTLE_MS);
   await themeShot(w, 'assign-steward');
-
-  const datePicker = list.locator('vaadin-date-picker');
-  await datePicker.locator('input').click();
-  await expect(w.locator('vaadin-date-picker-overlay[opened]')).toBeVisible({ timeout: 10_000 });
-  await w.waitForTimeout(DIALOG_SETTLE_MS);
-  await themeShot(w, 'assign-steward-date-picker');
-  // Closed through the picker, because Escape would also close the settings dialog.
-  await datePicker.evaluate((el) => (el as unknown as { close(): void }).close());
-  await expect(w.locator('vaadin-date-picker-overlay[opened]')).toHaveCount(0, {
-    timeout: 10_000,
-  });
   await list.getByRole('button', { name: 'Cancel', exact: true }).click();
 }
 
