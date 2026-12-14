@@ -364,7 +364,7 @@ export class ToolLibrary extends LitElement {
             <span style="display: flex; flex: 1;"></span>
             <button
               class="moss-button"
-              style="background: white; color: black;"
+              style="background: var(--moss-color-surface); color: var(--moss-color-text);"
               @click=${async () => this._selectGroup.show()}
               </button>>
               ${msg('+ Add to Group')}
@@ -542,7 +542,7 @@ export class ToolLibrary extends LitElement {
       :host {
         display: flex;
         flex: 1;
-        /* background-color: var(--moss-dark-green); */
+        /* background-color: var(--moss-color-text); */
         overflow: auto;
         padding: 8px;
         border-radius: 8px;
@@ -564,7 +564,7 @@ export class ToolLibrary extends LitElement {
         padding: 30px;
         height: 200px;
         color: var(--moss-color-text);
-        background: #ffffff40;
+        background: color-mix(in srgb, var(--moss-color-surface) 25%, transparent);
         border-radius: 10px;
       }
 
@@ -575,13 +575,13 @@ export class ToolLibrary extends LitElement {
       }
 
       .back-btn {
-        --sl-color-neutral-600: white;
+        --sl-color-neutral-600: var(--moss-color-surface);
         --sl-color-primary-600: var(--moss-color-text-muted);
         --sl-color-primary-700: var(--moss-color-text);
       }
 
       .back-btn:hover {
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .install-btn {
@@ -626,7 +626,7 @@ export class ToolLibrary extends LitElement {
 
       .tool-classification-selector {
         border-radius: 8px;
-        background-color: color(from var(--moss-hint-green) srgb r g b / 0.1);
+        background-color: color-mix(in srgb, var(--moss-color-text-muted) 10%, transparent);
         display: flex;
         flex-direction: row;
 
@@ -659,7 +659,7 @@ export class ToolLibrary extends LitElement {
         color: var(--moss-color-text-subtle);
       }
       .classification-button-active.classification-button-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
       }
 
       .sort-control {
@@ -668,7 +668,7 @@ export class ToolLibrary extends LitElement {
       .sort-select {
         height: 32px;
         border-radius: 8px;
-        border: 1px solid color(from var(--moss-hint-green) srgb r g b / 0.4);
+        border: 1px solid color-mix(in srgb, var(--moss-color-text-muted) 40%, transparent);
         background-color: var(--moss-color-surface);
         color: var(--moss-color-text);
         padding: 0 8px;

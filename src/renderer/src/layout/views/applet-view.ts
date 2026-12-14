@@ -79,7 +79,7 @@ export class AppletViewEl extends LitElement {
 
       .elevated {
         border-radius: 5px;
-        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5));
+        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5)); /* color-check-ignore: shadow */
         overflow: hidden;
       }
     `,

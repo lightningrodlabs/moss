@@ -257,7 +257,7 @@ export class LocalNetworkInvite extends LitElement {
       .divider {
         height: 1px;
         margin: 20px 0;
-        background: var(--moss-grey-light, rgba(0, 0, 0, 0.12));
+        background: var(--moss-color-surface-muted);
       }
       .countdown {
         font-size: 12px;
@@ -267,7 +267,7 @@ export class LocalNetworkInvite extends LitElement {
         font-size: 12px;
         padding: 2px 8px;
         border-radius: 10px;
-        background: var(--moss-grey-light, rgba(0, 0, 0, 0.08));
+        background: var(--moss-color-surface-muted);
         opacity: 0.8;
       }
       .empty,

@@ -59,10 +59,24 @@ export async function captureToolSources(w: Page) {
   await hideDialog(w, 'curation-dialog');
 }
 
+/** At the capture width the tabs of a settings dialog fit on one line. */
+export async function expectTabsOnOneLine(w: Page, tabBar: string) {
+  const tops = await w
+    .locator(tabBar)
+    .evaluate((bar) =>
+      Array.from(bar.querySelectorAll('.tab')).map((tab) =>
+        Math.round(tab.getBoundingClientRect().top),
+      ),
+    );
+  expect(tops.length).toBeGreaterThan(1);
+  expect(new Set(tops).size).toBe(1);
+}
+
 /** The General tab of the group settings, with the group ID. Expects the settings open. */
 export async function captureGroupGeneralSettings(w: Page) {
   await w.locator('group-settings').getByRole('button', { name: 'General', exact: true }).click();
   await w.waitForTimeout(DIALOG_SETTLE_MS);
+  await expectTabsOnOneLine(w, 'group-settings .tab-bar');
   await themeShot(w, 'group-general-settings');
 }
 

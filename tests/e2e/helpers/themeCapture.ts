@@ -61,7 +61,15 @@ function collectPaint(): PagePaint {
     const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/.exec(
       value,
     );
-    return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+    if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+    // Chromium reports the result of color-mix() in this form, with channels from 0 to 1.
+    const mixed =
+      /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\s*\)$/.exec(
+        value,
+      );
+    return mixed
+      ? [+mixed[1] * 255, +mixed[2] * 255, +mixed[3] * 255, mixed[4] === undefined ? 1 : +mixed[4]]
+      : null;
   };
   const over = (top: Rgba, bottom: Rgba): Rgba => [
     top[0] * top[3] + bottom[0] * (1 - top[3]),

@@ -267,7 +267,8 @@ export class GroupContainer extends LitElement {
         display: flex;
         padding: 8px;
         background: var(--moss-color-panel);
-        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5));
+        /* The frame shadow is black in every scheme. */
+        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5)); /* color-check-ignore: shadow */
         border-radius: 5px;
       }
     `,

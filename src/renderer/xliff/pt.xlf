@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Por favor, note que as traduções de idiomas aqui foram feitas por IA. Se encontrar algum erro, envie-nos o seu feedback. Pode ativar a ferramenta de captura de ecrã/feedback na aplicação no diálogo de Feedback acessível através do botão Feedback na página inicial.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>para abrir a área de transferência</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Nada no seu bolso. Procure os ícones de bolso para adicionar itens ao seu bolso.</target>
@@ -1265,10 +1261,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>solte para adicionar ao bolso</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Nada no seu bolso. Procure os ícones de bolso para adicionar recursos ao seu bolso.</target>
 </trans-unit>
 <trans-unit id="s04b098165a8b8e1a">
   <source>Foyer</source>
@@ -4007,10 +3999,6 @@ começa agora</target>
   <source>Dark</source>
   <target>Escuro</target>
 </trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>As cores escuras são experimentais. A maior parte do Moss continua clara por enquanto.</target>
-</trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
   <target>Aparência</target>
@@ -4466,6 +4454,10 @@ começa agora</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Data e hora</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>para abrir o Pocket</target>
 </trans-unit>
 </body>
 </file>

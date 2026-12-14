@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Tenga en cuenta que las traducciones de idiomas aquí fueron realizadas por IA. Si encuentra algún error, envíenos sus comentarios. Puede activar la herramienta de captura de pantalla/comentarios en la aplicación en el diálogo de Comentarios accesible desde el botón Comentarios en la página de inicio.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>para abrir el portapapeles</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Nada en tu bolsillo. Busca los iconos de bolsillo para añadir cosas a tu bolsillo.</target>
@@ -1265,10 +1261,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>soltar para añadir al bolsillo</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Nada en tu bolsillo. Busca los iconos de bolsillo para añadir recursos a tu bolsillo.</target>
 </trans-unit>
 <trans-unit id="s04b098165a8b8e1a">
   <source>Foyer</source>
@@ -4007,10 +3999,6 @@ comienza ahora</target>
   <source>Dark</source>
   <target>Oscuro</target>
 </trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>Los colores oscuros son experimentales. La mayor parte de Moss sigue siendo clara por ahora.</target>
-</trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
   <target>Apariencia</target>
@@ -4466,6 +4454,10 @@ comienza ahora</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Fecha y hora</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>para abrir el bolsillo</target>
 </trans-unit>
 </body>
 </file>

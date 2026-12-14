@@ -74,7 +74,7 @@ export class DashboardPalette extends LitElement {
       helper.style.justifyContent = 'center';
       helper.style.textAlign = 'center';
       helper.style.opacity = '0.92';
-      helper.style.boxShadow = '0 6px 18px rgba(0,0,0,0.25)';
+      helper.style.boxShadow = '0 6px 18px rgba(0,0,0,0.25)'; // color-check-ignore: a shadow, black in every scheme
       return helper;
     };
     GridStack.setupDragIn(chipEls, { appendTo: 'body', helper: buildHelper });

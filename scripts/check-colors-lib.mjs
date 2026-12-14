@@ -93,6 +93,13 @@ function withoutComments(line) {
 }
 
 /**
+ * The fallback of a Weave role, as in `var(--weave-color-text, #283c70)`. An
+ * element of `@theweave/elements` runs inside Tools, and a host that sends no
+ * theme defines none of the roles, so each use needs a fixed fallback.
+ */
+const WEAVE_ROLE_FALLBACK = /var\(\s*(--weave-color-[a-z-]+)\s*,[^()]*\)/g;
+
+/**
  * The literal colors in a source text, in reading order.
  * @param {string} text
  * @returns {{ line: number, value: string }[]}
@@ -101,7 +108,7 @@ export function findLiteralColors(text) {
   const found = [];
   text.split('\n').forEach((raw, i) => {
     if (raw.includes(IGNORE_MARKER)) return;
-    const line = withoutComments(raw);
+    const line = withoutComments(raw).replace(WEAVE_ROLE_FALLBACK, 'var($1)');
     const hits = [];
     for (const m of line.matchAll(HEX)) {
       if (HEX_LENGTHS.has(m[1].length)) hits.push({ at: m.index, value: m[0].toLowerCase() });

@@ -305,11 +305,11 @@ export class NotificationCard extends LitElement {
                         >
                           <path
                             d="M16 8C16 8 13 2.5 8 2.5C3 2.5 0 8 0 8C0 8 3 13.5 8 13.5C13 13.5 16 8 16 8ZM1.1727 8C1.22963 7.91321 1.29454 7.81677 1.36727 7.71242C1.70216 7.23193 2.19631 6.5929 2.83211 5.95711C4.12103 4.66818 5.88062 3.5 8 3.5C10.1194 3.5 11.879 4.66818 13.1679 5.95711C13.8037 6.5929 14.2978 7.23193 14.6327 7.71242C14.7055 7.81677 14.7704 7.91321 14.8273 8C14.7704 8.08679 14.7055 8.18323 14.6327 8.28758C14.2978 8.76807 13.8037 9.4071 13.1679 10.0429C11.879 11.3318 10.1194 12.5 8 12.5C5.88062 12.5 4.12103 11.3318 2.83211 10.0429C2.19631 9.4071 1.70216 8.76807 1.36727 8.28758C1.29454 8.18323 1.22963 8.08679 1.1727 8Z"
-                            fill="#151A11"
+                            fill="currentColor"
                           />
                           <path
                             d="M8 5.5C6.61929 5.5 5.5 6.61929 5.5 8C5.5 9.38071 6.61929 10.5 8 10.5C9.38071 10.5 10.5 9.38071 10.5 8C10.5 6.61929 9.38071 5.5 8 5.5ZM4.5 8C4.5 6.067 6.067 4.5 8 4.5C9.933 4.5 11.5 6.067 11.5 8C11.5 9.933 9.933 11.5 8 11.5C6.067 11.5 4.5 9.933 4.5 8Z"
-                            fill="#151A11"
+                            fill="currentColor"
                           />
                         </svg>
                       </button>
@@ -362,8 +362,8 @@ export class NotificationCard extends LitElement {
         width: 540px;
         min-height: 64px;
         border-radius: 20px;
-        background: #fff;
-        color: var(--moss-dark-button);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         display: flex;
         flex-direction: row;
         position: relative;
@@ -380,7 +380,7 @@ export class NotificationCard extends LitElement {
       .profile-img {
         width: 32px;
         height: 32px;
-        border: 2px solid #fff;
+        border: 2px solid var(--moss-color-surface);
         border-radius: 50%;
         position: relative;
         top: -10px;
@@ -393,7 +393,7 @@ export class NotificationCard extends LitElement {
         max-width: 330px;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: var(--Moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         font-size: 14px;
         font-style: normal;
         line-height: 20px; /* 142.857% */
@@ -418,11 +418,7 @@ export class NotificationCard extends LitElement {
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0) 0%,
-          var(--moss-main-green, #e0eed5) 46.63%
-        );
+        background: linear-gradient(90deg, transparent 0%, var(--moss-color-control-hover) 46.63%);
         opacity: 0;
         transition: opacity 0.2s ease;
       }
@@ -441,8 +437,8 @@ export class NotificationCard extends LitElement {
       }
 
       .notification-buttons button {
-        background: #fff;
-        color: var(--moss-dark-button);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         cursor: pointer;
         display: flex;
         padding: 8px 10px;
@@ -462,8 +458,8 @@ export class NotificationCard extends LitElement {
       }
 
       .notification-buttons button:hover {
-        background: var(--moss-dark-button);
-        color: #fff;
+        background: var(--moss-color-text);
+        color: var(--moss-color-text-on-accent);
       }
 
       button svg path {
@@ -471,7 +467,7 @@ export class NotificationCard extends LitElement {
       }
 
       .notification-buttons button:hover svg path {
-        fill: #fff;
+        fill: var(--moss-color-text-on-accent);
       }
 
       .notification-card:hover .notification-buttons {
@@ -485,12 +481,12 @@ export class NotificationCard extends LitElement {
 
       .notification-title {
         font-weight: bold;
-        color: var(--Moss-dark-button);
+        color: var(--moss-color-text);
         flex: 1;
       }
       .notification-date {
         font-size: 0.9em;
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         position: relative;
         z-index: 1;
         transition: opacity 0.2s ease;
@@ -498,7 +494,7 @@ export class NotificationCard extends LitElement {
       }
       .notification-content {
         font-size: 1em;
-        color: var(--Moss-dark-button);
+        color: var(--moss-color-text);
       }
     `,
   ];
