@@ -51,11 +51,11 @@ export const TILE_COLOR_CYCLE: Array<string | undefined> = [
 
 export const TILE_COLOR_CSS: Record<string, string> = {
   transparent: 'transparent',
-  green: '#e3efd4',
-  blue: '#d5e6f3',
-  yellow: '#fff3c8',
-  pink: '#f9dcdc',
-  lavender: '#e6dcf5',
+  green: '#e3efd4', // color-check-ignore: a tile color the user picks, light in both schemes
+  blue: '#d5e6f3', // color-check-ignore: a tile color the user picks, light in both schemes
+  yellow: '#fff3c8', // color-check-ignore: a tile color the user picks, light in both schemes
+  pink: '#f9dcdc', // color-check-ignore: a tile color the user picks, light in both schemes
+  lavender: '#e6dcf5', // color-check-ignore: a tile color the user picks, light in both schemes
 };
 
 /** Text on the named tile colors, which are light in both color schemes. */

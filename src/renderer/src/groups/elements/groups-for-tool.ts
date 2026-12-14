@@ -157,7 +157,10 @@ export class GroupsForTool extends LitElement {
         ></sl-skeleton>`;
       case 'complete': {
         if (this._profiles.length === 0) {
-          return html`<span style="color: rgba(0, 0, 0, 0.40);">${msg('None')}</span>`;
+          return html`<span
+            style="color: color-mix(in srgb, var(--moss-color-text) 40%, transparent);"
+            >${msg('None')}</span
+          >`;
         }
         const displayProfiles = this._profiles.slice(0, this.maxGroups);
         const remainingCount = this._profiles.length - this.maxGroups;
@@ -180,7 +183,10 @@ export class GroupsForTool extends LitElement {
         `;
       }
       case 'error':
-        return html`<span style="color: rgba(0, 0, 0, 0.40);">N/A</span>`;
+        return html`<span
+          style="color: color-mix(in srgb, var(--moss-color-text) 40%, transparent);"
+          >N/A</span
+        >`;
     }
   }
 
@@ -200,8 +206,8 @@ export class GroupsForTool extends LitElement {
           align-items: center;
           gap: 10px;
           border-radius: 8px;
-          background: #f4fed6;
-          color: var(--13, #324d47);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
           font-size: 12px;
           font-weight: 500;
         }

@@ -166,7 +166,7 @@ export class AgentPermissionButton extends LitElement {
       }
 
       .pencil-button:focus-visible {
-        outline: 1px solid orange;
+        outline: 1px solid var(--moss-color-accent);
       }
     `,
   ];

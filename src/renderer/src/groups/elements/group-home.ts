@@ -460,7 +460,9 @@ export class GroupHome extends LitElement {
             ${msg('Uninstalling affects only you.')}
           </div>
 
-          <div style="font-size: 14px; color: #C35C1D; margin-bottom: 15px; max-width: 400px;">
+          <div
+            style="font-size: 14px; color: var(--moss-color-warning); margin-bottom: 15px; max-width: 400px;"
+          >
             ${msg(
               'You will not be able to use this app anymore, but your group will keep using it until a Steward deprecates it for everyone.',
             )}
@@ -1009,7 +1011,7 @@ export class GroupHome extends LitElement {
               <div
                 id="group-header-icon"
                 class="header-icon"
-                style="background: linear-gradient(rgb(178, 200, 90) 0%, rgb(102, 157, 90) 62.38%, rgb(127, 111, 82) 92.41%); width: 64px; height: 64px; border-radius: 50%; margin-right: 20px;"
+                style="/* color-check-ignore: the fixed backdrop behind a group icon */ background: linear-gradient(rgb(178, 200, 90) 0%, rgb(102, 157, 90) 62.38%, rgb(127, 111, 82) 92.41%); width: 64px; height: 64px; border-radius: 50%; margin-right: 20px;"
               >
                 <img
                   .src=${groupProfile.icon_src}
@@ -1051,10 +1053,7 @@ export class GroupHome extends LitElement {
                 }}
               >
                 <div class="row center-content items-center;">
-                  <sl-icon
-                    .src=${wrapPathInSvg(mdiCog)}
-                    style="font-size: 20px;"
-                  ></sl-icon>
+                  <sl-icon .src=${wrapPathInSvg(mdiCog)} style="font-size: 20px;"></sl-icon>
                   <div style="font-size: 16px; margin-left: 8px;">${msg('Settings')}</div>
                 </div>
               </button>
@@ -1211,19 +1210,6 @@ export class GroupHome extends LitElement {
         }
       }
 
-      .settings-btn {
-        color: white;
-        cursor: pointer;
-      }
-
-      .settings-btn:hover {
-        color: var(--moss-dark-green);
-      }
-
-      .settings-btn:active {
-        color: var(--moss-dark-green);
-      }
-
       .card-header {
         width: 100%;
         display: flex;
@@ -1254,19 +1240,14 @@ export class GroupHome extends LitElement {
         font-weight: bold;
         color: var(--moss-color-text);
       }
-      .subtitle {
-        font-size: 18px;
-        font-weight: bold;
-        color: #fff;
-      }
       .applet-card {
         width: 100%;
         margin: 10px;
-        color: black;
+        color: var(--moss-color-text);
         --border-radius: 15px;
         border: none;
         --border-color: none;
-        --sl-panel-background-color: #fbffe7;
+        --sl-panel-background-color: var(--moss-color-surface-hover);
       }
 
       .main-panel {
@@ -1280,7 +1261,7 @@ export class GroupHome extends LitElement {
       }
 
       .main-panel a {
-        color: #07cd07;
+        color: var(--moss-color-accent);
       }
 
       .home-panel {
@@ -1306,7 +1287,7 @@ export class GroupHome extends LitElement {
       .indicator {
         position: absolute;
         text-align: center;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-weight: bold;
         font-size: 1rem;
         top: 4px;
@@ -1328,7 +1309,7 @@ export class GroupHome extends LitElement {
         font-size: 13px;
         cursor: pointer;
         padding: 9px 5px;
-        background: #ffffff;
+        background: var(--moss-color-surface);
         border-radius: 5px;
         justify-content: center;
         margin: 2px 0;
