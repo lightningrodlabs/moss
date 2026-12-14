@@ -8,7 +8,7 @@ Building a Tool for the Weave typically happens in **three steps**:
 
 1. 🧁 Build a normal [Holochain](https://www.holochain.org/) app
 2. 🧂 Add some sugar to make it run in Moss
-3. 🧶 _(optional)_ Knit it together with other Tools by leveraging the interoperability of the Weave Interaction Pattern (WIP)
+3. 🧶 _(optional)_ Knit it together with other Tools by leveraging the interoperability of the Weave Interaction Pattern (WIP), for example by [making it searchable](./search) and [following the Moss theme](./themes)
 
 **Next:** [Tooling Overview](./tooling-overview) lists what you will install, then Step 1 starts with the [Holochain Development Environment](./holochain-development-environment).
 

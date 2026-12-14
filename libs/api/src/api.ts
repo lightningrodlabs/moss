@@ -207,9 +207,9 @@ export class AppletServices {
   /**
    * Search in this Tool and return one hit per item, with the item's name, its icon and the
    * places where the text matched. If a Tool implements it, Moss calls it in place of `search`
-   * and shows the hits without one `getAssetInfo` request per hit. Return the best hits first
-   * and at most `options.limit` of them. Moss shows no more than that. `snippetAround` makes
-   * the snippet of a match from an item's text.
+   * and shows the hits without one `getAssetInfo` request per hit. Return the most
+   * recent hits first and at most `options.limit` of them. Moss shows no more than that.
+   * `snippetAround` makes the snippet of a match from an item's text.
    * Keep `search` as well, because an earlier Moss version only calls `search`.
    */
   searchAssets?: SearchAssetsFn;
