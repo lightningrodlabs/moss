@@ -38,6 +38,11 @@ import './app-debugging-details.js';
 import './memory-chart.js';
 
 import { createLanBeaconProbe, type LanBeaconReading } from './lan-beacon-probe.js';
+
+/** Series colors of the single-series memory charts. A chart is a canvas, which reads no CSS role. */
+const CHART_TOTAL = '#9C27B0'; // color-check-ignore: a chart series color
+const CHART_RSS = '#F44336'; // color-check-ignore: a chart series color
+const CHART_VIRTUAL = '#FF9800'; // color-check-ignore: a chart series color
 import { mossStoreContext } from '../../context.js';
 import { MossStore, ZomeCallCounts } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
@@ -688,7 +693,9 @@ export class DebuggingPanel extends LitElement {
     if (!dnas || dnas.length === 0) return html``;
     const historyData = this._storageHistory[appId] || [];
     return html`
-      <div style="margin-left: 60px; margin-bottom: 4px; font-size: 12px; color: #555;">
+      <div
+        style="margin-left: 60px; margin-bottom: 4px; font-size: 12px; color: var(--moss-color-text-muted);"
+      >
         ${dnas.map(
           (dna) => html`
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -714,7 +721,7 @@ export class DebuggingPanel extends LitElement {
           ? html`
               <memory-chart
                 title="Total Storage"
-                .series=${[{ label: 'Total', color: '#9C27B0', data: historyData }]}
+                .series=${[{ label: 'Total', color: CHART_TOTAL, data: historyData }]}
                 .height=${100}
                 .width=${300}
                 style="margin-top: 4px;"
@@ -803,8 +810,8 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="RSS Comparison"
                   .series=${[
-                    { label: 'Renderer', color: '#2196F3', data: rssWin.data },
-                    { label: 'Main', color: '#FF9800', data: mainRssWin.data },
+                    { label: 'Renderer', color: '#2196F3', data: rssWin.data }, // color-check-ignore: a chart series color
+                    { label: 'Main', color: '#FF9800', data: mainRssWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${rssWin.maxPoints}
                   .intervalSecs=${rssWin.intervalSecs}
@@ -813,9 +820,9 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="Main Process Breakdown"
                   .series=${[
-                    { label: 'Heap', color: '#4CAF50', data: heapWin.data },
-                    { label: 'External', color: '#FF5722', data: extWin.data },
-                    { label: 'ArrayBuf', color: '#9C27B0', data: abWin.data },
+                    { label: 'Heap', color: '#4CAF50', data: heapWin.data }, // color-check-ignore: a chart series color
+                    { label: 'External', color: '#FF5722', data: extWin.data }, // color-check-ignore: a chart series color
+                    { label: 'ArrayBuf', color: '#9C27B0', data: abWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${heapWin.maxPoints}
                   .intervalSecs=${heapWin.intervalSecs}
@@ -825,8 +832,8 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="Renderer Breakdown"
                   .series=${[
-                    { label: 'Private', color: '#E91E63', data: privWin.data },
-                    { label: 'Shared', color: '#00BCD4', data: sharedWin.data },
+                    { label: 'Private', color: '#E91E63', data: privWin.data }, // color-check-ignore: a chart series color
+                    { label: 'Shared', color: '#00BCD4', data: sharedWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${privWin.maxPoints}
                   .intervalSecs=${privWin.intervalSecs}
@@ -878,14 +885,14 @@ export class DebuggingPanel extends LitElement {
               return html`
                 <memory-chart
                   title="Conductor RSS"
-                  .series=${[{ label: 'RSS', color: '#F44336', data: rssWin.data }]}
+                  .series=${[{ label: 'RSS', color: CHART_RSS, data: rssWin.data }]}
                   .maxPoints=${rssWin.maxPoints}
                   .intervalSecs=${rssWin.intervalSecs}
                   .fillWidth=${fw}
                 ></memory-chart>
                 <memory-chart
                   title="Conductor Virtual"
-                  .series=${[{ label: 'Virtual', color: '#FF9800', data: vmWin.data }]}
+                  .series=${[{ label: 'Virtual', color: CHART_VIRTUAL, data: vmWin.data }]}
                   .maxPoints=${vmWin.maxPoints}
                   .intervalSecs=${vmWin.intervalSecs}
                   .fillWidth=${fw}
@@ -1328,7 +1335,7 @@ export class DebuggingPanel extends LitElement {
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
-                  : html`<span style="color: #999;">(no mapping)</span>`}
+                  : html`<span style="color: var(--moss-color-text-subtle);">(no mapping)</span>`}
               </div>
               <div
                 style="font-size: 11px; color: var(--moss-color-text-muted); word-break: break-all;"
@@ -1410,7 +1417,7 @@ export class DebuggingPanel extends LitElement {
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
-                  : html`<span style="color: #999;">(no mapping)</span>`}
+                  : html`<span style="color: var(--moss-color-text-subtle);">(no mapping)</span>`}
               </div>
               <div style="font-size: 11px; color: var(--moss-color-text-muted);">
                 pub_key: ${connection.pub_key}
@@ -1942,7 +1949,7 @@ export class DebuggingPanel extends LitElement {
       }
 
       .stats-item {
-        border: solid 1px gray;
+        border: solid 1px var(--moss-color-text-subtle);
         border-radius: 10px;
         padding: 10px;
         background-color: var(--moss-color-surface);

@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Veuillez noter que les traductions linguistiques ici ont été réalisées par l'IA. Si vous trouvez des erreurs, veuillez nous envoyer vos commentaires. Vous pouvez activer l'outil de capture d'écran/feedbacks accessible depuis le bouton Feedback sur la page d'accueil.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>pour ouvrir le presse-papiers</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Rien dans votre poche. Cherchez les icônes de la Poche pour ajouter des éléments à votre Poche.</target>
@@ -1265,10 +1261,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>déposer pour ajouter à la Poche</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Rien dans votre Poche. Cherchez les icônes de Poche pour ajouter des assets à votre Poche.</target>
 </trans-unit>
 <trans-unit id="s04b098165a8b8e1a">
   <source>Foyer</source>
@@ -4007,10 +3999,6 @@ commence maintenant</target>
   <source>Dark</source>
   <target>Sombre</target>
 </trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>Les couleurs sombres sont expérimentales. La plus grande partie de Moss reste claire pour l'instant.</target>
-</trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
   <target>Apparence</target>
@@ -4466,6 +4454,10 @@ commence maintenant</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Date et heure</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>pour ouvrir la Poche</target>
 </trans-unit>
 </body>
 </file>

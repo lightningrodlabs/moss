@@ -226,14 +226,13 @@ export class WalElement extends LitElement {
         background: var(--moss-color-surface-hover);
       }
 
-      /* The share and clear buttons stay light in both schemes, so their marks stay dark. */
       .share,
       .clear {
-        color: #151a11; /* color-check-ignore: on fixed light buttons */
+        color: var(--moss-color-text);
       }
 
       .share {
-        background: #a1f374; /* color-check-ignore: a fixed light button */
+        background: color-mix(in srgb, var(--moss-color-success) 35%, var(--moss-color-surface));
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -243,11 +242,11 @@ export class WalElement extends LitElement {
       }
 
       .share:hover {
-        background: #c8ffaa; /* color-check-ignore: a fixed light button */
+        background: color-mix(in srgb, var(--moss-color-success) 20%, var(--moss-color-surface));
       }
 
       .clear {
-        background: #ffdbdb; /* color-check-ignore: a fixed light button */
+        background: color-mix(in srgb, var(--moss-color-danger) 20%, var(--moss-color-surface));
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -257,7 +256,7 @@ export class WalElement extends LitElement {
         cursor: pointer;
       }
       .clear:hover {
-        background: #eaabab; /* color-check-ignore: a fixed light button */
+        background: color-mix(in srgb, var(--moss-color-danger) 40%, var(--moss-color-surface));
       }
     `,
   ];

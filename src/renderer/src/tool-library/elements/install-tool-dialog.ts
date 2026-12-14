@@ -514,7 +514,7 @@ export class InstallToolDialog extends LitElement {
               : html``}
 
             <div
-              style="margin:0 20px 20px -120px; width: 673px; height:1px; flex-shrink: 0;background-color: var(--moss-grey-light)"
+              style="margin:0 20px 20px -120px; width: 673px; height:1px; flex-shrink: 0;background-color: var(--moss-color-border-subtle)"
             >
               &nbsp;
             </div>

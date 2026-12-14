@@ -216,7 +216,7 @@ export class UrlListManager extends LitElement {
                 <div><b>${msg('Factory Reset')}</b></div>
                 <div
                   class="row items-center"
-                  style="background: #ffaaaa; padding: 10px 15px; border-radius: 8px; margin-top: 12px;"
+                  style="background: color-mix(in srgb, var(--moss-color-danger) 30%, var(--moss-color-surface)); padding: 10px 15px; border-radius: 8px; margin-top: 12px;"
                 >
                   <span style="margin-right: 20px; flex: 1;">
                     ${this._confirmingReset
@@ -318,16 +318,16 @@ export class UrlListManager extends LitElement {
       }
 
       input:focus {
-        border-color: #c8a96e;
+        border-color: var(--moss-color-accent);
       }
 
       .error input {
-        border-color: #8b3a3a;
+        border-color: var(--moss-color-danger);
       }
 
       .error-msg {
         font-size: 0.72rem;
-        color: #8b3a3a;
+        color: var(--moss-color-danger);
         margin-top: 0.25rem;
         letter-spacing: 0.03em;
       }
@@ -372,7 +372,7 @@ export class UrlListManager extends LitElement {
         width: 48px;
         height: 48px;
         border-radius: 8px;
-        background: #fff;
+        background: var(--moss-color-surface);
         display: flex;
         align-items: center;
         justify-content: center;

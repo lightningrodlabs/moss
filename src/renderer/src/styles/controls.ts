@@ -65,7 +65,7 @@ export const controlStyles = css`
     cursor: pointer;
     height: 48px;
     width: 48px;
-    color: #fff;
+    color: #fff; /* color-check-ignore: on the app frame, which is dark in both schemes */
     border-radius: 12px;
   }
 
@@ -74,7 +74,7 @@ export const controlStyles = css`
   }
 
   .moss-sidebar-button:focus-visible {
-    outline: 2px solid var(--moss-purple);
+    outline: 2px solid var(--moss-color-accent);
     background: var(--moss-dark-button);
   }
 
@@ -150,7 +150,7 @@ export const controlStyles = css`
     flex-direction: row;
     align-items: center;
     height: 38px;
-    padding: 0 20px;
+    padding: 0 12px;
     cursor: pointer;
     margin-bottom: -2px;
     border-bottom: 2px solid transparent;

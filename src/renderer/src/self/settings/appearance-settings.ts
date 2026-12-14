@@ -97,9 +97,6 @@ export class MossAppearanceSettings extends LitElement {
             msg('Dark'),
           )}
         </div>
-        <div class="hint">
-          ${msg('Dark colors are experimental. Most of Moss stays light for now.')}
-        </div>
 
         <div class="title" style="margin-top: 32px;">${msg('Theme')}</div>
         <moss-theme-picker

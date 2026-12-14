@@ -86,7 +86,7 @@ export class DnaPropertiesView extends LitElement {
       td {
         padding: 6px 8px;
         vertical-align: middle;
-        border-bottom: 1px solid var(--moss-grey-light);
+        border-bottom: 1px solid var(--moss-color-border-subtle);
       }
       .key {
         font-family: monospace;

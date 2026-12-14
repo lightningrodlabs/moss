@@ -226,7 +226,7 @@ export class GroupGeneralSettings extends LitElement {
     css`
       .ruler {
         height: 1px;
-        background: var(--moss-grey-light);
+        background: var(--moss-color-surface-muted);
       }
     `,
   ];

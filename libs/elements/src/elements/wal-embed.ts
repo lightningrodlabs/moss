@@ -25,23 +25,23 @@ import { encode } from '@msgpack/msgpack';
 
 type AssetStatus =
   | {
-    type: 'invalid url';
-  }
+      type: 'invalid url';
+    }
   | {
-    type: 'success';
-    assetInfo: AssetLocationAndInfo;
-  }
+      type: 'success';
+      assetInfo: AssetLocationAndInfo;
+    }
   | {
-    type: 'loading';
-  }
+      type: 'loading';
+    }
   | {
-    type: 'not found';
-  }
+      type: 'not found';
+    }
   | {
-    type: 'tool not activated';
-    appletHash: string;
-    groupDnaHash: string;
-  };
+      type: 'tool not activated';
+      appletHash: string;
+      groupDnaHash: string;
+    };
 
 @localized()
 @customElement('wal-embed')
@@ -268,7 +268,7 @@ export class WalEmbed extends LitElement {
     return html`
       <div class="top-bar row" style="align-items: center;">
         ${this.assetStatus.type === 'success'
-        ? html`
+          ? html`
               <div class="row" style="align-items: center;">
                 <div class="row">
                   <sl-icon
@@ -285,15 +285,15 @@ export class WalEmbed extends LitElement {
                 </div>
               </div>
             `
-        : html``}
+          : html``}
         <span style="display: flex; flex: 1;"></span>
         ${this.appletInfo
-        ? html`
+          ? html`
               <div
                 class="row"
                 style="align-items: center; ${this.groupProfiles
-            ? 'border-right: 2px solid black;'
-            : ''}"
+                  ? 'border-right: 2px solid var(--weave-color-border, black);'
+                  : ''}"
               >
                 <sl-tooltip .content=${this.appletInfo.appletName}>
                   <img
@@ -303,11 +303,11 @@ export class WalEmbed extends LitElement {
                 </sl-tooltip>
               </div>
             `
-        : html``}
+          : html``}
         ${this.groupProfiles
-        ? html` <div class="row" style="align-items: center; margin-left: 4px;">
+          ? html` <div class="row" style="align-items: center; margin-left: 4px;">
               ${Array.from(this.groupProfiles.values()).map(
-          (groupProfile) => html`
+                (groupProfile) => html`
                   <sl-tooltip .content=${groupProfile.name}>
                     <img
                       src=${groupProfile.icon_src}
@@ -315,21 +315,21 @@ export class WalEmbed extends LitElement {
                     />
                   </sl-tooltip>
                 `,
-        )}
+              )}
             </div>`
-        : html``}
+          : html``}
         ${this.collapsable
-        ? html`
+          ? html`
               <sl-tooltip .content=${msg(this.collapsed ? 'Expand' : 'Collapse')}>
                 <div
                   class="column center-content open-btn"
                   tabindex="0"
                   @click=${async () => await this.toggleCollapse()}
                   @keypress=${async (e: KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              await this.toggleCollapse();
-            }
-          }}
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      await this.toggleCollapse();
+                    }
+                  }}
                 >
                   <sl-icon
                     .src=${wrapPathInSvg(this.collapsed ? mdiArrowExpand : mdiArrowCollapse)}
@@ -338,39 +338,39 @@ export class WalEmbed extends LitElement {
                 </div>
               </sl-tooltip>
             `
-        : ''}
+          : ''}
         <sl-tooltip .content=${msg('Open in sidebar')}>
           <div
             class="column center-content open-btn"
             tabindex="0"
             @click=${async () => await this.openInSidebar()}
             @keypress=${async (e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          await this.openInSidebar();
-        }
-      }}
+              if (e.key === 'Enter' || e.key === ' ') {
+                await this.openInSidebar();
+              }
+            }}
           >
             <sl-icon .src=${wrapPathInSvg(mdiOpenInNew)} style="font-size: 24px;"></sl-icon>
           </div>
         </sl-tooltip>
         ${this.closable
-        ? html`
+          ? html`
               <sl-tooltip .content=${msg('Close')}>
                 <div
                   class="column center-content close-btn"
                   tabindex="0"
                   @click=${async () => await this.emitClose()}
                   @keypress=${async (e: KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              await this.emitClose();
-            }
-          }}
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      await this.emitClose();
+                    }
+                  }}
                 >
                   <sl-icon .src=${wrapPathInSvg(mdiClose)} style="font-size: 24px;"></sl-icon>
                 </div>
               </sl-tooltip>
             `
-        : html``}
+          : html``}
       </div>
     `;
   }
@@ -410,8 +410,9 @@ export class WalEmbed extends LitElement {
       case 'loading':
         return html` <sl-spinner></sl-spinner> `;
       case 'success':
-        const queryString = `view=applet-view&view-type=asset&hrl=${stringifyHrl(this.wal!.hrl)}${this.wal!.context ? `&context=${encodeContext(this.wal!.context)}` : ''
-          }&view-location=embedded`;
+        const queryString = `view=applet-view&view-type=asset&hrl=${stringifyHrl(this.wal!.hrl)}${
+          this.wal!.context ? `&context=${encodeContext(this.wal!.context)}` : ''
+        }&view-location=embedded`;
         // why: firstUpdated sets assetStatus='success' before awaiting the
         // appletInfo fetch, so Lit can re-render between the two and reach
         // here with appletInfo still undefined. Show the spinner during that
@@ -426,8 +427,9 @@ export class WalEmbed extends LitElement {
           subType: 'asset',
         };
         const iframeSrc = this.assetStatus.assetInfo.appletDevPort
-          ? `http://localhost:${this.assetStatus.assetInfo.appletDevPort
-          }?${queryString}#${fromUint8Array(encode(iframeKind))}`
+          ? `http://localhost:${
+              this.assetStatus.assetInfo.appletDevPort
+            }?${queryString}#${fromUint8Array(encode(iframeKind))}`
           : `${iframeOrigin(iframeKind)}?${queryString}`;
 
         // why: in bare (embedded) mode the iframe must fill its container
@@ -520,7 +522,11 @@ export class WalEmbed extends LitElement {
       }
 
       .close-btn:hover {
-        background: #f57373;
+        background: color-mix(
+          in srgb,
+          var(--weave-color-danger, #ed3c3c) 75%,
+          var(--weave-color-surface, white)
+        );
       }
 
       .centered-message {

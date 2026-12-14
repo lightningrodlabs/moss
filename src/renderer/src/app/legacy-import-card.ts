@@ -186,12 +186,12 @@ export class LegacyImportCard extends LitElement {
       }
       .intro {
         text-align: center;
-        color: var(--moss-hint-green);
+        color: var(--moss-color-text-muted);
         margin: 0 0 24px 0;
       }
       .details {
         font-size: 0.85em;
-        color: var(--moss-hint-green);
+        color: var(--moss-color-text-muted);
         margin-top: 6px;
       }
       .section-title {
@@ -207,7 +207,7 @@ export class LegacyImportCard extends LitElement {
       }
       .hint {
         font-size: 0.85em;
-        color: var(--moss-hint-green);
+        color: var(--moss-color-text-muted);
         margin: 12px 0 0 0;
       }
       .buttons {

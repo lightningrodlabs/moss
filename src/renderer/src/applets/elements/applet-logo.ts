@@ -36,7 +36,7 @@ export class AppletLogo extends LitElement {
     if (!logo)
       return html`<div
         class="column center-content"
-        style="color: white; font-size: 16px; height: var(--size, 64px); width: var(--size, 64px); border-radius: var(--override-border-radius, 20%); background: gray;"
+        style="color: var(--moss-color-text-on-accent); font-size: 16px; height: var(--size, 64px); width: var(--size, 64px); border-radius: var(--override-border-radius, 20%); background: var(--moss-color-text-subtle);"
       >
         ?
       </div>`;
