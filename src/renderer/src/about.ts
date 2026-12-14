@@ -152,12 +152,12 @@ export class MossAbout extends LitElement {
         width: 80px;
         height: 80px;
         border-radius: 20px;
-        box-shadow: 0 2px 8px rgba(21, 26, 17, 0.3);
+        box-shadow: 0 2px 8px rgba(21, 26, 17, 0.3); /* color-check-ignore: shadow */
         margin-bottom: 8px;
       }
       h1 {
         margin: 0;
-        color: var(--Moss-dark-button, #151a11);
+        color: var(--moss-color-text);
         font-family: 'Mossville-v2';
         font-size: 48px;
         font-weight: 400;
@@ -165,7 +165,7 @@ export class MossAbout extends LitElement {
         letter-spacing: -1.44px;
       }
       .muted {
-        color: #666;
+        color: var(--moss-color-text-muted);
         font-size: 13px;
       }
       .copyright {
@@ -200,7 +200,7 @@ export class MossAbout extends LitElement {
       }
       ul.notices li {
         padding: 4px 0;
-        border-bottom: 1px solid #e3e3e3;
+        border-bottom: 1px solid var(--moss-color-border-subtle);
         font-size: 13px;
         overflow-wrap: anywhere;
       }
@@ -211,17 +211,17 @@ export class MossAbout extends LitElement {
         font-weight: 600;
       }
       .pkg-version {
-        color: #666;
+        color: var(--moss-color-text-muted);
         margin-left: 4px;
       }
       .pkg-license {
         float: right;
-        color: #444;
+        color: var(--moss-color-text-muted);
       }
       pre {
         white-space: pre-wrap;
         font-size: 11px;
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
         padding: 8px;
         max-height: 240px;
         overflow-y: auto;

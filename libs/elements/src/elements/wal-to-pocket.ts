@@ -63,7 +63,7 @@ export class WalToPocket extends LitElement {
         color: var(--weave-color-text, inherit);
         padding: 9px;
         border-radius: 50%;
-        box-shadow: 1px 1px 3px #6b6b6b;
+        box-shadow: 1px 1px 3px #6b6b6b; /* color-check-ignore: shadow */
         cursor: pointer;
       }
 

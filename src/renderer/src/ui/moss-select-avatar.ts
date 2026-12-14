@@ -149,7 +149,7 @@ export class MossSelectAvatar extends LitElement implements FormField {
         height: 80px;
         width: 80px;
         cursor: pointer;
-        border: 1px solid #778355;
+        border: 1px solid var(--moss-color-text-subtle);
         background-color: var(--moss-light-green);
       }
 
@@ -158,8 +158,8 @@ export class MossSelectAvatar extends LitElement implements FormField {
         height: 80px;
         width: 80px;
         cursor: pointer;
-        border: 1px solid #778355;
-        background-color: #4c6a3961;
+        border: 1px solid var(--moss-color-text-subtle);
+        background-color: color-mix(in srgb, var(--moss-color-button-bg-disabled) 38%, transparent);
       }
 
       .icon-btn {
@@ -171,7 +171,7 @@ export class MossSelectAvatar extends LitElement implements FormField {
         width: 24px;
         height: 24px;
         cursor: pointer;
-        background: #e0eed5;
+        background: var(--moss-color-control-hover);
       }
 
       .grey {

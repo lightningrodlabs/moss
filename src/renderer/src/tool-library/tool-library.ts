@@ -364,7 +364,7 @@ export class ToolLibrary extends LitElement {
             <span style="display: flex; flex: 1;"></span>
             <button
               class="moss-button"
-              style="background: white; color: black;"
+              style="background: var(--moss-color-surface); color: var(--moss-color-text);"
               @click=${async () => this._selectGroup.show()}
               </button>>
               ${msg('+ Add to Group')}
@@ -564,7 +564,7 @@ export class ToolLibrary extends LitElement {
         padding: 30px;
         height: 200px;
         color: var(--moss-color-text);
-        background: #ffffff40;
+        background: color-mix(in srgb, var(--moss-color-surface) 25%, transparent);
         border-radius: 10px;
       }
 
@@ -575,13 +575,13 @@ export class ToolLibrary extends LitElement {
       }
 
       .back-btn {
-        --sl-color-neutral-600: white;
+        --sl-color-neutral-600: var(--moss-color-surface);
         --sl-color-primary-600: var(--moss-color-text-muted);
         --sl-color-primary-700: var(--moss-color-text);
       }
 
       .back-btn:hover {
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .install-btn {

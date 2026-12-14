@@ -65,7 +65,7 @@ export const controlStyles = css`
     cursor: pointer;
     height: 48px;
     width: 48px;
-    color: #fff;
+    color: #fff; /* color-check-ignore: on the app frame, which is dark in both schemes */
     border-radius: 12px;
   }
 

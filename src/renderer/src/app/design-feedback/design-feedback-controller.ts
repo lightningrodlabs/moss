@@ -249,7 +249,7 @@ export class DesignFeedbackController extends LitElement {
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: white;
+      color: var(--moss-color-text-on-accent);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -258,7 +258,7 @@ export class DesignFeedbackController extends LitElement {
     }
 
     .feedback-trigger:hover {
-      background: rgba(0, 0, 0, 0.8);
+      background: color-mix(in srgb, var(--moss-color-button-bg) 80%, transparent);
     }
   `;
 }

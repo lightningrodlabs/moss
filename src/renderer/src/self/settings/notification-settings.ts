@@ -429,7 +429,7 @@ export class MossNotificationSoundSettings extends LitElement {
         justify-content: space-between;
         align-items: center;
         padding: 8px 12px;
-        background: rgba(0, 0, 0, 0.05);
+        background: color-mix(in srgb, var(--moss-color-text) 5%, transparent);
         border-radius: 6px;
       }
 

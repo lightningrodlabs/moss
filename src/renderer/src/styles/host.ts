@@ -9,7 +9,7 @@ export const hostStyles = css`
   :host {
     /* for cards */
     --sl-border-radius-medium: 6px;
-    --sl-shadow-x-small: 1px 1px 5px 0 #9b9b9b;
+    --sl-shadow-x-small: 1px 1px 5px 0 #9b9b9b; /* color-check-ignore: shadow */
 
     /* for buttons */
     --sl-input-border-radius-medium: 6px;

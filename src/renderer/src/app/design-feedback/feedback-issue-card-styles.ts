@@ -49,7 +49,7 @@ export const feedbackIssueCardStyles = css`
     border-left-color: var(--moss-main-green);
   }
   .comment.other {
-    border-left-color: #9a9a9a;
+    border-left-color: var(--moss-color-text-subtle);
   }
   .comment-author {
     font-weight: bold;
@@ -70,7 +70,7 @@ export const feedbackIssueCardStyles = css`
     height: 16px;
     min-width: 18px;
     border-radius: 4px;
-    color: white;
+    color: var(--moss-color-text-on-accent);
     font-size: 12px;
     padding: 0 4px;
   }
@@ -84,6 +84,6 @@ export const feedbackIssueCardStyles = css`
     text-align: center;
   }
   .moss-button-secondary .dot-carousel {
-    --carousel-color: black;
+    --carousel-color: var(--moss-color-text);
   }
 `;

@@ -109,7 +109,7 @@ export class LanguagePicker extends LitElement {
       }
       .language-button:hover {
         opacity: 1;
-        background: rgba(0, 0, 0, 0.06);
+        background: color-mix(in srgb, var(--moss-color-text) 6%, transparent);
       }
     `,
   ];

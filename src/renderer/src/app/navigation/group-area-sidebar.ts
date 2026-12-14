@@ -443,22 +443,25 @@ export class GroupAppletsSidebar extends LitElement {
     switch (this._groupApplets.value.status) {
       case 'pending':
         return html`<sl-skeleton
-            style="--color: #9d90f7; height: ${this.collapsed ? '35px' : '32px'}; width: ${this
-              .collapsed
+            style="--color: var(--moss-color-accent); height: ${this.collapsed
+              ? '35px'
+              : '32px'}; width: ${this.collapsed
               ? '35px'
               : '170px'}; margin: 3px 0; --border-radius: 12px;"
             effect="pulse"
           ></sl-skeleton>
           <sl-skeleton
-            style="--color: #9d90f7; height: ${this.collapsed ? '35px' : '32px'}; width: ${this
-              .collapsed
+            style="--color: var(--moss-color-accent); height: ${this.collapsed
+              ? '35px'
+              : '32px'}; width: ${this.collapsed
               ? '35px'
               : '170px'}; margin: 3px 0; --border-radius: 12px;"
             effect="pulse"
           ></sl-skeleton>
           <sl-skeleton
-            style="--color: #9d90f7; height: ${this.collapsed ? '35px' : '32px'}; width: ${this
-              .collapsed
+            style="--color: var(--moss-color-accent); height: ${this.collapsed
+              ? '35px'
+              : '32px'}; width: ${this.collapsed
               ? '35px'
               : '170px'}; margin: 3px 0; --border-radius: 12px;"
             effect="pulse"
@@ -578,7 +581,10 @@ export class GroupAppletsSidebar extends LitElement {
                 .src=${this._groupProfile.value.value[0].icon_src}
                 alt=${`${this._groupProfile.value.value[0].name} group icon`}
               />`
-            : html`<div class="column center-content icon" style="background: gray; color: black;">
+            : html`<div
+                class="column center-content icon"
+                style="background: var(--moss-color-text-subtle); color: var(--moss-color-text-on-accent);"
+              >
                 ?
               </div>`}
         `;
@@ -1168,7 +1174,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .purple-btn:hover {
-        background: #7461eb33;
+        background: color-mix(in srgb, var(--moss-color-accent) 20%, transparent);
       }
 
       .purple-btn-large {
@@ -1188,7 +1194,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .purple-btn-large:hover {
-        background: #7461eb33;
+        background: color-mix(in srgb, var(--moss-color-accent) 20%, transparent);
       }
 
       .activate-tools-button {
@@ -1197,7 +1203,7 @@ export class GroupAppletsSidebar extends LitElement {
         border: solid 1px transparent;
       }
       .activate-tools-button:hover {
-        border: solid 1px #89d6aa;
+        border: solid 1px var(--moss-color-success);
       }
 
       .dimmed-tool {
@@ -1220,7 +1226,7 @@ export class GroupAppletsSidebar extends LitElement {
         width: 16px;
         border-radius: 50%;
         background: var(--moss-purple);
-        color: white;
+        color: var(--moss-color-text-on-accent);
         flex: 0 0 auto;
       }
       .dimmed-badge-collapsed {
@@ -1233,9 +1239,9 @@ export class GroupAppletsSidebar extends LitElement {
         margin-right: 4px;
       }
       .fallback-logo {
-        background: #9d90f7;
+        background: var(--moss-color-accent);
         border-radius: 8px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
       }
 
       .icon {
@@ -1268,7 +1274,7 @@ export class GroupAppletsSidebar extends LitElement {
         max-height: calc(100vh - 50px);
         overflow-y: auto;
         overflow-x: hidden;
-        border: solid 1px rgba(0, 0, 0, 0.2);
+        border: solid 1px color-mix(in srgb, var(--moss-color-text) 20%, transparent);
         scrollbar-width: thin;
       }
 
@@ -1281,12 +1287,12 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .online-list::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.2);
+        background: color-mix(in srgb, var(--moss-color-text) 20%, transparent);
         border-radius: 3px;
       }
 
       .online-list::-webkit-scrollbar-thumb:hover {
-        background: rgba(0, 0, 0, 0.3);
+        background: color-mix(in srgb, var(--moss-color-text) 30%, transparent);
       }
 
       .unjoined-tools-indicator {
@@ -1296,7 +1302,7 @@ export class GroupAppletsSidebar extends LitElement {
         height: 14px;
         min-width: 18px;
         background: var(--moss-purple);
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 11px;
         font-weight: 600;
         border-radius: 4px;
@@ -1329,7 +1335,7 @@ export class GroupAppletsSidebar extends LitElement {
         border-radius: 4px;
         height: 16px;
         min-width: 10px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 12px;
         padding: 0 3px;
         z-index: 1;

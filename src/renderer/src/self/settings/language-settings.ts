@@ -117,7 +117,7 @@ export class MossLanguageSettings extends LitElement {
         opacity: 0.7;
         line-height: 1.5;
         padding: 12px;
-        background: rgba(0, 0, 0, 0.05);
+        background: color-mix(in srgb, var(--moss-color-text) 5%, transparent);
         border-radius: 6px;
       }
     `,

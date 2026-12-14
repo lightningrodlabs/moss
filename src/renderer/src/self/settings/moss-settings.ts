@@ -204,7 +204,7 @@ export class MossSettings extends LitElement {
         border-radius: 4px;
         height: 16px;
         min-width: 18px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 12px;
       }
 

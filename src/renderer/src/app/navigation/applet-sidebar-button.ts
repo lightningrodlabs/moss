@@ -76,7 +76,7 @@ export class AppletSidebarButton extends LitElement {
     switch (this.appletLogo.value.status) {
       case 'pending':
         return html`<sl-skeleton
-          style="--color: #9d90f7; height: var(--size, ${this.collapsed
+          style="--color: var(--moss-color-accent); height: var(--size, ${this.collapsed
             ? '35px'
             : '28px'}); width: var(--size, ${this.collapsed
             ? '35px'
@@ -91,7 +91,12 @@ export class AppletSidebarButton extends LitElement {
                 .src=${this.appletLogo.value.value}
                 alt=${`${this.appletStore.applet.custom_name} Tool icon`}
               />`
-            : html`<div class="column center-content icon" style="background: #9d90f7;">?</div>`}
+            : html`<div
+                class="column center-content icon"
+                style="background: var(--moss-color-accent); color: var(--moss-color-text-on-accent);"
+              >
+                ?
+              </div>`}
         `;
       case 'error':
         console.error('Failed to fetch applet icon: ', this.appletLogo.value.error);
@@ -204,7 +209,7 @@ export class AppletSidebarButton extends LitElement {
       .urgent {
         height: 16px;
         border-radius: 4px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 12px;
         padding: 0 3px;
       }
