@@ -66,6 +66,16 @@ jobs:
           P12_PASSWORD: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
         run: bash ./scripts/macos-signing-keychain.sh create
 
+      - name: Rosetta is installed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64' && matrix.node-arch == 'x64'
+        shell: bash
+        run: |
+          # The x64 node of the Intel build cannot start without Rosetta.
+          arch -x86_64 /usr/bin/true || {
+            echo "Rosetta is missing on this runner. Install it once with: softwareupdate --install-rosetta --agree-to-license" >&2
+            exit 1
+          }
+
       - name: setup node
         uses: actions/setup-node@v7
         with:
