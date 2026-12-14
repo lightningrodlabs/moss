@@ -1458,10 +1458,6 @@
   <source>drop to add to pocket</source>
   <target>laat los om aan pocket toe te voegen</target>
 </trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Niets in je pocket. Let op pocket-iconen om assets aan je pocket toe te voegen.</target>
-</trans-unit>
 <trans-unit id="s020d96334aaddfa3">
   <source>Add Sound</source>
   <target>Geluid toevoegen</target>
@@ -4006,10 +4002,6 @@ begint nu</target>
 <trans-unit id="sac895c732f350ac5">
   <source>Dark</source>
   <target>Donker</target>
-</trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>Donkere kleuren zijn experimenteel. Het grootste deel van Moss blijft voorlopig licht.</target>
 </trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
