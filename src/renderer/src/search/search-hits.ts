@@ -6,6 +6,8 @@ export interface MossSearchMatch {
   snippet: SearchSnippet;
   label?: string;
   openContext?: unknown;
+  /** When the matched part was written, in milliseconds since the Unix epoch. */
+  timestamp?: number;
 }
 
 /** The largest number of hits Moss asks one Tool for and shows from it. */
@@ -34,6 +36,8 @@ export interface MossSearchHit {
   matches?: MossSearchMatch[];
   /** The number of matches in the item. Never less than the number of `matches`. */
   matchCount?: number;
+  /** When the item last changed, in milliseconds since the Unix epoch. */
+  lastModified?: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -55,6 +59,15 @@ function asAssetInfo(value: unknown): AssetInfo | undefined {
   return { name: value.name, icon_src: value.icon_src };
 }
 
+/**
+ * A time that a Tool gave, in milliseconds since the Unix epoch. A time after `now` becomes
+ * `now`, so that a wrong clock cannot hold a hit at the top of the list.
+ */
+function asTime(value: unknown, now: number): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return undefined;
+  return Math.min(value, now);
+}
+
 /** Keeps the end of the text before a match, marked with one ellipsis when text is left out. */
 function clipBefore(before: string): string {
   const text = before.replace(/^(…|\.{3})\s*/, '');
@@ -63,7 +76,7 @@ function clipBefore(before: string): string {
   return marked ? `…${text}` : text;
 }
 
-function asMatches(value: unknown, limit: number): MossSearchMatch[] {
+function asMatches(value: unknown, limit: number, now: number): MossSearchMatch[] {
   if (!Array.isArray(value)) return [];
   const matches: MossSearchMatch[] = [];
   for (const entry of value as unknown[]) {
@@ -74,6 +87,8 @@ function asMatches(value: unknown, limit: number): MossSearchMatch[] {
     const match: MossSearchMatch = { snippet };
     if (typeof entry.label === 'string') match.label = entry.label.slice(0, LABEL_MAX);
     if (entry.openContext !== undefined) match.openContext = entry.openContext;
+    const timestamp = asTime(entry.timestamp, now);
+    if (timestamp !== undefined) match.timestamp = timestamp;
     matches.push(match);
   }
   return matches;
@@ -94,14 +109,15 @@ function asSnippet(value: unknown): SearchSnippet | undefined {
 
 /**
  * Turns what a Tool returned for a search into hits that are safe to store and show: at most
- * `limit` of them, each with a well-formed WAL, at most `matchLimit` matches, and text of
- * bounded length.
+ * `limit` of them, each with a well-formed WAL, at most `matchLimit` matches, text of
+ * bounded length, and no time after `now`.
  */
 export function sanitizeSearchEntries(
   raw: unknown,
   appletHash: AppletHash,
   limit: number,
   matchLimit: number,
+  now: number = Date.now(),
 ): MossSearchHit[] {
   if (!Array.isArray(raw)) return [];
   const hits: MossSearchHit[] = [];
@@ -113,15 +129,39 @@ export function sanitizeSearchEntries(
     const hit: MossSearchHit = { appletHash, wal };
     const assetInfo = asAssetInfo(entry.assetInfo);
     if (assetInfo) hit.assetInfo = assetInfo;
-    const matches = asMatches(entry.matches, matchLimit);
+    const matches = asMatches(entry.matches, matchLimit, now);
     if (matches.length > 0) {
       hit.matches = matches;
       const reported = Number.isInteger(entry.matchCount) ? (entry.matchCount as number) : 0;
       hit.matchCount = Math.max(reported, matches.length);
     }
+    const lastModified = asTime(entry.lastModified, now);
+    if (lastModified !== undefined) hit.lastModified = lastModified;
     hits.push(hit);
   }
   return hits;
+}
+
+/** The time a hit is ranked by: the newest of the item's own time and the times of its matches. */
+function rankTime(hit: MossSearchHit): number | undefined {
+  let newest = hit.lastModified;
+  for (const match of hit.matches ?? []) {
+    if (match.timestamp !== undefined && (newest === undefined || match.timestamp > newest)) {
+      newest = match.timestamp;
+    }
+  }
+  return newest;
+}
+
+/**
+ * The order in which Moss shows the hits of all Tools: the most recent first, then the hits
+ * that have no time. Hits that rank the same keep the order they have in `hits`.
+ */
+export function rankSearchHits(hits: MossSearchHit[]): MossSearchHit[] {
+  return hits
+    .map((hit) => ({ hit, time: rankTime(hit) ?? -Infinity }))
+    .sort((a, b) => (a.time === b.time ? 0 : b.time - a.time))
+    .map(({ hit }) => hit);
 }
 
 /**
