@@ -25,6 +25,7 @@ import { FrameNotification, GroupProfile } from '@theweave/api';
 import { GroupStore } from './group-store';
 import { parsePayload } from './foyer-payload';
 import { FoyerHistory } from './foyer-history';
+import { UnconfirmedMessages } from './foyer-unconfirmed';
 import { mentions } from './elements/foyer-mentions';
 
 export const time = readable(Date.now(), function start(set) {
@@ -82,7 +83,10 @@ export class FoyerStore {
   streams: Writable<{ [key: string]: Stream }> = writable({});
   lastSeen: Writable<HoloHashMap<AgentPubKey, number>> = writable(new HoloHashMap());
   lastActivity: Writable<{ [key: string]: number }> = writable({});
-  expectations: HoloHashMap<AgentPubKey, Array<number>> = new HoloHashMap();
+  private _unconfirmed = new UnconfirmedMessages((peer, { streamId, created }) => {
+    const message = get(this.streams)[streamId]?.findMessage(created);
+    return message && this.client.sendMessage(streamId, message.payload, [peer]);
+  });
   /** What the group stream keeps on this computer across reloads and restarts. */
   history: FoyerHistory;
   private _heartbeat: ReturnType<typeof setInterval>;
@@ -105,14 +109,8 @@ export class FoyerStore {
       from: this.client.myPubKey,
       received: Date.now(),
     });
-    for (const agent of agents) {
-      let messageList: Array<number> = this.expectations.get(agent)!;
-      if (!messageList) {
-        messageList = [];
-      }
-      messageList.push(payload.created);
-      this.expectations.set(agent, messageList);
-    }
+    for (const agent of agents)
+      this._unconfirmed.sent(agent, { streamId, created: payload.created });
     await this.client.sendMessage(streamId, payload, agents);
   }
 
@@ -127,6 +125,7 @@ export class FoyerStore {
   cleanup() {
     clearInterval(this._heartbeat);
     this._signalUnsub();
+    this._unconfirmed.stop();
     this.history.stop();
   }
 
@@ -268,7 +267,7 @@ export class FoyerStore {
     );
     this._heartbeat = setInterval(() => this.history.beat(), HEARTBEAT_MS);
 
-    this._signalUnsub = this.client.client.on('signal', async (sig) => {
+    this._signalUnsub = this.client.client.on('signal', (sig) => {
       if (sig.type !== 'app') return;
       const signal = sig.value.payload;
       // @ts-ignore
@@ -286,30 +285,8 @@ export class FoyerStore {
           received: Date.now(),
         };
         this.addMessageToStream(streamId, message);
-        let messageList = this.expectations.get(message.from);
-        if (messageList) {
-          if (payload.type == 'Ack') {
-            const idx = messageList.findIndex((created) => created == payload.created);
-            if (idx >= 0) {
-              messageList.splice(idx, 1);
-              this.expectations.set(message.from, messageList);
-            }
-          }
-          // we just received a message from someone who we are expecting
-          // to have acked something but they haven't so we retry to send the message
-          if (messageList.length > 0) {
-            const streams = Object.values(get(this.streams));
-            for (const msgId of messageList) {
-              for (const stream of streams) {
-                const msg = stream.findMessage(msgId);
-                if (msg) {
-                  console.log('Resending', msg);
-                  await this.client.sendMessage(stream.id, msg.payload, [message.from]);
-                }
-              }
-            }
-          }
-        }
+        if (payload.type == 'Ack') this._unconfirmed.confirmed(from, payload.created);
+        this._unconfirmed.heardFrom(from);
       }
     });
 

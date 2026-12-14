@@ -66,6 +66,15 @@ async function offerFile(page: Page, name: string, buffer: Buffer) {
   await page.keyboard.press('Enter');
 }
 
+/** What adding a Tool or joining a group does to the stores that the Hearth uses. */
+const replaceGroupStores = (page: Page) =>
+  page.evaluate(() => {
+    const app = document.querySelector('moss-app') as unknown as {
+      _mossStore: { groupStores: { reload(): Promise<void> } };
+    };
+    void app._mossStore.groupStores.reload();
+  });
+
 /** Saves each download to a fixed path, because a test cannot use the save dialog. */
 async function saveDownloadsTo({ app }: LaunchedMoss, directory: string) {
   fs.mkdirSync(directory, { recursive: true });
@@ -134,6 +143,19 @@ test('messages, images and files reach the other agent and survive reloads', asy
         await expect(messages(A, 'hey @alice')).toHaveCount(1, { timeout: NETWORK_TIMEOUT });
       });
 
+      await test.step('a message sent while the group store is replaced is kept', async () => {
+        await type(A, 'during the replacement');
+        await replaceGroupStores(A);
+        await A.keyboard.press('Enter');
+        await expect(messages(B, 'during the replacement')).toHaveCount(1, {
+          timeout: NETWORK_TIMEOUT,
+        });
+        await A.reload();
+        await waitForBoot(A, 120_000);
+        await openHearth(A);
+        await expect(messages(A, 'during the replacement')).toHaveCount(1);
+      });
+
       await test.step('a pasted image is scaled, and stays after an immediate reload', async () => {
         await pasteImage(bob);
         await expect(images(A)).toHaveCount(1, { timeout: NETWORK_TIMEOUT });
@@ -144,9 +166,20 @@ test('messages, images and files reach the other agent and survive reloads', asy
         expect(await images(A).evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1280);
       });
 
+      await test.step('a download goes on while the group store is replaced', async () => {
+        await saveDownloadsTo(bob, testInfo.outputPath('downloads'));
+        const card = offer(B, 'large');
+        await offerFile(A, 'large.bin', crypto.randomBytes(20_000_000));
+        const accept = card.getByRole('button', { name: 'Accept' });
+        await expect(accept).toBeEnabled({ timeout: NETWORK_TIMEOUT });
+        await accept.click();
+        await expect(card.locator('progress')).toBeVisible();
+        await replaceGroupStores(B);
+        await expect(card).toContainText('Received', { timeout: 240_000 });
+      });
+
       await test.step('a file is received intact after the sender adds a Tool', async () => {
         const downloads = testInfo.outputPath('downloads');
-        await saveDownloadsTo(bob, downloads);
         const data = crypto.randomBytes(2_000_000);
         await offerFile(A, 'report.bin', data);
         const card = offer(B, 'report');

@@ -52,6 +52,14 @@ describe('mentionCandidates', () => {
   });
 });
 
+describe('mentionQuery without spaces', () => {
+  it('starts after a script that puts no space before it, but not in an address', () => {
+    expect(mentionQuery('こんにちは@田', 7)).toEqual({ start: 5, query: '田' });
+    expect(mentionQuery('はい、@田', 5)).toEqual({ start: 3, query: '田' });
+    expect(mentionQuery('anna@example', 12)).toBeUndefined();
+  });
+});
+
 describe('insertMention', () => {
   it('replaces the query and keeps the rest of the text', () => {
     expect(insertMention('hi @an there', 6, 3, 'Anna Lee')).toEqual({
@@ -68,6 +76,12 @@ describe('mentions', () => {
     expect(mentions('hey @Élodie', 'Élodie')).toBe(true);
     expect(mentions('@Anna Lee, look', 'Anna Lee')).toBe(true);
     expect(mentions('@Anna and @Ann', 'Ann')).toBe(true);
+  });
+
+  it('finds a nickname in a script that puts no space after it', () => {
+    expect(mentions('@田中さん、見て', '田中')).toBe(true);
+    expect(mentions('こんにちは@田中さん', '田中')).toBe(true);
+    expect(mentions('@Annさん', 'Ann')).toBe(true);
   });
 
   it('does not match a longer nickname or an empty one', () => {

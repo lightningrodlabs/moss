@@ -6,7 +6,7 @@ import {
 } from '@holochain/client';
 import { get, type Readable, type Writable, writable } from 'svelte/store';
 import type { FileOffer, ImageAttachment } from './foyer-attachment.js';
-import { OFFLINE_THRESHOLD } from './ping-schedule.js';
+import { OFFLINE_THRESHOLD, PING_AGENTS_FREQUENCY_MS } from './ping-schedule.js';
 import type { Message, Stream } from './stream.js';
 
 /** How long a foyer message stays on this computer after it was received. */
@@ -15,6 +15,12 @@ export const FOYER_RETENTION_MS = 24 * 60 * 60 * 1000;
 export const MAX_STORED_MESSAGES = 500;
 export const MAX_STORED_CHARACTERS = 200_000;
 export const MAX_STORED_IMAGES = 100;
+
+/**
+ * Peers stop sending to us OFFLINE_THRESHOLD after they last heard from us,
+ * which can be one ping before our last sign of life.
+ */
+const MAX_HARMLESS_SILENCE_MS = OFFLINE_THRESHOLD - PING_AGENTS_FREQUENCY_MS;
 
 /** A time span in which this Moss could not receive foyer messages. */
 export type FoyerCut = { from: number; to: number };
@@ -65,7 +71,10 @@ export class FoyerHistory {
     private storage: FoyerHistoryStorage,
     now: number = Date.now(),
   ) {
-    this.guarded(() => this.restore(storage.load()));
+    this.guarded(() => {
+      this.restore(storage.load());
+      storage.images.keepOnly([...this.withImage]).catch(storageFailed);
+    });
     this.guarded(() => {
       this.lastAlive = storage.loadLastAlive();
     });
@@ -75,15 +84,14 @@ export class FoyerHistory {
   /**
    * Call this regularly, and before each received message. A long silence
    * between two calls means that Moss could not receive anything in between.
-   * Peers stop sending to us after OFFLINE_THRESHOLD, so a shorter silence
-   * loses nothing.
+   * After a shorter silence, peers send again what we did not confirm.
    */
   beat(now: number = Date.now()) {
     if (this.stopped) return;
     const last = this.lastAlive;
     this.lastAlive = now;
     this.guarded(() => this.storage.saveLastAlive(now));
-    const isCut = last !== undefined && now - last > OFFLINE_THRESHOLD;
+    const isCut = last !== undefined && now - last > MAX_HARMLESS_SILENCE_MS;
     if (isCut) this._cuts.update((cuts) => [...cuts, { from: last, to: now }]);
     const expired = this.stream.removeReceivedBefore(now - FOYER_RETENTION_MS);
     if (isCut || expired) this.save();
@@ -174,7 +182,7 @@ function toStored(stream: Stream, cuts: FoyerCut[], withImage: Set<number>): Sto
   const allAcks: Record<number, HoloHashMap<Uint8Array, boolean>> = get(stream.acks());
   let characters = 0;
   for (const { payload, from, received } of [...get(stream.messages)].reverse()) {
-    if (payload.type !== 'Msg') continue;
+    if (payload.type !== 'Msg' || payload.text.length > MAX_STORED_CHARACTERS) continue;
     characters += payload.text.length;
     if (messages.length >= MAX_STORED_MESSAGES || characters > MAX_STORED_CHARACTERS) break;
     const { created, text } = payload;
