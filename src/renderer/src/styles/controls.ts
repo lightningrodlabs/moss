@@ -150,7 +150,7 @@ export const controlStyles = css`
     flex-direction: row;
     align-items: center;
     height: 38px;
-    padding: 0 20px;
+    padding: 0 12px;
     cursor: pointer;
     margin-bottom: -2px;
     border-bottom: 2px solid transparent;
