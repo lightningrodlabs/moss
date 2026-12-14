@@ -12,7 +12,7 @@ export class GroupFileTransferTransport implements FileTransferTransport {
   private listeners = new Set<(message: FileTransferMessage) => void>();
 
   constructor(
-    private groupClient: GroupClient,
+    public groupClient: GroupClient,
     private shares: FileShares,
   ) {}
 

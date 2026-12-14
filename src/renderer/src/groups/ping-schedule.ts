@@ -3,6 +3,7 @@ import type { TimerBag } from './sync-final-sequence.js';
 
 /** A peer is offline when it did not respond to 3 consecutive pings. */
 export const OFFLINE_THRESHOLD = 26000;
+export const PING_AGENTS_FREQUENCY_MS = 8000;
 /** Agents per conductor call when a ping cycle is spread out. */
 export const PING_BATCH_SIZE = 32;
 /** Gap between batches when they all fit inside the cycle budget. */

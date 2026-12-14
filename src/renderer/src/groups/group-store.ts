@@ -80,7 +80,12 @@ import { FoyerStore } from './foyer.js';
 import { partitionAppletsByStatus } from './applet-status.js';
 import { liveAgentIdsFromAgentInfo } from './agent-info.js';
 import { TimerBag } from './sync-final-sequence.js';
-import { OFFLINE_THRESHOLD, PacedPingSender, shouldAttemptGrant } from './ping-schedule.js';
+import {
+  OFFLINE_THRESHOLD,
+  PacedPingSender,
+  PING_AGENTS_FREQUENCY_MS,
+  shouldAttemptGrant,
+} from './ping-schedule.js';
 import { reloadableStore } from './reloadable-store.js';
 import {
   appIdFromAppletHash,
@@ -90,8 +95,7 @@ import {
   zomeCallGateOf,
 } from '@theweave/utils';
 import { GroupToolTransferTransport } from './tool-transfer/group-transport';
-import { FileDownloads } from './file-transfer/file-downloads';
-import { GroupFileTransferTransport } from './file-transfer/group-transport';
+import type { GroupFiles } from './file-transfer/group-files';
 import { requestToolFromPeers, RequesterEvent } from './tool-transfer/requester';
 import { decode, encode } from '@msgpack/msgpack';
 import {
@@ -110,7 +114,6 @@ import {
 } from '../applets/types.js';
 
 export const NEW_APPLETS_POLLING_FREQUENCY = 10000;
-const PING_AGENTS_FREQUENCY_MS = 8000;
 const GET_AGENT_INFO_FREQUENCY_MS = 10000; // Poll agentInfo to discover agents in network
 export { OFFLINE_THRESHOLD };
 export const IDLE_THRESHOLD = 300000; // Peer is considered inactive after 5 minutes without interaction inside Moss
@@ -131,8 +134,7 @@ export class GroupStore {
 
   groupClient: GroupClient;
   toolTransfer: GroupToolTransferTransport;
-  fileTransfer: GroupFileTransferTransport;
-  fileDownloads: FileDownloads;
+  files: GroupFiles;
 
   private directPeerStatus: DirectPeerStatus;
 
@@ -181,6 +183,10 @@ export class GroupStore {
   /** Resolves when foyerStore is set. */
   foyerReady: Promise<FoyerStore>;
   private _cleanedUp = false;
+  /** Whether another store has replaced this one, or will. */
+  get isCleanedUp(): boolean {
+    return this._cleanedUp;
+  }
 
   /**
    * If this exceeds a certain number, agents get refetched from the DHT
@@ -235,11 +241,7 @@ export class GroupStore {
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
-    this.fileTransfer = new GroupFileTransferTransport(
-      this.groupClient,
-      mossStore.fileShares(groupDnaHash),
-    );
-    this.fileDownloads = new FileDownloads(this.fileTransfer, this.groupClient.myPubKey);
+    this.files = mossStore.groupFiles(groupDnaHash, this.groupClient);
 
     this.directPeerStatus = new DirectPeerStatus(appWebsocket, groupDnaHash);
     this.profilesStore = new ProfilesStore(new ProfilesClient(appWebsocket, 'group'));
@@ -409,7 +411,7 @@ export class GroupStore {
         } else if (signalContent.type === 'tool-transfer') {
           this.toolTransfer.receive(signalContent.payload);
         } else if (signalContent.type === 'file-transfer') {
-          this.fileTransfer.receive(signalContent.payload);
+          this.files.transport.receive(signalContent.payload);
         }
       }
     });
@@ -434,7 +436,6 @@ export class GroupStore {
     );
     this._cleanedUp = true;
     this.foyerStore?.cleanup();
-    this.fileDownloads.cleanup();
     this._pingSender.stop();
     if (this._pingIntervalHandle) {
       this._pingIntervalHandle.cancel();

@@ -6,11 +6,12 @@ import {
   FoyerHistory,
   type FoyerHistoryStorage,
   foyerTimeline,
+  MAX_STORED_CHARACTERS,
   MAX_STORED_MESSAGES,
   type StoredFoyer,
 } from './foyer-history.js';
 import type { Attachment, ImageAttachment } from './foyer-attachment.js';
-import { OFFLINE_THRESHOLD } from './ping-schedule.js';
+import { OFFLINE_THRESHOLD, PING_AGENTS_FREQUENCY_MS } from './ping-schedule.js';
 import { type Message, Stream } from './stream.js';
 
 const ANA = new Uint8Array(39).fill(1);
@@ -101,10 +102,12 @@ describe('FoyerHistory', () => {
   it('records a cut when the computer slept while Moss was running', () => {
     const { history, receive } = launch(memoryStorage(), T0);
     receive(message(T0 + 1));
-    history.beat(T0 + OFFLINE_THRESHOLD);
+    history.beat(T0 + (OFFLINE_THRESHOLD - PING_AGENTS_FREQUENCY_MS));
     expect(get(history.cuts)).toEqual([]);
     history.beat(T0 + 30 * MINUTE);
-    expect(get(history.cuts)).toEqual([{ from: T0 + OFFLINE_THRESHOLD, to: T0 + 30 * MINUTE }]);
+    expect(get(history.cuts)).toEqual([
+      { from: T0 + (OFFLINE_THRESHOLD - PING_AGENTS_FREQUENCY_MS), to: T0 + 30 * MINUTE },
+    ]);
   });
 
   it('records no cut when there is no earlier message to cut from', () => {
@@ -140,6 +143,44 @@ describe('FoyerHistory', () => {
     history.save();
     expect(storage.stored!.messages).toHaveLength(MAX_STORED_MESSAGES);
     expect(storage.stored!.messages[0].text).toBe('6');
+  });
+
+  it('keeps the other messages when one is too long to store', () => {
+    const storage = memoryStorage();
+    const { receive } = launch(storage, T0);
+    receive(message(T0 + 1, 'before'));
+    receive(message(T0 + 2, 'x'.repeat(MAX_STORED_CHARACTERS + 1)));
+    receive(message(T0 + 3, 'after'));
+    expect(storage.stored?.messages.map((m) => m.text)).toEqual(['before', 'after']);
+  });
+
+  it('records a cut as soon as peers can have stopped sending', () => {
+    const storage = memoryStorage();
+    const { receive } = launch(storage, T0);
+    receive(message(T0));
+    // A peer heard from us up to one ping interval before we stopped.
+    const missed = OFFLINE_THRESHOLD - PING_AGENTS_FREQUENCY_MS;
+    expect(get(launch(storage, T0 + missed).history.cuts)).toEqual([]);
+    storage.alive = T0;
+    expect(get(launch(storage, T0 + missed + 1).history.cuts)).toHaveLength(1);
+  });
+
+  it('removes an image at launch that no stored message refers to', async () => {
+    const storage = memoryStorage();
+    const image: ImageAttachment = {
+      kind: 'image',
+      dataUrl: 'data:image/webp;base64,AAAA',
+      width: 1,
+      height: 1,
+    };
+    const { receive } = launch(storage, T0);
+    const withImage = message(T0 + 1);
+    (withImage.payload as any).attachment = image;
+    receive(withImage);
+    storage.imageMap.set(5, image);
+    launch(storage, T0 + 2);
+    await Promise.resolve();
+    expect([...storage.imageMap.keys()]).toEqual([T0 + 1]);
   });
 
   it('keeps working when the storage is full or unreadable', () => {

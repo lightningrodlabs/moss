@@ -6,12 +6,20 @@ export type MentionMember = { agent: AgentPubKeyB64; nickname: string };
 
 const MAX_CANDIDATES = 8;
 
+/** Scripts that are written without spaces between words, so that a name can touch other text. */
+const UNSPACED =
+  '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}' +
+  '\\p{Script=Lao}\\p{Script=Khmer}\\p{Script=Myanmar}';
+/** Includes the full-width punctuation of these scripts. */
+const QUERY = new RegExp(`(?:^|[\\s${UNSPACED}\\u3000-\\u303F\\uFF00-\\uFF0F])@([^@\\n]*)$`, 'u');
+const LONGER_NAME = new RegExp(`^(?![${UNSPACED}])[\\p{L}\\p{N}]`, 'u');
+
 /** The text between an `@` and the caret, or undefined when no mention is being typed. */
 export function mentionQuery(
   text: string,
   caret: number,
 ): { start: number; query: string } | undefined {
-  const match = /(?:^|\s)@([^@\n]*)$/.exec(text.slice(0, caret));
+  const match = QUERY.exec(text.slice(0, caret));
   if (!match) return undefined;
   const query = match[1];
   return { start: Math.min(caret, text.length) - query.length - 1, query };
@@ -49,7 +57,7 @@ export function mentions(text: string, nickname: string): boolean {
   const haystack = text.toLowerCase();
   const needle = `@${nickname.toLowerCase()}`;
   for (let i = haystack.indexOf(needle); i !== -1; i = haystack.indexOf(needle, i + 1)) {
-    if (!/^[\p{L}\p{N}]/u.test(haystack.slice(i + needle.length))) return true;
+    if (!LONGER_NAME.test(haystack.slice(i + needle.length))) return true;
   }
   return false;
 }

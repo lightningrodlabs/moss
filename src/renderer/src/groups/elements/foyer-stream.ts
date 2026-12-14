@@ -35,7 +35,8 @@ import { hearthIcon } from '../../ui/icons.js';
 import './foyer-file-offer.js';
 import './foyer-input.js';
 import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-attachment.js';
-import type { FoyerDraft } from './foyer-input.js';
+import type { FoyerDraft } from './foyer-draft.js';
+import { liveFoyer } from '../live-foyer.js';
 import type { MentionMember } from './foyer-mentions.js';
 import { foyerMessageHtml } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
@@ -219,17 +220,29 @@ export class FoyerStream extends LitElement {
 
   convertMessageText = (text: string): string => foyerMessageHtml(text);
 
-  sendDraft = async (draft: FoyerDraft): Promise<void> => {
-    const { groupStore } = this;
+  /** Resolves with the part of the draft that was not sent, for the user to keep. */
+  sendDraft = async (draft: FoyerDraft): Promise<FoyerDraft | undefined> => {
+    const { mossStore } = this;
+    const { groupDnaHash, files } = this.groupStore;
+    // A store that replaces the current one does not know yet who is online.
+    const recipients = this.getRecipients();
     let attachment: Attachment | undefined = draft.image;
     if (draft.file) {
       try {
-        attachment = await this.mossStore.fileShares(groupStore.groupDnaHash).offer(draft.file);
+        attachment = await files.shares.offer(draft.file);
       } catch (e) {
         console.warn('Failed to offer a file:', e);
         notifyError(msg('This file cannot be read'));
-        return;
+        return { text: draft.text };
       }
+    }
+    let foyer: FoyerStore;
+    try {
+      foyer = await liveFoyer((hash) => mossStore.groupStore(hash), groupDnaHash);
+    } catch (e) {
+      console.warn('Failed to send a message:', e);
+      notifyError(msg('The message was not sent'));
+      return draft;
     }
     const payload: Payload = {
       type: 'Msg',
@@ -237,7 +250,11 @@ export class FoyerStream extends LitElement {
       created: Date.now(),
       attachment,
     };
-    await groupStore.foyerStore.sendMessage(GROUP_STREAM, payload, this.getRecipients());
+    // From here on the message is in the conversation, and is sent again if this fails.
+    foyer
+      .sendMessage(GROUP_STREAM, payload, recipients)
+      .catch((e) => console.warn('Failed to send a message:', e));
+    return undefined;
   };
 
   getAckCount = (acks: { [key: number]: HoloHashMap<Uint8Array, boolean> }, msgId): number => {
@@ -340,11 +357,9 @@ export class FoyerStream extends LitElement {
         <foyer-file-offer
           .offer=${attachment}
           .sender=${sender}
-          .downloads=${this.groupStore.fileDownloads}
+          .downloads=${this.groupStore.files.downloads}
           .isMine=${senderB64 === encodeHashToBase64(this.groupStore.groupClient.myPubKey)}
-          .isShared=${this.mossStore
-            .fileShares(this.groupStore.groupDnaHash)
-            .has(attachment.fileId)}
+          .isShared=${this.groupStore.files.shares.has(attachment.fileId)}
           .senderOnline=${!!status && status !== 'offline'}
         ></foyer-file-offer>
       `;
@@ -403,11 +418,12 @@ export class FoyerStream extends LitElement {
         }
       }
     }
+    const myPubKey = encodeHashToBase64(this.groupStore.groupClient.myPubKey);
     return foyerTimeline(this._messages.value, this._cuts?.value ?? []).map((item) => {
       if (item.type === 'cut') return this.renderCut(item.cuts);
       const msg = item.message;
       const attachment = msg.payload.type === 'Msg' ? msg.payload.attachment : undefined;
-      const isMyMessage = encodeHashToBase64(msg.from) == this.groupStore.foyerStore.myPubKeyB64;
+      const isMyMessage = encodeHashToBase64(msg.from) === myPubKey;
       const msgText = this.convertMessageText((msg.payload as any).text);
       const ackCount = this._acks ? this.getAckCount(this._acks.value, msg.payload.created) : 0;
       return html`
@@ -625,10 +641,7 @@ export class FoyerStream extends LitElement {
               ${this.newMessages} new message(s)
             </div>`
           : html``}
-        <foyer-input
-          .members=${this.getMentionMembers()}
-          @foyer-send=${(e: CustomEvent<FoyerDraft>) => this.sendDraft(e.detail)}
-        ></foyer-input>
+        <foyer-input .members=${this.getMentionMembers()} .send=${this.sendDraft}></foyer-input>
       </div>
     `;
   }

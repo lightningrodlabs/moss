@@ -1,7 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { decodeHashFromBase64 } from '@holochain/client';
-import { localized, msg } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import { notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiClose } from '@mdi/js';
 
@@ -12,9 +12,11 @@ import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textar
 
 import { mossStyles } from '../../shared-styles.js';
 import { cleanFileName, type ImageAttachment, MAX_FILE_BYTES } from '../foyer-attachment.js';
+import { MAX_MESSAGE_CHARACTERS } from '../foyer-payload.js';
 import './file-name.js';
 import { fileSize } from './file-size.js';
 import './foyer-attach-menu.js';
+import { type FoyerDraft, giveBack } from './foyer-draft.js';
 import { inputKeyAction } from './foyer-input-keys.js';
 import { scaleImage } from './scale-image.js';
 import { sendIcon } from '../../ui/icons.js';
@@ -26,17 +28,6 @@ import {
   mentionQuery,
 } from './foyer-mentions.js';
 
-/** What the user wants to send, before it becomes a message. */
-export type FoyerDraft = { text: string; image?: ImageAttachment; file?: File };
-
-export const FOYER_SEND_EVENT = 'foyer-send';
-
-declare global {
-  interface HTMLElementEventMap {
-    [FOYER_SEND_EVENT]: CustomEvent<FoyerDraft>;
-  }
-}
-
 /** The row where a user writes a message. It knows nothing about the network. */
 @localized()
 @customElement('foyer-input')
@@ -47,6 +38,10 @@ export class FoyerInput extends LitElement {
   /** The members that can be mentioned. */
   @property({ attribute: false })
   members: MentionMember[] = [];
+
+  /** Sends a draft, and resolves with what could not be sent. */
+  @property({ attribute: false })
+  send!: (draft: FoyerDraft) => Promise<FoyerDraft | undefined>;
 
   @state()
   private _text = '';
@@ -114,23 +109,30 @@ export class FoyerInput extends LitElement {
     this._text = text;
   }
 
+  private get _isTooLong(): boolean {
+    return this._text.length > MAX_MESSAGE_CHARACTERS;
+  }
+
   private get _canSend(): boolean {
+    if (this._isTooLong) return false;
     return this._text.trim() !== '' || !!this._image || !!this._file;
   }
 
-  private _send() {
+  private async _send() {
     if (!this._canSend) return;
-    this.dispatchEvent(
-      new CustomEvent<FoyerDraft>(FOYER_SEND_EVENT, {
-        detail: { text: this._text, image: this._image, file: this._file },
-      }),
-    );
+    const sending = this.send({ text: this._text, image: this._image, file: this._file });
     this._setText('');
     this._mention = undefined;
     this._dismissedMention = undefined;
     this._image = undefined;
     this._file = undefined;
     this.focusInput();
+    const unsent = await sending;
+    if (!unsent) return;
+    const kept = giveBack(unsent, { text: this._text, image: this._image, file: this._file });
+    this._setText(kept.text);
+    this._image = kept.image;
+    this._file = kept.file;
   }
 
   private _chooseFile(file: File) {
@@ -200,7 +202,7 @@ export class FoyerInput extends LitElement {
     const selected = Math.min(this._selectedCandidate, candidates.length - 1);
     switch (action) {
       case 'send':
-        this._send();
+        void this._send();
         break;
       case 'pick':
         void this._pickMention(candidates[selected]);
@@ -279,9 +281,21 @@ export class FoyerInput extends LitElement {
     `;
   }
 
+  private _renderTooLong() {
+    return html`
+      <div class=${this._isTooLong ? 'too-long' : 'visually-hidden'} role="status">
+        ${this._isTooLong
+          ? msg(
+              str`A message can have at most ${MAX_MESSAGE_CHARACTERS} characters. Send longer text as a file.`,
+            )
+          : ''}
+      </div>
+    `;
+  }
+
   render() {
     return html`
-      ${this._renderMentionPopup()} ${this._renderAttachment()}
+      ${this._renderMentionPopup()} ${this._renderAttachment()} ${this._renderTooLong()}
       <div class="send-controls">
         <sl-textarea
           id="msg-input"
@@ -406,6 +420,11 @@ export class FoyerInput extends LitElement {
         padding: 4px;
         border-radius: 50%;
         font-size: 14px;
+      }
+      .too-long {
+        padding: 5px 10px 0;
+        font-size: 12px;
+        color: var(--moss-color-text);
       }
       .send-controls {
         display: flex;

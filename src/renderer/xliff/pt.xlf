@@ -4095,6 +4095,14 @@ começa agora</target>
   <source>Show the image at full size</source>
   <target>Mostrar a imagem em tamanho real</target>
 </trans-unit>
+<trans-unit id="sb7632ac252ccffa8">
+  <source>A message can have at most <x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/> characters. Send longer text as a file.</source>
+        <target>Uma mensagem pode ter no máximo <x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/> caracteres. Envie textos mais longos como ficheiro.</target>
+</trans-unit>
+<trans-unit id="s631784b3d687db57">
+  <source>The message was not sent</source>
+        <target>A mensagem não foi enviada</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

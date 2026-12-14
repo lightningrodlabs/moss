@@ -57,7 +57,7 @@ import {
   WeaveLocation,
   ZomeCallLogInfo,
 } from '@theweave/api';
-import { FileShares } from './groups/file-transfer/file-shares.js';
+import { GroupFiles } from './groups/file-transfer/group-files.js';
 import { foyerImageStore } from './groups/foyer-image-store.js';
 import { GroupStore } from './groups/group-store.js';
 import { DnaLocation, HrlLocation, locateHrl } from './processes/hrl/locate-hrl.js';
@@ -243,19 +243,22 @@ export class MossStore {
 
   persistedStore: PersistedStore = new PersistedStore();
 
-  private _fileShares = new DnaHashMap<FileShares>();
+  private _groupFiles = new DnaHashMap<GroupFiles>();
 
   /**
-   * The files offered to a group. They live here because a GroupStore is
-   * replaced whenever groups or Tools change, and offers must outlast that.
+   * The files that a group exchanges. They live here because a GroupStore is
+   * replaced whenever groups or Tools change, and offers and downloads must
+   * outlast that. Each new GroupStore passes its client.
    */
-  fileShares(groupDnaHash: DnaHash): FileShares {
-    let shares = this._fileShares.get(groupDnaHash);
-    if (!shares) {
-      shares = new FileShares();
-      this._fileShares.set(groupDnaHash, shares);
+  groupFiles(groupDnaHash: DnaHash, groupClient: GroupClient): GroupFiles {
+    let files = this._groupFiles.get(groupDnaHash);
+    if (files) {
+      files.use(groupClient);
+    } else {
+      files = new GroupFiles(groupClient);
+      this._groupFiles.set(groupDnaHash, files);
     }
-    return shares;
+    return files;
   }
 
   mossCache: MossCache = new MossCache();
@@ -1221,7 +1224,8 @@ export class MossStore {
     );
 
     await this.reloadManualStores();
-    this._fileShares.delete(groupDnaHash);
+    this._groupFiles.get(groupDnaHash)?.cleanup();
+    this._groupFiles.delete(groupDnaHash);
     this.persistedStore.removeFoyerHistory(encodeHashToBase64(groupDnaHash));
   }
 
