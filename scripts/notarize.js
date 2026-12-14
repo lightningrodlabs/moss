@@ -28,12 +28,19 @@ module.exports = async function (params) {
 
   console.log(`Notarizing ${appId} found at ${appPath}`);
 
+  const missing = ['APPLE_API_ISSUER', 'APPLE_API_KEY_ID', 'APPLE_API_KEY_PATH'].filter(
+    (name) => !process.env[name],
+  );
+  if (missing.length > 0) {
+    throw new Error(`Cannot notarize, these variables are not set: ${missing.join(', ')}`);
+  }
+
   await notarize({
     appBundleId: appId,
     appPath: appPath,
-    appleId: process.env.APPLE_ID_EMAIL,
-    appleIdPassword: process.env.APPLE_ID_PASSWORD,
-    teamId: process.env.APPLE_TEAM_ID,
+    appleApiKey: process.env.APPLE_API_KEY_PATH,
+    appleApiKeyId: process.env.APPLE_API_KEY_ID,
+    appleApiIssuer: process.env.APPLE_API_ISSUER,
   });
   console.log(`Done notarizing ${appId}`);
 };

@@ -37,9 +37,9 @@ describe('notarize hook skip', () => {
     appOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'notarize-'));
     fs.mkdirSync(path.join(appOutDir, 'Moss.app'));
     Object.defineProperty(process, 'platform', { value: 'darwin' });
-    delete process.env.APPLE_ID_EMAIL;
-    delete process.env.APPLE_ID_PASSWORD;
-    delete process.env.APPLE_TEAM_ID;
+    delete process.env.APPLE_API_ISSUER;
+    delete process.env.APPLE_API_KEY_ID;
+    delete process.env.APPLE_API_KEY_PATH;
   });
 
   afterEach(() => {
@@ -60,5 +60,23 @@ describe('notarize hook skip', () => {
 
   it('still attempts notarization, and fails, without the skip and without credentials', async () => {
     await expect(hook(params())).rejects.toThrow();
+  });
+
+  it('names the credentials that are missing', async () => {
+    process.env.APPLE_API_ISSUER = 'issuer';
+    try {
+      await expect(hook(params())).rejects.toThrow(/APPLE_API_KEY_ID, APPLE_API_KEY_PATH/);
+    } finally {
+      delete process.env.APPLE_API_ISSUER;
+    }
+  });
+});
+
+describe('notarize hook credentials', () => {
+  it("authenticates with the team's App Store Connect API key", () => {
+    expect(source).toContain('appleApiKey: process.env.APPLE_API_KEY_PATH');
+    expect(source).toContain('appleApiKeyId: process.env.APPLE_API_KEY_ID');
+    expect(source).toContain('appleApiIssuer: process.env.APPLE_API_ISSUER');
+    expect(source).not.toContain('APPLE_ID_PASSWORD');
   });
 });

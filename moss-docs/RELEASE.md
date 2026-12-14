@@ -10,7 +10,7 @@ yarn build:zomes
 yarn build:linux
 ```
 
-Both macOS builds run on the organization's self-hosted Apple silicon Mac (runner labels `self-hosted`, `macOS`, `ARM64`). That Mac must have `git`, `cmake`, `rustup` and Rosetta. The Intel build runs there with an x64 node. For a signed build, `scripts/macos-signing-keychain.sh` puts the certificate in a keychain of its own and deletes that keychain when the job ends. A pull request from a fork builds on GitHub's hosted macOS runners.
+Both macOS builds run on the organization's self-hosted Apple silicon Mac (runner labels `self-hosted`, `macOS`, `ARM64`). That Mac must have `git`, `cmake`, `rustup` and Rosetta. The Intel build runs there with an x64 node. For a signed build, `scripts/macos-signing-keychain.sh` puts the certificate in a keychain of its own and the notarization key in a file. It deletes both when the job ends. Notarization uses the team's App Store Connect API key (organization secrets `APPLE_API_ISSUER`, `APPLE_API_KEY_ID` and `APPLE_API_KEY_P8`). A pull request from a fork builds on GitHub's hosted macOS runners.
 
 The `release-check` workflow builds the installers, unsigned, on every platform. To test signing and notarization with no release, start it by hand with the `sign` input. It runs on pull requests that change workflows, release build scripts, `electron-builder.yml`, `yarn.lock` or a `package.json`. You can also start it by hand from the Actions tab. It and `publish-dev` share the build steps in `.github/workflows/build-app.yaml`. The stable `publish` workflow (`release.yaml`) has its own steps, so `release-check` does not test it.
 
