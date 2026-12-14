@@ -28,9 +28,10 @@ import {
   decodeHashFromBase64,
   encodeHashToBase64,
 } from '@holochain/client';
-import { mdiChat, mdiMessageCog, mdiFireplace } from '@mdi/js';
+import { mdiChat, mdiMessageCog } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
+import { hearthIcon } from '../../ui/icons.js';
 import './foyer-file-offer.js';
 import './foyer-input.js';
 import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-attachment.js';
@@ -280,17 +281,17 @@ export class FoyerStream extends LitElement {
   renderFoyerInfo() {
     return html` <sl-dialog
       id="foyer-info-dialog"
-      style="--width: 500px; --sl-panel-background-color: #f0f59d;"
+      style="--width: 580px; --sl-panel-background-color: #f0f59d;"
       no-header
     >
       <div class="">
         <div
           class="row"
-          style="align-items: center; font-size: 30px; justify-content: center; margin-bottom: 28px;"
+          style="align-items: center; font-size: 30px; justify-content: center; gap: 6px; margin-bottom: 28px;"
         >
-          <sl-icon .src=${wrapPathInSvg(mdiFireplace)}></sl-icon>
+          ${hearthIcon()}
           <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
-          <span style="margin-left: 5px;">${msg('Hearth')}</span>
+          <span>${msg('Hearth')}</span>
         </div>
         <div style="margin-top: 20px; font-size: 20px;">
           <p>
@@ -504,7 +505,7 @@ export class FoyerStream extends LitElement {
               class="row info"
               style="align-items: center; font-size: 1.5rem; cursor: help;"
             >
-              <sl-icon .src=${wrapPathInSvg(mdiFireplace)}></sl-icon>
+              ${hearthIcon()}
             </div>
             <span
               >${msg('Hearth Messages:')}
