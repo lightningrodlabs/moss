@@ -148,7 +148,7 @@ export class SidebarButton extends LitElement {
           top: -4px;
           right: -8px;
           font-weight: bold;
-          background: var(--moss-purple);
+          background: var(--moss-color-accent);
           border-radius: 10px;
           height: 10px;
           min-width: 10px;

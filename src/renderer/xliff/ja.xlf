@@ -1254,10 +1254,6 @@
   <source>Back</source>
   <target>戻る</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>でクリップボードを開く</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>ポケットには何もありません。ポケットアイコンを探して、アイテムをポケットに追加しましょう。</target>
@@ -4542,6 +4538,9 @@ starts now</source>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
         <target>メッセージは送信されませんでした</target>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>でポケットを開く</target>
 </trans-unit>
 </body>
 </file>

@@ -166,7 +166,7 @@ export class AppletSidebarButton extends LitElement {
       }
 
       .btn:focus-visible {
-        border: 2px solid var(--moss-purple);
+        border: 2px solid var(--moss-color-accent);
         padding: 2px;
       }
 
@@ -197,7 +197,7 @@ export class AppletSidebarButton extends LitElement {
         top: 12px;
         right: 0px;
         font-weight: bold;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         border-radius: 10px;
         height: 10px;
         min-width: 10px;

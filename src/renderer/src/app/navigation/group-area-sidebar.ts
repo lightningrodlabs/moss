@@ -1153,7 +1153,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .btn:focus-visible {
-        border: 2px solid var(--moss-purple);
+        border: 2px solid var(--moss-color-accent);
         padding: 2px;
       }
 
@@ -1164,12 +1164,12 @@ export class GroupAppletsSidebar extends LitElement {
         margin: 2px 0;
         font-size: 16px;
         cursor: pointer;
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         min-height: 30px;
       }
 
       .purple-btn:focus-visible {
-        border: 2px solid var(--moss-purple);
+        border: 2px solid var(--moss-color-accent);
         padding: 2px;
       }
 
@@ -1183,14 +1183,14 @@ export class GroupAppletsSidebar extends LitElement {
         height: 32px;
         width: 32px;
         cursor: pointer;
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         border-radius: 8px;
         min-height: 28px;
         border: 2px solid transparent;
       }
 
       .purple-btn-large:focus-visible {
-        border: 2px solid var(--moss-purple);
+        border: 2px solid var(--moss-color-accent);
       }
 
       .purple-btn-large:hover {
@@ -1225,7 +1225,7 @@ export class GroupAppletsSidebar extends LitElement {
         height: 16px;
         width: 16px;
         border-radius: 50%;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         color: var(--moss-color-text-on-accent);
         flex: 0 0 auto;
       }
@@ -1301,7 +1301,7 @@ export class GroupAppletsSidebar extends LitElement {
         right: -4px;
         height: 14px;
         min-width: 18px;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         color: var(--moss-color-text-on-accent);
         font-size: 11px;
         font-weight: 600;
@@ -1318,7 +1318,7 @@ export class GroupAppletsSidebar extends LitElement {
       }
 
       .menu-fold-toggle:focus-visible {
-        outline: 2px solid var(--moss-purple);
+        outline: 2px solid var(--moss-color-accent);
         border-radius: 4px;
       }
 
@@ -1331,7 +1331,7 @@ export class GroupAppletsSidebar extends LitElement {
         top: 0px;
         right: 0px;
         font-weight: bold;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         border-radius: 4px;
         height: 16px;
         min-width: 10px;
@@ -1366,7 +1366,7 @@ export class GroupAppletsSidebar extends LitElement {
       .dropzone-indicator {
         position: absolute;
         width: 42px;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         height: 4px;
         border-radius: 2px;
         display: none;

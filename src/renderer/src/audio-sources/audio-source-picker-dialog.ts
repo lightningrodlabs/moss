@@ -153,13 +153,13 @@ export class AudioSourcePickerDialog extends LitElement {
         font-size: 16px;
       }
       .source:hover {
-        background: var(--moss-light-green);
+        background: var(--moss-color-surface-hover);
       }
       .source input {
         width: 18px;
         height: 18px;
         margin: 0;
-        accent-color: var(--moss-dark-green);
+        accent-color: var(--moss-color-text);
         cursor: pointer;
       }
       .name {
@@ -173,14 +173,14 @@ export class AudioSourcePickerDialog extends LitElement {
         opacity: 0.6;
       }
       .status.playing {
-        color: var(--moss-dark-green);
+        color: var(--moss-color-text);
         opacity: 1;
         font-weight: 500;
       }
       .divider {
         height: 1px;
         margin: 6px 0;
-        background: var(--moss-grey-light);
+        background: var(--moss-color-surface-muted);
       }
       .empty {
         padding: 8px 10px;

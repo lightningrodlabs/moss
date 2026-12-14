@@ -1005,7 +1005,7 @@ export class GroupHome extends LitElement {
 
           <div
             class="row"
-            style="align-items: center;padding-bottom: 6px; border-bottom: solid 1px var(--moss-main-green);"
+            style="align-items: center;padding-bottom: 6px; border-bottom: solid 1px var(--moss-color-control-hover);"
           >
             <div class="row" style="align-items: center; flex: 1;">
               <div
@@ -1295,7 +1295,7 @@ export class GroupHome extends LitElement {
         min-width: 16px;
         height: 16px;
         border-radius: 4px;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
       }
 
       .padded {
@@ -1326,11 +1326,11 @@ export class GroupHome extends LitElement {
       } */
 
       .group-description a {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
       }
 
       .group-description a:hover {
-        color: var(--moss-purple-semi-transparent);
+        color: color-mix(in srgb, var(--moss-color-accent) 60%, transparent);
       }
 
       .foyer-resize-handle {
@@ -1343,7 +1343,7 @@ export class GroupHome extends LitElement {
 
       .foyer-resize-handle:hover,
       .foyer-resize-handle.resizing {
-        background: var(--moss-main-green);
+        background: var(--moss-color-control-hover);
       }
     `,
   ];

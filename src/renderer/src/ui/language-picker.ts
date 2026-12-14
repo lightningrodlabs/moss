@@ -105,7 +105,7 @@ export class LanguagePicker extends LitElement {
         font-size: 18px;
       }
       .language-button:focus-visible {
-        outline: 2px solid var(--moss-purple);
+        outline: 2px solid var(--moss-color-accent);
       }
       .language-button:hover {
         opacity: 1;

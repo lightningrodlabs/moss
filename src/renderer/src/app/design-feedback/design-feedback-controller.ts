@@ -249,7 +249,7 @@ export class DesignFeedbackController extends LitElement {
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: var(--moss-color-text-on-accent);
+      color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
       cursor: pointer;
       display: flex;
       align-items: center;

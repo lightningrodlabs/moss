@@ -381,7 +381,7 @@ export class InactiveToolsDialog extends LitElement {
         margin-right: -100px;
         padding-left: 100px;
         padding-right: 100px;
-        border-top: 1px solid var(--moss-grey-light);
+        border-top: 1px solid var(--moss-color-border-subtle);
         margin-top: 24px;
         padding-top: 24px;
       }

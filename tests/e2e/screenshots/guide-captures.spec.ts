@@ -45,6 +45,7 @@ import {
   captureToolAdvancedSettings,
   captureToolSources,
   captureToolsToActivate,
+  expectTabsOnOneLine,
 } from './themeCaptures';
 
 /**
@@ -1011,6 +1012,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await shotDialog(w1, 'notification-sounds', '#settings-dialog sl-dialog[open]');
 
   await openLanguageTab(w1);
+  await expectTabsOnOneLine(w1, 'moss-settings .tab-bar');
   await shotDialog(w1, 'settings-language', '#settings-dialog sl-dialog[open]');
   await openAppearanceTab(w1);
   await shotDialog(w1, 'settings-appearance', '#settings-dialog sl-dialog[open]');

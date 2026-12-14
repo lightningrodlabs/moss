@@ -542,7 +542,7 @@ export class ToolLibrary extends LitElement {
       :host {
         display: flex;
         flex: 1;
-        /* background-color: var(--moss-dark-green); */
+        /* background-color: var(--moss-color-text); */
         overflow: auto;
         padding: 8px;
         border-radius: 8px;
@@ -626,7 +626,7 @@ export class ToolLibrary extends LitElement {
 
       .tool-classification-selector {
         border-radius: 8px;
-        background-color: color(from var(--moss-hint-green) srgb r g b / 0.1);
+        background-color: color-mix(in srgb, var(--moss-color-text-muted) 10%, transparent);
         display: flex;
         flex-direction: row;
 
@@ -659,7 +659,7 @@ export class ToolLibrary extends LitElement {
         color: var(--moss-color-text-subtle);
       }
       .classification-button-active.classification-button-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
       }
 
       .sort-control {
@@ -668,7 +668,7 @@ export class ToolLibrary extends LitElement {
       .sort-select {
         height: 32px;
         border-radius: 8px;
-        border: 1px solid color(from var(--moss-hint-green) srgb r g b / 0.4);
+        border: 1px solid color-mix(in srgb, var(--moss-color-text-muted) 40%, transparent);
         background-color: var(--moss-color-surface);
         color: var(--moss-color-text);
         padding: 0 8px;

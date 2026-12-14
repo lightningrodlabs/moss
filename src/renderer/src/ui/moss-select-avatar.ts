@@ -150,7 +150,7 @@ export class MossSelectAvatar extends LitElement implements FormField {
         width: 80px;
         cursor: pointer;
         border: 1px solid var(--moss-color-text-subtle);
-        background-color: var(--moss-light-green);
+        background-color: var(--moss-color-surface-hover);
       }
 
       .image-picker-img {
@@ -175,7 +175,7 @@ export class MossSelectAvatar extends LitElement implements FormField {
       }
 
       .grey {
-        background: var(--moss-grey-light);
+        background: var(--moss-color-surface-muted);
       }
 
       .rounded {

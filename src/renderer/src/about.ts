@@ -178,12 +178,19 @@ export class MossAbout extends LitElement {
         align-items: center;
         gap: 6px;
         margin: 8px 0 16px;
-        color: inherit;
+        color: var(--moss-color-text);
         text-decoration: none;
         font-size: 13px;
       }
       .powered-by img {
         width: 220px;
+      }
+      /* The logo is dark letters on a clear background, so the dark scheme inverts its lightness. */
+      :host-context(html[data-moss-color-scheme='dark']) .powered-by img {
+        filter: invert(1) hue-rotate(180deg);
+      }
+      a {
+        color: var(--moss-color-accent);
       }
       .notices-section {
         width: 100%;

@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Bitte beachten Sie, dass die Sprachübersetzungen hier von KI erstellt wurden. Wenn Sie Fehler finden, senden Sie uns bitte Feedback. Sie können das In-App-Screenshot/Feedback-Tool im Feedback-Dialog aktivieren, der über die Feedback-Schaltfläche auf der Startseite erreichbar ist.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>um Zwischenablage zu öffnen</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Nichts in Ihrer Tasche. Achten Sie auf Taschensymbole, um Dinge zu Ihrer Tasche hinzuzufügen.</target>
@@ -4542,6 +4538,9 @@ beginnt jetzt</target>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
         <target>Die Nachricht wurde nicht gesendet</target>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>um die Tasche zu öffnen</target>
 </trans-unit>
 </body>
 </file>

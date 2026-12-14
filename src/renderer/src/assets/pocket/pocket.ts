@@ -202,7 +202,7 @@ export class MossPocket extends LitElement {
                     style="background: var(--moss-color-surface-muted); padding: 2px 5px; border-radius: 4px; color: var(--moss-color-text);"
                     >Alt + S</span
                   >
-                  ${msg('to open Clipboard')}
+                  ${msg('to open the Pocket')}
                 </div>`
               : html``
           }

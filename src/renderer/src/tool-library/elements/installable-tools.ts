@@ -399,7 +399,7 @@ export class InstallableTools extends LitElement {
         padding: 4px 4px;
       }
       .tool-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         //        background: rgba(116, 97, 235, 0.3);
       }
       .tool-classification-image {
