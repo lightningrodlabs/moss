@@ -366,16 +366,18 @@ export class FoyerStream extends LitElement {
 
   renderOpenImage() {
     return html`
-      <sl-dialog
+      <moss-dialog
         class="image-dialog"
-        no-header
+        width="fit-content"
+        .noHeader=${true}
+        contentPadding="24px"
         ?open=${!!this._openImage}
         @sl-after-hide=${() => {
           this._openImage = undefined;
         }}
       >
-        ${this._openImage ? html`<img src=${this._openImage.dataUrl} alt="" />` : ''}
-      </sl-dialog>
+        ${this._openImage ? html`<img slot="content" src=${this._openImage.dataUrl} alt="" />` : ''}
+      </moss-dialog>
     `;
   }
 
@@ -696,13 +698,11 @@ export class FoyerStream extends LitElement {
         max-height: 240px;
         border-radius: 6px;
       }
-      .image-dialog {
-        --width: fit-content;
-      }
       .image-dialog img {
         display: block;
         max-width: 100%;
-        max-height: 80vh;
+        /* Leaves room for the dialog's margins and padding, so that it does not scroll. */
+        max-height: calc(100vh - 280px);
       }
       .before-cut {
         opacity: 0.6;
