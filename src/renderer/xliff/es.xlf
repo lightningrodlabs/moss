@@ -4439,10 +4439,6 @@ comienza ahora</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>Los mensajes solo llegan a los miembros que aparecen en línea en la lista de miembros del grupo. Si estás ausente, no puedes recuperarlos más tarde.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss guarda en este equipo durante 24 horas los mensajes que enviaste y recibiste. Una línea en la conversación muestra cuándo estuviste ausente.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Estuviste ausente: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ comienza ahora</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>El mensaje no se envió</target>
+  <target>El mensaje no se envió</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>para abrir el bolsillo</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>De forma predeterminada, Moss guarda en este equipo durante 1 día los mensajes que enviaste y recibiste. Puedes elegir hasta 30 días en la configuración (Fogón). Moss guarda solo los 500 mensajes más recientes. Una línea en la conversación muestra cuándo estuviste ausente.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Fogón: configuración</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Historial</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Guardar mensajes durante</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 día</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> días</target>
 </trans-unit>
 </body>
 </file>

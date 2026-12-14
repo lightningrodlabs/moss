@@ -4439,10 +4439,6 @@ commence maintenant</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>Les messages sont envoyés uniquement aux membres affichés en ligne dans la liste des membres du groupe. Si vous êtes absent, vous ne pouvez pas les récupérer plus tard.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss conserve les messages envoyés et reçus sur cet ordinateur pendant 24 heures. Une ligne dans la conversation indique quand vous étiez absent.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Vous étiez absent : <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ commence maintenant</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>Le message n’a pas été envoyé</target>
+  <target>Le message n’a pas été envoyé</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>pour ouvrir la Poche</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Par défaut, Moss conserve les messages envoyés et reçus sur cet ordinateur pendant 1 jour. Vous pouvez choisir jusqu’à 30 jours dans les paramètres (Foyer). Moss ne conserve que les 500 messages les plus récents. Une ligne dans la conversation indique quand vous étiez absent.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Foyer : paramètres</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Historique</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Conserver les messages</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 jour</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> jours</target>
 </trans-unit>
 </body>
 </file>

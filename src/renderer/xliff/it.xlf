@@ -4439,10 +4439,6 @@ inizia ora</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>I messaggi arrivano solo ai membri che risultano online nell'elenco dei membri del gruppo. Se sei assente, non puoi recuperarli in seguito.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss conserva per 24 ore su questo computer i messaggi che hai inviato e ricevuto. Una linea nella conversazione mostra quando eri assente.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Eri assente: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ inizia ora</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>Il messaggio non è stato inviato</target>
+  <target>Il messaggio non è stato inviato</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>per aprire la Tasca</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Per impostazione predefinita, Moss conserva per 1 giorno su questo computer i messaggi che hai inviato e ricevuto. Puoi scegliere fino a 30 giorni nelle impostazioni (Focolare). Moss conserva solo i 500 messaggi più recenti. Una linea nella conversazione mostra quando eri assente.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Focolare: impostazioni</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Cronologia</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Conserva i messaggi per</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 giorno</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> giorni</target>
 </trans-unit>
 </body>
 </file>

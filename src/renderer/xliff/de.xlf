@@ -4439,10 +4439,6 @@ beginnt jetzt</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>Nachrichten gehen nur an Mitglieder, die in der Mitgliederliste der Gruppe als online angezeigt werden. Wenn du abwesend bist, kannst du sie später nicht abrufen.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss behält die Nachrichten, die du gesendet und empfangen hast, 24 Stunden lang auf diesem Computer. Eine Linie in der Unterhaltung zeigt, wann du abwesend warst.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Du warst abwesend: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ beginnt jetzt</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>Die Nachricht wurde nicht gesendet</target>
+  <target>Die Nachricht wurde nicht gesendet</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>um die Tasche zu öffnen</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Standardmäßig behält Moss die Nachrichten, die du gesendet und empfangen hast, 1 Tag lang auf diesem Computer. In den Einstellungen (Kamin) kannst du bis zu 30 Tage wählen. Moss behält nur die neuesten 500 Nachrichten. Eine Linie in der Unterhaltung zeigt, wann du abwesend warst.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Kamin: Einstellungen</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Verlauf</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Nachrichten behalten für</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 Tag</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> Tage</target>
 </trans-unit>
 </body>
 </file>
