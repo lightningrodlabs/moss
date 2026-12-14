@@ -8,7 +8,7 @@ This page lists the versions a Tool for Moss 0.16 needs, the steps to move a Too
 
 | Component                      | Version for Moss 0.16 |
 | ------------------------------ | --------------------- |
-| Holochain                      | 0.7.1                 |
+| Holochain                      | 0.7.2                 |
 | HDK / HDI                      | 0.7.1 / 0.8.1         |
 | `@holochain/client`            | 0.21.1                |
 | `@theweave/api`                | 0.7.x                 |
