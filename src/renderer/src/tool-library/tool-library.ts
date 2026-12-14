@@ -38,11 +38,13 @@ import './elements/install-tool-dialog.js';
 import { ToolAndCurationInfo, ToolListUrl } from '../types';
 import { appStoreIcon, devIcon, experimentalToolIcon, stableToolIcon } from '../ui/icons.js';
 import '../ui/moss-dialog.js';
+import '../theme/elements/library-themes.js';
 import { MossDialog } from '../ui/moss-dialog';
 import { NamedUrl, UrlListManager } from './elements/curation-list-manager';
 
 enum ToolLibraryView {
   Main,
+  Themes,
   //ToolDetail,
 }
 
@@ -362,7 +364,7 @@ export class ToolLibrary extends LitElement {
             <span style="display: flex; flex: 1;"></span>
             <button
               class="moss-button"
-              style="background: white; color: black;"
+              style="background: var(--moss-color-surface); color: var(--moss-color-text);"
               @click=${async () => this._selectGroup.show()}
               </button>>
               ${msg('+ Add to Group')}
@@ -460,6 +462,8 @@ export class ToolLibrary extends LitElement {
     switch (this.view) {
       case ToolLibraryView.Main:
         return this.renderMainView();
+      case ToolLibraryView.Themes:
+        return html`<moss-library-themes></moss-library-themes>`;
       //case ToolLibraryView.ToolDetail:
       //  return this.renderToolDetail();
     }
@@ -491,9 +495,25 @@ export class ToolLibrary extends LitElement {
       <div class="column container" style="flex: 1;">
         <div class="header column center-content">
           <div class="row" style="align-items: center; font-size: 34px;">
-            <span style="flex: 1; margin-left: 10px; font-weight: bold;">
-              ${msg('Tool Library')}
-            </span>
+            <span style="flex: 1; margin-left: 10px; font-weight: bold;"> ${msg('Library')} </span>
+          </div>
+          <div class="row mode-switch" style="margin-top: 6px;">
+            <button
+              type="button"
+              class="mode ${this.view === ToolLibraryView.Main ? 'selected' : ''}"
+              aria-pressed=${this.view === ToolLibraryView.Main ? 'true' : 'false'}
+              @click=${() => (this.view = ToolLibraryView.Main)}
+            >
+              ${msg('Tools')}
+            </button>
+            <button
+              type="button"
+              class="mode ${this.view === ToolLibraryView.Themes ? 'selected' : ''}"
+              aria-pressed=${this.view === ToolLibraryView.Themes ? 'true' : 'false'}
+              @click=${() => (this.view = ToolLibraryView.Themes)}
+            >
+              ${msg('Themes')}
+            </button>
           </div>
           <button
             class="moss-button-secondary"
@@ -504,7 +524,7 @@ export class ToolLibrary extends LitElement {
           >
             <div class="row items-center">
               ${devIcon(14)}
-              <span style="margin-left: 5px;font-size: 12px; ">${msg('Tool Sources')}</span>
+              <span style="margin-left: 5px;font-size: 12px; ">${msg('Sources')}</span>
             </div>
           </button>
         </div>
@@ -522,7 +542,7 @@ export class ToolLibrary extends LitElement {
       :host {
         display: flex;
         flex: 1;
-        /* background-color: var(--moss-dark-green); */
+        /* background-color: var(--moss-color-text); */
         overflow: auto;
         padding: 8px;
         border-radius: 8px;
@@ -535,7 +555,7 @@ export class ToolLibrary extends LitElement {
       }
 
       .header {
-        height: 70px;
+        height: 110px;
         /* background: var(--sl-color-tertiary-950); */
       }
 
@@ -544,7 +564,7 @@ export class ToolLibrary extends LitElement {
         padding: 30px;
         height: 200px;
         color: var(--moss-color-text);
-        background: #ffffff40;
+        background: color-mix(in srgb, var(--moss-color-surface) 25%, transparent);
         border-radius: 10px;
       }
 
@@ -555,13 +575,13 @@ export class ToolLibrary extends LitElement {
       }
 
       .back-btn {
-        --sl-color-neutral-600: white;
+        --sl-color-neutral-600: var(--moss-color-surface);
         --sl-color-primary-600: var(--moss-color-text-muted);
         --sl-color-primary-700: var(--moss-color-text);
       }
 
       .back-btn:hover {
-        color: black;
+        color: var(--moss-color-text);
       }
 
       .install-btn {
@@ -606,7 +626,7 @@ export class ToolLibrary extends LitElement {
 
       .tool-classification-selector {
         border-radius: 8px;
-        background-color: color(from var(--moss-hint-green) srgb r g b / 0.1);
+        background-color: color-mix(in srgb, var(--moss-color-text-muted) 10%, transparent);
         display: flex;
         flex-direction: row;
 
@@ -639,7 +659,7 @@ export class ToolLibrary extends LitElement {
         color: var(--moss-color-text-subtle);
       }
       .classification-button-active.classification-button-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
       }
 
       .sort-control {
@@ -648,7 +668,7 @@ export class ToolLibrary extends LitElement {
       .sort-select {
         height: 32px;
         border-radius: 8px;
-        border: 1px solid color(from var(--moss-hint-green) srgb r g b / 0.4);
+        border: 1px solid color-mix(in srgb, var(--moss-color-text-muted) 40%, transparent);
         background-color: var(--moss-color-surface);
         color: var(--moss-color-text);
         padding: 0 8px;

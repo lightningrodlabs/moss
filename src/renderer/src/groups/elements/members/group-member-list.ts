@@ -1,5 +1,5 @@
 import { hashProperty, notify, notifyError } from '@holochain-open-dev/elements';
-import { StoreSubscriber } from '@holochain-open-dev/stores';
+import { get, StoreSubscriber } from '@holochain-open-dev/stores';
 import { AgentPubKey, DnaHash, encodeHashToBase64 } from '@holochain/client';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
@@ -9,7 +9,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@holochain-open-dev/elements/dist/elements/holo-identicon.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
-import '@vaadin/date-time-picker';
+import '@shoelace-style/shoelace/dist/components/input/input.js';
 
 import '../../../ui/copy-hash';
 import '../agent-permission';
@@ -17,6 +17,7 @@ import './agent-permission-button';
 
 import { MossStore } from '../../../moss-store.js';
 import { groupStoreContext } from '../../context.js';
+import { latestStewardExpiry } from '../../accountability-utils.js';
 import { GroupStore, MaybeProfile } from '../../group-store.js';
 import { mossStyles } from '../../../shared-styles.js';
 import { mossStoreContext } from '../../../context.js';
@@ -119,9 +120,21 @@ export class GroupMemberList extends LitElement {
       notify(msg('Steward role assigned.'));
     });
     this.assignSteward = undefined;
-    await this._groupStore.allAgentsAccountabilities.reload();
+    await Promise.all([
+      this._groupStore.allAgentsAccountabilities.reload(),
+      this._groupStore.agentAccountabilities.get(pubKey)?.reload(),
+    ]);
     this.requestUpdate();
     this.assigning = false;
+  }
+
+  /** The earliest expiry a new claim may have: one hour from now, or one hour
+   * past the claim the agent already holds, so that a new claim extends the role. */
+  earliestExpiry(pubKey: AgentPubKey): Date {
+    const HOUR_MS = 1000 * 60 * 60;
+    const held = get(this._groupStore.agentAccountabilities.get(pubKey)!);
+    const heldExpiry = held.status === 'complete' ? latestStewardExpiry(held.value) : undefined;
+    return new Date(Math.max(Date.now(), heldExpiry ? heldExpiry / 1000 : 0) + HOUR_MS);
   }
 
   renderAvatar(pubKey: AgentPubKey, profile: MaybeProfile) {
@@ -193,16 +206,13 @@ export class GroupMemberList extends LitElement {
                 <sl-radio style="margin-top: 20px;" value="1"
                   ><div class="column">
                     <span style="margin-right: 10px;">${msg('until:')}</span>
-                    <vaadin-date-time-picker
+                    <sl-input
                       id="date-picker"
-                      .min="${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}"
-                      .initialPosition=${formatDateToNearestHour(
-                        new Date(Date.now() + 1000 * 60 * 60),
-                      )}
-                      value="${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}"
-                      date-placeholder="${msg('Date')}"
-                      time-placeholder="${msg('Time')}"
-                    ></vaadin-date-time-picker>
+                      type="datetime-local"
+                      aria-label=${msg('Date and time')}
+                      min=${formatDateToNearestHour(this.earliestExpiry(pubKey))}
+                      value=${formatDateToNearestHour(this.earliestExpiry(pubKey))}
+                    ></sl-input>
                   </div>
                 </sl-radio>
 
@@ -317,6 +327,11 @@ export class GroupMemberList extends LitElement {
         border-radius: 12px;
         background: var(--moss-color-surface-hover);
         padding: 10px 16px;
+      }
+
+      /* Chromium draws the calendar popup and its icon from the color scheme of the field. */
+      :host-context(html[data-moss-color-scheme='dark']) #date-picker {
+        color-scheme: dark;
       }
     `,
   ];

@@ -18,13 +18,21 @@ import '../../self/profile/moss-profile-prompt.js';
 import './settings/my-profile-settings.js';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiPowerPlugOff } from '@mdi/js';
-import { StoreSubscriber } from '@holochain-open-dev/stores';
+import { completed, StoreSubscriber } from '@holochain-open-dev/stores';
 import { AppletHash } from '@theweave/api';
 import { GroupHome } from './group-home.js';
 import type { GroupContextAction } from '../../app/navigation/group-context-menu-items.js';
 import { MyProfileSettings } from './settings/my-profile-settings.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
+import { currentColorScheme } from '../../theme/color-scheme.js';
+import { applyMossTheme, followThemeChoices, groupThemeOfUser } from '../../theme/theme-choice.js';
+import { broadcastThemeHints } from '../../applets/ui-hints.js';
+import { groupThemeToDraw } from '../../theme/theme-draft.js';
+import { SHOELACE_ROLES_ATTRIBUTE, shoelaceRoleStyles } from '../../theme/shoelace-roles.js';
+
+/** Carries `{ color }`: the frame color of the selected group, if its theme sets one. */
+export const GROUP_FRAME_COLOR_EVENT = 'group-frame-color';
 
 @localized()
 @customElement('group-container')
@@ -52,6 +60,91 @@ export class GroupContainer extends LitElement {
     () => this._mossStore.dashboardState(),
     () => [this._mossStore],
   );
+
+  private _groupTheme = new StoreSubscriber(
+    this,
+    () => this._groupStore?.groupTheme ?? completed(undefined),
+    () => [this._groupStore],
+  );
+
+  private _stopFollowingThemeChoices: (() => void) | undefined;
+  private _drawnTheme: string | undefined;
+  private _wasSelected = false;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._stopFollowingThemeChoices = followThemeChoices(() => this.drawGroupTheme());
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopFollowingThemeChoices?.();
+  }
+
+  /**
+   * Draws the group area in the group's theme, and tells the group's Tools
+   * when the theme they must follow changed.
+   */
+  private drawGroupTheme() {
+    const status = this._groupTheme.value;
+    const groupDnaHash = encodeHashToBase64(this.groupDnaHash);
+    const groupTheme = groupThemeToDraw(
+      groupDnaHash,
+      groupThemeOfUser(groupDnaHash, status?.status === 'complete' ? status.value : undefined),
+    );
+    const scheme = currentColorScheme();
+    // The parent template owns this element's style attribute, so the colors
+    // go on the root element of the group area instead.
+    const area = this.shadowRoot?.querySelector<HTMLElement>('moss-profile-prompt');
+    if (!area) return;
+    const colors = applyMossTheme(area.style, groupTheme, scheme, () => false);
+    area.toggleAttribute(SHOELACE_ROLES_ATTRIBUTE, colors !== undefined);
+    this._frameColor = colors?.['app-bg'];
+    if (this.isSelected()) this.announceFrameColor();
+    const drawn = JSON.stringify([groupTheme ?? null, scheme]);
+    if (this._drawnTheme !== undefined && this._drawnTheme !== drawn && this._mossStore) {
+      broadcastThemeHints(this._mossStore).catch((e) =>
+        console.warn('Failed to tell Tools about the theme:', e),
+      );
+    }
+    this._drawnTheme = drawn;
+  }
+
+  private _frameColor: string | undefined;
+
+  private isSelected(): boolean {
+    return (
+      this._dashboardState.value.viewType === 'group' &&
+      encodeHashToBase64(this._dashboardState.value.groupHash) ===
+        encodeHashToBase64(this.groupDnaHash)
+    );
+  }
+
+  /**
+   * The window frame and the border of the group's icon lie outside the
+   * group area. The dashboard draws them in the color announced here, so
+   * that they join the area of the selected group.
+   */
+  private announceFrameColor() {
+    this.dispatchEvent(
+      new CustomEvent(GROUP_FRAME_COLOR_EVENT, {
+        detail: { color: this._frameColor },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  updated() {
+    this.drawGroupTheme();
+    const selected = this.isSelected();
+    if (selected && !this._wasSelected) {
+      this.announceFrameColor();
+      // A steward may have changed the theme since this group was last open.
+      this._groupStore?.groupTheme.reload();
+    }
+    this._wasSelected = selected;
+  }
 
   selectedAppletHash(): AppletHash | undefined {
     if (this._dashboardState.value.viewType === 'group') {
@@ -158,6 +251,7 @@ export class GroupContainer extends LitElement {
 
   static styles = [
     mossStyles,
+    shoelaceRoleStyles,
     css`
       :host {
       }
@@ -173,7 +267,8 @@ export class GroupContainer extends LitElement {
         display: flex;
         padding: 8px;
         background: var(--moss-color-panel);
-        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5));
+        /* The frame shadow is black in every scheme. */
+        filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.5)); /* color-check-ignore: shadow */
         border-radius: 5px;
       }
     `,

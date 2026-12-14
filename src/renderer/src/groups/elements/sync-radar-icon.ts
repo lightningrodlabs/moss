@@ -70,18 +70,18 @@ export function radarIcon(peersFound: number, peersFailed: number) {
 export const radarIconStyles = css`
   .radar {
     fill: none;
-    stroke: #6b6b6b;
+    stroke: var(--moss-color-text-muted);
     stroke-width: 0.9;
   }
   /* The wedges all end at the line, so they overlap most right behind it and
      fade out with distance */
   .radar .wedge {
-    fill: #2e7d32;
+    fill: var(--moss-color-success);
     fill-opacity: 0.05;
     stroke: none;
   }
   .radar .sweep line {
-    stroke: #2e7d32;
+    stroke: var(--moss-color-success);
     stroke-width: 1.1;
     stroke-linecap: round;
   }
@@ -90,7 +90,7 @@ export const radarIconStyles = css`
     transform-origin: 12px 12px;
   }
   .radar .dot {
-    fill: #a86f00;
+    fill: var(--moss-color-warning);
     stroke: none;
     opacity: 0.25;
     transform-box: fill-box;
@@ -105,7 +105,7 @@ export const radarIconStyles = css`
     transform: scale(0);
   }
   .radar .dot.failed {
-    fill: #c62828;
+    fill: var(--moss-color-danger);
   }
   /* --a is the dot's angle as a fraction of a turn; the negative delay puts
      the flash at the moment the sweep line passes */

@@ -42,6 +42,11 @@ const ONE_BY_ONE_PNG = Buffer.from(
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const WEBHAPP_PATH = path.join(REPO_ROOT, 'example', 'workdir', 'example-applet.webhapp');
 
+/** The themes that the fixture curation offers in the Library. */
+const FIXTURE_THEMES: unknown[] = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'curation-themes.json'), 'utf-8'),
+).themes;
+
 export const FIXTURE_TOOL_ID = 'example-applet';
 export const FIXTURE_TOOL_VERSION_BRANCH = '0.1.x';
 export const FIXTURE_TOOL_VERSION = '0.1.0';
@@ -128,6 +133,7 @@ export async function startToolCurationServer(): Promise<RunningToolCuration> {
 
 function curationsBody(baseUrl: string) {
   return {
+    themes: FIXTURE_THEMES,
     curator: {
       name: 'E2E Test Curator',
       description: 'Local fixture for the Playwright smoke suite.',

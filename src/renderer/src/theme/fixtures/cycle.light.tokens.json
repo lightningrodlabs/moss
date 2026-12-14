@@ -1,0 +1,11 @@
+{
+  "base": {
+    "a": { "$type": "color", "$value": "{base.b}" },
+    "b": { "$type": "color", "$value": "{base.a}" }
+  },
+  "color": {
+    "accent": { "$value": "{base.a}" },
+    "button-bg": { "$value": "{color.button-bg-hover}" },
+    "button-bg-hover": { "$value": "{color.button-bg}" }
+  }
+}

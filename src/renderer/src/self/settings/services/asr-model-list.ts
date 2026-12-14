@@ -125,7 +125,7 @@ export class AsrModelList extends LitElement {
       .active-badge {
         font-size: 12px;
         font-weight: 600;
-        color: var(--moss-purple, #6200ea);
+        color: var(--moss-color-accent);
       }
       .service-error {
         font-family: inherit;

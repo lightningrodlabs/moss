@@ -7,8 +7,17 @@
     <base href="/" />
     <title>Example We Applet</title>
     <style>
+      /* The host's theme arrives as --weave-color-<role> on the root. Each use has a fallback. */
       body {
-        background: white;
+        background: var(--weave-color-app-bg, white);
+        color: var(--weave-color-text, black);
+      }
+      a {
+        color: var(--weave-color-accent, blue);
+      }
+      /* Native controls (buttons, text areas, scrollbars) follow the host's scheme. */
+      :root[data-weave-color-scheme='dark'] {
+        color-scheme: dark;
       }
     </style>
   </head>
@@ -19,6 +28,7 @@
     </weave-client-context>
     <script type="module">
       import '@shoelace-style/shoelace/dist/themes/light.css';
+      import '@shoelace-style/shoelace/dist/themes/dark.css';
       // import './src/example-applet.ts';
       import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path';
       import {
@@ -59,6 +69,19 @@
       console.log('isWeaveContext? ', isWeaveContext());
 
       setBasePath('shoelace');
+
+      // Shoelace components draw dark while the host's color scheme is dark. The
+      // API mirrors the scheme of the UI hints in data-weave-color-scheme on the root.
+      const root = document.documentElement;
+      const followScheme = () =>
+        root.classList.toggle(
+          'sl-theme-dark',
+          root.getAttribute('data-weave-color-scheme') === 'dark',
+        );
+      followScheme();
+      new MutationObserver(followScheme).observe(root, {
+        attributeFilter: ['data-weave-color-scheme'],
+      });
 
       (async function () {
         const appletServices = {

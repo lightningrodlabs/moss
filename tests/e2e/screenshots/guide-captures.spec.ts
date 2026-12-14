@@ -33,6 +33,9 @@ import {
   captureAssignSteward,
   captureCreatablePalette,
   captureGroupGeneralSettings,
+  captureGroupTheme,
+  captureLibraryThemes,
+  captureUserTheme,
   captureGroupMyProfile,
   captureInstallDialog,
   captureLaunchScreen,
@@ -42,6 +45,7 @@ import {
   captureToolAdvancedSettings,
   captureToolSources,
   captureToolsToActivate,
+  expectTabsOnOneLine,
 } from './themeCaptures';
 
 /**
@@ -973,9 +977,12 @@ test('guide captures', async ({ moss, secondAgent }) => {
   }
   await expect(w1.locator('groups-sidebar .context-menu')).toHaveCount(0, { timeout: 10_000 });
 
+  await optionalShot('library-themes', () => captureLibraryThemes(w1));
+
   // ---- group settings → Members / My Profile / Danger Zone ----------------
   await openGroupSettings(w1);
   await optionalShot('group-general-settings', () => captureGroupGeneralSettings(w1));
+  await optionalShot('group-theme-dusk', () => captureGroupTheme(w1));
   await w1.locator('group-settings').getByRole('button', { name: 'Members' }).click();
   await shotDialog(w1, 'group-members-roles', '#group-settings-dialog sl-dialog[open]');
   await optionalShot('assign-steward', () => captureAssignSteward(w1, SAM));
@@ -1005,9 +1012,11 @@ test('guide captures', async ({ moss, secondAgent }) => {
   await shotDialog(w1, 'notification-sounds', '#settings-dialog sl-dialog[open]');
 
   await openLanguageTab(w1);
+  await expectTabsOnOneLine(w1, 'moss-settings .tab-bar');
   await shotDialog(w1, 'settings-language', '#settings-dialog sl-dialog[open]');
   await openAppearanceTab(w1);
   await shotDialog(w1, 'settings-appearance', '#settings-dialog sl-dialog[open]');
+  await optionalShot('settings-appearance-theme-dusk', () => captureUserTheme(w1));
 
   // ---- Services tab: Audio Sources and Transcription sub-tabs -------------
   await w1.locator('moss-settings').getByRole('button', { name: 'Services', exact: true }).click();

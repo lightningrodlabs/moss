@@ -6,6 +6,8 @@ import {
   parseCustomPropertiesByRule,
   resolveCustomProperties,
 } from './check-colors-lib.mjs';
+import { defaultTheme } from '../src/renderer/src/theme/theme-library';
+import { MOSS_ROLES } from '../src/renderer/src/theme/moss-roles';
 
 const css = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'tokens.css'),
@@ -79,6 +81,11 @@ describe('theme tokens', () => {
   it('writes literal colors only in the palette', () => {
     for (const [name, value] of Object.entries(declared)) {
       if (name.startsWith('--moss-palette-')) continue;
+      // The frame takes the color of a role, which the dashboard replaces for a group theme.
+      if (name === '--moss-frame-bg') {
+        expect(value).toBe('var(--moss-color-app-bg)');
+        continue;
+      }
       expect(value, name).toMatch(/^var\(--moss-palette-[a-z0-9-]+\)$/);
     }
   });
@@ -176,27 +183,30 @@ describe('theme loading', () => {
   });
 });
 
-describe('vaadin dark mapping', () => {
-  const css = fs.readFileSync(
-    path.join(__dirname, '..', 'src', 'renderer', 'src', 'theme', 'vaadin-dark.css'),
-    'utf-8',
-  );
-
-  it('is loaded by the main window, which shows the steward date picker', () => {
-    const index = fs.readFileSync(
-      path.join(__dirname, '..', 'src', 'renderer', 'index.html'),
+describe('date and time fields', () => {
+  // A Shoelace input takes its colors from the roles. A component library with
+  // its own color system would need a second mapping.
+  it('do not come from Vaadin', () => {
+    const pkg = fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'package.json'),
       'utf-8',
     );
-    expect(index).toContain("import './src/theme/vaadin-dark.css';");
-  });
-
-  it('builds every Lumo color from Moss roles', () => {
-    const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(body).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl)a?\(/);
-    for (const m of body.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
-      expect(m[1], m[1]).toMatch(/^--moss-color-/);
-      expect(declared[m[1]], m[1]).toBeDefined();
-    }
+    expect(pkg).not.toContain('@vaadin/');
+    const list = fs.readFileSync(
+      path.join(
+        __dirname,
+        '..',
+        'src',
+        'renderer',
+        'src',
+        'groups',
+        'elements',
+        'members',
+        'group-member-list.ts',
+      ),
+      'utf-8',
+    );
+    expect(list).toContain('type="datetime-local"');
   });
 });
 
@@ -233,5 +243,34 @@ describe('native scrollbars', () => {
     );
     const outside = css.replace(block![0], '');
     expect(outside).not.toContain('scrollbar-color');
+  });
+});
+
+describe('the Moss default theme', () => {
+  // A part of the window that shows the default theme beside another theme
+  // gets its colors from the theme definition, so both sources must agree.
+  it.each([
+    ['light', lightRoles],
+    ['dark', darkRoles],
+  ] as const)('has the %s values of tokens.css for every role', (scheme, roles) => {
+    const tokens = defaultTheme().definition.schemes[scheme]!.color;
+    const hex = (role: string): string => {
+      const value = tokens[role].$value;
+      if (typeof value === 'string') return hex(value.slice('{color.'.length, -1));
+      const alpha =
+        value.alpha === undefined
+          ? ''
+          : Math.round(value.alpha * 255)
+              .toString(16)
+              .padStart(2, '0');
+      return `${value.hex}${alpha}`;
+    };
+    const fromTheme = Object.fromEntries(MOSS_ROLES.map((role) => [role, hex(role)]));
+    const fromCss = Object.fromEntries(
+      MOSS_ROLES.map((role) => [role, roles[`--moss-color-${role}`]]),
+    );
+    expect(fromTheme).toEqual(fromCss);
+    const cssRoles = Object.keys(roles).filter((name) => name.startsWith('--moss-color-'));
+    expect(cssRoles.sort()).toEqual(MOSS_ROLES.map((role) => `--moss-color-${role}`).sort());
   });
 });

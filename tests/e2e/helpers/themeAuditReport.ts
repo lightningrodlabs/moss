@@ -256,3 +256,76 @@ export function compareWithAuditBaseline(current: AuditBaseline, baseline: Audit
     newPoints: minus(current.capturePoints, baseline.capturePoints),
   };
 }
+
+/**
+ * A theme in which every role of the vocabulary has a loud color of its own.
+ * An element that looks the same in this theme and in the Moss default does
+ * not take its colors from the theme.
+ */
+const LOUD_COLORS: Record<string, string> = {
+  'app-bg': '#ff00ff',
+  surface: '#00ffff',
+  'surface-raised': '#ffff00',
+  'surface-sunken': '#ff8800',
+  'surface-hover': '#88ff00',
+  text: '#0000ff',
+  'text-muted': '#8800ff',
+  'text-subtle': '#ff0088',
+  'text-on-accent': '#00ff88',
+  border: '#ff0000',
+  'border-strong': '#00ff00',
+  'button-bg': '#880000',
+  'button-bg-hover': '#008800',
+  accent: '#000088',
+  'accent-subtle': '#888800',
+  success: '#008888',
+  warning: '#880088',
+  danger: '#448800',
+  overlay: '#004488',
+  shadow: '#884400',
+};
+
+/** The loud theme in the form that Moss stores as the user's theme. */
+export function loudTheme(): { source: string; definition: unknown } {
+  const token = (hex: string) => ({
+    $type: 'color',
+    $value: {
+      colorSpace: 'srgb',
+      components: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+      hex,
+    },
+  });
+  return {
+    source: 'moss:test',
+    definition: {
+      id: 'loud',
+      name: 'Loud',
+      vocabulary: 1,
+      schemes: {
+        light: {
+          color: Object.fromEntries(
+            Object.entries(LOUD_COLORS).map(([role, hex]) => [role, token(hex)]),
+          ),
+        },
+      },
+    },
+  };
+}
+
+/**
+ * How many findings each component draws, most first. The component of a path
+ * is its innermost shadow host. A path outside every shadow root counts for
+ * the document.
+ */
+export function countByComponent(paths: string[]): { component: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const path of paths) {
+    const hosts = path.split(' > ').filter((step) => step.endsWith(' >>'));
+    const host = hosts[hosts.length - 1];
+    const component = host ? /^[a-z0-9-]+/.exec(host)![0] : 'document';
+    counts.set(component, (counts.get(component) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([component, count]) => ({ component, count }))
+    .sort((a, b) => b.count - a.count || a.component.localeCompare(b.component));
+}

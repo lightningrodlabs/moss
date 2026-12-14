@@ -208,6 +208,7 @@ declare global {
       getLanDiscovery: () => Promise<LanDiscoveryInfo>;
       setLanDiscovery: (enabled: boolean) => Promise<void>;
       setNativeThemeSource: (source: 'system' | 'light' | 'dark') => Promise<void>;
+      setThemeColors: (colors: string) => Promise<void>;
       relaunchMoss: () => Promise<void>;
       openLogs: () => Promise<void>;
       exportLogs: () => Promise<void>;

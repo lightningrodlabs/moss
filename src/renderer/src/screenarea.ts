@@ -2,9 +2,9 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { mossStyles } from './shared-styles';
-import { followColorScheme } from './theme/color-scheme.js';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
 
-followColorScheme();
+followCachedTheme();
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -141,12 +141,12 @@ export class ScreenAreaOverlay extends LitElement {
         user-select: none;
       }
       .surface.dim {
-        background: rgba(0, 0, 0, 0.35);
+        background: rgba(0, 0, 0, 0.35); /* color-check-ignore: drawn over the screen */
       }
       .selection {
         position: absolute;
-        box-shadow: 0 0 0 100000px rgba(0, 0, 0, 0.35);
-        outline: 2px solid #1cb4ef;
+        box-shadow: 0 0 0 100000px rgba(0, 0, 0, 0.35); /* color-check-ignore: drawn over the screen */
+        outline: 2px solid #1cb4ef; /* color-check-ignore: drawn over the screen */
         pointer-events: none;
       }
       .hint {
@@ -156,8 +156,8 @@ export class ScreenAreaOverlay extends LitElement {
         transform: translateX(-50%);
         padding: 16px 24px;
         border-radius: 12px;
-        background: rgba(0, 0, 0, 0.75);
-        color: white;
+        background: rgba(0, 0, 0, 0.75); /* color-check-ignore: drawn over the screen */
+        color: white; /* color-check-ignore: drawn over the screen */
         font-size: 20px;
         pointer-events: none;
       }

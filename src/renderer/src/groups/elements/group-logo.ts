@@ -47,7 +47,7 @@ export class GroupLogo extends LitElement {
       return html`
         <div
           class="column center-content"
-          style="border-radius: 50%; height: 40px; width: 40px; background: #d1d1d1; font-weight: bold;"
+          style="border-radius: 50%; height: 40px; width: 40px; background: var(--moss-color-surface-muted); font-weight: bold;"
           title="Unknown Group
 (DNA hash: '${encodeHashToBase64(this.groupDnaHash)}')"
         >

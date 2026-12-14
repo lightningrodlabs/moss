@@ -456,11 +456,11 @@ export class GroupPeersStatus extends LitElement {
         width: 11px;
         border: 2px solid var(--moss-color-surface-raised);
         border-radius: 50%;
-        background: #44d944;
+        background: #44d944; /* color-check-ignore: a status light, which reads in both schemes */
       }
 
       .inactive {
-        background: #fcd200;
+        background: #fcd200; /* color-check-ignore: a status light, which reads in both schemes */
       }
 
       .inactive-indicator {
@@ -488,7 +488,7 @@ export class GroupPeersStatus extends LitElement {
         color: var(--moss-color-text);
         border: 1px solid var(--moss-color-border);
         border-radius: 6px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 2px 8px var(--moss-color-shadow);
         padding: 4px 0;
       }
 

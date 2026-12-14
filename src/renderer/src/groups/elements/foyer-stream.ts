@@ -612,7 +612,7 @@ export class FoyerStream extends LitElement {
         background: transparent;
       }
       .stream::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.2);
+        background: color-mix(in srgb, var(--moss-color-text) 20%, transparent);
         border-radius: 3px;
       }
       .msg {
@@ -644,11 +644,11 @@ export class FoyerStream extends LitElement {
       }
       .my-msg {
         align-self: flex-end;
-        background-color: #7461eb;
-        color: white;
+        background-color: var(--moss-color-accent);
+        color: var(--moss-color-text-on-accent);
       }
       .my-msg a {
-        color: white;
+        color: var(--moss-color-text-on-accent);
       }
 
       .send-controls {
@@ -702,15 +702,14 @@ export class FoyerStream extends LitElement {
         color: var(--moss-color-text-muted);
       }
       .my-msg .msg-timestamp {
-        color: #e0eed5;
+        color: var(--moss-color-text-on-accent);
       }
       .ack-count {
         margin: auto;
         min-width: 14px;
         height: 14px;
         margin-left: 5px;
-        background-color: rgba(1, 1, 1, 16%);
-        color: rgba(224, 238, 213, 1);
+        background-color: color-mix(in srgb, currentColor 16%, transparent);
         font-size: 11px;
         border-radius: 4px;
       }
@@ -727,8 +726,8 @@ export class FoyerStream extends LitElement {
         bottom: 60px;
         right: 30px;
         border-radius: 12px;
-        background: yellow;
-        color: black;
+        background: var(--moss-color-accent);
+        color: var(--moss-color-text-on-accent);
         padding: 4px 8px;
         cursor: pointer;
       }
@@ -738,16 +737,16 @@ export class FoyerStream extends LitElement {
         position: absolute;
         top: 20px;
         right: 5px;
-        background-color: #bac9af;
+        background-color: var(--moss-color-panel);
         margin-top: 5px;
         padding: 5px;
-        color: white;
+        color: var(--moss-color-text);
         border-radius: 4px;
         max-width: 220px;
       }
       .msg-recipients-title {
         font-size: 10px;
-        color: #08230e;
+        color: var(--moss-color-text);
         cursor: default;
       }
 
@@ -760,7 +759,7 @@ export class FoyerStream extends LitElement {
         border: 1px solid var(--moss-color-border);
         border-radius: 8px;
         padding: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 4px 12px var(--moss-color-shadow);
         z-index: 100;
         min-width: 220px;
       }
@@ -787,22 +786,22 @@ export class FoyerStream extends LitElement {
       .notification-settings-select {
         padding: 4px 8px;
         border-radius: 4px;
-        border: 1px solid #ccc;
+        border: 1px solid var(--moss-color-border);
         font-size: 12px;
         min-width: 80px;
         cursor: pointer;
       }
 
       .notification-settings-select:hover {
-        border-color: #999;
+        border-color: var(--moss-color-text-subtle);
       }
 
       .notification-settings-hint {
         font-size: 11px;
-        color: #666;
+        color: var(--moss-color-text-muted);
         margin-top: 8px;
         padding-top: 8px;
-        border-top: 1px solid #eee;
+        border-top: 1px solid var(--moss-color-border-subtle);
       }
     `,
   ];

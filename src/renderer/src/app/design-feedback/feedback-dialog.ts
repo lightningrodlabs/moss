@@ -291,7 +291,7 @@ export class FeedbackDialog extends LitElement {
 
   static styles = css`
     .screenshot-container {
-      border: 1px solid #ddd;
+      border: 1px solid var(--moss-color-border);
       border-radius: 8px;
       overflow: hidden;
       max-height: 400px;
@@ -331,7 +331,7 @@ export class FeedbackDialog extends LitElement {
     }
 
     .disclaimer a {
-      color: var(--sl-color-primary-600, #4c8cf5);
+      color: var(--sl-color-primary-600);
     }
   `;
 }

@@ -43,13 +43,13 @@ export const feedbackIssueCardStyles = css`
     font-size: 14px;
   }
   .comment.team {
-    border-left-color: var(--moss-purple);
+    border-left-color: var(--moss-color-accent);
   }
   .comment.reporter {
-    border-left-color: var(--moss-main-green);
+    border-left-color: var(--moss-color-control-hover);
   }
   .comment.other {
-    border-left-color: #9a9a9a;
+    border-left-color: var(--moss-color-text-subtle);
   }
   .comment-author {
     font-weight: bold;
@@ -61,7 +61,7 @@ export const feedbackIssueCardStyles = css`
   }
   .notification-dot {
     font-weight: bold;
-    background: var(--moss-purple);
+    background: var(--moss-color-accent);
     border-radius: 10px;
     height: 10px;
     min-width: 10px;
@@ -70,7 +70,7 @@ export const feedbackIssueCardStyles = css`
     height: 16px;
     min-width: 18px;
     border-radius: 4px;
-    color: white;
+    color: var(--moss-color-text-on-accent);
     font-size: 12px;
     padding: 0 4px;
   }
@@ -84,6 +84,6 @@ export const feedbackIssueCardStyles = css`
     text-align: center;
   }
   .moss-button-secondary .dot-carousel {
-    --carousel-color: black;
+    --carousel-color: var(--moss-color-text);
   }
 `;
