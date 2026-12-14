@@ -14,7 +14,9 @@ export interface LairFailure {
 
 // EIO is what Windows' ERROR_ACCESS_DENIED turns into; PermissionDenied is the
 // same refusal on unix, where lair prints the io::ErrorKind name instead.
-const KEYSTORE_BUSY = /"error":"(EIO|EACCES|EBUSY|PermissionDenied)"|ProcessAlreadyExists/;
+// StoreAlreadyOwned is lair finding its store lock file held by another lair.
+const KEYSTORE_BUSY =
+  /"error":"(EIO|EACCES|EBUSY|PermissionDenied)"|ProcessAlreadyExists|StoreAlreadyOwned/;
 
 export function classifyLairStderr(line: string): LairFailure {
   if (line.includes('InternalSodium')) return { kind: 'wrong-password', detail: line };
