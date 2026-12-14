@@ -278,10 +278,6 @@
   <source>Published by:</source>
   <target>Gepubliceerd door:</target>
 </trans-unit>
-<trans-unit id="s3d4ca40eab578130">
-  <source>Tool Library</source>
-  <target>Tool Bibliotheek</target>
-</trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
   <target>Toevoegen aan Pocket</target>
@@ -826,14 +822,6 @@
   <source>until:</source>
   <target>tot:</target>
 </trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>Datum</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>Tijd</target>
-</trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
   <target>voor altijd (geen vervaldatum)</target>
@@ -1206,10 +1194,6 @@
   <source>Open URL</source>
   <target>URL openen</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>om Klembord te openen</target>
-</trans-unit>
 <trans-unit id="s9a730edb8b4733e7">
   <source>Create New</source>
   <target>Nieuw aanmaken</target>
@@ -1237,14 +1221,6 @@
 <trans-unit id="s6d4ea06717ba190f">
   <source>New <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/> created.</source>
   <target>Nieuwe <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/> aangemaakt.</target>
-</trans-unit>
-<trans-unit id="sc530113873b2fd9a">
-  <source>From which Tool do you want to create something?</source>
-  <target>Vanuit welke Tool wil je iets aanmaken?</target>
-</trans-unit>
-<trans-unit id="s585eef6df9f6be7d">
-  <source>What do you want to create?</source>
-  <target>Wat wil je aanmaken?</target>
 </trans-unit>
 <trans-unit id="seacc6f1617124704">
   <source>No group selected.</source>
@@ -1477,10 +1453,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>laat los om aan pocket toe te voegen</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Niets in je pocket. Let op pocket-iconen om assets aan je pocket toe te voegen.</target>
 </trans-unit>
 <trans-unit id="s020d96334aaddfa3">
   <source>Add Sound</source>
@@ -2119,10 +2091,6 @@ begint nu</target>
 <trans-unit id="s256cb9ca5cacfc88">
   <source>Confirm Reset</source>
   <target>Reset bevestigen</target>
-</trans-unit>
-<trans-unit id="s255ac18852a2c391">
-  <source>Tool Sources</source>
-  <target>Toolbronnen</target>
 </trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
@@ -3846,10 +3814,6 @@ begint nu</target>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Fout: kan niet-deelgenomen Tools niet ophalen</target>
 </trans-unit>
-<trans-unit id="sc078f4d431663a8d">
-  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
-  <target>Deze groep heeft nog geen Tools geïnstalleerd. Ga naar de Tool Bibliotheek (het </target>
-</trans-unit>
 <trans-unit id="sc5d0d0801938afa3">
   <source> icon above) to install Tools to this group.</source>
   <target> pictogram hierboven) om Tools in deze groep te installeren.</target>
@@ -4014,6 +3978,486 @@ begint nu</target>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> meer</target>
+</trans-unit>
+<trans-unit id="s846fb8f275305304">
+  <source>Failed to change the color scheme.</source>
+  <target>Het kleurenschema kon niet worden gewijzigd.</target>
+</trans-unit>
+<trans-unit id="s255c77900f2b5e0f">
+  <source>Color scheme</source>
+  <target>Kleurenschema</target>
+</trans-unit>
+<trans-unit id="sa81e2cdaf6921adc">
+  <source>System</source>
+  <target>Systeem</target>
+</trans-unit>
+<trans-unit id="s3b0ab4b52326316f">
+  <source>Light</source>
+  <target>Licht</target>
+</trans-unit>
+<trans-unit id="sac895c732f350ac5">
+  <source>Dark</source>
+  <target>Donker</target>
+</trans-unit>
+<trans-unit id="sf0e261e04eda82ff">
+  <source>Appearance</source>
+  <target>Weergave</target>
+</trans-unit>
+<trans-unit id="s23d74188b868fc00">
+  <source>Failed to change the group theme.</source>
+  <target>Het groepsthema kon niet worden gewijzigd.</target>
+</trans-unit>
+<trans-unit id="saab875d8cfcfe712">
+  <source>Theme</source>
+  <target>Thema</target>
+</trans-unit>
+<trans-unit id="s6fc8c91bb21af24f">
+  <source>Light only</source>
+  <target>Alleen licht</target>
+</trans-unit>
+<trans-unit id="s4bed2bfc53f9ccc1">
+  <source>Dark only</source>
+  <target>Alleen donker</target>
+</trans-unit>
+<trans-unit id="se8026f1f188de555">
+  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
+  <target>Deze groep heeft nog geen Tools geïnstalleerd. Ga naar de Bibliotheek (het </target>
+</trans-unit>
+<trans-unit id="s59759c25cee3f326">
+  <source>Light and dark</source>
+  <target>Licht en donker</target>
+</trans-unit>
+<trans-unit id="s5f53f0a2033b3aed">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> verwijderen uit Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="s49f7ac8996676a47">
+  <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> toevoegen aan Mijn thema’s</target>
+</trans-unit>
+<trans-unit id="sc0672135930a14f0">
+  <source>Library</source>
+  <target>Bibliotheek</target>
+</trans-unit>
+<trans-unit id="se757a0691e4629d3">
+  <source>Themes</source>
+  <target>Thema’s</target>
+</trans-unit>
+<trans-unit id="s91e3a47599412f51">
+  <source>Sources</source>
+  <target>Bronnen</target>
+</trans-unit>
+<trans-unit id="s37a6f6aec56f1653">
+  <source>Moss</source>
+  <target>Moss</target>
+</trans-unit>
+<trans-unit id="s89e7d25758de75b6">
+  <source>Made by you</source>
+  <target>Door jou gemaakt</target>
+</trans-unit>
+<trans-unit id="se0d282ec78f5142b">
+  <source>Copy of <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Kopie van <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s65bd9b4356434a3c">
+  <source>The theme was not saved.</source>
+  <target>Het thema is niet opgeslagen.</target>
+</trans-unit>
+<trans-unit id="sfaed3be7e11497b4">
+  <source>Remove "<x id="0" equiv-text="${theme.definition.name}"/>"? You made this theme, and My Themes has the only copy.</source>
+  <target>“<x id="0" equiv-text="${theme.definition.name}"/>” verwijderen? Je hebt dit thema gemaakt, en Mijn thema’s heeft de enige kopie.</target>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+  <target>Verwijderen</target>
+</trans-unit>
+<trans-unit id="sf0e48502eebcb9d0">
+  <source>Some text is hard to read in this theme.</source>
+  <target>Sommige tekst is moeilijk te lezen in dit thema.</target>
+</trans-unit>
+<trans-unit id="s3148e7d84a5d0b9c">
+  <source>This theme has changes that are not saved.</source>
+  <target>Dit thema heeft wijzigingen die niet zijn opgeslagen.</target>
+</trans-unit>
+<trans-unit id="sf471ec2496f904cc">
+  <source>Discard changes</source>
+  <target>Wijzigingen verwerpen</target>
+</trans-unit>
+<trans-unit id="sc4494728c38f212f">
+  <source>Same as <x id="0" equiv-text="${color.alias}"/></source>
+  <target>Gelijk aan <x id="0" equiv-text="${color.alias}"/></target>
+</trans-unit>
+<trans-unit id="sc79017abcf33fece">
+  <source>Preview in</source>
+  <target>Voorbeeld in</target>
+</trans-unit>
+<trans-unit id="s4b99753befa5a6ea">
+  <source>This group</source>
+  <target>Deze groep</target>
+</trans-unit>
+<trans-unit id="s67a8a7a6d95253df">
+  <source>This group has its own theme, so the preview does not show here. Select "This group" to see it.</source>
+  <target>Deze groep heeft een eigen thema, dus het voorbeeld is hier niet te zien. Kies “Deze groep” om het te zien.</target>
+</trans-unit>
+<trans-unit id="s82568e6cbb7f3fda">
+  <source>Only you see this preview. The group theme does not change.</source>
+  <target>Alleen jij ziet dit voorbeeld. Het groepsthema verandert niet.</target>
+</trans-unit>
+<trans-unit id="s934db4e7208236dc">
+  <source>Edit theme</source>
+  <target>Thema bewerken</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Naam</target>
+</trans-unit>
+<trans-unit id="s63d894b1ddb06289">
+  <source>Description</source>
+  <target>Beschrijving</target>
+</trans-unit>
+<trans-unit id="sd89a2e529b31ef43">
+  <source>Revert</source>
+  <target>Terugzetten</target>
+</trans-unit>
+<trans-unit id="s7b936339df9bfd0a">
+  <source>Backgrounds</source>
+  <target>Achtergronden</target>
+</trans-unit>
+<trans-unit id="s2492f5fb1b05b45e">
+  <source>Text</source>
+  <target>Tekst</target>
+</trans-unit>
+<trans-unit id="sfa31adc78eb90e2c">
+  <source>Borders</source>
+  <target>Randen</target>
+</trans-unit>
+<trans-unit id="s73c329dcdaa813b3">
+  <source>Buttons and accent</source>
+  <target>Knoppen en accent</target>
+</trans-unit>
+<trans-unit id="sad3e3c8146fc920f">
+  <source>Status</source>
+  <target>Status</target>
+</trans-unit>
+<trans-unit id="sf1ce28b968b995e6">
+  <source>Overlay and shadow</source>
+  <target>Overlay en schaduw</target>
+</trans-unit>
+<trans-unit id="sff204ac178603ceb">
+  <source>Window background</source>
+  <target>Vensterachtergrond</target>
+</trans-unit>
+<trans-unit id="s852dbd098736dca9">
+  <source>Cards, dialogs and inputs</source>
+  <target>Kaarten, dialogen en invoervelden</target>
+</trans-unit>
+<trans-unit id="scfeeddc183e0ab80">
+  <source>Menus, tooltips and popovers</source>
+  <target>Menu’s, tooltips en popovers</target>
+</trans-unit>
+<trans-unit id="s434ccd250e1504ac">
+  <source>Fields and wells</source>
+  <target>Velden en verzonken vlakken</target>
+</trans-unit>
+<trans-unit id="se82fb4ed230460a8">
+  <source>A row or item under the pointer</source>
+  <target>Een rij of item onder de aanwijzer</target>
+</trans-unit>
+<trans-unit id="s6763fdc65132fd9f">
+  <source>Main text</source>
+  <target>Hoofdtekst</target>
+</trans-unit>
+<trans-unit id="s35b679156b635a64">
+  <source>Secondary text</source>
+  <target>Secundaire tekst</target>
+</trans-unit>
+<trans-unit id="sbdab80fa8b928668">
+  <source>Placeholders and hints</source>
+  <target>Plaatshouders en hints</target>
+</trans-unit>
+<trans-unit id="s0468d57daa9348a9">
+  <source>Text on the accent color and on strong buttons</source>
+  <target>Tekst op de accentkleur en op sterke knoppen</target>
+</trans-unit>
+<trans-unit id="sd68d1071b2229060">
+  <source>Default border</source>
+  <target>Standaardrand</target>
+</trans-unit>
+<trans-unit id="s6cc22cf7b9e91a99">
+  <source>Border of an input in use</source>
+  <target>Rand van een invoerveld in gebruik</target>
+</trans-unit>
+<trans-unit id="s1859ea18106b4e03">
+  <source>Primary button</source>
+  <target>Primaire knop</target>
+</trans-unit>
+<trans-unit id="sd24eaece47e9775b">
+  <source>Primary button under the pointer</source>
+  <target>Primaire knop onder de aanwijzer</target>
+</trans-unit>
+<trans-unit id="s7163f0cdef1b20e7">
+  <source>Selection, focus ring and links</source>
+  <target>Selectie, focusring en links</target>
+</trans-unit>
+<trans-unit id="s3166b89fdb02ac3f">
+  <source>Tinted background of the accent</source>
+  <target>Getinte achtergrond van het accent</target>
+</trans-unit>
+<trans-unit id="s92a0d19a28995530">
+  <source>Success</source>
+  <target>Succes</target>
+</trans-unit>
+<trans-unit id="s34be76c6b1eadbef">
+  <source>Warning</source>
+  <target>Waarschuwing</target>
+</trans-unit>
+<trans-unit id="sae3cfc89fe745812">
+  <source>Danger and errors</source>
+  <target>Gevaar en fouten</target>
+</trans-unit>
+<trans-unit id="sb207a170028a1cda">
+  <source>Backdrop behind a dialog</source>
+  <target>Achtergrond achter een dialoog</target>
+</trans-unit>
+<trans-unit id="sacc775771c3791b6">
+  <source>Shadows</source>
+  <target>Schaduwen</target>
+</trans-unit>
+<trans-unit id="s370aa0468dbf1ecd">
+  <source>curator:</source>
+  <target>curator:</target>
+</trans-unit>
+<trans-unit id="s078a31033464ef65">
+  <source>The group theme is updated.</source>
+  <target>Het groepsthema is bijgewerkt.</target>
+</trans-unit>
+<trans-unit id="s28f1cc381f9a4124">
+  <source>Hard to read on <x id="0" equiv-text="${problem.background}"/>: contrast <x id="1" equiv-text="${problem.ratio}"/>, and <x id="2" equiv-text="${problem.min}"/> is needed.</source>
+  <target>Moeilijk te lezen op <x id="0" equiv-text="${problem.background}"/>: contrast <x id="1" equiv-text="${problem.ratio}"/>, nodig is <x id="2" equiv-text="${problem.min}"/>.</target>
+</trans-unit>
+<trans-unit id="sc38a61ad2dda5d90">
+  <source>Back to automatic</source>
+  <target>Terug naar automatisch</target>
+</trans-unit>
+<trans-unit id="sd200028b9f6015e4">
+  <source>Automatic</source>
+  <target>Automatisch</target>
+</trans-unit>
+<trans-unit id="sa73554a86dc4bb72">
+  <source>Set a color for <x id="0" equiv-text="${role}"/></source>
+  <target>Kleur instellen voor <x id="0" equiv-text="${role}"/></target>
+</trans-unit>
+<trans-unit id="s8e372f8a804eaa0f">
+  <source>More colors for Moss</source>
+  <target>Meer kleuren voor Moss</target>
+</trans-unit>
+<trans-unit id="sfee16e1bf12ccd9d">
+  <source>Moss derives these colors from the ones above. A color that you set here applies to Moss only. Tools do not receive it.</source>
+  <target>Moss leidt deze kleuren af van de kleuren hierboven. Een kleur die je hier instelt, geldt alleen voor Moss. Tools ontvangen die niet.</target>
+</trans-unit>
+<trans-unit id="s93c64dae6be9963c">
+  <source>Add dark colors</source>
+  <target>Donkere kleuren toevoegen</target>
+</trans-unit>
+<trans-unit id="s28c17c9e4f16f46c">
+  <source>Add light colors</source>
+  <target>Lichte kleuren toevoegen</target>
+</trans-unit>
+<trans-unit id="s28920f959d185e46">
+  <source>Colors for</source>
+  <target>Kleuren voor</target>
+</trans-unit>
+<trans-unit id="s119465f502dace26">
+  <source>Remove the dark colors</source>
+  <target>Donkere kleuren verwijderen</target>
+</trans-unit>
+<trans-unit id="s5314124788080e36">
+  <source>Remove the light colors</source>
+  <target>Lichte kleuren verwijderen</target>
+</trans-unit>
+<trans-unit id="s30adc9e91e835eb1">
+  <source>This theme has colors for one scheme. In the other scheme, Moss uses the next theme in line.</source>
+  <target>Dit thema heeft kleuren voor één schema. In het andere schema gebruikt Moss het volgende thema in de rij.</target>
+</trans-unit>
+<trans-unit id="se5a6e06a597e6177">
+  <source><x id="0" equiv-text="${problems.length}"/> color pairs are hard to read. You can still save.</source>
+  <target><x id="0" equiv-text="${problems.length}"/> kleurparen zijn moeilijk te lezen. Je kunt toch opslaan.</target>
+</trans-unit>
+<trans-unit id="s7504444b4d8befb7">
+  <source>This group still shows the theme as it was before your changes.</source>
+  <target>Deze groep toont het thema nog zoals het was vóór je wijzigingen.</target>
+</trans-unit>
+<trans-unit id="sabcec0b36b0b2bba">
+  <source>Update group theme</source>
+  <target>Groepsthema bijwerken</target>
+</trans-unit>
+<trans-unit id="s7802cbfa6d82d317">
+  <source>Are the colors of this file for light mode or for dark mode?</source>
+  <target>Zijn de kleuren in dit bestand voor de lichte of voor de donkere modus?</target>
+</trans-unit>
+<trans-unit id="sd1631c86b9e145e8">
+  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
+  <target>"<x id="0" equiv-text="${result.theme.definition.name}"/>" staat in Mijn thema's.</target>
+</trans-unit>
+<trans-unit id="s3d8a01ff4d6edbd9">
+  <source>Import theme</source>
+  <target>Thema importeren</target>
+</trans-unit>
+<trans-unit id="s4a08d33005c67f3e">
+  <source>Import tokens</source>
+  <target>Tokens importeren</target>
+</trans-unit>
+<trans-unit id="s0deb7f9363718cd5">
+  <source>The file is too large. The limit is 1 MB.</source>
+  <target>Het bestand is te groot. De limiet is 1 MB.</target>
+</trans-unit>
+<trans-unit id="s88f1a08f59c13dba">
+  <source>The file is not a JSON file.</source>
+  <target>Het bestand is geen JSON-bestand.</target>
+</trans-unit>
+<trans-unit id="s31278234d3a54b6a">
+  <source>Moss cannot use this theme file.</source>
+  <target>Moss kan dit themabestand niet gebruiken.</target>
+</trans-unit>
+<trans-unit id="se93ae0a45546a0b1">
+  <source>The file has no color for a role of a theme.</source>
+  <target>Het bestand heeft geen kleur voor een rol van een thema.</target>
+</trans-unit>
+<trans-unit id="s50cf5c43284f0617">
+  <source>The file does not say if its colors are light or dark.</source>
+  <target>Het bestand geeft niet aan of de kleuren licht of donker zijn.</target>
+</trans-unit>
+<trans-unit id="scd6bc678a8c9802d">
+  <source><x id="0" equiv-text="${found}"/> of <x id="1" equiv-text="${roles.length}"/> roles found.</source>
+  <target><x id="0" equiv-text="${found}"/> van <x id="1" equiv-text="${roles.length}"/> rollen gevonden.</target>
+</trans-unit>
+<trans-unit id="s7e83882f63227c35">
+  <source>Export <x id="0" equiv-text="${this.theme.definition.name}"/></source>
+  <target><x id="0" equiv-text="${this.theme.definition.name}"/> exporteren</target>
+</trans-unit>
+<trans-unit id="s293aa6a6446fb153">
+  <source>Export</source>
+  <target>Exporteren</target>
+</trans-unit>
+<trans-unit id="scb2f12bdda39f60c">
+  <source>Moss theme file</source>
+  <target>Moss-themabestand</target>
+</trans-unit>
+<trans-unit id="s8a12966ed8170217">
+  <source>Design tokens, dark</source>
+  <target>Design tokens, donker</target>
+</trans-unit>
+<trans-unit id="s2e3f66d9c168c9a9">
+  <source>Design tokens, light</source>
+  <target>Design tokens, licht</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Toevoegen aan Mijn thema's</target>
+</trans-unit>
+<trans-unit id="sc6428fd80465e6b1">
+  <source>From a group</source>
+  <target>Uit een groep</target>
+</trans-unit>
+<trans-unit id="s0ebe299b8be8e4e0">
+  <source>The group can share <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> themes at most. Remove one first.</source>
+  <target>De groep kan hoogstens <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> thema's delen. Verwijder er eerst een.</target>
+</trans-unit>
+<trans-unit id="s8df2d9713d4cf3cb">
+  <source>Failed to change the themes of the group.</source>
+  <target>De thema's van de groep konden niet worden gewijzigd.</target>
+</trans-unit>
+<trans-unit id="s513e5dc996f7aac4">
+  <source>Group theme of <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Groepsthema van <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s1897bda85643da84">
+  <source>Shared by <x id="0" equiv-text="${name}"/> in <x id="1" equiv-text="${use.groupName}"/></source>
+  <target>Gedeeld door <x id="0" equiv-text="${name}"/> in <x id="1" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s2f49954bddbb77f5">
+  <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Gedeeld in <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="sdc0178ba5ed3da87">
+  <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Door jou gedeeld in <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s9f6c516e9c21b166">
+  <source>More actions for <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Meer acties voor <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s37a9e8aec5713460">
+  <source>More</source>
+  <target>Meer</target>
+</trans-unit>
+<trans-unit id="sd0e0c217a1e8b340">
+  <source>Share with a group</source>
+  <target>Delen met een groep</target>
+</trans-unit>
+<trans-unit id="sb82c4ea7509defce">
+  <source>In My Themes</source>
+  <target>In Mijn thema's</target>
+</trans-unit>
+<trans-unit id="s880a354f2dbadf2a">
+  <source>Available themes</source>
+  <target>Beschikbare thema's</target>
+</trans-unit>
+<trans-unit id="sf7b75896747aa309">
+  <source>Add a theme to My Themes to select it in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Voeg een thema toe aan Mijn thema's om het te selecteren in Instellingen &gt; Weergave en, als verzorger, in de instellingen van een groep. Kloon een thema om er zelf een te maken.</target>
+</trans-unit>
+<trans-unit id="sbe04d505f0814a42">
+  <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Er konden geen andere thema's worden geladen. Thema's komen uit de bronnen van de Bibliotheek, die een netwerkverbinding nodig hebben.</target>
+</trans-unit>
+<trans-unit id="s0cd15a508d835bc0">
+  <source>My theme for this group</source>
+  <target>Mijn thema voor deze groep</target>
+</trans-unit>
+<trans-unit id="s04cdde6eb186a259">
+  <source>Group default</source>
+  <target>Groepsstandaard</target>
+</trans-unit>
+<trans-unit id="se41728c825ae1988">
+  <source>Make "<x id="0" equiv-text="${mine.definition.name}"/>" the group default</source>
+  <target>"<x id="0" equiv-text="${mine.definition.name}"/>" de groepsstandaard maken</target>
+</trans-unit>
+<trans-unit id="sdcba45c7126faa8c">
+  <source>Remove the group default</source>
+  <target>Groepsstandaard verwijderen</target>
+</trans-unit>
+<trans-unit id="s11326fd2590f4e5e">
+  <source>Default</source>
+  <target>Standaard</target>
+</trans-unit>
+<trans-unit id="s7e81efc6992ec09f">
+  <source>You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.</source>
+  <target>Je ziet deze groep en de bijbehorende Tools in het thema dat je hier kiest. Alleen jij ziet je keuze. Ze wordt op dit apparaat opgeslagen.</target>
+</trans-unit>
+<trans-unit id="sc665d929e76f85d9">
+  <source>As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.</source>
+  <target>Als verzorger kun je je thema de groepsstandaard maken. Leden zien de standaard, tenzij ze voor zichzelf een ander thema kiezen.</target>
+</trans-unit>
+<trans-unit id="sdd18593c4fa6b261">
+  <source>Stewards set the group default.</source>
+  <target>Verzorgers stellen de groepsstandaard in.</target>
+</trans-unit>
+<trans-unit id="s8718ee209a6555fd">
+  <source>The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>De Bibliotheek heeft meer thema’s. Een thema met alleen lichte of alleen donkere kleuren geldt in dat kleurenschema. In het andere gebruikt Moss zijn standaardkleuren.</target>
+</trans-unit>
+<trans-unit id="sb79d1b845297240f">
+  <source>Show each group in its default theme</source>
+  <target>Elke groep in het standaardthema tonen</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>Datum en tijd</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>om de Pocket te openen</target>
 </trans-unit>
 </body>
 </file>

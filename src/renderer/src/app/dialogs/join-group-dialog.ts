@@ -6,7 +6,6 @@ import { localized, msg } from '@lit/localize';
 import { ProvisionedCell } from '@holochain/client';
 
 import '@holochain-open-dev/elements/dist/elements/select-avatar.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 import '@shoelace-style/shoelace/dist/components/input/input.js';
 import SlInput from '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';

@@ -64,7 +64,7 @@ export class CellDetails extends LitElement {
                       console.log(dhtOp);
                       notify(msg('DhtOp logged to console.'));
                     }}
-                    style="border: 1px solid black; border-radius: 5px; padding: 3px; cursor: pointer;"
+                    style="border: 1px solid var(--moss-color-border-strong); border-radius: 5px; padding: 3px; cursor: pointer;"
                     .dhtOp=${dhtOp}
                   ></dht-op-detail>`,
               )}
@@ -89,7 +89,7 @@ export class CellDetails extends LitElement {
                       console.log(dhtOp);
                       notify(msg('DhtOp logged to console.'));
                     }}
-                    style="border: 1px solid black; border-radius: 5px; padding: 3px; cursor: pointer;"
+                    style="border: 1px solid var(--moss-color-border-strong); border-radius: 5px; padding: 3px; cursor: pointer;"
                     .dhtOp=${dhtOp}
                   ></dht-op-detail>`,
               )}
@@ -146,7 +146,7 @@ export class CellDetails extends LitElement {
         display: flex;
         flex: 1;
         flex-direction: column;
-        background-color: #fff;
+        background-color: var(--moss-color-surface);
         border-radius: 5px;
       }
 

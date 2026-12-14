@@ -227,13 +227,14 @@ export class SearchResultElement extends LitElement {
         }
 
         .to-clipboard {
-          background: #2eb2d7;
+          background: #2eb2d7; /* color-check-ignore: a fixed light button */
+          color: #151a11; /* color-check-ignore: a fixed light button */
           border-radius: 5px;
-          box-shadow: 0 0 3px black;
+          box-shadow: 0 0 3px black; /* color-check-ignore: shadow */
         }
 
         .to-clipboard:hover {
-          background: #7fd3eb;
+          background: #7fd3eb; /* color-check-ignore: a fixed light button */
         }
       `,
     ];

@@ -58,8 +58,9 @@ describe('tileColorStyle', () => {
       'background: transparent; border-color: transparent;',
     );
   });
-  it('sets a background for a named color', () => {
-    expect(tileColorStyle('green')).toBe('background: #e3efd4;');
+  // The named colors are light in both schemes, so their text stays dark.
+  it('sets a background and dark text for a named color', () => {
+    expect(tileColorStyle('green')).toBe('background: #e3efd4; color: #151a11;');
   });
   it('returns empty for an unknown color key', () => {
     expect(tileColorStyle('chartreuse')).toBe('');

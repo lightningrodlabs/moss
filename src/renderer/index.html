@@ -2,6 +2,35 @@
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
+    <script data-moss-color-scheme-init>
+      (function () {
+        var saved = new URLSearchParams(location.search).get('moss-color-scheme');
+        if (saved !== 'system' && saved !== 'light' && saved !== 'dark')
+          saved = localStorage.getItem('moss-color-scheme');
+        var preference = saved === 'system' || saved === 'dark' ? saved : 'light';
+        var dark =
+          preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-moss-color-scheme', dark ? 'dark' : 'light');
+        document.documentElement.classList.toggle('sl-theme-dark', dark);
+      })();
+    </script>
+    <script data-moss-theme-init>
+      (function () {
+        try {
+          var saved =
+            new URLSearchParams(location.search).get('moss-theme-colors') ||
+            localStorage.getItem('moss-theme-colors');
+          if (!saved) return;
+          var root = document.documentElement;
+          var colors = JSON.parse(saved)[root.getAttribute('data-moss-color-scheme')];
+          if (!colors || typeof colors !== 'object') return;
+          for (var role in colors)
+            if (/^[a-z][a-z0-9-]*$/.test(role) && typeof colors[role] === 'string')
+              root.style.setProperty('--moss-color-' + role, colors[role]);
+        } catch (e) {}
+      })();
+    </script>
     <style>
       @font-face {
         font-family: 'Mossville-v2';
@@ -28,7 +57,7 @@
 
       html,
       body {
-        background: #e0eed5;
+        background: var(--moss-color-app-bg);
         margin: 0px;
         height: 100%;
         width: 100%;
@@ -65,6 +94,7 @@
     </script>
     <script type="module">
       import '@shoelace-style/shoelace/dist/themes/light.css';
+      import '@shoelace-style/shoelace/dist/themes/dark.css';
       import './src/theme/tokens.css';
       import './src/theme/shoelace.css';
       import '@fontsource/aileron';

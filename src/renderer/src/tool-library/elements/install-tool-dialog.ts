@@ -18,7 +18,6 @@ import '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/alert/alert.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@holochain-open-dev/profiles/dist/elements/agent-avatar.js';
 import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
@@ -515,7 +514,7 @@ export class InstallToolDialog extends LitElement {
               : html``}
 
             <div
-              style="margin:0 20px 20px -120px; width: 673px; height:1px; flex-shrink: 0;background-color: var(--moss-grey-light)"
+              style="margin:0 20px 20px -120px; width: 673px; height:1px; flex-shrink: 0;background-color: var(--moss-color-border-subtle)"
             >
               &nbsp;
             </div>
@@ -612,7 +611,7 @@ export class InstallToolDialog extends LitElement {
                       )}
                     >
                       <span
-                        style="margin-left: 3px; text-decoration: underline; color: blue; cursor: help;"
+                        style="margin-left: 3px; text-decoration: underline; color: var(--moss-color-accent); cursor: help;"
                         >${msg('Details')}</span
                       ></sl-tooltip
                     >
@@ -646,7 +645,7 @@ export class InstallToolDialog extends LitElement {
       }
 
       .form-text {
-        color: rgba(0, 0, 0, 0.6);
+        color: var(--moss-color-text-muted);
 
         font-size: 16px;
         font-style: normal;

@@ -430,16 +430,16 @@ export class DangerTone extends LitElement {
           ? html`
               <div
                 class="column"
-                style="margin-top: 16px; padding: 12px; background: #1a1a2e; border-radius: 8px; border: 1px solid #444;"
+                style="margin-top: 16px; padding: 12px; background: var(--moss-color-surface-sunken); border-radius: 8px; border: 1px solid var(--moss-color-border);"
               >
                 <div style="font-weight: bold; margin-bottom: 8px;">${msg('Cloning group...')}</div>
-                <div style="color: #aaa;">${this.cloneStep}</div>
+                <div style="color: var(--moss-color-text-muted);">${this.cloneStep}</div>
               </div>
             `
           : this.cloneError
             ? html`
                 <div
-                  style="margin-top: 16px; padding: 12px; background: #2e1a1a; border-radius: 8px; border: 1px solid #aa4444; color: #ff8888;"
+                  style="margin-top: 16px; padding: 12px; background: color-mix(in srgb, var(--moss-color-danger) 12%, var(--moss-color-surface)); border-radius: 8px; border: 1px solid var(--moss-color-danger); color: var(--moss-color-danger);"
                 >
                   <b>${msg('Clone failed:')}</b> ${this.cloneError}
                 </div>
@@ -462,22 +462,22 @@ export class DangerTone extends LitElement {
         text-align: center;
       }
       button.leave-group-button {
-        background: #b70000;
-        color: white;
+        background: var(--moss-color-danger);
+        color: var(--moss-color-text-on-accent);
       }
       button.leave-group-button:hover {
-        background: #ff0000;
+        background: color-mix(in srgb, var(--moss-color-danger) 85%, var(--moss-color-text));
       }
       button.clone-button {
-        background: #00b728;
-        color: white;
+        background: var(--moss-color-success);
+        color: var(--moss-color-text-on-accent);
       }
       button.clone-button:hover:not(:disabled) {
-        background: #00ff2a;
+        background: color-mix(in srgb, var(--moss-color-success) 85%, var(--moss-color-text));
       }
       button.clone-button:disabled {
-        background: #3a5a3c;
-        color: #888;
+        background: var(--moss-color-button-bg-disabled);
+        color: var(--moss-color-text-on-accent);
         cursor: not-allowed;
       }
     `,

@@ -214,10 +214,6 @@
   <source>Published by:</source>
   <target>Publié par :</target>
 </trans-unit>
-<trans-unit id="s3d4ca40eab578130">
-  <source>Tool Library</source>
-  <target>Bibliothèque d'Outils</target>
-</trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
   <target>Ajouter à la Poche</target>
@@ -694,14 +690,6 @@
   <source>until:</source>
   <target>jusqu'à :</target>
 </trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>Date</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>Heure</target>
-</trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
   <target>pour toujours (sans date d'expiration)</target>
@@ -1010,17 +998,9 @@
   <source>No Creatables available for the selected Group.</source>
   <target>Aucun Asset creable disponible pour le groupe selectionné.</target>
 </trans-unit>
-<trans-unit id="sc530113873b2fd9a">
-  <source>From which Tool do you want to create something?</source>
-  <target>Depuis quel outil voulez-vous créer quelque chose ?</target>
-</trans-unit>
 <trans-unit id="s9a730edb8b4733e7">
   <source>Create New</source>
   <target>Créer un nouveau</target>
-</trans-unit>
-<trans-unit id="s585eef6df9f6be7d">
-  <source>What do you want to create?</source>
-  <target>Que voulez-vous créer?</target>
 </trans-unit>
 <trans-unit id="seacc6f1617124704">
   <source>No group selected.</source>
@@ -1274,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Veuillez noter que les traductions linguistiques ici ont été réalisées par l'IA. Si vous trouvez des erreurs, veuillez nous envoyer vos commentaires. Vous pouvez activer l'outil de capture d'écran/feedbacks accessible depuis le bouton Feedback sur la page d'accueil.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>pour ouvrir le presse-papiers</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Rien dans votre poche. Cherchez les icônes de la Poche pour ajouter des éléments à votre Poche.</target>
@@ -1285,10 +1261,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>déposer pour ajouter à la Poche</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Rien dans votre Poche. Cherchez les icônes de Poche pour ajouter des assets à votre Poche.</target>
 </trans-unit>
 <trans-unit id="s04b098165a8b8e1a">
   <source>Foyer</source>
@@ -2119,10 +2091,6 @@ commence maintenant</target>
 <trans-unit id="s256cb9ca5cacfc88">
   <source>Confirm Reset</source>
   <target>Confirmer la réinitialisation</target>
-</trans-unit>
-<trans-unit id="s255ac18852a2c391">
-  <source>Tool Sources</source>
-  <target>Sources d'outils</target>
 </trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
@@ -3846,10 +3814,6 @@ commence maintenant</target>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Erreur : impossible de récupérer les Outils non rejoints</target>
 </trans-unit>
-<trans-unit id="sc078f4d431663a8d">
-  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
-  <target>Ce groupe n'a encore aucun Outil installé. Allez dans la Bibliothèque d'Outils (l'icône </target>
-</trans-unit>
 <trans-unit id="sc5d0d0801938afa3">
   <source> icon above) to install Tools to this group.</source>
   <target> ci-dessus) pour installer des Outils dans ce groupe.</target>
@@ -4014,6 +3978,486 @@ commence maintenant</target>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> de plus</target>
+</trans-unit>
+<trans-unit id="s846fb8f275305304">
+  <source>Failed to change the color scheme.</source>
+  <target>Impossible de changer le thème de couleurs.</target>
+</trans-unit>
+<trans-unit id="s255c77900f2b5e0f">
+  <source>Color scheme</source>
+  <target>Thème de couleurs</target>
+</trans-unit>
+<trans-unit id="sa81e2cdaf6921adc">
+  <source>System</source>
+  <target>Système</target>
+</trans-unit>
+<trans-unit id="s3b0ab4b52326316f">
+  <source>Light</source>
+  <target>Clair</target>
+</trans-unit>
+<trans-unit id="sac895c732f350ac5">
+  <source>Dark</source>
+  <target>Sombre</target>
+</trans-unit>
+<trans-unit id="sf0e261e04eda82ff">
+  <source>Appearance</source>
+  <target>Apparence</target>
+</trans-unit>
+<trans-unit id="s23d74188b868fc00">
+  <source>Failed to change the group theme.</source>
+  <target>Impossible de modifier le thème du groupe.</target>
+</trans-unit>
+<trans-unit id="saab875d8cfcfe712">
+  <source>Theme</source>
+  <target>Thème</target>
+</trans-unit>
+<trans-unit id="s6fc8c91bb21af24f">
+  <source>Light only</source>
+  <target>Clair uniquement</target>
+</trans-unit>
+<trans-unit id="s4bed2bfc53f9ccc1">
+  <source>Dark only</source>
+  <target>Sombre uniquement</target>
+</trans-unit>
+<trans-unit id="se8026f1f188de555">
+  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
+  <target>Ce groupe n'a encore aucun Outil installé. Allez dans la Bibliothèque (l'icône </target>
+</trans-unit>
+<trans-unit id="s59759c25cee3f326">
+  <source>Light and dark</source>
+  <target>Clair et sombre</target>
+</trans-unit>
+<trans-unit id="s5f53f0a2033b3aed">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
+  <target>Retirer <x id="0" equiv-text="${theme.definition.name}"/> de Mes thèmes</target>
+</trans-unit>
+<trans-unit id="s49f7ac8996676a47">
+  <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
+  <target>Ajouter <x id="0" equiv-text="${theme.definition.name}"/> à Mes thèmes</target>
+</trans-unit>
+<trans-unit id="sc0672135930a14f0">
+  <source>Library</source>
+  <target>Bibliothèque</target>
+</trans-unit>
+<trans-unit id="se757a0691e4629d3">
+  <source>Themes</source>
+  <target>Thèmes</target>
+</trans-unit>
+<trans-unit id="s91e3a47599412f51">
+  <source>Sources</source>
+  <target>Sources</target>
+</trans-unit>
+<trans-unit id="s37a6f6aec56f1653">
+  <source>Moss</source>
+  <target>Moss</target>
+</trans-unit>
+<trans-unit id="s89e7d25758de75b6">
+  <source>Made by you</source>
+  <target>Créé par vous</target>
+</trans-unit>
+<trans-unit id="se0d282ec78f5142b">
+  <source>Copy of <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Copie de <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s65bd9b4356434a3c">
+  <source>The theme was not saved.</source>
+  <target>Le thème n’a pas été enregistré.</target>
+</trans-unit>
+<trans-unit id="sfaed3be7e11497b4">
+  <source>Remove "<x id="0" equiv-text="${theme.definition.name}"/>"? You made this theme, and My Themes has the only copy.</source>
+  <target>Supprimer « <x id="0" equiv-text="${theme.definition.name}"/> » ? Vous avez créé ce thème, et Mes thèmes en contient la seule copie.</target>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+  <target>Retirer</target>
+</trans-unit>
+<trans-unit id="sf0e48502eebcb9d0">
+  <source>Some text is hard to read in this theme.</source>
+  <target>Certains textes sont difficiles à lire dans ce thème.</target>
+</trans-unit>
+<trans-unit id="s3148e7d84a5d0b9c">
+  <source>This theme has changes that are not saved.</source>
+  <target>Ce thème contient des modifications non enregistrées.</target>
+</trans-unit>
+<trans-unit id="sf471ec2496f904cc">
+  <source>Discard changes</source>
+  <target>Abandonner les modifications</target>
+</trans-unit>
+<trans-unit id="sc4494728c38f212f">
+  <source>Same as <x id="0" equiv-text="${color.alias}"/></source>
+  <target>Identique à <x id="0" equiv-text="${color.alias}"/></target>
+</trans-unit>
+<trans-unit id="sc79017abcf33fece">
+  <source>Preview in</source>
+  <target>Aperçu dans</target>
+</trans-unit>
+<trans-unit id="s4b99753befa5a6ea">
+  <source>This group</source>
+  <target>Ce groupe</target>
+</trans-unit>
+<trans-unit id="s67a8a7a6d95253df">
+  <source>This group has its own theme, so the preview does not show here. Select "This group" to see it.</source>
+  <target>Ce groupe a son propre thème, donc l’aperçu ne s’affiche pas ici. Sélectionnez « Ce groupe » pour le voir.</target>
+</trans-unit>
+<trans-unit id="s82568e6cbb7f3fda">
+  <source>Only you see this preview. The group theme does not change.</source>
+  <target>Vous seul voyez cet aperçu. Le thème du groupe ne change pas.</target>
+</trans-unit>
+<trans-unit id="s934db4e7208236dc">
+  <source>Edit theme</source>
+  <target>Modifier le thème</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Nom</target>
+</trans-unit>
+<trans-unit id="s63d894b1ddb06289">
+  <source>Description</source>
+  <target>Description</target>
+</trans-unit>
+<trans-unit id="sd89a2e529b31ef43">
+  <source>Revert</source>
+  <target>Rétablir</target>
+</trans-unit>
+<trans-unit id="s7b936339df9bfd0a">
+  <source>Backgrounds</source>
+  <target>Arrière-plans</target>
+</trans-unit>
+<trans-unit id="s2492f5fb1b05b45e">
+  <source>Text</source>
+  <target>Texte</target>
+</trans-unit>
+<trans-unit id="sfa31adc78eb90e2c">
+  <source>Borders</source>
+  <target>Bordures</target>
+</trans-unit>
+<trans-unit id="s73c329dcdaa813b3">
+  <source>Buttons and accent</source>
+  <target>Boutons et accent</target>
+</trans-unit>
+<trans-unit id="sad3e3c8146fc920f">
+  <source>Status</source>
+  <target>État</target>
+</trans-unit>
+<trans-unit id="sf1ce28b968b995e6">
+  <source>Overlay and shadow</source>
+  <target>Voile et ombre</target>
+</trans-unit>
+<trans-unit id="sff204ac178603ceb">
+  <source>Window background</source>
+  <target>Arrière-plan de la fenêtre</target>
+</trans-unit>
+<trans-unit id="s852dbd098736dca9">
+  <source>Cards, dialogs and inputs</source>
+  <target>Cartes, dialogues et champs</target>
+</trans-unit>
+<trans-unit id="scfeeddc183e0ab80">
+  <source>Menus, tooltips and popovers</source>
+  <target>Menus, infobulles et popovers</target>
+</trans-unit>
+<trans-unit id="s434ccd250e1504ac">
+  <source>Fields and wells</source>
+  <target>Champs et zones en creux</target>
+</trans-unit>
+<trans-unit id="se82fb4ed230460a8">
+  <source>A row or item under the pointer</source>
+  <target>Une ligne ou un élément sous le pointeur</target>
+</trans-unit>
+<trans-unit id="s6763fdc65132fd9f">
+  <source>Main text</source>
+  <target>Texte principal</target>
+</trans-unit>
+<trans-unit id="s35b679156b635a64">
+  <source>Secondary text</source>
+  <target>Texte secondaire</target>
+</trans-unit>
+<trans-unit id="sbdab80fa8b928668">
+  <source>Placeholders and hints</source>
+  <target>Espaces réservés et indications</target>
+</trans-unit>
+<trans-unit id="s0468d57daa9348a9">
+  <source>Text on the accent color and on strong buttons</source>
+  <target>Texte sur la couleur d’accent et sur les boutons forts</target>
+</trans-unit>
+<trans-unit id="sd68d1071b2229060">
+  <source>Default border</source>
+  <target>Bordure par défaut</target>
+</trans-unit>
+<trans-unit id="s6cc22cf7b9e91a99">
+  <source>Border of an input in use</source>
+  <target>Bordure d’un champ en cours d’utilisation</target>
+</trans-unit>
+<trans-unit id="s1859ea18106b4e03">
+  <source>Primary button</source>
+  <target>Bouton principal</target>
+</trans-unit>
+<trans-unit id="sd24eaece47e9775b">
+  <source>Primary button under the pointer</source>
+  <target>Bouton principal sous le pointeur</target>
+</trans-unit>
+<trans-unit id="s7163f0cdef1b20e7">
+  <source>Selection, focus ring and links</source>
+  <target>Sélection, anneau de focus et liens</target>
+</trans-unit>
+<trans-unit id="s3166b89fdb02ac3f">
+  <source>Tinted background of the accent</source>
+  <target>Fond teinté de l’accent</target>
+</trans-unit>
+<trans-unit id="s92a0d19a28995530">
+  <source>Success</source>
+  <target>Succès</target>
+</trans-unit>
+<trans-unit id="s34be76c6b1eadbef">
+  <source>Warning</source>
+  <target>Avertissement</target>
+</trans-unit>
+<trans-unit id="sae3cfc89fe745812">
+  <source>Danger and errors</source>
+  <target>Danger et erreurs</target>
+</trans-unit>
+<trans-unit id="sb207a170028a1cda">
+  <source>Backdrop behind a dialog</source>
+  <target>Arrière-plan derrière un dialogue</target>
+</trans-unit>
+<trans-unit id="sacc775771c3791b6">
+  <source>Shadows</source>
+  <target>Ombres</target>
+</trans-unit>
+<trans-unit id="s370aa0468dbf1ecd">
+  <source>curator:</source>
+  <target>curateur :</target>
+</trans-unit>
+<trans-unit id="s078a31033464ef65">
+  <source>The group theme is updated.</source>
+  <target>Le thème du groupe est mis à jour.</target>
+</trans-unit>
+<trans-unit id="s28f1cc381f9a4124">
+  <source>Hard to read on <x id="0" equiv-text="${problem.background}"/>: contrast <x id="1" equiv-text="${problem.ratio}"/>, and <x id="2" equiv-text="${problem.min}"/> is needed.</source>
+  <target>Difficile à lire sur <x id="0" equiv-text="${problem.background}"/> : contraste <x id="1" equiv-text="${problem.ratio}"/>, il faut <x id="2" equiv-text="${problem.min}"/>.</target>
+</trans-unit>
+<trans-unit id="sc38a61ad2dda5d90">
+  <source>Back to automatic</source>
+  <target>Revenir à l’automatique</target>
+</trans-unit>
+<trans-unit id="sd200028b9f6015e4">
+  <source>Automatic</source>
+  <target>Automatique</target>
+</trans-unit>
+<trans-unit id="sa73554a86dc4bb72">
+  <source>Set a color for <x id="0" equiv-text="${role}"/></source>
+  <target>Définir une couleur pour <x id="0" equiv-text="${role}"/></target>
+</trans-unit>
+<trans-unit id="s8e372f8a804eaa0f">
+  <source>More colors for Moss</source>
+  <target>Plus de couleurs pour Moss</target>
+</trans-unit>
+<trans-unit id="sfee16e1bf12ccd9d">
+  <source>Moss derives these colors from the ones above. A color that you set here applies to Moss only. Tools do not receive it.</source>
+  <target>Moss déduit ces couleurs de celles ci-dessus. Une couleur définie ici ne s’applique qu’à Moss. Les Tools ne la reçoivent pas.</target>
+</trans-unit>
+<trans-unit id="s93c64dae6be9963c">
+  <source>Add dark colors</source>
+  <target>Ajouter des couleurs sombres</target>
+</trans-unit>
+<trans-unit id="s28c17c9e4f16f46c">
+  <source>Add light colors</source>
+  <target>Ajouter des couleurs claires</target>
+</trans-unit>
+<trans-unit id="s28920f959d185e46">
+  <source>Colors for</source>
+  <target>Couleurs pour</target>
+</trans-unit>
+<trans-unit id="s119465f502dace26">
+  <source>Remove the dark colors</source>
+  <target>Retirer les couleurs sombres</target>
+</trans-unit>
+<trans-unit id="s5314124788080e36">
+  <source>Remove the light colors</source>
+  <target>Retirer les couleurs claires</target>
+</trans-unit>
+<trans-unit id="s30adc9e91e835eb1">
+  <source>This theme has colors for one scheme. In the other scheme, Moss uses the next theme in line.</source>
+  <target>Ce thème a des couleurs pour un seul mode. Dans l’autre mode, Moss utilise le thème suivant dans l’ordre.</target>
+</trans-unit>
+<trans-unit id="se5a6e06a597e6177">
+  <source><x id="0" equiv-text="${problems.length}"/> color pairs are hard to read. You can still save.</source>
+  <target><x id="0" equiv-text="${problems.length}"/> paires de couleurs sont difficiles à lire. Vous pouvez quand même enregistrer.</target>
+</trans-unit>
+<trans-unit id="s7504444b4d8befb7">
+  <source>This group still shows the theme as it was before your changes.</source>
+  <target>Ce groupe affiche encore le thème tel qu’il était avant vos modifications.</target>
+</trans-unit>
+<trans-unit id="sabcec0b36b0b2bba">
+  <source>Update group theme</source>
+  <target>Mettre à jour le thème du groupe</target>
+</trans-unit>
+<trans-unit id="s7802cbfa6d82d317">
+  <source>Are the colors of this file for light mode or for dark mode?</source>
+  <target>Les couleurs de ce fichier sont-elles pour le mode clair ou pour le mode sombre ?</target>
+</trans-unit>
+<trans-unit id="sd1631c86b9e145e8">
+  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
+  <target>« <x id="0" equiv-text="${result.theme.definition.name}"/> » est dans Mes thèmes.</target>
+</trans-unit>
+<trans-unit id="s3d8a01ff4d6edbd9">
+  <source>Import theme</source>
+  <target>Importer un thème</target>
+</trans-unit>
+<trans-unit id="s4a08d33005c67f3e">
+  <source>Import tokens</source>
+  <target>Importer des tokens</target>
+</trans-unit>
+<trans-unit id="s0deb7f9363718cd5">
+  <source>The file is too large. The limit is 1 MB.</source>
+  <target>Le fichier est trop volumineux. La limite est de 1 Mo.</target>
+</trans-unit>
+<trans-unit id="s88f1a08f59c13dba">
+  <source>The file is not a JSON file.</source>
+  <target>Le fichier n’est pas un fichier JSON.</target>
+</trans-unit>
+<trans-unit id="s31278234d3a54b6a">
+  <source>Moss cannot use this theme file.</source>
+  <target>Moss ne peut pas utiliser ce fichier de thème.</target>
+</trans-unit>
+<trans-unit id="se93ae0a45546a0b1">
+  <source>The file has no color for a role of a theme.</source>
+  <target>Le fichier ne contient aucune couleur pour un rôle de thème.</target>
+</trans-unit>
+<trans-unit id="s50cf5c43284f0617">
+  <source>The file does not say if its colors are light or dark.</source>
+  <target>Le fichier n’indique pas si ses couleurs sont claires ou sombres.</target>
+</trans-unit>
+<trans-unit id="scd6bc678a8c9802d">
+  <source><x id="0" equiv-text="${found}"/> of <x id="1" equiv-text="${roles.length}"/> roles found.</source>
+  <target><x id="0" equiv-text="${found}"/> rôles trouvés sur <x id="1" equiv-text="${roles.length}"/>.</target>
+</trans-unit>
+<trans-unit id="s7e83882f63227c35">
+  <source>Export <x id="0" equiv-text="${this.theme.definition.name}"/></source>
+  <target>Exporter <x id="0" equiv-text="${this.theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s293aa6a6446fb153">
+  <source>Export</source>
+  <target>Exporter</target>
+</trans-unit>
+<trans-unit id="scb2f12bdda39f60c">
+  <source>Moss theme file</source>
+  <target>Fichier de thème Moss</target>
+</trans-unit>
+<trans-unit id="s8a12966ed8170217">
+  <source>Design tokens, dark</source>
+  <target>Design tokens, sombre</target>
+</trans-unit>
+<trans-unit id="s2e3f66d9c168c9a9">
+  <source>Design tokens, light</source>
+  <target>Design tokens, clair</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Ajouter à Mes thèmes</target>
+</trans-unit>
+<trans-unit id="sc6428fd80465e6b1">
+  <source>From a group</source>
+  <target>D’un groupe</target>
+</trans-unit>
+<trans-unit id="s0ebe299b8be8e4e0">
+  <source>The group can share <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> themes at most. Remove one first.</source>
+  <target>Le groupe peut partager <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> thèmes au maximum. Retirez-en un d’abord.</target>
+</trans-unit>
+<trans-unit id="s8df2d9713d4cf3cb">
+  <source>Failed to change the themes of the group.</source>
+  <target>Impossible de modifier les thèmes du groupe.</target>
+</trans-unit>
+<trans-unit id="s513e5dc996f7aac4">
+  <source>Group theme of <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Thème du groupe <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s1897bda85643da84">
+  <source>Shared by <x id="0" equiv-text="${name}"/> in <x id="1" equiv-text="${use.groupName}"/></source>
+  <target>Partagé par <x id="0" equiv-text="${name}"/> dans <x id="1" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s2f49954bddbb77f5">
+  <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Partagé dans <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="sdc0178ba5ed3da87">
+  <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Partagé par vous dans <x id="0" equiv-text="${use.groupName}"/></target>
+</trans-unit>
+<trans-unit id="s9f6c516e9c21b166">
+  <source>More actions for <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target>Autres actions pour <x id="0" equiv-text="${theme.definition.name}"/></target>
+</trans-unit>
+<trans-unit id="s37a9e8aec5713460">
+  <source>More</source>
+  <target>Plus</target>
+</trans-unit>
+<trans-unit id="sd0e0c217a1e8b340">
+  <source>Share with a group</source>
+  <target>Partager avec un groupe</target>
+</trans-unit>
+<trans-unit id="sb82c4ea7509defce">
+  <source>In My Themes</source>
+  <target>Dans Mes thèmes</target>
+</trans-unit>
+<trans-unit id="s880a354f2dbadf2a">
+  <source>Available themes</source>
+  <target>Thèmes disponibles</target>
+</trans-unit>
+<trans-unit id="sf7b75896747aa309">
+  <source>Add a theme to My Themes to select it in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Ajoutez un thème à Mes thèmes pour le sélectionner dans Paramètres &gt; Apparence et, en tant que référent, dans les paramètres d’un groupe. Clonez un thème pour créer le vôtre.</target>
+</trans-unit>
+<trans-unit id="sbe04d505f0814a42">
+  <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Aucun autre thème n’a pu être chargé. Les thèmes viennent des sources de la Bibliothèque, qui nécessitent une connexion réseau.</target>
+</trans-unit>
+<trans-unit id="s0cd15a508d835bc0">
+  <source>My theme for this group</source>
+  <target>Mon thème pour ce groupe</target>
+</trans-unit>
+<trans-unit id="s04cdde6eb186a259">
+  <source>Group default</source>
+  <target>Par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="se41728c825ae1988">
+  <source>Make "<x id="0" equiv-text="${mine.definition.name}"/>" the group default</source>
+  <target>Faire de « <x id="0" equiv-text="${mine.definition.name}"/> » le thème par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="sdcba45c7126faa8c">
+  <source>Remove the group default</source>
+  <target>Retirer le thème par défaut du groupe</target>
+</trans-unit>
+<trans-unit id="s11326fd2590f4e5e">
+  <source>Default</source>
+  <target>Par défaut</target>
+</trans-unit>
+<trans-unit id="s7e81efc6992ec09f">
+  <source>You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.</source>
+  <target>Vous voyez ce groupe et ses Tools dans le thème que vous choisissez ici. Vous seul voyez votre choix. Il est enregistré sur cet appareil.</target>
+</trans-unit>
+<trans-unit id="sc665d929e76f85d9">
+  <source>As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.</source>
+  <target>En tant que référent, vous pouvez faire de votre thème le thème par défaut du groupe. Les membres voient le thème par défaut, sauf s'ils en choisissent un autre pour eux-mêmes.</target>
+</trans-unit>
+<trans-unit id="sdd18593c4fa6b261">
+  <source>Stewards set the group default.</source>
+  <target>Les référents définissent le thème par défaut du groupe.</target>
+</trans-unit>
+<trans-unit id="s8718ee209a6555fd">
+  <source>The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>La Bibliothèque propose d’autres thèmes. Un thème qui n’a que des couleurs claires ou que des couleurs sombres s’applique dans ce mode. Dans l’autre, Moss utilise ses couleurs par défaut.</target>
+</trans-unit>
+<trans-unit id="sb79d1b845297240f">
+  <source>Show each group in its default theme</source>
+  <target>Afficher chaque groupe dans son thème par défaut</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>Date et heure</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>pour ouvrir la Poche</target>
 </trans-unit>
 </body>
 </file>

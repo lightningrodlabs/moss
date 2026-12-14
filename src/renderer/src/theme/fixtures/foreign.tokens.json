@@ -1,0 +1,12 @@
+{
+  "brand": {
+    "blue": { "500": { "$type": "color", "$value": "#0055ff" } },
+    "ink": { "$type": "color", "$value": "{brand.blue.500}" }
+  },
+  "spacing": { "small": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } } },
+  "app-bg": { "$type": "color", "$value": "#fafafa" },
+  "accent": { "$type": "color", "$value": "{brand.ink}" },
+  "button-bg": { "$type": "color", "$value": "{accent}" },
+  "text": { "$type": "color", "$value": "{brand.missing}" },
+  "not-a-role": { "$type": "color", "$value": "#000000" }
+}

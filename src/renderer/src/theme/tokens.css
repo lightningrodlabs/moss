@@ -36,6 +36,25 @@
   --moss-palette-overlay: #324d4781;
   --moss-palette-shadow: #00000026;
 
+  /* Dark palette: a draft, under design review (plans/light-dark-mode-palette.html). */
+  --moss-palette-dark-green-50: #f4fed6;
+  --moss-palette-dark-green-100: #e0eed5;
+  --moss-palette-dark-green-200: #bac9af;
+  --moss-palette-dark-green-300: #b7c3b0;
+  --moss-palette-dark-green-500: #85907f;
+  --moss-palette-dark-green-700: #324d47;
+  --moss-palette-dark-green-800: #26322a;
+  --moss-palette-dark-green-850: #1c251e;
+  --moss-palette-dark-green-900: #151a11;
+  --moss-palette-dark-green-950: #10140d;
+  --moss-palette-dark-purple-300: #9d90f7;
+  --moss-palette-dark-purple-900: #2d2941;
+  --moss-palette-dark-success: #89d6aa;
+  --moss-palette-dark-warning: #ffb86b;
+  --moss-palette-dark-danger: #ff8a8a;
+  --moss-palette-dark-overlay: #000000a0;
+  --moss-palette-dark-shadow: #00000099;
+
   /* Roles: what a color is for. Components use these names. */
   --moss-color-app-bg: var(--moss-palette-green-100);
   --moss-color-surface: var(--moss-palette-white);
@@ -63,6 +82,30 @@
 
   --moss-color-overlay: var(--moss-palette-overlay);
   --moss-color-shadow: var(--moss-palette-shadow);
+  --moss-color-surface-muted: var(--moss-palette-grey-100);
+  --moss-color-border-subtle: var(--moss-palette-grey-100);
+  --moss-color-control-hover: var(--moss-palette-green-100);
+  --moss-color-focus-ring: var(--moss-palette-green-100);
+  --moss-color-button-bg-disabled: var(--moss-palette-green-600);
+  /* The panels of a group page, between the frame and the cards. */
+  --moss-color-panel: var(--moss-palette-green-200);
+  /* The two ends of the soft vertical gradient behind profile dialogs and banners. */
+  --moss-color-gradient-top: var(--moss-palette-green-100);
+  --moss-color-gradient-bottom: var(--moss-palette-grey-50);
+  /* The selected button in the group sidebar. Its hover is the same color at half strength. */
+  --moss-color-nav-selected: var(--moss-palette-white);
+
+  /*
+   * The window frame around the open view, and the border that joins the
+   * selected sidebar icon to it. The dashboard sets it to the frame color of
+   * the selected group's theme.
+   */
+  --moss-frame-bg: var(--moss-color-app-bg);
+
+  /*
+   * Dark values of the roles are in the block below. The hue names that follow
+   * have no dark values on purpose.
+   */
 
   /*
    * Hue names: for components that do not use the role tokens yet. Each keeps
@@ -82,4 +125,61 @@
   --moss-purple: var(--moss-palette-purple-500);
   --moss-purple-semi-transparent: var(--moss-palette-purple-900);
   --moss-field-grey: var(--moss-palette-grey-50);
+}
+
+/* The dark scheme: the same roles with dark values. Only roles change here. */
+:root[data-moss-color-scheme='dark'] {
+  --moss-color-app-bg: var(--moss-palette-dark-green-900);
+  --moss-color-surface: var(--moss-palette-dark-green-850);
+  --moss-color-surface-raised: var(--moss-palette-dark-green-800);
+  --moss-color-surface-sunken: var(--moss-palette-dark-green-950);
+  --moss-color-surface-hover: var(--moss-palette-dark-green-700);
+
+  --moss-color-text: var(--moss-palette-dark-green-100);
+  --moss-color-text-muted: var(--moss-palette-dark-green-300);
+  --moss-color-text-subtle: var(--moss-palette-dark-green-500);
+  --moss-color-text-on-accent: var(--moss-palette-dark-green-900);
+
+  --moss-color-border: var(--moss-palette-dark-green-700);
+  --moss-color-border-strong: var(--moss-palette-dark-green-200);
+
+  --moss-color-button-bg: var(--moss-palette-dark-green-100);
+  --moss-color-button-bg-hover: var(--moss-palette-dark-green-50);
+
+  --moss-color-accent: var(--moss-palette-dark-purple-300);
+  --moss-color-accent-subtle: var(--moss-palette-dark-purple-900);
+
+  --moss-color-success: var(--moss-palette-dark-success);
+  --moss-color-warning: var(--moss-palette-dark-warning);
+  --moss-color-danger: var(--moss-palette-dark-danger);
+
+  --moss-color-overlay: var(--moss-palette-dark-overlay);
+  --moss-color-shadow: var(--moss-palette-dark-shadow);
+  --moss-color-surface-muted: var(--moss-palette-dark-green-800);
+  --moss-color-border-subtle: var(--moss-palette-dark-green-800);
+  --moss-color-control-hover: var(--moss-palette-dark-green-700);
+  --moss-color-focus-ring: var(--moss-palette-dark-green-700);
+  --moss-color-button-bg-disabled: var(--moss-palette-dark-green-500);
+  --moss-color-panel: var(--moss-palette-dark-green-800);
+  --moss-color-gradient-top: var(--moss-palette-dark-green-800);
+  --moss-color-gradient-bottom: var(--moss-palette-dark-green-900);
+  --moss-color-nav-selected: var(--moss-palette-dark-green-700);
+}
+
+/*
+ * The Shoelace dark theme sets color-scheme: dark, which makes the default
+ * text color light. Components that do not use the role tokens yet set no
+ * text color, so the default stays dark for them.
+ */
+:root.sl-theme-dark {
+  color-scheme: light;
+}
+
+/*
+ * The root keeps color-scheme: light (above), so Chromium draws light native
+ * scrollbars. The dark scheme gives them a muted thumb on the background
+ * behind them. The value is inherited, so it reaches every shadow root.
+ */
+html[data-moss-color-scheme='dark'] {
+  scrollbar-color: var(--moss-palette-dark-green-500) transparent;
 }

@@ -42,3 +42,48 @@ body {
   --sl-color-tertiary-900: #162f70;
   --sl-color-tertiary-950: #001a60;
 }
+
+/*
+ * The Shoelace dark theme reverses its color scales, so the Moss scales are
+ * reversed in the dark scheme too.
+ */
+:root[data-moss-color-scheme='dark'] body {
+  --sl-color-primary-0: #002c1d;
+  --sl-color-primary-50: #13411a;
+  --sl-color-primary-100: #255617;
+  --sl-color-primary-200: #386b14;
+  --sl-color-primary-300: #4a8011;
+  --sl-color-primary-400: #5d960f;
+  --sl-color-primary-500: #70ab0c;
+  --sl-color-primary-600: #82c009;
+  --sl-color-primary-700: #95d506;
+  --sl-color-primary-800: #a7ea03;
+  --sl-color-primary-900: #d8fc74;
+  --sl-color-primary-950: #ecffb6;
+
+  --sl-color-secondary-0: #29070f;
+  --sl-color-secondary-50: #3a1921;
+  --sl-color-secondary-100: #4b2a33;
+  --sl-color-secondary-200: #5b3c44;
+  --sl-color-secondary-300: #6c4d56;
+  --sl-color-secondary-400: #7d5f68;
+  --sl-color-secondary-500: #8e717a;
+  --sl-color-secondary-600: #9f828c;
+  --sl-color-secondary-700: #af949d;
+  --sl-color-secondary-800: #c0a5af;
+  --sl-color-secondary-900: #d1b7c1;
+  --sl-color-secondary-950: #e2cbd4;
+
+  --sl-color-tertiary-0: #001a60;
+  --sl-color-tertiary-50: #162f70;
+  --sl-color-tertiary-100: #2c4380;
+  --sl-color-tertiary-200: #425890;
+  --sl-color-tertiary-300: #586ca0;
+  --sl-color-tertiary-400: #6f81b0;
+  --sl-color-tertiary-500: #8595bf;
+  --sl-color-tertiary-600: #9baacf;
+  --sl-color-tertiary-700: #b1bedf;
+  --sl-color-tertiary-800: #c7d3ef;
+  --sl-color-tertiary-900: #dde7ff;
+  --sl-color-tertiary-950: #e7eeff;
+}

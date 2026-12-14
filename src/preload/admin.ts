@@ -78,6 +78,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   clearNetworkOverrides: () => ipcRenderer.invoke('clear-network-overrides'),
   getLanDiscovery: () => ipcRenderer.invoke('get-lan-discovery'),
   setLanDiscovery: (enabled: boolean) => ipcRenderer.invoke('set-lan-discovery', enabled),
+  setNativeThemeSource: (source: 'system' | 'light' | 'dark') =>
+    ipcRenderer.invoke('set-native-theme-source', source),
+  setThemeColors: (colors: string) => ipcRenderer.invoke('set-theme-colors', colors),
   relaunchMoss: () => ipcRenderer.invoke('relaunch-moss'),
   openLogs: () => ipcRenderer.invoke('open-logs'),
   stopLeftoverProcesses: () => ipcRenderer.invoke('stop-leftover-processes'),

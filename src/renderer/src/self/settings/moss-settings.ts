@@ -5,6 +5,7 @@ import { localized, msg } from '@lit/localize';
 import { mossStyles } from '../../shared-styles.js';
 import '../profile/profile-settings.js';
 import './language-settings.js';
+import './appearance-settings.js';
 import './notification-settings.js';
 import './danger-zone-settings.js';
 import './services/services-settings.js';
@@ -14,6 +15,7 @@ import { badgeText } from '../../app/design-feedback/thread-view.js';
 enum TabsState {
   Profile,
   Language,
+  Appearance,
   Notifications,
   Services,
   Feedback,
@@ -64,6 +66,10 @@ export class MossSettings extends LitElement {
     return html`<moss-language-settings></moss-language-settings>`;
   }
 
+  renderAppearance() {
+    return html`<moss-appearance-settings></moss-appearance-settings>`;
+  }
+
   renderNotifications() {
     return html`<moss-notification-sound-settings></moss-notification-sound-settings>`;
   }
@@ -86,6 +92,8 @@ export class MossSettings extends LitElement {
         return this.renderProfile();
       case TabsState.Language:
         return this.renderLanguage();
+      case TabsState.Appearance:
+        return this.renderAppearance();
       case TabsState.Notifications:
         return this.renderNotifications();
       case TabsState.Services:
@@ -115,6 +123,14 @@ export class MossSettings extends LitElement {
           }}
         >
           ${msg('Language')}
+        </button>
+        <button
+          class="tab ${this.tabsState === TabsState.Appearance ? 'tab-selected' : ''}"
+          @click=${() => {
+            this.tabsState = TabsState.Appearance;
+          }}
+        >
+          ${msg('Appearance')}
         </button>
         <button
           class="tab ${this.tabsState === TabsState.Notifications ? 'tab-selected' : ''}"
@@ -169,6 +185,11 @@ export class MossSettings extends LitElement {
   static styles = [
     mossStyles,
     css`
+      /* Long translations wrap the tabs to a second row instead of cutting them off. */
+      .tab-bar {
+        flex-wrap: wrap;
+      }
+
       .feedback-tab-label {
         position: relative;
         display: inline-block;
@@ -179,11 +200,11 @@ export class MossSettings extends LitElement {
         top: -4px;
         right: -22px;
         font-weight: bold;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         border-radius: 4px;
         height: 16px;
         min-width: 18px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 12px;
       }
 

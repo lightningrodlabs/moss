@@ -6,14 +6,14 @@ import { customElement, query, state } from 'lit/decorators.js';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/alert/alert.js';
 import '@shoelace-style/shoelace/dist/components/select/select.js';
 import '@shoelace-style/shoelace/dist/components/option/option.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
 import SlSelect from '@shoelace-style/shoelace/dist/components/select/select.js';
-import SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
@@ -54,7 +54,7 @@ export class SelectGroupDialog extends LitElement {
   _groupSelector!: SlSelect;
 
   @query('#dialog')
-  _dialog!: SlDialog;
+  _dialog!: MossDialog;
 
   renderDialogContent() {
     switch (this._groups.value.status) {
@@ -116,9 +116,10 @@ export class SelectGroupDialog extends LitElement {
   }
 
   render() {
-    return html`<sl-dialog id="dialog" class="moss-dialog" .label=${msg('Select Group')}>
-      <div>${msg('Select the Group to which to add an instance of this Tool:')}</div>
-      <div class="column" style="margin-top: 10px;">
+    return html`<moss-dialog id="dialog" width="480px" contentPadding="32px 40px">
+      <span slot="header">${msg('Select Group')}</span>
+      <div slot="content">${msg('Select the Group to which to add an instance of this Tool:')}</div>
+      <div slot="content" class="column" style="margin-top: 10px;">
         ${this.renderDialogContent()}
         <sl-button
           ?disabled=${!this._selectedGroupDnaHash}
@@ -146,7 +147,7 @@ export class SelectGroupDialog extends LitElement {
           >Next</sl-button
         >
       </div>
-    </sl-dialog>`;
+    </moss-dialog>`;
   }
 
   static styles = [

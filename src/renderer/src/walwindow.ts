@@ -1,6 +1,9 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { mossStyles } from './shared-styles';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
+
+followCachedTheme();
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import {
   AppletHash,
@@ -421,7 +424,9 @@ export class WalWindow extends LitElement {
         style="flex: 1; padding: 0; margin: 0; ${this.loading ? '' : 'display: none'}"
       >
         <img src="loading_animation.svg" />
-        <div style="margin-top: 25px; margin-left: 10px; font-size: 18px; color: #142510">
+        <div
+          style="margin-top: 25px; margin-left: 10px; font-size: 18px; color: var(--moss-color-text)"
+        >
           ${this.loading}
         </div>
         ${this.slowLoading
@@ -480,6 +485,12 @@ export class WalWindow extends LitElement {
           padding: 0;
           background: url(Moss-launch-background.png);
           font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        :host-context(html[data-moss-color-scheme='dark']) {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
         }
       `,
     ];

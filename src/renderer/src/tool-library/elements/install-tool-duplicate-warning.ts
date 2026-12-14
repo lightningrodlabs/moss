@@ -126,7 +126,7 @@ export class InstallToolDuplicateWarning extends LitElement {
     toolSettingsStyles,
     css`
       .form-text {
-        color: rgba(0, 0, 0, 0.6);
+        color: var(--moss-color-text-muted);
         font-size: 16px;
         font-style: normal;
         font-weight: 400;

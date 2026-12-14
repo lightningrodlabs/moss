@@ -6,6 +6,7 @@ import {
   EntryHashB64,
 } from '@holochain/client';
 import { Type, Static } from '@sinclair/typebox';
+import type { ThemeDefinition } from '@theweave/api';
 
 export type PartialModifiers = {
   networkSeed: string;
@@ -294,6 +295,11 @@ export type ToolCurations = {
    * Curated lists of Tools
    */
   curationLists: Record<string, ToolCurationList>;
+  /**
+   * Themes this curator offers. Hosts that predate themes ignore this field.
+   * See `ThemeDefinition` in `@theweave/api`.
+   */
+  themes?: ThemeDefinition[];
 };
 
 export type ToolCurator = {

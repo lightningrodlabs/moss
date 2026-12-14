@@ -175,8 +175,8 @@ export class MicroMenu extends LitElement {
     sharedStyles,
     css`
       .menu {
-        background: #ffff;
-        color: black;
+        background: var(--weave-color-surface-raised, #ffff);
+        color: var(--weave-color-text, black);
         font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
         border-radius: 5px;
         box-shadow: 0 0 3px 1px #ababab;

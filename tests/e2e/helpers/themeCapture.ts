@@ -5,7 +5,9 @@ import type { CapturePoint, TourConsumer } from './tour';
 import {
   compareSchemes,
   compareWithAuditBaseline,
+  countByComponent,
   findUnrenderedElements,
+  loudTheme,
   toAuditBaseline,
   type AuditBaseline,
   type AllowRule,
@@ -59,7 +61,15 @@ function collectPaint(): PagePaint {
     const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/.exec(
       value,
     );
-    return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+    if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+    // Chromium reports the result of color-mix() in this form, with channels from 0 to 1.
+    const mixed =
+      /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\s*\)$/.exec(
+        value,
+      );
+    return mixed
+      ? [+mixed[1] * 255, +mixed[2] * 255, +mixed[3] * 255, mixed[4] === undefined ? 1 : +mixed[4]]
+      : null;
   };
   const over = (top: Rgba, bottom: Rgba): Rgba => [
     top[0] * top[3] + bottom[0] * (1 - top[3]),
@@ -155,9 +165,37 @@ function readSources(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/**
+ * Sets the Moss color scheme setting to System, through the same storage key
+ * and event that Settings > Appearance uses, so that the emulated system
+ * scheme decides how Moss draws.
+ */
+async function followSystemScheme(page: Page) {
+  await page.evaluate(() => {
+    window.localStorage.setItem('moss-color-scheme', 'system');
+    window.dispatchEvent(new Event('moss-color-scheme-change'));
+  });
+}
+
 async function setScheme(page: Page, scheme: ColorScheme | null) {
   await page.emulateMedia({ colorScheme: scheme });
   await page.waitForTimeout(SCHEME_SETTLE_MS);
+}
+
+/**
+ * Draws Moss in a theme as the user's theme, through the same storage key and
+ * event that Settings > Appearance uses. Gives the stored value it replaced.
+ */
+async function setUserTheme(page: Page, theme: string | null): Promise<string | null> {
+  const before = await page.evaluate((value) => {
+    const old = window.localStorage.getItem('moss-theme');
+    if (value === null) window.localStorage.removeItem('moss-theme');
+    else window.localStorage.setItem('moss-theme', value);
+    window.dispatchEvent(new Event('moss-theme-change'));
+    return old;
+  }, theme);
+  await page.waitForTimeout(SCHEME_SETTLE_MS);
+  return before;
 }
 
 /** The findings of a run, with the capture points where each one shows. */
@@ -167,23 +205,30 @@ export interface ThemeReport {
   unchanged: (UnchangedPaint & { points: string[] })[];
   /** Text that is hard to read. */
   lowContrast: (LowContrast & { points: string[] })[];
+  /** Elements that look the same in the Moss default and in the loud test theme. */
+  ignoresTheme: (UnchangedPaint & { points: string[] })[];
+  /** How many of those each component draws. */
+  ignoresThemeByComponent: { component: string; count: number }[];
   /** Custom elements that no capture point rendered. */
   unrendered: string[];
 }
 
 /**
- * Looks at each capture point in the light and in the dark scheme: one PNG
- * per scheme, and a record of what every element painted. At the end it
- * writes `report.json` with the elements that do not follow the scheme, the
- * text that is hard to read, and the components that the tour never showed.
+ * Looks at each capture point in the light scheme, in the dark scheme, and in
+ * the light scheme with a loud test theme: one PNG for each, and a record of
+ * what every element painted. At the end it writes `report.json` with the
+ * elements that do not follow the scheme, the elements that do not follow the
+ * theme, the text that is hard to read, and the components that the tour
+ * never showed.
  */
 export function themeConsumer(): TourConsumer {
-  const paints = new Map<string, Partial<Record<ColorScheme, PaintRecord[]>>>();
+  const paints = new Map<string, Partial<Record<ColorScheme | 'loud', PaintRecord[]>>>();
   const rendered = new Set<string>();
 
   return {
     async visit({ name, page, target, clip }: CapturePoint) {
-      const perScheme: Partial<Record<ColorScheme, PaintRecord[]>> = {};
+      const perScheme: Partial<Record<ColorScheme | 'loud', PaintRecord[]>> = {};
+      await followSystemScheme(page);
       for (const scheme of SCHEMES) {
         await setScheme(page, scheme);
         const dir = path.join(THEME_AUDIT_DIR, scheme);
@@ -191,9 +236,27 @@ export function themeConsumer(): TourConsumer {
         const file = path.join(dir, `${name}.png`);
         if (target) await target.screenshot({ path: file });
         else await page.screenshot({ path: file, clip });
+        const applied = await page.evaluate(() =>
+          document.documentElement.getAttribute('data-moss-color-scheme'),
+        );
+        if (applied !== scheme) {
+          throw new Error(`[theme-audit] ${name}: Moss drew ${applied}, not ${scheme}`);
+        }
         const paint = await page.evaluate(collectPaint);
         perScheme[scheme] = paint.records;
         paint.customElements.forEach((tag) => rendered.add(tag));
+      }
+      await setScheme(page, 'light');
+      const userTheme = await setUserTheme(page, JSON.stringify(loudTheme()));
+      try {
+        const dir = path.join(THEME_AUDIT_DIR, 'loud');
+        fs.mkdirSync(dir, { recursive: true });
+        const file = path.join(dir, `${name}.png`);
+        if (target) await target.screenshot({ path: file });
+        else await page.screenshot({ path: file, clip });
+        perScheme.loud = (await page.evaluate(collectPaint)).records;
+      } finally {
+        await setUserTheme(page, userTheme);
       }
       await setScheme(page, null);
       paints.set(name, perScheme);
@@ -202,8 +265,14 @@ export function themeConsumer(): TourConsumer {
     async finish() {
       const unchanged = new Map<string, UnchangedPaint & { points: string[] }>();
       const lowContrast = new Map<string, LowContrast & { points: string[] }>();
-      for (const [name, { light, dark }] of paints) {
+      const ignoresTheme = new Map<string, UnchangedPaint & { points: string[] }>();
+      for (const [name, { light, dark, loud }] of paints) {
         if (!light || !dark) continue;
+        for (const u of loud ? compareSchemes(light, loud, ALLOW).unchanged : []) {
+          const entry = ignoresTheme.get(u.path) ?? { ...u, points: [] };
+          entry.points.push(name);
+          ignoresTheme.set(u.path, entry);
+        }
         const found = compareSchemes(light, dark, ALLOW);
         for (const u of found.unchanged) {
           const entry = unchanged.get(u.path) ?? { ...u, points: [] };
@@ -225,6 +294,8 @@ export function themeConsumer(): TourConsumer {
         capturePoints: [...paints.keys()],
         unchanged: [...unchanged.values()],
         lowContrast: [...lowContrast.values()],
+        ignoresTheme: [...ignoresTheme.values()],
+        ignoresThemeByComponent: countByComponent([...ignoresTheme.keys()]),
         unrendered: findUnrenderedElements(sources, rendered),
       };
       fs.mkdirSync(THEME_AUDIT_DIR, { recursive: true });
@@ -232,6 +303,7 @@ export function themeConsumer(): TourConsumer {
       console.log(
         `[theme-audit] ${report.capturePoints.length} capture points: ` +
           `${report.unchanged.length} elements do not follow the scheme, ` +
+          `${report.ignoresTheme.length} elements do not follow the theme, ` +
           `${report.lowContrast.length} texts have low contrast, ` +
           `${report.unrendered.length} components were never rendered. ` +
           `Report: ${path.join(THEME_AUDIT_DIR, 'report.json')}`,
@@ -245,18 +317,22 @@ export function themeConsumer(): TourConsumer {
       }
       const baseline: AuditBaseline = JSON.parse(fs.readFileSync(THEME_AUDIT_BASELINE, 'utf-8'));
       const diff = compareWithAuditBaseline(current, baseline);
-      if (diff.fixedLowContrast.length + diff.nowRendered.length > 0) {
+      if (diff.fixedLowContrast.length + diff.nowRendered.length + diff.newPoints.length > 0) {
         console.log(
-          `[theme-audit] progress: ${diff.fixedLowContrast.length} low-contrast texts are fixed and ` +
-            `${diff.nowRendered.length} more components are rendered. ` +
-            'Run with MOSS_THEME_AUDIT_UPDATE=1 to lower the baseline.',
+          `[theme-audit] progress: ${diff.fixedLowContrast.length} low-contrast texts are fixed, ` +
+            `${diff.nowRendered.length} more components are rendered and ` +
+            `${diff.newPoints.length} capture points are new. ` +
+            'Run with MOSS_THEME_AUDIT_UPDATE=1 to update the baseline.',
         );
       }
-      if (diff.newLowContrast.length + diff.newUnrendered.length > 0) {
+      const regressions =
+        diff.newLowContrast.length + diff.newUnrendered.length + diff.missingPoints.length;
+      if (regressions > 0) {
         throw new Error(
           '[theme-audit] findings that are not in the baseline.\n' +
             `New low-contrast text in the light scheme:\n  ${diff.newLowContrast.join('\n  ') || 'none'}\n` +
-            `Components that no capture point renders:\n  ${diff.newUnrendered.join('\n  ') || 'none'}`,
+            `Components that no capture point renders:\n  ${diff.newUnrendered.join('\n  ') || 'none'}\n` +
+            `Capture points that this run missed:\n  ${diff.missingPoints.join('\n  ') || 'none'}`,
         );
       }
     },

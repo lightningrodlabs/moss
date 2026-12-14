@@ -2,6 +2,9 @@ import { LitElement, css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { mossStyles } from './shared-styles';
+import { followCachedTheme } from './theme/theme-colors-cache.js';
+
+followCachedTheme();
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 
 @localized()
@@ -106,18 +109,22 @@ export class SelectMediaSource extends LitElement {
     return [
       mossStyles,
       css`
+        :host {
+          color: var(--moss-color-text);
+        }
+
         .thumbnail {
           border-radius: 5px;
-          border: 2px solid black;
+          border: 2px solid var(--moss-color-border-strong);
           cursor: pointer;
         }
 
         .thumbnail:hover {
-          outline: 6px solid #1cb4ef;
+          outline: 6px solid var(--moss-color-accent);
         }
 
         .thumbnail:focus {
-          outline: 6px solid #1cb4ef;
+          outline: 6px solid var(--moss-color-accent);
         }
 
         .portion-button {

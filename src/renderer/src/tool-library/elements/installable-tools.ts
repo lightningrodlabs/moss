@@ -202,7 +202,7 @@ export class InstallableTools extends LitElement {
             );
           }}
           class=""
-          style="margin:auto; width: 263px; min-height: 32px; margin-top: 20px; margin-bottom: 20px; position:absolute; bottom:30px;left: -22px; right: 0px; background: #ffffff; border-radius: 8px;"
+          style="margin:auto; width: 263px; min-height: 32px; margin-top: 20px; margin-bottom: 20px; position:absolute; bottom:30px;left: -22px; right: 0px; background: var(--moss-color-surface); border-radius: 8px;"
           id="select-group"
         ></select-group>
       </div>
@@ -282,7 +282,7 @@ export class InstallableTools extends LitElement {
                 ${this.selectedTool.title} ${this.renderSourceBadge(this.selectedTool)}
                 ${this.renderDeveloperLine(this.selectedTool)}
                 ${this.selectedTool.curationInfos[0]
-                  ? html`<div class="tool-developer" style="color:grey">
+                  ? html`<div class="tool-developer" style="color: var(--moss-color-text-subtle)">
                       (curator:<a
                         href=${this.selectedTool.curationInfos[0].curator.contact.website}
                       >
@@ -339,8 +339,8 @@ export class InstallableTools extends LitElement {
         padding: 2px 8px;
         border-radius: 10px;
         font-size: 11px;
-        background: var(--sl-color-neutral-200, #e4e4e7);
-        color: var(--sl-color-neutral-700, #3f3f46);
+        background: var(--sl-color-neutral-200);
+        color: var(--sl-color-neutral-700);
         white-space: nowrap;
       }
       .local-badge sl-icon {
@@ -351,17 +351,17 @@ export class InstallableTools extends LitElement {
         height: 360px;
         margin-right: 20px;
         margin-top: 20px;
-        color: black;
+        color: var(--moss-color-text);
         border-radius: 20px;
         padding: 20px;
         border: none;
-        background-color: rgba(255, 255, 255, 0.7);
+        background-color: color-mix(in srgb, var(--moss-color-surface) 70%, transparent);
         position: relative;
         cursor: pointer;
       }
 
       .tool:hover {
-        background-color: #ffffff;
+        background-color: var(--moss-color-surface);
       }
       .tool-info-area {
         margin-top: 19px;
@@ -399,7 +399,7 @@ export class InstallableTools extends LitElement {
         padding: 4px 4px;
       }
       .tool-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         //        background: rgba(116, 97, 235, 0.3);
       }
       .tool-classification-image {

@@ -10,7 +10,9 @@ import '@theweave/elements/dist/elements/weave-client-context.js';
 import { DnaHashB64, encodeHashToBase64, EntryHash } from '@holochain/client';
 import { DnaHash } from '@holochain/client';
 import { AppletInfo, AssetLocationAndInfo, GroupProfile, WAL } from '@theweave/api';
-import { SlDialog, SlInput } from '@shoelace-style/shoelace';
+import { SlInput } from '@shoelace-style/shoelace';
+import '../../ui/moss-dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 import { mossStoreContext } from '../../context.js';
 import { MossStore, WalInPocket } from '../../moss-store.js';
 import { GroupDnaHash } from '../../types.js';
@@ -43,7 +45,7 @@ export class TagSelectionDialog extends LitElement {
   groupDnaHash: GroupDnaHash | undefined;
 
   @query('#tag-selection-dialog')
-  _dialog!: SlDialog;
+  _dialog!: MossDialog;
 
   @query('#new-tag-input')
   _newTagInput!: SlInput;
@@ -154,9 +156,14 @@ export class TagSelectionDialog extends LitElement {
 
   render() {
     return html`
-      <sl-dialog id="tag-selection-dialog" class="moss-dialog" style="--width: 800px;" no-header>
-        <div class="column center-content">
-          <h2>${msg('Choose Asset Relation Tag:')}</h2>
+      <moss-dialog
+        id="tag-selection-dialog"
+        width="800px"
+        headerAlign="center"
+        contentPadding="32px 60px"
+      >
+        <span slot="header">${msg('Choose Asset Relation Tag:')}</span>
+        <div slot="content" class="column center-content">
           <div class="row center-content" style="margin-bottom: 20px;">
             <sl-input
               id="new-tag-input"
@@ -184,7 +191,7 @@ export class TagSelectionDialog extends LitElement {
             >
               <div class="column center-content">
                 <sl-icon
-                  style="font-size: 26px; color: white;"
+                  style="font-size: 26px; color: var(--moss-color-text-on-accent);"
                   .src=${wrapPathInSvg(mdiArrowRight)}
                 ></sl-icon>
               </div>
@@ -192,7 +199,7 @@ export class TagSelectionDialog extends LitElement {
           </div>
           ${this.renderTags()}
         </div>
-      </sl-dialog>
+      </moss-dialog>
     `;
   }
 
@@ -225,7 +232,7 @@ export class TagSelectionDialog extends LitElement {
         }
 
         .btn:focus-visible {
-          background: #4b97ee;
+          background: var(--moss-color-button-bg-hover);
         }
 
         .btn {
@@ -233,18 +240,22 @@ export class TagSelectionDialog extends LitElement {
           cursor: pointer;
           border-radius: 10px;
           border: 2px solid transparent;
-          background: #00346e;
+          background: var(--moss-color-button-bg);
         }
 
         .tag-btn {
           border-radius: 3px;
-          background: #145cae;
+          background: var(--moss-color-accent);
           padding: 2px;
-          color: white;
+          color: var(--moss-color-text-on-accent);
         }
 
         .tag-btn:hover {
-          background: #4b97ee;
+          background: color-mix(
+            in srgb,
+            var(--moss-color-accent) 80%,
+            var(--moss-color-text-on-accent)
+          );
         }
       `,
     ];

@@ -25,6 +25,12 @@ export async function openLanguageTab(page: Page) {
     .click();
 }
 
+/** Open Settings > Appearance. Expects the settings dialog to be open. */
+export async function openAppearanceTab(page: Page) {
+  await page.locator('moss-settings').getByRole('button', { name: 'Appearance' }).click();
+  await expect(page.locator('moss-appearance-settings')).toBeVisible();
+}
+
 /**
  * Pick a locale by its short code (e.g. 'de', 'fr', 'es'). The picker is a
  * native <select id="locale-select"> inside <moss-language-settings>.

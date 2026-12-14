@@ -1,0 +1,8 @@
+{
+  "color": {
+    "app-bg": { "$type": "color", "$value": "#123" },
+    "text": { "$type": "color", "$value": "#FFEEDD" },
+    "accent": { "$type": "color", "$value": "#11223380" },
+    "border": { "$type": "color", "$value": "red; background: url(x)" }
+  }
+}

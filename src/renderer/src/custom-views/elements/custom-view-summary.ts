@@ -15,12 +15,12 @@ import { mdiDelete, mdiPencil } from '@mdi/js';
 
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/icon-button/icon-button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
-import SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { CustomViewsStore } from '../custom-views-store.js';
 import { customViewsStoreContext } from '../context.js';
@@ -73,12 +73,13 @@ export class CustomViewSummary extends LitElement {
 
   renderDeleteDialog() {
     return html`
-      <sl-dialog .label=${msg('Delete Custom View')} id="delete-dialog">
-        <span>${msg('Are you sure you want to delete this custom view?')}</span>
+      <moss-dialog id="delete-dialog" width="480px" contentPadding="32px 40px">
+        <span slot="header">${msg('Delete Custom View')}</span>
+        <span slot="content">${msg('Are you sure you want to delete this custom view?')}</span>
         <sl-button slot="footer" variant="primary" @click=${() => this.deleteCustomView()}
           >${msg('Delete')}</sl-button
         >
-      </sl-dialog>
+      </moss-dialog>
     `;
   }
 
@@ -116,7 +117,7 @@ export class CustomViewSummary extends LitElement {
             .src=${wrapPathInSvg(mdiDelete)}
             style="font-size: 2rem"
             @click=${(_e) => {
-              (this.shadowRoot?.getElementById('delete-dialog') as SlDialog).show();
+              (this.shadowRoot?.getElementById('delete-dialog') as MossDialog).show();
             }}
           ></sl-icon-button>
         </sl-tooltip>

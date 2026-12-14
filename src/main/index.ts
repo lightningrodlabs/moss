@@ -19,6 +19,7 @@ import {
   MessagePortMain,
   webContents,
   safeStorage,
+  nativeTheme,
 } from 'electron';
 import path from 'path';
 import fs from 'fs';
@@ -50,6 +51,11 @@ import {
 import { CuratedTool, curatedToolsFromCuration, resolveImportedTool } from './importedTools';
 import { resolveMdnsEnabled } from './conductorNetworkConfig';
 import { readLanDiscoverySetting, writeLanDiscoverySetting } from './lanDiscoverySetting';
+import {
+  parseNativeThemeSource,
+  rememberColorSchemePreference,
+  rememberThemeColors,
+} from './nativeThemeSource';
 import { listLocalTools } from './localTools';
 import {
   readToolAssetsChunk,
@@ -1429,6 +1435,12 @@ if (!RUNNING_WITH_COMMAND) {
       if (typeof enabled !== 'boolean') throw new Error('set-lan-discovery expects a boolean');
       writeLanDiscoverySetting(WE_FILE_SYSTEM.profileConfigDir, enabled);
     });
+    ipcMain.handle('set-native-theme-source', (_e, source: unknown) => {
+      const preference = parseNativeThemeSource(source);
+      rememberColorSchemePreference(preference);
+      nativeTheme.themeSource = preference;
+    });
+    ipcMain.handle('set-theme-colors', (_e, colors: unknown) => rememberThemeColors(colors));
     ipcMain.handle('relaunch-moss', () => shutDownAndRelaunch());
     ipcMain.handle('is-main-window-focused', (): boolean | undefined => MAIN_WINDOW?.isFocused());
     ipcMain.handle(

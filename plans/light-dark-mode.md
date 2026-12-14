@@ -122,7 +122,7 @@ Draft semantic set. The light values are the current ones. The dark values are a
 Phase 1 fixes the final list. The rule for a new token: if a role exists that no current token states, add a token. If not, use a current one.
 The 248 literal values collapse to about 25 tokens. Near-duplicates (`#f5f5f5`, `#f5f5f3`, `#f4f4f4`, `#e4e4e4`, `#e5e5e5`) become one token each, which is a small visible change in light mode. Each such merge is listed in the PR that makes it.
 
-The current hue names stay until Phase 6 removes them. Each points at one fixed palette value (`--moss-main-green: var(--moss-palette-green-100)`), not at a role token. A component that is not migrated then stays fully light in dark mode. If a hue name followed a role token, such a component would switch only in part, and text could become unreadable.
+The current hue names stay until Phase 6 removes them. Each points at one fixed palette value (`--moss-main-green: var(--moss-palette-green-100)`), not at a role token. A component that is not migrated then stays fully light in dark mode. If a hue name followed a role token, such a component switches only in part, and its text can become unreadable.
 
 ### Shoelace and third-party elements
 
@@ -132,7 +132,7 @@ The current hue names stay until Phase 6 removes them. Each points at one fixed 
 
 ### Scheme selection
 
-- Preference: `system | light | dark`, default `system`. Store it in the same place as the locale.
+- Preference: `system | light | dark`. The default is `light` while the setting is experimental, and `system` from Phase 6. Store it in the same place as the locale.
 - The main process sets `nativeTheme.themeSource` from the preference. `prefers-color-scheme` then gives the resolved scheme in every Moss window and in every Tool iframe.
 - A small inline script in the `<head>` of each HTML entry sets `data-moss-color-scheme` before first paint. The windows get a matching `backgroundColor`. This prevents a white flash.
 - The setting is a new section in Moss settings, next to `language-settings.ts`, built from the existing `mode-switch` classes.
@@ -266,6 +266,22 @@ Needs `feat/ui-hints` merged.
 
 The setting is labeled experimental until Phase 5 ends. Dark mode is incomplete during that time by design.
 
+Status on 2026-12-11: built on branch `feat/light-dark-phase-2`. It differs from the design above in four places.
+
+- Dark values are selected by `:root[data-moss-color-scheme='dark']`, not by `light-dark()`. `light-dark()` needs `color-scheme: dark` on the root, which makes the default text color light. Components that are not migrated set no text color, so their text becomes unreadable on their white panels. Phase 6 can move to `light-dark()` and `color-scheme` once every component sets its colors.
+- The default is `light` while the setting is experimental, so the release does not draw a half-dark Moss for users whose system is dark. Phase 6 changes `DEFAULT_COLOR_SCHEME_PREFERENCE` to `system`. Eric agreed to this on 2026-12-11.
+- `nativeTheme.themeSource` changes only after the user picks a scheme. Until then, Tools see the system scheme, as before this work.
+- The Shoelace dark theme and the window background colors wait for Phase 4. A dark Shoelace control inside a light Moss panel is harder to read than a light one.
+
+What it does:
+
+- Settings > Appearance offers System, Light and Dark, with an experimental note. The strings are in all eight locales.
+- The choice is stored under `moss-color-scheme` in `localStorage`. A script in the head of every window sets `data-moss-color-scheme` before first paint. `theme/color-scheme.ts` keeps every window in step with the choice and with the system.
+- `UiHints.colorScheme` is the scheme Moss draws now, and a change is broadcast to open Tools.
+- `tokens.css` has a dark palette and a dark value for each role. Hue names keep their light values. A unit test makes sure that each role has a dark value and that dark text pairs reach their contrast minimum.
+- The theme audit selects System through the Moss setting, then switches the emulated system scheme. If Moss did not draw the scheme that the audit asked for, the audit fails.
+- Tour result: 46 capture points. The dialog backdrop now follows the scheme, because it is the only part that uses a role token so far. 1006 elements do not follow yet, and 11 texts have low contrast in the dark scheme.
+
 ### Phase 3: tour and runtime audit
 
 1. Rebase `docs-screenshots`. Move the tour to `main`.
@@ -285,7 +301,7 @@ Status on 2026-12-10: steps 1 and 3 are built on branch `feat/ui-tour`.
 - Five local runs gave the same 45 capture points, the same 57 components and the same low-contrast texts. Each took 4.6 to 4.8 minutes.
 - `tests/e2e/theme-audit-baseline.json` holds the 10 low-contrast texts of the light scheme and the 57 components. A run fails on a finding that the file does not hold. `MOSS_THEME_AUDIT_UPDATE=1` writes the file anew.
 - The baseline names an element by tags and positions only. Ids hold hashes that differ per run, and classes change with state.
-- Still open: the before/after pixel comparison tool, capture points for the 57 components, the split of the 1158-line spec, and a baseline for the elements that do not follow the scheme. That last one waits for Phase 2, because it needs a dark scheme to compare.
+- Still open: the before/after pixel comparison tool and capture points for the 57 components. Also open: the split of the 1158-line spec, and a baseline for the elements that do not follow the scheme. That last one waits for Phase 2, because it needs a dark scheme to compare.
 
 ### Phase 4: shared widgets
 
@@ -293,6 +309,36 @@ Status on 2026-12-10: steps 1 and 3 are built on branch `feat/ui-tour`.
 - Add the widget state capture points.
 
 Done when: the shared widgets pass the audit in both schemes.
+
+Phase 4 is three PRs:
+
+- 4a: the Shoelace dark theme, the Moss Shoelace scales in dark, the main window background, and the shared classes in `styles/` built from role tokens.
+- 4b: the 14 direct `<sl-dialog>` uses move to `<moss-dialog>`, which gets a `footer` slot and a mode that the user cannot close.
+- 4c: the raw `<button>` elements move to the shared classes.
+
+State of 4a (branch `feat/light-dark-phase-4`):
+
+- New roles, each with its former light value: `surface-muted` and `border-subtle` (`#e8e8e8`), `control-hover` and `focus-ring` (`#e0eed5`), `button-bg-disabled` (`#4c6a39`). Their dark values are drafts from the dark palette.
+- Values merged into a role, a small visible change in light mode: black text to `text` (`#151a11`), the secondary button border `#334128` to `border-strong` (`#151a11`), its hover `#f2ffd8` to `surface-hover` (`#f4fed6`), the dialog dots `#d9d9d9` to `border` (`#dddddd`), the mini button hovers `#a5a5a5` and `#7a7a7a` to `surface-hover` and `button-bg-hover`, and the tab focus background `#2d2941` to `accent-subtle`.
+- The sidebar button stays on hue names. It sits on the app shell, which Phase 5 migrates.
+- The Shoelace dark theme sets `color-scheme: dark`. `tokens.css` sets it back to `light` on `<html>`, because components that are not migrated set no text color.
+- If a shared widget style uses a literal color or a hue name, `scripts/shared-styles.test.ts` fails.
+- Tour, compared with the Phase 2 run: the elements that paint the same in both schemes went from 1006 to 307. Texts with low contrast in dark went from 11 to 111. Light screenshots differ by the listed merges (mostly dialog text, black to `#151a11`) and by the usual noise (avatars, animations).
+- Most of the 111 come from one pattern. A shared container (dialog, tooltip, card) is dark and sets light text. A component inside it that is not migrated paints a light background and inherits that text. Phase 5 removes these area by area. The audit count is the progress measure.
+
+State of 4b (branch `feat/light-dark-phase-4b`):
+
+- The count was 13 uses in 10 files, not 14. The 14th was the `sl-dialog` inside `moss-dialog` itself.
+- `moss-dialog` has a `footer` slot. If the slot is empty, it is hidden. It aligns its actions to the end.
+- `moss-dialog` has a `no-close` attribute. With it, the dialog has no close button, and Escape and the overlay do nothing. The loading dialog uses it.
+- The close button of `moss-dialog` goes through the `sl-request-close` event of Shoelace, as Escape and the overlay do. A guard of the caller (for example, "do not close while leaving the group") now also stops the close button.
+- After the animation ends, `show()` and `hide()` resolve. The feedback dialog waits for `hide()` before the screen capture.
+- Two dead parts were removed instead of migrated: the `creatable-panel` element (never rendered, its `CreatableInfo` type moved to `creatable-view.ts`) and the creatable selection dialog in `creatable-palette.ts` (its state was never set).
+- The splash screen window is never created, but its dialog was migrated anyway. The removal of the splash screen is a separate cleanup, because it touches the main process, the preload and the build files.
+- The foyer info dialog lost its fixed yellow panel and takes the surface color of the scheme.
+- If a renderer file other than `moss-dialog.ts` renders an `sl-dialog`, `scripts/dialogs.test.ts` fails.
+- The tour has a new capture point, `foyer-info-dialog`. No element inside the dialog is in the audit findings in either scheme. The totals did not change: 307 elements do not follow the scheme, and 122 texts have low contrast (11 light, 111 dark).
+- A test page in Chrome showed the footer, `no-close`, the close guard and the awaited `hide()`. The tour does not reach the feedback dialog, because its optional capture step fails on every run since the tour started.
 
 ### Phase 5: migration by area
 
@@ -336,9 +382,13 @@ In each PR:
 
 Made on 2026-12-10:
 
-- The default preference is `system`.
+- The default preference is `system`. Changed on 2026-12-11, see below.
 - `@theweave/elements` is part of the first release. Its work moves from Phase 6 to Phase 5, after the app shell.
 - All direct `<sl-dialog>` uses move to `<moss-dialog>`. See "Dialog findings".
+
+Made on 2026-12-11:
+
+- The default preference is `light` while the setting is experimental. Phase 6 changes it to `system`.
 
 Open:
 
@@ -384,4 +434,4 @@ Proposal:
 2. During Phase 4 and Phase 5, also run it on pull requests that change `src/renderer/**` or `libs/elements/**`. Those are the PRs that the audit baseline protects.
 3. After Phase 6, remove the pull request trigger and keep the weekly run.
 
-Phase 3 measures the real duration and the failure rate over ten runs. Change the proposal if a run takes more than 20 minutes or fails without a code change.
+Phase 3 measures the real duration and the failure rate over ten runs. If a run takes more than 20 minutes or fails without a code change, change the proposal.
