@@ -12,6 +12,12 @@ describe('classifyLairStderr', () => {
     expect(classifyLairStderr('Error: {"error":"PermissionDenied"}').kind).toBe('keystore-busy');
   });
 
+  it('maps StoreAlreadyOwned (the store lock held by another lair) to keystore-busy', () => {
+    expect(
+      classifyLairStderr('Error: {"error":"StoreAlreadyOwned: /p/keystore/store_file.lock"}').kind,
+    ).toBe('keystore-busy');
+  });
+
   it('maps ProcessAlreadyExists to keystore-busy', () => {
     expect(classifyLairStderr('ERROR: Error: {"error":"ProcessAlreadyExists"}').kind).toBe(
       'keystore-busy',

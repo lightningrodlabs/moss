@@ -87,6 +87,7 @@ import { ToolHostUnavailableError } from './applets/host-timeout.js';
 import {
   mergeSearchHits,
   MossSearchHit,
+  rankSearchHits,
   sanitizeSearchEntries,
   SEARCH_HIT_LIMIT,
   SEARCH_MATCH_LIMIT,
@@ -504,11 +505,11 @@ export class MossStore {
     }
     this._searchResults.update((store) => {
       if (this._searchParams[0] !== store[0] || this._searchParams[0] === '') {
-        return [filter, results, searchStatus ? searchStatus : store[2]];
+        return [filter, rankSearchHits(results), searchStatus ? searchStatus : store[2]];
       } else if (this._searchParams[0] === filter) {
         return [
           filter,
-          mergeSearchHits(store[1], appletHash, results),
+          rankSearchHits(mergeSearchHits(store[1], appletHash, results)),
           searchStatus ? searchStatus : store[2],
         ];
       }
