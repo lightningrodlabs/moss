@@ -37,7 +37,7 @@
     "js-yaml": "^4.3.2",
     "js-sha512": "^0.10.0",
     "mime": "4.1.2",
-    "nanoid": "5.1.16",
+    "nanoid": "6.0.2",
     "node-fetch": "3.3.2",
     "ps-list": "8.1.1",
     "semver": "^7.8.6",
@@ -45,7 +45,7 @@
     "timeago.js": "4.3.1",
     "ts-node": "10.9.2",
     "utf-8-validate": "^6.1.0",
-    "uuid": "9.0.1",
+    "uuid": "14.0.0",
     "winston": "3.19.0"
   },
   "publishConfig": {
