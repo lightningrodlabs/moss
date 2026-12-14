@@ -4439,10 +4439,6 @@ starts now</source>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>Mesajlar yalnızca grubun üye listesinde çevrimiçi görünen üyelere gider. Uzaktaysanız onları daha sonra alamazsınız.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss, gönderdiğiniz ve aldığınız mesajları bu bilgisayarda 24 saat saklar. Konuşmadaki bir çizgi ne zaman uzakta olduğunuzu gösterir.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Uzaktaydınız: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ starts now</source>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>Mesaj gönderilmedi</target>
+  <target>Mesaj gönderilmedi</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>Cebi açmak için</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Moss, gönderdiğiniz ve aldığınız mesajları bu bilgisayarda varsayılan olarak 1 gün saklar. Ayarlardan (Ocak) en fazla 30 gün seçebilirsiniz. Moss yalnızca en yeni 500 mesajı saklar. Konuşmadaki bir çizgi ne zaman uzakta olduğunuzu gösterir.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Ocak: Ayarlar</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Geçmiş</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Mesajları saklama süresi</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 gün</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> gün</target>
 </trans-unit>
 </body>
 </file>

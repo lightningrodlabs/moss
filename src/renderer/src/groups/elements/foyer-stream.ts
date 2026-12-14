@@ -20,7 +20,12 @@ import { MossStore } from '../../moss-store.js';
 import { mossStoreContext } from '../../context.js';
 import { Message, Payload, Stream } from '../stream.js';
 import { type FoyerStore, GROUP_STREAM } from '../foyer.js';
-import { type FoyerCut, foyerTimeline } from '../foyer-history.js';
+import {
+  type FoyerCut,
+  foyerTimeline,
+  DEFAULT_RETENTION_DAYS,
+  MAX_RETENTION_DAYS,
+} from '../foyer-history.js';
 import { get, StoreSubscriber } from '@holochain-open-dev/stores';
 import {
   AgentPubKey,
@@ -82,6 +87,9 @@ export class FoyerStream extends LitElement {
     const groupStore = this.groupStore;
     this._boundGroupStore = groupStore;
     this._notificationSettings = groupStore.getFoyerNotificationSettingsValue();
+    this._retentionDays = this.mossStore.persistedStore.foyerRetentionDays.value(
+      encodeHashToBase64(groupStore.groupDnaHash),
+    );
     groupStore.foyerReady
       .then((foyer) => {
         if (this._boundGroupStore === groupStore) this._showFoyer(foyer);
@@ -132,6 +140,9 @@ export class FoyerStream extends LitElement {
   _notificationSettings: FoyerNotificationSettings = DEFAULT_FOYER_NOTIFICATION_SETTINGS;
 
   @state()
+  private _retentionDays = DEFAULT_RETENTION_DAYS;
+
+  @state()
   _showNotificationSettings = false;
 
   private _boundCloseOnOutsideClick = this._closeOnOutsideClick.bind(this);
@@ -172,6 +183,15 @@ export class FoyerStream extends LitElement {
     const value = (e.target as HTMLSelectElement).value as FoyerMessageUrgency;
     this._notificationSettings = { ...this._notificationSettings, allMessages: value };
     this.groupStore.setFoyerNotificationSettings(this._notificationSettings);
+  }
+
+  /** The history reads the new value at its next heartbeat. */
+  handleRetentionDaysChange(e: Event) {
+    this._retentionDays = Number((e.target as HTMLSelectElement).value);
+    this.mossStore.persistedStore.foyerRetentionDays.set(
+      this._retentionDays,
+      encodeHashToBase64(this.groupStore.groupDnaHash),
+    );
   }
 
   getUrgencyLabel(urgency: FoyerMessageUrgency): string {
@@ -325,7 +345,7 @@ export class FoyerStream extends LitElement {
           </p>
           <p>
             ${msg(
-              'Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.',
+              'By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.',
             )}
           </p>
         </div>
@@ -454,8 +474,8 @@ export class FoyerStream extends LitElement {
                     <div class="msg-meta">
                       <span
                         class="msg-timestamp"
-                        title=${`Received: ${new Date(msg.received).toLocaleTimeString()}`}
-                        >${new Date(msg.payload.created).toLocaleTimeString()}</span
+                        title=${`Received: ${new Date(msg.received).toLocaleString()}`}
+                        >${foyerTime(msg.payload.created)}</span
                       >
                       <div class="column">
                         ${isMyMessage
@@ -537,7 +557,7 @@ export class FoyerStream extends LitElement {
               class="info notification-settings-trigger"
               .src=${wrapPathInSvg(mdiMessageCog)}
               style="font-size: 1.5rem; cursor: pointer;"
-              title=${msg('Notification Settings')}
+              title=${msg('Hearth Settings')}
               @click=${() => this._toggleNotificationSettings()}
               @keypress=${(e: KeyboardEvent) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -618,6 +638,27 @@ export class FoyerStream extends LitElement {
                     </div>
                     <div class="notification-settings-hint">
                       ${msg('High = OS notification, Medium = systray, Low = feed only')}
+                    </div>
+                    <div class="notification-settings-header history-settings-header">
+                      ${msg('History')}
+                    </div>
+                    <div class="notification-settings-row">
+                      <label class="notification-settings-label" for="retention-days"
+                        >${msg('Keep messages for')}</label
+                      >
+                      <select
+                        id="retention-days"
+                        class="notification-settings-select"
+                        @change=${this.handleRetentionDaysChange}
+                      >
+                        ${Array.from({ length: MAX_RETENTION_DAYS }, (_, i) => i + 1).map(
+                          (days) => html`
+                            <option value=${days} ?selected=${this._retentionDays === days}>
+                              ${days === 1 ? msg('1 day') : msg(str`${days} days`)}
+                            </option>
+                          `,
+                        )}
+                      </select>
                     </div>
                   </div>
                 `
@@ -878,6 +919,9 @@ export class FoyerStream extends LitElement {
         border-bottom: 1px solid var(--moss-color-border-subtle);
       }
 
+      .history-settings-header {
+        margin-top: 12px;
+      }
       .notification-settings-row {
         display: flex;
         justify-content: space-between;

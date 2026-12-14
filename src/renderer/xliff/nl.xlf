@@ -4439,10 +4439,6 @@ begint nu</target>
   <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
   <target>Berichten gaan alleen naar leden die in de ledenlijst van de groep als online worden weergegeven. Als je afwezig bent, kun je ze later niet ophalen.</target>
 </trans-unit>
-<trans-unit id="sc28f3adc97a7c56b">
-  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
-  <target>Moss bewaart de berichten die je hebt verzonden en ontvangen 24 uur op deze computer. Een lijn in het gesprek laat zien wanneer je afwezig was.</target>
-</trans-unit>
 <trans-unit id="s47edf3774d796188">
   <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
   <target>Je was afwezig: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
@@ -4537,10 +4533,35 @@ begint nu</target>
 </trans-unit>
 <trans-unit id="s631784b3d687db57">
   <source>The message was not sent</source>
-        <target>Het bericht is niet verzonden</target>
+  <target>Het bericht is niet verzonden</target>
+</trans-unit>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>om de Pocket te openen</target>
+</trans-unit>
+<trans-unit id="s8d226ff63dc64568">
+  <source>By default, Moss keeps the messages you sent and received on this computer for 1 day. You can pick up to 30 days in the Hearth settings. Moss keeps only the newest 500 messages. A line in the conversation shows when you were away.</source>
+  <target>Standaard bewaart Moss de berichten die je hebt verzonden en ontvangen 1 dag op deze computer. Je kunt tot 30 dagen kiezen in de instellingen (Haard). Moss bewaart alleen de nieuwste 500 berichten. Een lijn in het gesprek laat zien wanneer je afwezig was.</target>
+</trans-unit>
+<trans-unit id="sa1fbae1eaf1fdf0e">
+  <source>Hearth Settings</source>
+  <target>Haard: instellingen</target>
+</trans-unit>
+<trans-unit id="s58c754018ec47b5f">
+  <source>History</source>
+  <target>Geschiedenis</target>
+</trans-unit>
+<trans-unit id="sd91baf2c1aa6c913">
+  <source>Keep messages for</source>
+  <target>Berichten bewaren voor</target>
+</trans-unit>
+<trans-unit id="sd73e89fb5ca7534e">
+  <source>1 day</source>
+  <target>1 dag</target>
+</trans-unit>
+<trans-unit id="s9976b5befb314c64">
+  <source><x id="0" equiv-text="${days}"/> days</source>
+  <target><x id="0" equiv-text="${days}"/> dagen</target>
 </trans-unit>
 </body>
 </file>

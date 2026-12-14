@@ -8,8 +8,10 @@ import type { FoyerHistoryStorage } from './groups/foyer-history';
 import { foyerImageStore } from './groups/foyer-image-store';
 import {
   foyerHistoryStorage,
+  foyerRetentionDays,
   removeExpiredFoyerHistories,
   removeFoyerHistory,
+  setFoyerRetentionDays,
 } from './groups/foyer-history-storage';
 import { DEFAULT_NOTIFICATION_SOUND_SETTINGS } from './services/notification-audio';
 
@@ -318,6 +320,14 @@ export class PersistedStore {
   foyerHistory(groupDnaHashB64: DnaHashB64): FoyerHistoryStorage {
     return foyerHistoryStorage(this.store, foyerImageStore(), groupDnaHashB64);
   }
+
+  /**
+   * How many days the foyer messages of a group stay on this computer.
+   */
+  foyerRetentionDays: SubStore<number, number, [DnaHashB64]> = {
+    value: (groupDnaHashB64) => foyerRetentionDays(this.store, groupDnaHashB64),
+    set: (value, groupDnaHashB64) => setFoyerRetentionDays(this.store, groupDnaHashB64, value),
+  };
 
   removeFoyerHistory(groupDnaHashB64: DnaHashB64) {
     removeFoyerHistory(this.store, foyerImageStore(), groupDnaHashB64);
