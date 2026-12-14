@@ -282,7 +282,7 @@ export class InstallableTools extends LitElement {
                 ${this.selectedTool.title} ${this.renderSourceBadge(this.selectedTool)}
                 ${this.renderDeveloperLine(this.selectedTool)}
                 ${this.selectedTool.curationInfos[0]
-                  ? html`<div class="tool-developer" style="color:grey">
+                  ? html`<div class="tool-developer" style="color: var(--moss-color-text-subtle)">
                       (curator:<a
                         href=${this.selectedTool.curationInfos[0].curator.contact.website}
                       >
@@ -339,8 +339,8 @@ export class InstallableTools extends LitElement {
         padding: 2px 8px;
         border-radius: 10px;
         font-size: 11px;
-        background: var(--sl-color-neutral-200, #e4e4e7);
-        color: var(--sl-color-neutral-700, #3f3f46);
+        background: var(--sl-color-neutral-200);
+        color: var(--sl-color-neutral-700);
         white-space: nowrap;
       }
       .local-badge sl-icon {
@@ -399,7 +399,7 @@ export class InstallableTools extends LitElement {
         padding: 4px 4px;
       }
       .tool-experimental {
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         //        background: rgba(116, 97, 235, 0.3);
       }
       .tool-classification-image {

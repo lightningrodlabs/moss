@@ -16,12 +16,12 @@ export const infoAboutStyles = css`
     border-radius: 50%;
     font-size: 14px;
     cursor: pointer;
-    color: var(--sl-color-neutral-600, #666);
+    color: var(--moss-color-text-muted);
     user-select: none;
   }
 
   .info-icon:hover {
-    color: var(--moss-purple, #6200ea);
+    color: var(--moss-color-accent);
   }
 
   .info-about p {
@@ -31,6 +31,6 @@ export const infoAboutStyles = css`
   }
 
   .info-about a {
-    color: var(--moss-purple, #6200ea);
+    color: var(--moss-color-accent);
   }
 `;

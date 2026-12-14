@@ -6,11 +6,10 @@
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > div:0 > div:2 > sl-tooltip:1 >> > sl-popup:0 >> > slot:0 > slot:0 > button:0",
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > div:0 > div:2 > sl-tooltip:2 >> > sl-popup:0 >> > slot:0 > slot:0 > button:0",
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > div:1 > div:11 > div:0 > div:1 > div:1 > p:2 > a:0",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:3 >> > div:2 > div:1 > div:0 > div:0 > div:0 > installable-tools:1 >> > moss-dialog:0 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > div:0 > slot:0 > div:0 > div:1",
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:4 >> > div:2 > div:1 > div:0 > div:0 > div:0 > div:0 > div:2 > sl-tooltip:1 >> > sl-popup:0 >> > slot:0 > slot:0 > button:0",
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:13 > div:1 > tool-library:4 >> > div:2 > div:1 > div:0 > div:0 > div:0 > div:0 > div:2 > sl-tooltip:2 >> > sl-popup:0 >> > slot:0 > slot:0 > button:0",
     "body:0 > moss-app:0 >> > main-dashboard:0 >> > div:14 > div:5",
-    "body:0 > moss-app:0 >> > main-dashboard:0 >> > moss-dialog:1 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > slot:1 > div:0 > moss-settings:0 >> > div:1 > moss-appearance-settings:0 >> > div:0 > moss-theme-picker:4 >> > div:0 > button:2 > div:0 > div:0 > div:0 > span:0"
+    "body:0 > moss-app:0 >> > main-dashboard:0 >> > moss-dialog:1 >> > sl-dialog:0 >> > div:0 > div:1 > div:0 > slot:0 > div:1 > slot:1 > div:0 > moss-settings:0 >> > div:1 > moss-appearance-settings:0 >> > div:0 > moss-theme-picker:3 >> > div:0 > button:2 > div:0 > div:0 > div:0 > span:0"
   ],
   "unrendered": [
     "abandoned-applet-settings-card",
@@ -27,7 +26,6 @@
     "custom-view-summary",
     "dht-op-detail",
     "dna-properties-view",
-    "draggable-pocket",
     "edit-custom-view",
     "entry-title",
     "feedback-area-selector",
@@ -40,7 +38,6 @@
     "memory-chart",
     "notification-asset",
     "notification-card",
-    "overlay-pocket",
     "pocket-drop",
     "screen-area-overlay",
     "search-result-element",
@@ -55,7 +52,6 @@
     "wal-element",
     "wal-embed",
     "wal-link",
-    "wal-pocket",
     "wal-to-pocket",
     "wal-window"
   ],

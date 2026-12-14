@@ -1007,7 +1007,8 @@ export class MossApp extends LitElement {
           min-height: 220px;
           flex-shrink: 0;
           box-sizing: border-box;
-          background: white;
+          background: var(--moss-color-surface);
+          color: var(--moss-color-text);
           border-radius: 20px;
         }
 
@@ -1037,8 +1038,8 @@ export class MossApp extends LitElement {
           margin-bottom: 30px;
           padding: 12px 16px;
           border-radius: 8px;
-          background: #ffdede;
-          color: #7a0000;
+          background: color-mix(in srgb, var(--moss-color-danger) 18%, var(--moss-color-surface));
+          color: var(--moss-color-text);
           text-align: center;
         }
 
@@ -1062,7 +1063,16 @@ export class MossApp extends LitElement {
         }
 
         .main-bg {
-          background: linear-gradient(180deg, #1c251e 0%, #2c3a1c 69.5%, #4c461b 95%);
+          /* The frame gradient of Moss, dark in both schemes. */
+          --frame-top: #1c251e; /* color-check-ignore: the app frame */
+          --frame-middle: #2c3a1c; /* color-check-ignore: the app frame */
+          --frame-bottom: #4c461b; /* color-check-ignore: the app frame */
+          background: linear-gradient(
+            180deg,
+            var(--frame-top) 0%,
+            var(--frame-middle) 69.5%,
+            var(--frame-bottom) 95%
+          );
         }
 
         .loading {
@@ -1087,20 +1097,20 @@ export class MossApp extends LitElement {
         }
 
         .close-btn:hover {
-          color: black;
+          color: var(--moss-color-text);
         }
 
         .skip-button {
           all: unset;
           font-size: 14px;
           text-decoration: underline;
-          color: gray;
+          color: var(--moss-color-text-subtle);
           border-radius: 3px;
           cursor: pointer;
         }
 
         .skip-button:focus-visible {
-          outline: 1px solid orange;
+          outline: 1px solid var(--moss-color-accent);
         }
       `,
     ];

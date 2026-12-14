@@ -4,6 +4,8 @@ import {
   amIPrivileged,
   canArchive,
   canDelegateSteward,
+  longestLasting,
+  latestStewardExpiry,
   myStewardPermissionHash,
 } from './accountability-utils';
 
@@ -46,4 +48,31 @@ describe('canDelegateSteward', () => {
   it('denies an expiring steward', () =>
     expect(canDelegateSteward([steward(hash(1), 1754000000000000)])).toBe(false));
   it('denies members', () => expect(canDelegateSteward([member])).toBe(false));
+});
+
+describe('longestLasting', () => {
+  it('is undefined for a plain member', () => {
+    expect(longestLasting([])).toBeUndefined();
+  });
+  it('prefers the progenitor, then a claim with no expiry, then the latest expiry', () => {
+    const early = steward(hash(1), 1000);
+    const late = steward(hash(2), 5000);
+    const forever = steward(hash(3));
+    const progenitor: Accountability = { type: 'Progenitor' };
+    expect(longestLasting([early, late])).toBe(late);
+    expect(longestLasting([late, early])).toBe(late);
+    expect(longestLasting([early, forever, late])).toBe(forever);
+    expect(longestLasting([forever, progenitor])).toBe(progenitor);
+  });
+});
+
+describe('latestStewardExpiry', () => {
+  it('is the latest expiry of the steward claims', () => {
+    expect(latestStewardExpiry([steward(hash(1), 5000), steward(hash(2), 1000)])).toBe(5000);
+  });
+  it('is undefined with no dated claim to extend', () => {
+    expect(latestStewardExpiry([])).toBeUndefined();
+    expect(latestStewardExpiry([steward(hash(1), 5000), steward(hash(2))])).toBeUndefined();
+    expect(latestStewardExpiry([{ type: 'Progenitor' }])).toBeUndefined();
+  });
 });

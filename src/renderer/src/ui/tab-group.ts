@@ -91,7 +91,7 @@ export class TabGroup extends LitElement {
         background: var(--sl-color-primary-200);
         margin: 0 8px 8px 8px;
         height: var(--tab-height);
-        color: black;
+        color: var(--moss-color-text);
         cursor: pointer;
         font-size: 18px;
       }

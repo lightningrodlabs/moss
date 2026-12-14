@@ -157,7 +157,7 @@ export class LegacyImportSummary extends LitElement {
         margin-bottom: 4px;
       }
       .problem {
-        color: var(--moss-hint-green);
+        color: var(--moss-color-text-muted);
       }
       .failed {
         text-decoration: underline dotted;

@@ -1194,10 +1194,6 @@
   <source>Open URL</source>
   <target>URL openen</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>om Klembord te openen</target>
-</trans-unit>
 <trans-unit id="s9a730edb8b4733e7">
   <source>Create New</source>
   <target>Nieuw aanmaken</target>
@@ -1457,10 +1453,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>laat los om aan pocket toe te voegen</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Niets in je pocket. Let op pocket-iconen om assets aan je pocket toe te voegen.</target>
 </trans-unit>
 <trans-unit id="s020d96334aaddfa3">
   <source>Add Sound</source>
@@ -4007,10 +3999,6 @@ begint nu</target>
   <source>Dark</source>
   <target>Donker</target>
 </trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>Donkere kleuren zijn experimenteel. Het grootste deel van Moss blijft voorlopig licht.</target>
-</trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
   <target>Weergave</target>
@@ -4466,6 +4454,10 @@ begint nu</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Datum en tijd</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>om de Pocket te openen</target>
 </trans-unit>
 </body>
 </file>

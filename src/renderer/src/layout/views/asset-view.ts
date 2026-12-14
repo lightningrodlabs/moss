@@ -18,7 +18,6 @@ import { DnaLocation, EntryDefLocation } from '../../processes/hrl/locate-hrl.js
 import { mossStyles } from '../../shared-styles.js';
 import { MossStore } from '../../moss-store.js';
 import './applet-view.js';
-import '../../assets/pocket/wal-pocket.js';
 import { buildHeadlessWeaveClient } from '../../applets/applet-host.js';
 import { CellType } from '@holochain/client';
 import { openWalInWindow } from '../../utils.js';
@@ -80,7 +79,7 @@ export class AssetView extends LitElement {
         style="flex: 1"
         .appletHash=${dnaLocation.appletHash}
         .groupHash=${groupHash}
-        .hostColor=${'#dde7ff'}
+        .hostColor=${'var(--moss-color-surface-sunken)'}
         .location=${'side'}
         .view=${{
           type: 'asset',
@@ -137,7 +136,7 @@ export class AssetView extends LitElement {
                 }
               }}
             >
-              <img src="pocket_white.png" style="height: 35px; fill-color: white;" />
+              <div class="pocket-mark"></div>
             </div>
           </sl-tooltip>
           <sl-tooltip .content=${msg('Share')}>
@@ -194,29 +193,33 @@ export class AssetView extends LitElement {
       .btn {
         align-items: center;
         justify-content: center;
-        background: var(--bg-color, white);
+        background: var(--bg-color, var(--moss-color-surface));
         padding: 9px;
         border-radius: 50%;
-        box-shadow: 1px 1px 3px #6b6b6b;
+        box-shadow: 1px 1px 3px #6b6b6b; /* color-check-ignore: shadow */
         cursor: pointer;
       }
 
       .btn:hover {
-        background: var(--bg-color-hover, #e4e4e4);
+        background: var(--bg-color-hover, var(--moss-color-surface-muted));
       }
 
       .toolbar {
         position: absolute;
         bottom: 30px;
         right: 0;
-        background: red;
         padding: 10px;
         border-radius: 20px 0 0 20px;
-        background: #97b6ff5e;
-        /* background: #a9ea03a2; */
-        box-shadow: 0 0 6px #97b6ff5e;
-        /* background: #eacbff83;
-        box-shadow: 0 0 6px #5804a8; */
+        background: color-mix(in srgb, var(--moss-color-accent) 30%, transparent);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--moss-color-accent) 30%, transparent);
+      }
+
+      /* The pocket picture is used as a mask, so the mark takes the color of the button's icons. */
+      .pocket-mark {
+        height: 35px;
+        width: 35px;
+        background: currentColor;
+        mask: url('pocket_white.png') center / contain no-repeat;
       }
 
       .toolbar-btn {
@@ -224,6 +227,7 @@ export class AssetView extends LitElement {
         --bg-color: var(--moss-color-button-bg);
         --bg-color-hover: var(--moss-color-button-bg-hover);
         color: var(--moss-color-text-on-accent);
+        --icon-color: var(--moss-color-text-on-accent);
         margin: 3px 0;
         height: 34px;
         width: 34px;

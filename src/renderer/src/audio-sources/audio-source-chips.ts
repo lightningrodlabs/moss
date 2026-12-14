@@ -20,7 +20,11 @@ import { formatGrantSummary } from './grant-summary.js';
 @localized()
 @customElement('moss-audio-source-chips')
 export class MossAudioSourceChips extends LitElement {
-  _grants = new StoreSubscriber(this, () => audioSourceGrants, () => []);
+  _grants = new StoreSubscriber(
+    this,
+    () => audioSourceGrants,
+    () => [],
+  );
 
   @state() _now = Date.now();
   private _ticker: ReturnType<typeof setInterval> | undefined;
@@ -45,8 +49,14 @@ export class MossAudioSourceChips extends LitElement {
           return html`
             <div class="chip row items-center" title=${summary.title}>
               <sl-icon .src=${wrapPathInSvg(mdiVolumeHigh)}></sl-icon>
-              <span class="text">${msg(str`${g.toolName} is using system audio`)} · ${summary.elapsed}</span>
-              <sl-button size="small" variant="danger" outline @click=${() => stopAudioSources(g.grantId, 'user-stopped')}
+              <span class="text"
+                >${msg(str`${g.toolName} is using system audio`)} · ${summary.elapsed}</span
+              >
+              <sl-button
+                size="small"
+                variant="danger"
+                outline
+                @click=${() => stopAudioSources(g.grantId, 'user-stopped')}
                 >${msg('Stop')}</sl-button
               >
             </div>
@@ -75,9 +85,9 @@ export class MossAudioSourceChips extends LitElement {
         gap: 8px;
         padding: 4px 8px 4px 12px;
         border-radius: 999px;
-        background: #b23a3a;
-        color: white;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        background: var(--moss-color-danger);
+        color: var(--moss-color-text-on-accent);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); /* color-check-ignore: shadow */
         font-size: 14px;
       }
     `,

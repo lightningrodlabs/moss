@@ -424,7 +424,9 @@ export class WalWindow extends LitElement {
         style="flex: 1; padding: 0; margin: 0; ${this.loading ? '' : 'display: none'}"
       >
         <img src="loading_animation.svg" />
-        <div style="margin-top: 25px; margin-left: 10px; font-size: 18px; color: #142510">
+        <div
+          style="margin-top: 25px; margin-left: 10px; font-size: 18px; color: var(--moss-color-text)"
+        >
           ${this.loading}
         </div>
         ${this.slowLoading

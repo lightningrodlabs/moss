@@ -170,7 +170,9 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
 
     return html`
       <!-- Cells -->
-      <div style="margin-top: 5px; margin-bottom: 3px; color:#89D6AA">// ${msg('Cells')}:</div>
+      <div style="margin-top: 5px; margin-bottom: 3px; color: var(--console-heading)">
+        // ${msg('Cells')}:
+      </div>
       <div>
         ${this.appInfo
           ? getProvisionedCells(this.appInfo).map(
@@ -182,14 +184,14 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
                   <div class="row  items-center" style="margin-bottom: 3px;">
                     ${msg('DNA hash')}:
                     <copy-hash
-                      styles="color:#E7EEC4;font-size:12px;"
+                      styles="color: var(--console-value);font-size:12px;"
                       .hash=${dnaHashForCell(cellInfo)}
                     ></copy-hash>
                   </div>
                   <div class="row items-center" style="margin-bottom: 4px;">
                     ${msg('network seed')}:
                     <copy-hash
-                      styles="color:#E7EEC4;font-size:12px;"
+                      styles="color: var(--console-value);font-size:12px;"
                       .hash=${getCellNetworkSeed(cellInfo)}
                     ></copy-hash>
                   </div>
@@ -225,7 +227,7 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
           ${isSteward
             ? html`
                 <sl-switch
-                  style="--sl-color-primary-600: #89D6AA; margin-bottom: 5px;"
+                  style="--sl-color-primary-600: var(--moss-color-success); margin-bottom: 5px;"
                   size="large"
                   ?checked=${alwaysOnlineEnabled}
                   @sl-change=${async () => this.toggleAlwaysOnlineNodesSetting()}
@@ -322,7 +324,7 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
           : msg('Enable')}
       >
         <sl-switch
-          style="--sl-color-primary-600: #35bf20; margin-bottom: 5px;"
+          style="--sl-color-primary-600: var(--moss-color-success); margin-bottom: 5px;"
           size="medium"
           ?checked=${this.appInfo && isAppRunning(this.appInfo)}
           ?disabled=${!this.appInfo}
@@ -403,12 +405,12 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
         border-radius: 10px;
         padding: 8px 12px;
         margin-top: 5px;
-        box-shadow: 0 0 5px 0 black;
+        box-shadow: 0 0 5px 0 black; /* color-check-ignore: shadow */
       }
 
       .dev-override-badge {
-        background: #e65100;
-        color: white;
+        background: var(--moss-color-warning);
+        color: var(--moss-color-text-on-accent);
         font-size: 11px;
         font-weight: bold;
         padding: 2px 8px;

@@ -317,7 +317,7 @@ export class SplashScreen extends LitElement {
   renderError() {
     return html`
       <div class="column items-center">
-        <h1 style="color: #bf0000;">${msg('Holochain failed to start up :(')}</h1>
+        <h1 style="color: var(--moss-color-danger);">${msg('Holochain failed to start up :(')}</h1>
         <div class="row items-center">
           <button style="margin-right: 5px;" @click=${() => window.electronAPI.openLogs()}>
             ${msg('Open Logs')}
@@ -390,7 +390,7 @@ export class SplashScreen extends LitElement {
           <div><b>${msg('Factory Reset')}</b></div>
           <div
             class="row items-center"
-            style="background: #ffaaaa; padding: 10px 5px; border-radius: 5px;"
+            style="background: color-mix(in srgb, var(--moss-color-danger) 30%, var(--moss-color-surface)); padding: 10px 5px; border-radius: 5px;"
           >
             <span style="margin-right: 20px;"
               >${msg('Fully reset Moss and')} <b>${msg('delete all associated data')}</b></span
@@ -435,7 +435,7 @@ export class SplashScreen extends LitElement {
         ></sl-icon-button>
         <div class="bottom-right">
           <div class="row" style="align-items: center;">
-            <span style="color: white; margin-left: 6px;">Lightningrod Labs</span>
+            <span style="margin-left: 6px;">Lightningrod Labs</span>
             <img src="lightningrodlabs_logo.png" style="height: 30px; margin-left: 6px" />
           </div>
         </div>
@@ -455,27 +455,27 @@ export class SplashScreen extends LitElement {
           display: flex;
           margin: 0;
           padding: 0;
-          color: white;
+          color: white; /* color-check-ignore: the splash screen window is not in use */
         }
         h2 {
-          color: #ffffff;
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
         }
 
         .errorbar {
-          background: #990606;
-          color: #e6e3fc;
+          background: #990606; /* color-check-ignore: the splash screen window is not in use */
+          color: #e6e3fc; /* color-check-ignore: the splash screen window is not in use */
           border-radius: 10px;
           font-weight: bold;
           align-items: center;
           justify-content: flex-end;
           padding: 18px;
-          box-shadow: 0px 0px 3px 1px black;
+          box-shadow: 0px 0px 3px 1px black; /* color-check-ignore: the splash screen window is not in use */
           font-size: 17px;
         }
 
         .input-error {
           margin-top: 3px;
-          color: red;
+          color: red; /* color-check-ignore: the splash screen window is not in use */
         }
 
         .color-transparent {
@@ -489,8 +489,8 @@ export class SplashScreen extends LitElement {
         button {
           all: unset;
           cursor: pointer;
-          background: #9b7429;
-          color: #ffffff;
+          background: #9b7429; /* color-check-ignore: the splash screen window is not in use */
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
           padding: 10px;
           border-radius: 10px;
           font-weight: bold;
@@ -501,11 +501,11 @@ export class SplashScreen extends LitElement {
         }
 
         button:hover:not(:disabled) {
-          background: #b7962b;
+          background: #b7962b; /* color-check-ignore: the splash screen window is not in use */
         }
 
         button:focus {
-          outline: 2px solid orange;
+          outline: 2px solid orange; /* color-check-ignore: the splash screen window is not in use */
         }
 
         input {
@@ -517,12 +517,12 @@ export class SplashScreen extends LitElement {
 
         .exit-icon {
           font-size: 30px;
-          color: white;
+          color: white; /* color-check-ignore: the splash screen window is not in use */
           cursor: pointer;
         }
 
         .loader {
-          color: #e6e3fc;
+          color: #e6e3fc; /* color-check-ignore: the splash screen window is not in use */
           font-size: 35px;
         }
 
@@ -530,7 +530,7 @@ export class SplashScreen extends LitElement {
           position: absolute;
           bottom: 3px;
           left: 5px;
-          color: #ffffff;
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
           font-size: 15px;
         }
 
@@ -538,7 +538,7 @@ export class SplashScreen extends LitElement {
           position: absolute;
           bottom: 5px;
           right: 10px;
-          color: #ffffff;
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
           font-size: 15px;
         }
 
@@ -546,14 +546,14 @@ export class SplashScreen extends LitElement {
           position: absolute;
           top: 5px;
           left: 10px;
-          color: #ffffff;
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
         }
 
         .top-right {
           position: absolute;
           top: 5px;
           right: 5px;
-          color: #ffffff;
+          color: #ffffff; /* color-check-ignore: the splash screen window is not in use */
         }
 
         .background {
@@ -568,8 +568,8 @@ export class SplashScreen extends LitElement {
         .warning {
           padding: 20px;
           border-radius: 10px;
-          background: #ffcc00;
-          color: darkred;
+          background: #ffcc00; /* color-check-ignore: the splash screen window is not in use */
+          color: darkred; /* color-check-ignore: the splash screen window is not in use */
           font-weight: bold;
         }
       `,

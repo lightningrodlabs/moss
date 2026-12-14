@@ -109,18 +109,22 @@ export class SelectMediaSource extends LitElement {
     return [
       mossStyles,
       css`
+        :host {
+          color: var(--moss-color-text);
+        }
+
         .thumbnail {
           border-radius: 5px;
-          border: 2px solid black;
+          border: 2px solid var(--moss-color-border-strong);
           cursor: pointer;
         }
 
         .thumbnail:hover {
-          outline: 6px solid #1cb4ef;
+          outline: 6px solid var(--moss-color-accent);
         }
 
         .thumbnail:focus {
-          outline: 6px solid #1cb4ef;
+          outline: 6px solid var(--moss-color-accent);
         }
 
         .portion-button {

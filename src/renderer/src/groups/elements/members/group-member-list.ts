@@ -1,5 +1,5 @@
 import { hashProperty, notify, notifyError } from '@holochain-open-dev/elements';
-import { StoreSubscriber } from '@holochain-open-dev/stores';
+import { get, StoreSubscriber } from '@holochain-open-dev/stores';
 import { AgentPubKey, DnaHash, encodeHashToBase64 } from '@holochain/client';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
@@ -17,6 +17,7 @@ import './agent-permission-button';
 
 import { MossStore } from '../../../moss-store.js';
 import { groupStoreContext } from '../../context.js';
+import { latestStewardExpiry } from '../../accountability-utils.js';
 import { GroupStore, MaybeProfile } from '../../group-store.js';
 import { mossStyles } from '../../../shared-styles.js';
 import { mossStoreContext } from '../../../context.js';
@@ -119,9 +120,21 @@ export class GroupMemberList extends LitElement {
       notify(msg('Steward role assigned.'));
     });
     this.assignSteward = undefined;
-    await this._groupStore.allAgentsAccountabilities.reload();
+    await Promise.all([
+      this._groupStore.allAgentsAccountabilities.reload(),
+      this._groupStore.agentAccountabilities.get(pubKey)?.reload(),
+    ]);
     this.requestUpdate();
     this.assigning = false;
+  }
+
+  /** The earliest expiry a new claim may have: one hour from now, or one hour
+   * past the claim the agent already holds, so that a new claim extends the role. */
+  earliestExpiry(pubKey: AgentPubKey): Date {
+    const HOUR_MS = 1000 * 60 * 60;
+    const held = get(this._groupStore.agentAccountabilities.get(pubKey)!);
+    const heldExpiry = held.status === 'complete' ? latestStewardExpiry(held.value) : undefined;
+    return new Date(Math.max(Date.now(), heldExpiry ? heldExpiry / 1000 : 0) + HOUR_MS);
   }
 
   renderAvatar(pubKey: AgentPubKey, profile: MaybeProfile) {
@@ -197,8 +210,8 @@ export class GroupMemberList extends LitElement {
                       id="date-picker"
                       type="datetime-local"
                       aria-label=${msg('Date and time')}
-                      min=${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}
-                      value=${formatDateToNearestHour(new Date(Date.now() + 1000 * 60 * 60))}
+                      min=${formatDateToNearestHour(this.earliestExpiry(pubKey))}
+                      value=${formatDateToNearestHour(this.earliestExpiry(pubKey))}
                     ></sl-input>
                   </div>
                 </sl-radio>

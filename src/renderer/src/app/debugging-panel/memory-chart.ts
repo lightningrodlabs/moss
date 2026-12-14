@@ -66,7 +66,7 @@ export class MemoryChart extends LitElement {
 
     // Draw title row
     if (this.title) {
-      ctx.fillStyle = '#888';
+      ctx.fillStyle = '#888'; // color-check-ignore: the chart is drawn on a canvas
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -85,7 +85,7 @@ export class MemoryChart extends LitElement {
       ctx.arc(legendX, legendY, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#666';
+      ctx.fillStyle = '#666'; // color-check-ignore: the chart is drawn on a canvas
       const lastVal = s.data.length > 0 ? s.data[s.data.length - 1] : 0;
       const text = `${s.label}: ${formatBytes(lastVal)}`;
       ctx.fillText(text, legendX + 8, legendY);
@@ -108,13 +108,13 @@ export class MemoryChart extends LitElement {
     maxVal = Math.max(maxVal * 1.1, 1024);
 
     // Draw background
-    ctx.fillStyle = '#1a1a2e';
+    ctx.fillStyle = '#1a1a2e'; // color-check-ignore: the chart is drawn on a canvas
     ctx.fillRect(padding.left, padding.top, chartW, chartH);
 
     // Draw grid lines and Y labels
-    ctx.strokeStyle = '#333';
+    ctx.strokeStyle = '#333'; // color-check-ignore: the chart is drawn on a canvas
     ctx.lineWidth = 0.5;
-    ctx.fillStyle = '#999';
+    ctx.fillStyle = '#999'; // color-check-ignore: the chart is drawn on a canvas
     ctx.font = '10px monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -151,13 +151,13 @@ export class MemoryChart extends LitElement {
     // Draw vertical grid lines with time tick labels
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#999';
+    ctx.fillStyle = '#999'; // color-check-ignore: the chart is drawn on a canvas
     const xGridLines = 4;
     for (let i = 0; i <= xGridLines; i++) {
       const x = padding.left + (i / xGridLines) * chartW;
       // faint vertical grid (skip left edge, already has Y axis)
       if (i > 0 && i < xGridLines) {
-        ctx.strokeStyle = '#282840';
+        ctx.strokeStyle = '#282840'; // color-check-ignore: the chart is drawn on a canvas
         ctx.lineWidth = 0.5;
         ctx.beginPath();
         ctx.moveTo(x, padding.top);

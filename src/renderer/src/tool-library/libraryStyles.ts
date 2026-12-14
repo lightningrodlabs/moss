@@ -17,7 +17,7 @@ export const libraryStyles = [
       margin-top: 4px;
       padding: 2px 8px;
       border-radius: 4px;
-      background: rgba(137, 214, 188, 0.3);
+      background: var(--moss-color-control-hover);
 
       font-family: 'Inter Variable';
       font-size: 12px;
@@ -33,7 +33,7 @@ export const libraryStyles = [
     }
 
     .tool-developer a {
-      color: #324d47;
+      color: var(--moss-color-text);
       text-decoration: none;
     }
     .tool-developer a:hover {
