@@ -1,3 +1,6 @@
+import { followUserTheme } from './theme/theme-choice.js';
+import { installShoelaceRoles } from './theme/shoelace-roles.js';
+import { broadcastThemeHints } from './applets/ui-hints.js';
 import { importCurationUrls } from './tool-library/fetch-unified-tools.js';
 import { provide } from '@lit/context';
 import { state, customElement } from 'lit/decorators.js';
@@ -166,6 +169,7 @@ export class MossApp extends LitElement {
   private _didImportLegacyProfile = false;
 
   private _stopFollowingColorScheme: (() => void) | undefined;
+  private _stopFollowingUserTheme: (() => void) | undefined;
 
   async firstUpdated() {
     // Note: Locale is initialized in index.html before the app loads
@@ -181,6 +185,13 @@ export class MossApp extends LitElement {
     this._stopFollowingColorScheme = followColorScheme((colorScheme) =>
       this._mossStore?.broadcastUiHintsChange({ colorScheme }),
     );
+    installShoelaceRoles();
+    this._stopFollowingUserTheme = followUserTheme(() => {
+      if (!this._mossStore) return;
+      broadcastThemeHints(this._mossStore).catch((e) =>
+        console.warn('Failed to tell Tools about the theme:', e),
+      );
+    });
 
     this.loadingText = msg('loading...');
     window.window.__WEAVE_PROTOCOL_VERSION__ = WEAVE_PROTOCOL_VERSION;
@@ -220,6 +231,7 @@ export class MossApp extends LitElement {
 
   disconnectedCallback(): void {
     this._stopFollowingColorScheme?.();
+    this._stopFollowingUserTheme?.();
     if (this._appletUiUpdateCheckInterval) {
       this._appletUiUpdateCheckInterval.cancel();
     }
@@ -995,7 +1007,8 @@ export class MossApp extends LitElement {
           min-height: 220px;
           flex-shrink: 0;
           box-sizing: border-box;
-          background: white;
+          background: var(--moss-color-surface);
+          color: var(--moss-color-text);
           border-radius: 20px;
         }
 
@@ -1025,8 +1038,8 @@ export class MossApp extends LitElement {
           margin-bottom: 30px;
           padding: 12px 16px;
           border-radius: 8px;
-          background: #ffdede;
-          color: #7a0000;
+          background: color-mix(in srgb, var(--moss-color-danger) 18%, var(--moss-color-surface));
+          color: var(--moss-color-text);
           text-align: center;
         }
 
@@ -1035,8 +1048,31 @@ export class MossApp extends LitElement {
           background-size: cover;
         }
 
+        /* The launch screen by night: a dark background and a light spinner. */
+        :host-context(html[data-moss-color-scheme='dark']) .launch-bg {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
+        }
+
+        /* The picture has the Moss colors, so a theme of the user draws its own background. */
+        :host-context(html[data-moss-user-theme]) .launch-bg {
+          background: var(--moss-color-app-bg);
+          color: var(--moss-color-text);
+        }
+
         .main-bg {
-          background: linear-gradient(180deg, #1c251e 0%, #2c3a1c 69.5%, #4c461b 95%);
+          /* The frame gradient of Moss, dark in both schemes. */
+          --frame-top: #1c251e; /* color-check-ignore: the app frame */
+          --frame-middle: #2c3a1c; /* color-check-ignore: the app frame */
+          --frame-bottom: #4c461b; /* color-check-ignore: the app frame */
+          background: linear-gradient(
+            180deg,
+            var(--frame-top) 0%,
+            var(--frame-middle) 69.5%,
+            var(--frame-bottom) 95%
+          );
         }
 
         .loading {
@@ -1061,20 +1097,20 @@ export class MossApp extends LitElement {
         }
 
         .close-btn:hover {
-          color: black;
+          color: var(--moss-color-text);
         }
 
         .skip-button {
           all: unset;
           font-size: 14px;
           text-decoration: underline;
-          color: gray;
+          color: var(--moss-color-text-subtle);
           border-radius: 3px;
           cursor: pointer;
         }
 
         .skip-button:focus-visible {
-          outline: 1px solid orange;
+          outline: 1px solid var(--moss-color-accent);
         }
       `,
     ];

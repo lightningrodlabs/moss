@@ -171,7 +171,7 @@ export class GroupSidebarButton extends LitElement {
       >
         ${onlineAgentCount === undefined
           ? html`<sl-spinner
-              style="font-size: 10px; --indicator-color: white; --track-color: var(--sl-color-primary-700)"
+              style="font-size: 10px; /* color-check-ignore: on the app frame, which is dark in both schemes */ --indicator-color: white; --track-color: var(--sl-color-primary-700)"
             ></sl-spinner>`
           : html` <span>${onlineAgentCount}</span
               ><span class="gray" style="font-weight:400">/${totalPeers}</span>`}
@@ -237,11 +237,11 @@ export class GroupSidebarButton extends LitElement {
         }
 
         .green {
-          color: #24ee09;
+          color: #24ee09; /* color-check-ignore: on the app frame, which is dark in both schemes */
         }
 
         .gray {
-          color: #b0b0b0;
+          color: #b0b0b0; /* color-check-ignore: on the app frame, which is dark in both schemes */
         }
       `,
     ];

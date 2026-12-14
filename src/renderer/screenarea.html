@@ -15,6 +15,22 @@
         document.documentElement.classList.toggle('sl-theme-dark', dark);
       })();
     </script>
+    <script data-moss-theme-init>
+      (function () {
+        try {
+          var saved =
+            new URLSearchParams(location.search).get('moss-theme-colors') ||
+            localStorage.getItem('moss-theme-colors');
+          if (!saved) return;
+          var root = document.documentElement;
+          var colors = JSON.parse(saved)[root.getAttribute('data-moss-color-scheme')];
+          if (!colors || typeof colors !== 'object') return;
+          for (var role in colors)
+            if (/^[a-z][a-z0-9-]*$/.test(role) && typeof colors[role] === 'string')
+              root.style.setProperty('--moss-color-' + role, colors[role]);
+        } catch (e) {}
+      })();
+    </script>
     <title>Select Area</title>
     <style>
       html,

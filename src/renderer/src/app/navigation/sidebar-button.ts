@@ -84,7 +84,7 @@ export class SidebarButton extends LitElement {
           ${this.slIcon
             ? html` <div
                 class="icon column center-content"
-                style="opacity: 0.2; background: white;"
+                style="/* color-check-ignore: on the app frame, which is dark in both schemes */ opacity: 0.2; background: white;"
               >
                 <sl-icon
                   .src=${this.logoSrc}
@@ -110,7 +110,7 @@ export class SidebarButton extends LitElement {
           width: var(--size, 48px);
           height: var(--size, 48px);
           border-radius: var(--border-radius, 8px);
-          box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+          box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25); /* color-check-ignore: shadow */
         }
         /* .icon:hover {
         box-shadow: 0 0 0px 4px var(--hover-color, var(--sl-color-primary-200));
@@ -122,7 +122,9 @@ export class SidebarButton extends LitElement {
           height: 20px;
           border-radius: 2px;
           width: 12px;
-          background-image: url(indicator.svg);
+          /* The notch shape, filled with the frame color so that it joins the frame. */
+          background: var(--moss-frame-bg);
+          mask-image: url(indicator.svg);
         }
 
         .icon-container {
@@ -135,10 +137,10 @@ export class SidebarButton extends LitElement {
           border: 4px solid transparent;
         }
         .icon-container:hover {
-          border: 4px solid var(--moss-main-green);
+          border: 4px solid var(--moss-color-app-bg);
         }
         .selected {
-          border: 4px solid var(--moss-main-green);
+          border: 4px solid var(--moss-frame-bg);
         }
 
         .notification-dot {
@@ -146,7 +148,7 @@ export class SidebarButton extends LitElement {
           top: -4px;
           right: -8px;
           font-weight: bold;
-          background: var(--moss-purple);
+          background: var(--moss-color-accent);
           border-radius: 10px;
           height: 10px;
           min-width: 10px;
@@ -157,7 +159,7 @@ export class SidebarButton extends LitElement {
           height: 16px;
           min-width: 18px;
           border-radius: 4px;
-          color: white;
+          color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
           font-size: 12px;
         }
 

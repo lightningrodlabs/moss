@@ -122,14 +122,14 @@ export class AppletLogo extends LitElement {
         top: -5px;
         right: -5px;
         font-weight: bold;
-        background: #355dfa;
+        background: #355dfa; /* color-check-ignore: a notification light, which reads in both schemes */
         border-radius: 10px;
         height: 20px;
         min-width: 20px;
       }
 
       .urgent {
-        background: #fcee2d;
+        background: #fcee2d; /* color-check-ignore: a notification light, which reads in both schemes */
       }
 
       .padded {

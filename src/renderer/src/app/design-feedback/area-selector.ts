@@ -137,13 +137,18 @@ export class FeedbackAreaSelector extends LitElement {
       bottom: 0;
       z-index: 10000;
       cursor: crosshair;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.3); /* color-check-ignore: drawn over a capture of the screen */
     }
 
     .selection-rect {
       position: absolute;
-      border: 2px solid #4caf50;
-      background: rgba(76, 175, 80, 0.1);
+      border: 2px solid #4caf50; /* color-check-ignore: drawn over a capture of the screen */
+      background: rgba(
+        76,
+        175,
+        80,
+        0.1
+      ); /* color-check-ignore: drawn over a capture of the screen */
       pointer-events: none;
     }
 
@@ -166,21 +171,21 @@ export class FeedbackAreaSelector extends LitElement {
     }
 
     .capture-btn {
-      background: #4caf50;
-      color: white;
+      background: #4caf50; /* color-check-ignore: drawn over a capture of the screen */
+      color: white; /* color-check-ignore: drawn over a capture of the screen */
     }
 
     .capture-btn:hover {
-      background: #388e3c;
+      background: #388e3c; /* color-check-ignore: drawn over a capture of the screen */
     }
 
     .cancel-btn {
-      background: #757575;
-      color: white;
+      background: #757575; /* color-check-ignore: drawn over a capture of the screen */
+      color: white; /* color-check-ignore: drawn over a capture of the screen */
     }
 
     .cancel-btn:hover {
-      background: #616161;
+      background: #616161; /* color-check-ignore: drawn over a capture of the screen */
     }
 
     .instruction {
@@ -188,8 +193,8 @@ export class FeedbackAreaSelector extends LitElement {
       top: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      color: white;
+      background: rgba(0, 0, 0, 0.8); /* color-check-ignore: drawn over a capture of the screen */
+      color: white; /* color-check-ignore: drawn over a capture of the screen */
       padding: 12px 20px;
       border-radius: 8px;
       font-size: 16px;
@@ -201,8 +206,8 @@ export class FeedbackAreaSelector extends LitElement {
 
     .cancel-link {
       background: none;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.5); /* color-check-ignore: drawn over a capture of the screen */
+      color: white; /* color-check-ignore: drawn over a capture of the screen */
       padding: 4px 12px;
       border-radius: 4px;
       cursor: pointer;
@@ -210,7 +215,12 @@ export class FeedbackAreaSelector extends LitElement {
     }
 
     .cancel-link:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(
+        255,
+        255,
+        255,
+        0.1
+      ); /* color-check-ignore: drawn over a capture of the screen */
     }
   `;
 }

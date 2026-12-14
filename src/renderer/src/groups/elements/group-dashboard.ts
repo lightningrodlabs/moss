@@ -193,9 +193,7 @@ export class GroupDashboardEl extends LitElement {
    * Applet entry from the group DNA so the dialog has everything it needs
    * (title, subtitle, distribution_info, raw hash bytes).
    */
-  private _onRequestToolActivation = async (
-    e: Event,
-  ): Promise<void> => {
+  private _onRequestToolActivation = async (e: Event): Promise<void> => {
     const detail = (e as CustomEvent<{ appletHash: string; groupDnaHash: string }>).detail;
     if (!detail) return;
     try {

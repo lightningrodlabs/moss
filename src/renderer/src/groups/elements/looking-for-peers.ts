@@ -8,8 +8,8 @@ import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
-import SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 
 import { groupStoreContext } from '../context.js';
@@ -218,21 +218,23 @@ export class LookingForPeers extends LitElement {
     this.dialog.hide();
   }
 
-  get dialog(): SlDialog {
-    return this.shadowRoot?.getElementById('leave-group-dialog') as SlDialog;
+  get dialog(): MossDialog {
+    return this.shadowRoot?.getElementById('leave-group-dialog') as MossDialog;
   }
 
   renderLeaveGroupDialog() {
-    return html`<sl-dialog
+    return html`<moss-dialog
       id="leave-group-dialog"
-      .label=${msg('Leave Group')}
+      width="480px"
+      contentPadding="32px 40px"
       @sl-request-close=${(e) => {
         if (this.leaving) {
           e.preventDefault();
         }
       }}
     >
-      <span>${msg('Are you sure you want to leave this group?')}</span>
+      <span slot="header">${msg('Leave Group')}</span>
+      <span slot="content">${msg('Are you sure you want to leave this group?')}</span>
 
       <sl-button slot="footer" @click=${() => this.dialog.hide()}>${msg('Cancel')}</sl-button>
       <sl-button
@@ -242,7 +244,7 @@ export class LookingForPeers extends LitElement {
         @click=${() => this.leaveGroup()}
         >${msg('Leave')}</sl-button
       >
-    </sl-dialog>`;
+    </moss-dialog>`;
   }
 
   render() {

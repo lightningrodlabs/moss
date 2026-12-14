@@ -120,9 +120,9 @@ export class MossDangerZoneSettings extends LitElement {
           ${this.isImporting && this.importProgress
             ? html`
                 <div
-                  style="margin-top: 12px; padding: 10px; background: #f0f0f0; border-radius: 8px; font-size: 13px;"
+                  style="margin-top: 12px; padding: 10px; background: var(--moss-color-surface-sunken); border-radius: 8px; font-size: 13px;"
                 >
-                  <div style="margin-bottom: 6px; color: #555;">
+                  <div style="margin-bottom: 6px; color: var(--moss-color-text-muted);">
                     ${msg('Group')} ${this.importProgress.current} / ${this.importProgress.total}
                   </div>
                   <div>
@@ -145,7 +145,7 @@ export class MossDangerZoneSettings extends LitElement {
           ${this.importResults && !this.isImporting
             ? html`
                 <div
-                  style="margin-top: 12px; padding: 10px; background: #f0f0f0; border-radius: 8px; font-size: 13px;"
+                  style="margin-top: 12px; padding: 10px; background: var(--moss-color-surface-sunken); border-radius: 8px; font-size: 13px;"
                 >
                   ${this.importResults.map(
                     (r) => html`
@@ -162,7 +162,10 @@ export class MossDangerZoneSettings extends LitElement {
                                 : r.status === 'already-installed'
                                   ? msg('Already installed')
                                   : msg('Error')}
-                        ${r.error ? html` — <span style="color: red;">${r.error}</span>` : ''}
+                        ${r.error
+                          ? html` —
+                              <span style="color: var(--moss-color-danger);">${r.error}</span>`
+                          : ''}
                       </div>
                     `,
                   )}
@@ -202,9 +205,9 @@ export class MossDangerZoneSettings extends LitElement {
                   </div>
                   <div
                     class="row items-center"
-                    style="background: #fff3cd; padding: 10px 15px; border-radius: 8px; margin-top: 4px;"
+                    style="background: color-mix(in srgb, var(--moss-color-warning) 15%, var(--moss-color-surface)); padding: 10px 15px; border-radius: 8px; margin-top: 4px;"
                   >
-                    <span style="flex: 1; font-size: 13px; color: #664d03;">
+                    <span style="flex: 1; font-size: 13px; color: var(--moss-color-text);">
                       ${msg(
                         'Changing these settings will relaunch Moss. All peers must use the same bootstrap server to connect.',
                       )}
@@ -245,7 +248,7 @@ export class MossDangerZoneSettings extends LitElement {
           <div><b>${msg('Factory Reset')}</b></div>
           <div
             class="row items-center"
-            style="background: #ffaaaa; padding: 10px 15px; border-radius: 8px; margin-top: 12px;"
+            style="background: color-mix(in srgb, var(--moss-color-danger) 30%, var(--moss-color-surface)); padding: 10px 15px; border-radius: 8px; margin-top: 12px;"
           >
             <span style="margin-right: 20px; flex: 1;">
               ${msg('Fully reset Moss and')} <b>${msg('delete all associated data')}</b>

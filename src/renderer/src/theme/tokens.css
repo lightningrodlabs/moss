@@ -87,6 +87,20 @@
   --moss-color-control-hover: var(--moss-palette-green-100);
   --moss-color-focus-ring: var(--moss-palette-green-100);
   --moss-color-button-bg-disabled: var(--moss-palette-green-600);
+  /* The panels of a group page, between the frame and the cards. */
+  --moss-color-panel: var(--moss-palette-green-200);
+  /* The two ends of the soft vertical gradient behind profile dialogs and banners. */
+  --moss-color-gradient-top: var(--moss-palette-green-100);
+  --moss-color-gradient-bottom: var(--moss-palette-grey-50);
+  /* The selected button in the group sidebar. Its hover is the same color at half strength. */
+  --moss-color-nav-selected: var(--moss-palette-white);
+
+  /*
+   * The window frame around the open view, and the border that joins the
+   * selected sidebar icon to it. The dashboard sets it to the frame color of
+   * the selected group's theme.
+   */
+  --moss-frame-bg: var(--moss-color-app-bg);
 
   /*
    * Dark values of the roles are in the block below. The hue names that follow
@@ -146,6 +160,10 @@
   --moss-color-control-hover: var(--moss-palette-dark-green-700);
   --moss-color-focus-ring: var(--moss-palette-dark-green-700);
   --moss-color-button-bg-disabled: var(--moss-palette-dark-green-500);
+  --moss-color-panel: var(--moss-palette-dark-green-800);
+  --moss-color-gradient-top: var(--moss-palette-dark-green-800);
+  --moss-color-gradient-bottom: var(--moss-palette-dark-green-900);
+  --moss-color-nav-selected: var(--moss-palette-dark-green-700);
 }
 
 /*
@@ -155,4 +173,13 @@
  */
 :root.sl-theme-dark {
   color-scheme: light;
+}
+
+/*
+ * The root keeps color-scheme: light (above), so Chromium draws light native
+ * scrollbars. The dark scheme gives them a muted thumb on the background
+ * behind them. The value is inherited, so it reaches every shadow root.
+ */
+html[data-moss-color-scheme='dark'] {
+  scrollbar-color: var(--moss-palette-dark-green-500) transparent;
 }

@@ -51,7 +51,11 @@ import {
 import { CuratedTool, curatedToolsFromCuration, resolveImportedTool } from './importedTools';
 import { resolveMdnsEnabled } from './conductorNetworkConfig';
 import { readLanDiscoverySetting, writeLanDiscoverySetting } from './lanDiscoverySetting';
-import { parseNativeThemeSource, rememberColorSchemePreference } from './nativeThemeSource';
+import {
+  parseNativeThemeSource,
+  rememberColorSchemePreference,
+  rememberThemeColors,
+} from './nativeThemeSource';
 import { listLocalTools } from './localTools';
 import {
   readToolAssetsChunk,
@@ -1436,6 +1440,7 @@ if (!RUNNING_WITH_COMMAND) {
       rememberColorSchemePreference(preference);
       nativeTheme.themeSource = preference;
     });
+    ipcMain.handle('set-theme-colors', (_e, colors: unknown) => rememberThemeColors(colors));
     ipcMain.handle('relaunch-moss', () => shutDownAndRelaunch());
     ipcMain.handle('is-main-window-focused', (): boolean | undefined => MAIN_WINDOW?.isFocused());
     ipcMain.handle(

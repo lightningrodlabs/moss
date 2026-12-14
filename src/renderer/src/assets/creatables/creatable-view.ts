@@ -8,13 +8,20 @@ import '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@theweave/elements/dist/elements/weave-client-context.js';
 
 import { DnaHash } from '@holochain/client';
+import { AppletHash, CreatableName, CreatableType } from '@theweave/api';
 
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import '../pocket/wal-element.js';
 import '../pocket/pocket-search.js';
-import { CreatableInfo } from './creatable-panel.js';
 import { Unsubscriber } from '@holochain-open-dev/stores';
+
+export type CreatableInfo = {
+  appletHash: AppletHash;
+  creatableName: CreatableName;
+  creatable: CreatableType;
+  groupHash: DnaHash | undefined;
+};
 
 /** */
 @localized()

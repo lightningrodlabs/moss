@@ -8,7 +8,7 @@ import {
   Rect,
   ShareAreaFractions,
 } from './screenArea';
-import { colorSchemeQuery } from './nativeThemeSource';
+import { windowThemeQuery } from './nativeThemeSource';
 
 /**
  * The "Select Screen or Window" picker, and the overlay window where the user
@@ -67,7 +67,7 @@ function loadRendererPage(window: BrowserWindow, page: string): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     window.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/${page}`);
   } else {
-    window.loadFile(path.join(__dirname, '../renderer', page), { query: colorSchemeQuery() });
+    window.loadFile(path.join(__dirname, '../renderer', page), { query: windowThemeQuery() });
   }
 }
 

@@ -46,6 +46,14 @@ export async function shotOf(target: Locator, name: string) {
   await visit({ name, page: target.page(), target });
 }
 
+/**
+ * Show the theme audit the whole window, without a user-guide PNG. For screen
+ * states that only the audit needs, such as a hover or a debugging view.
+ */
+export async function themeShot(page: Page, name: string) {
+  await visit({ name, page, themeOnly: true });
+}
+
 /** sl-dialog show/hide animation runs ~250ms; pad it so shots aren't blurred. */
 export const DIALOG_SETTLE_MS = 600;
 

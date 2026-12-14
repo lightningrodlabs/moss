@@ -1,4 +1,5 @@
 import type { UnsubscribeFunction } from './types.js';
+import { applyThemeToStyle, type ResolvedTheme, type ThemeStyleTarget } from './theme.js';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -18,6 +19,12 @@ export interface UiHints {
   locale: string;
   /** Whether the host UI is drawn light or dark. */
   colorScheme?: ColorScheme;
+  /**
+   * The theme the host UI is drawn in, resolved for `colorScheme`. The Tool
+   * iframe also sets each color as `--weave-color-<role>` on the Tool root.
+   * Absent: the host has no theme to suggest, and the Tool uses its own colors.
+   */
+  theme?: ResolvedTheme;
 }
 
 export type UiHintsChange = {
@@ -35,6 +42,8 @@ export const UI_HINTS_CHANGE_EVENT = 'ui-hints-change';
 export const LOCALE_CHANGE_EVENT = 'locale-change';
 /** The attribute on the Tool's root element that mirrors `colorScheme`. */
 export const COLOR_SCHEME_ATTRIBUTE = 'data-weave-color-scheme';
+/** The attribute on the Tool's root element that names the theme in force. */
+export const THEME_ATTRIBUTE = 'data-weave-theme';
 
 /** The part of `window` that carries the hints from the host to the Tool. */
 export interface UiHintsWindow {
@@ -101,12 +110,16 @@ export function subscribeUiHints(
 /**
  * Mirrors the hints onto the Tool's root element, so that a stylesheet can
  * follow them without script, for example
- * `:root[data-weave-color-scheme='dark'] { ... }`.
+ * `:root[data-weave-color-scheme='dark'] { ... }` and
+ * `background: var(--weave-color-surface, white)`.
  */
 export function applyUiHintsToDocument(
-  root: Pick<Element, 'setAttribute' | 'removeAttribute'>,
+  root: Pick<Element, 'setAttribute' | 'removeAttribute'> & { style?: ThemeStyleTarget },
   hints: UiHints,
 ): void {
   if (hints.colorScheme) root.setAttribute(COLOR_SCHEME_ATTRIBUTE, hints.colorScheme);
   else root.removeAttribute(COLOR_SCHEME_ATTRIBUTE);
+  if (hints.theme) root.setAttribute(THEME_ATTRIBUTE, hints.theme.id);
+  else root.removeAttribute(THEME_ATTRIBUTE);
+  if (root.style) applyThemeToStyle(root.style, hints.theme);
 }

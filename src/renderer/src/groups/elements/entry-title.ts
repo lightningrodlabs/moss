@@ -47,7 +47,7 @@ export class EntryTitle extends LitElement {
         <div
           class="column"
           title="${info.name}"
-          style="color: black; overflow: hidden; height: 26px; max-width: 145px; margin-top: 10px;"
+          style="color: var(--moss-color-text); overflow: hidden; height: 26px; max-width: 145px; margin-top: 10px;"
         >
           ${info.name}
         </div>

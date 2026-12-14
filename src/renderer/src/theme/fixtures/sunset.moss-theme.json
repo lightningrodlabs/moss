@@ -1,0 +1,25 @@
+{
+  "id": "sunset",
+  "name": "Sunset",
+  "description": "Warm colors for the evening.",
+  "vocabulary": 1,
+  "schemes": {
+    "dark": {
+      "color": {
+        "app-bg": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [0.1, 0.05, 0.05], "hex": "#1a0d0d" }
+        },
+        "text": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 0.9, 0.8], "hex": "#ffe6cc" }
+        },
+        "accent": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "components": [1, 0.4, 0.2], "hex": "#ff6633" }
+        },
+        "button-bg": { "$value": "{color.accent}" }
+      }
+    }
+  }
+}

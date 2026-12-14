@@ -311,7 +311,7 @@ export class LibraryToolDetails extends LitElement {
             ${!this.informational && hasMultipleBranches
               ? html`
                   <div
-                    style="font-size: 12px; color: rgba(0, 0, 0, 0.4); margin-top: -15px; text-align: right;"
+                    style="font-size: 12px; color: color-mix(in srgb, var(--moss-color-text) 40%, transparent); margin-top: -15px; text-align: right;"
                   >
                     ${msg('older versions available')}
                   </div>
@@ -374,7 +374,7 @@ export class LibraryToolDetails extends LitElement {
       }
       .version-branch-divider {
         height: 1px;
-        background-color: rgba(0, 0, 0, 0.1);
+        background-color: color-mix(in srgb, var(--moss-color-text) 10%, transparent);
         margin: 20px 0;
       }
     `,

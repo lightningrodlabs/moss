@@ -7,14 +7,14 @@ import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@shoelace-style/shoelace/dist/components/dropdown/dropdown.js';
 import '@shoelace-style/shoelace/dist/components/menu/menu.js';
 import '@shoelace-style/shoelace/dist/components/menu-item/menu-item.js';
 import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
-import SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
+import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
@@ -260,24 +260,22 @@ export class FoyerStream extends LitElement {
   }
 
   @query('#foyer-info-dialog')
-  _foyerInfoDialog!: SlDialog;
+  _foyerInfoDialog!: MossDialog;
 
   renderFoyerInfo() {
-    return html` <sl-dialog
+    return html` <moss-dialog
       id="foyer-info-dialog"
-      style="--width: 500px; --sl-panel-background-color: #f0f59d;"
-      no-header
+      width="500px"
+      headerAlign="center"
+      contentPadding="32px 40px"
     >
-      <div class="">
-        <div
-          class="row"
-          style="align-items: center; font-size: 30px; justify-content: center; margin-bottom: 28px;"
-        >
-          <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
-          <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
-          <span style="margin-left: 5px;">${msg('Foyer')}</span>
-        </div>
-        <div style="margin-top: 20px; font-size: 20px;">
+      <span slot="header" class="row" style="align-items: center; justify-content: center;">
+        <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
+        <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
+        <span style="margin-left: 5px;">${msg('Foyer')}</span>
+      </span>
+      <div slot="content">
+        <div style="font-size: 20px;">
           <p>
             ${msg(
               'The Foyer is a space for sending ephemeral messages to other members of the group.',
@@ -290,7 +288,7 @@ export class FoyerStream extends LitElement {
           </p>
         </div>
       </div>
-    </sl-dialog>`;
+    </moss-dialog>`;
   }
 
   renderStream() {
@@ -420,7 +418,7 @@ export class FoyerStream extends LitElement {
             <sl-icon
               class="info notification-settings-trigger"
               .src=${wrapPathInSvg(mdiMessageCog)}
-              style="font-size: 1.5rem; color: black; cursor: pointer;"
+              style="font-size: 1.5rem; cursor: pointer;"
               title=${msg('Notification Settings')}
               @click=${() => this._toggleNotificationSettings()}
               @keypress=${(e: KeyboardEvent) => {
@@ -582,7 +580,7 @@ export class FoyerStream extends LitElement {
         opacity: 0.7;
       }
       .person-feed {
-        color: black;
+        color: var(--moss-color-text);
         display: flex;
         flex: 1;
         flex-direction: column;
@@ -614,7 +612,7 @@ export class FoyerStream extends LitElement {
         background: transparent;
       }
       .stream::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.2);
+        background: color-mix(in srgb, var(--moss-color-text) 20%, transparent);
         border-radius: 3px;
       }
       .msg {
@@ -622,11 +620,11 @@ export class FoyerStream extends LitElement {
         flex-direction: column;
         margin: 3px 5px;
         border-radius: 10px;
-        color: black;
+        color: var(--moss-color-text);
         padding: 3px 10px;
         flex-shrink: 1;
         align-self: flex-start;
-        background-color: white;
+        background-color: var(--moss-color-surface);
         max-width: calc(100% - 10px);
         word-wrap: break-word;
         overflow-wrap: anywhere;
@@ -642,15 +640,15 @@ export class FoyerStream extends LitElement {
       }
       a {
         text-decoration: underline;
-        color: black;
+        color: inherit;
       }
       .my-msg {
         align-self: flex-end;
-        background-color: #7461eb;
-        color: white;
+        background-color: var(--moss-color-accent);
+        color: var(--moss-color-text-on-accent);
       }
       .my-msg a {
-        color: white;
+        color: var(--moss-color-text-on-accent);
       }
 
       .send-controls {
@@ -701,18 +699,17 @@ export class FoyerStream extends LitElement {
         margin-left: 4px;
         font-size: 12px;
         font-weight: 500;
-        color: rgba(50, 77, 71, 1);
+        color: var(--moss-color-text-muted);
       }
       .my-msg .msg-timestamp {
-        color: #e0eed5;
+        color: var(--moss-color-text-on-accent);
       }
       .ack-count {
         margin: auto;
         min-width: 14px;
         height: 14px;
         margin-left: 5px;
-        background-color: rgba(1, 1, 1, 16%);
-        color: rgba(224, 238, 213, 1);
+        background-color: color-mix(in srgb, currentColor 16%, transparent);
         font-size: 11px;
         border-radius: 4px;
       }
@@ -729,8 +726,8 @@ export class FoyerStream extends LitElement {
         bottom: 60px;
         right: 30px;
         border-radius: 12px;
-        background: yellow;
-        color: black;
+        background: var(--moss-color-accent);
+        color: var(--moss-color-text-on-accent);
         padding: 4px 8px;
         cursor: pointer;
       }
@@ -740,16 +737,16 @@ export class FoyerStream extends LitElement {
         position: absolute;
         top: 20px;
         right: 5px;
-        background-color: #bac9af;
+        background-color: var(--moss-color-panel);
         margin-top: 5px;
         padding: 5px;
-        color: white;
+        color: var(--moss-color-text);
         border-radius: 4px;
         max-width: 220px;
       }
       .msg-recipients-title {
         font-size: 10px;
-        color: #08230e;
+        color: var(--moss-color-text);
         cursor: default;
       }
 
@@ -757,11 +754,12 @@ export class FoyerStream extends LitElement {
         position: absolute;
         top: 30px;
         right: 0;
-        background: white;
-        border: 1px solid #ddd;
+        background: var(--moss-color-surface-raised);
+        color: var(--moss-color-text);
+        border: 1px solid var(--moss-color-border);
         border-radius: 8px;
         padding: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 4px 12px var(--moss-color-shadow);
         z-index: 100;
         min-width: 220px;
       }
@@ -771,7 +769,7 @@ export class FoyerStream extends LitElement {
         font-size: 13px;
         margin-bottom: 10px;
         padding-bottom: 8px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--moss-color-border-subtle);
       }
 
       .notification-settings-row {
@@ -788,22 +786,22 @@ export class FoyerStream extends LitElement {
       .notification-settings-select {
         padding: 4px 8px;
         border-radius: 4px;
-        border: 1px solid #ccc;
+        border: 1px solid var(--moss-color-border);
         font-size: 12px;
         min-width: 80px;
         cursor: pointer;
       }
 
       .notification-settings-select:hover {
-        border-color: #999;
+        border-color: var(--moss-color-text-subtle);
       }
 
       .notification-settings-hint {
         font-size: 11px;
-        color: #666;
+        color: var(--moss-color-text-muted);
         margin-top: 8px;
         padding-top: 8px;
-        border-top: 1px solid #eee;
+        border-top: 1px solid var(--moss-color-border-subtle);
       }
     `,
   ];

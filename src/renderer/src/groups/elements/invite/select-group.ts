@@ -163,16 +163,20 @@ export class SelectGroup extends LitElement {
         margin-left: 12px;
         margin-right: 12px;
         border: solid 2px;
-        border-color: var(--moss-dark-button);
-        background: var(--moss-dark-button);
-        color: white;
+        border-color: var(--moss-color-button-bg);
+        background: var(--moss-color-button-bg);
+        color: var(--moss-color-text-on-accent);
       }
       sl-menu-item::part(base):hover {
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: color-mix(
+          in srgb,
+          var(--moss-color-button-bg) 90%,
+          var(--moss-color-text-on-accent)
+        );
       }
       sl-menu-item::part(prefix) {
         margin: 0px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
       }
       sl-menu-item::part(prefix) img[slot='prefix'] {
         filter: invert(1) brightness(1.2);

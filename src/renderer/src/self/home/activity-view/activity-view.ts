@@ -5,7 +5,6 @@ import { localized, msg } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 
 import { mossStyles } from '../../../shared-styles.js';
 import '../../../applets/elements/applet-logo.js';
@@ -249,12 +248,6 @@ export class ActivityView extends LitElement {
     }
   }
 
-  getButtonStyle(method) {
-    return this.sortMethod1 === method
-      ? 'background-color: var(--moss-medium-green); color: #000'
-      : 'background-color: var(--moss-dark-green); color: #fff';
-  }
-
   render() {
     const notifications = this._notificationFeed.value ?? [];
     const combinedNotifications = this.combineNotifications(notifications);
@@ -267,26 +260,24 @@ export class ActivityView extends LitElement {
       <div class="row" style="z-index: 1; height: calc(100vh - 58px);">
         <div class="column feed">
           <div class="sort-buttons">
-            <div style="color: #fff; font-size: 20px; font-weight: bold; margin-bottom: 6px;">
-              ${msg('Activity Currents')}
-            </div>
+            <div class="feed-title">${msg('Activity Currents')}</div>
             <button
               @click=${() => (this.sortMethod1 = 'popular')}
-              style=${this.getButtonStyle('popular')}
+              class=${this.sortMethod1 === 'popular' ? 'selected' : ''}
               title=${msg('View assets sorted by number of people involved')}
             >
               ${msg('Popular')}
             </button>
             <button
               @click=${() => (this.sortMethod1 = 'active')}
-              style=${this.getButtonStyle('active')}
+              class=${this.sortMethod1 === 'active' ? 'selected' : ''}
               title=${msg('View assets sorted by most activity')}
             >
               ${msg('Active')}
             </button>
             <button
               @click=${() => (this.sortMethod1 = 'latest')}
-              style=${this.getButtonStyle('latest')}
+              class=${this.sortMethod1 === 'latest' ? 'selected' : ''}
               title=${msg('View assets sorted by most recent')}
             >
               ${msg('Latest')}
@@ -313,13 +304,7 @@ export class ActivityView extends LitElement {
           </div>
           <div style="overflow-y: auto;">
             ${sortedNotifications.length === 0
-              ? html`
-                  <div
-                    style="background: white; border-radius: 10px; background: transparent; color: var(--moss-light-green);"
-                  >
-                    ${msg('Your activity will appear here')}
-                  </div>
-                `
+              ? html` <div class="empty-note">${msg('Your activity will appear here')}</div> `
               : sortedNotifications.map((aboutWal) => {
                   const notifications = combinedNotifications[aboutWal].notifications;
                   const source = combinedNotifications[aboutWal].source;
@@ -348,36 +333,25 @@ export class ActivityView extends LitElement {
           </div>
         </div>
         <div class="column feed">
-          <div style="color: #fff; font-size: 20px; font-weight: bold; margin-bottom: 6px;">
-            ${msg('Notifications Pool')}
-          </div>
+          <div class="feed-title">${msg('Notifications Pool')}</div>
           <div class="sort-buttons">
             <button
               @click=${() => (this.sortMethod2 = 'high')}
-              class="sort-button"
-              style=${this.sortMethod2 === 'high'
-                ? 'background-color: var(--moss-medium-green); color: #000'
-                : 'background-color: var(--moss-dark-green); color: #fff'}
+              class="sort-button ${this.sortMethod2 === 'high' ? 'selected' : ''}"
               title=${msg('Show high urgency notifications only')}
             >
               ${msg('High')}
             </button>
             <button
               @click=${() => (this.sortMethod2 = 'medium')}
-              class="sort-button"
-              style=${this.sortMethod2 === 'medium'
-                ? 'background-color: var(--moss-medium-green); color: #000'
-                : 'background-color: var(--moss-dark-green); color: #fff'}
+              class="sort-button ${this.sortMethod2 === 'medium' ? 'selected' : ''}"
               title=${msg('Show medium urgency notifications only')}
             >
               ${msg('Medium')}
             </button>
             <button
               @click=${() => (this.sortMethod2 = 'low')}
-              class="sort-button"
-              style=${this.sortMethod2 === 'low'
-                ? 'background-color: var(--moss-medium-green); color: #000'
-                : 'background-color: var(--moss-dark-green); color: #fff'}
+              class="sort-button ${this.sortMethod2 === 'low' ? 'selected' : ''}"
               title=${msg('Show low urgency notifications only')}
             >
               ${msg('Low')}
@@ -404,13 +378,7 @@ export class ActivityView extends LitElement {
           </div>
           <div class="column" style="overflow-y: auto;">
             ${filteredIndividualNotifications.length === 0
-              ? html`
-                  <div
-                    style="background: white; border-radius: 10px; background: transparent; color: var(--moss-light-green);"
-                  >
-                    ${msg('Your notifications will appear here')}
-                  </div>
-                `
+              ? html` <div class="empty-note">${msg('Your notifications will appear here')}</div> `
               : filteredIndividualNotifications
                   .slice(0, this.maxNumShownNotifications)
                   .map((notification) => {
@@ -489,7 +457,16 @@ export class ActivityView extends LitElement {
     css`
       :host {
         border-radius: 10px;
-        background: rgb(0, 0, 0, 0.2);
+        background: color-mix(in srgb, var(--moss-color-surface) 80%, transparent);
+        color: var(--moss-color-text);
+      }
+      .feed-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+      .empty-note {
+        color: var(--moss-color-text-muted);
       }
       .feed {
         padding: 30px;
@@ -504,13 +481,19 @@ export class ActivityView extends LitElement {
         border-radius: 5px;
         border: none;
         cursor: pointer;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
       }
       .sort-buttons button:hover {
-        background-color: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
+      }
+      .sort-buttons button.selected {
+        background: var(--moss-color-button-bg);
+        color: var(--moss-color-text-on-accent);
       }
       .time-select {
-        background-color: var(--moss-dark-green);
-        color: #fff;
+        background-color: var(--moss-color-surface);
+        color: var(--moss-color-text);
         border: none;
         padding: 5px 10px;
         border-radius: 5px;

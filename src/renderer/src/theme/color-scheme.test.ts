@@ -11,6 +11,8 @@ import {
   readColorSchemePreference,
   resolveColorScheme,
   saveColorSchemePreference,
+  setColorSchemeOverride,
+  withColorSchemeOverride,
 } from './color-scheme';
 
 describe('isColorSchemePreference', () => {
@@ -158,5 +160,20 @@ describe('the script that sets the scheme before the first paint', () => {
         }
       }
     }
+  });
+});
+
+describe('setColorSchemeOverride', () => {
+  it('replaces the scheme until it is cleared, and announces each change once', () => {
+    let announced = 0;
+    const announce = () => announced++;
+    expect(withColorSchemeOverride('light')).toBe('light');
+    setColorSchemeOverride('dark', announce);
+    setColorSchemeOverride('dark', announce);
+    expect(withColorSchemeOverride('light')).toBe('dark');
+    expect(withColorSchemeOverride('dark')).toBe('dark');
+    setColorSchemeOverride(undefined, announce);
+    expect(withColorSchemeOverride('light')).toBe('light');
+    expect(announced).toBe(2);
   });
 });

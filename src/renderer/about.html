@@ -15,6 +15,22 @@
         document.documentElement.classList.toggle('sl-theme-dark', dark);
       })();
     </script>
+    <script data-moss-theme-init>
+      (function () {
+        try {
+          var saved =
+            new URLSearchParams(location.search).get('moss-theme-colors') ||
+            localStorage.getItem('moss-theme-colors');
+          if (!saved) return;
+          var root = document.documentElement;
+          var colors = JSON.parse(saved)[root.getAttribute('data-moss-color-scheme')];
+          if (!colors || typeof colors !== 'object') return;
+          for (var role in colors)
+            if (/^[a-z][a-z0-9-]*$/.test(role) && typeof colors[role] === 'string')
+              root.style.setProperty('--moss-color-' + role, colors[role]);
+        } catch (e) {}
+      })();
+    </script>
     <title>About Moss</title>
     <style>
       @font-face {
@@ -31,7 +47,11 @@
         padding: 0;
         display: flex;
         height: 100vh;
-        background: linear-gradient(180deg, var(--Moss-main-green, #e0eed5) 18.05%, #f5f5f3 99.92%);
+        background: linear-gradient(
+          180deg,
+          var(--moss-color-gradient-top) 18.05%,
+          var(--moss-color-gradient-bottom) 99.92%
+        );
         font-family: 'Inter Variable', 'Aileron', 'Open Sans', 'Helvetica Neue', sans-serif;
       }
     </style>

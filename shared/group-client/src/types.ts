@@ -9,7 +9,7 @@ import {
   Signature,
   Timestamp,
 } from '@holochain/client';
-import { AppletId, WAL } from '@theweave/api';
+import { AppletId, ThemeDefinition, WAL } from '@theweave/api';
 import { ToolTransferMessage } from '@theweave/moss-types';
 
 export interface RelatedGroup {
@@ -60,6 +60,36 @@ export type GroupProfile = {
 export const GROUP_DESCRIPTION_NAME = 'description';
 export const GROUP_APPLETS_META_DATA_NAME = 'APPLETS_META_DATA';
 export const GROUP_DASHBOARD_NAME = 'dashboard';
+export const GROUP_THEME_NAME = 'theme';
+
+export const GROUP_THEME_SHELF_NAME = 'theme-shelf';
+
+/**
+ * The themes that the group offers to its members besides its own theme.
+ * Each change writes the whole list, and the latest entry wins.
+ */
+export type GroupThemeShelf = {
+  schemaVersion: 1;
+  /** When the list was written, in milliseconds. It makes each list a new entry. */
+  savedAt: number;
+  themes: { source: string; definition: ThemeDefinition }[];
+};
+
+/**
+ * What a steward selected as the group's theme. `theme` holds the whole
+ * definition, so that members draw it without the curation file it came from.
+ * `null` means that the group has no theme of its own.
+ */
+export type GroupThemeChoice = {
+  schemaVersion: 1;
+  /** When the choice was made, in milliseconds. It makes each choice a new entry. */
+  savedAt: number;
+  theme: {
+    /** The curation file that offered the theme, or the host's own name for its built-in ones. */
+    source: string;
+    definition: ThemeDefinition;
+  } | null;
+};
 
 /**
  * A single tile placed on the group home dashboard. The discriminated union

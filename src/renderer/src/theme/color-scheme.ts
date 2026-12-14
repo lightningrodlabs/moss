@@ -57,12 +57,39 @@ export function resolveColorScheme(
   return preference;
 }
 
-/** The scheme this window draws in now. */
-export function currentColorScheme(): ColorScheme {
+let schemeOverride: ColorScheme | undefined;
+
+/**
+ * Has this window draw in one scheme, whatever the user's choice and the
+ * system say, until it is cleared with `undefined`. The theme editor uses it
+ * to show the scheme that it edits. It lives in memory only: the user's
+ * stored choice, the other windows and the next start do not see it.
+ */
+export function setColorSchemeOverride(
+  scheme: ColorScheme | undefined,
+  announce: () => void = () => window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT)),
+) {
+  if (scheme === schemeOverride) return;
+  schemeOverride = scheme;
+  announce();
+}
+
+/** The scheme that the user's choice and the system give, with no override. */
+export function chosenColorScheme(): ColorScheme {
   return resolveColorScheme(
     readColorSchemePreference(window.localStorage, window.location.search),
     window.matchMedia(SYSTEM_DARK_QUERY).matches,
   );
+}
+
+/** The override if one is set, else the given scheme. */
+export function withColorSchemeOverride(scheme: ColorScheme): ColorScheme {
+  return schemeOverride ?? scheme;
+}
+
+/** The scheme this window draws in now. */
+export function currentColorScheme(): ColorScheme {
+  return withColorSchemeOverride(chosenColorScheme());
 }
 
 /** The class that selects the Shoelace dark theme. */

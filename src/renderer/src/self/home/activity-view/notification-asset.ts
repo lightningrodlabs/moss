@@ -7,7 +7,6 @@ import type { FrameNotification, GroupProfile } from '@theweave/api';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '@shoelace-style/shoelace/dist/components/dialog/dialog.js';
 
 import '../../../applets/elements/applet-logo.js';
 import '../../../applets/elements/applet-title.js';
@@ -374,26 +373,23 @@ export class NotificationAsset extends LitElement {
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 5px;
-        background: var(--moss-dark-green);
-        color: #fff;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         flex: 1;
       }
       .notification-card:hover {
-        background: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
         cursor: pointer;
       }
       .notification-title {
         font-weight: bold;
-        color: #fff;
         flex: 1;
       }
       .notification-date {
         font-size: 0.9em;
-        color: #fff;
       }
       .notification-content {
         font-size: 1em;
-        color: #fff;
       }
     `,
   ];
