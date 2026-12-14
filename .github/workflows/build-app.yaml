@@ -227,6 +227,7 @@ jobs:
           [ "$bad" = 0 ] || { echo "A packaged binary is not $WANT" >&2; exit 1; }
 
       - name: Check the installers exist
+        id: installers
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -244,23 +245,51 @@ jobs:
           for f in "${files[@]}"; do
             [ -s "$f" ] || { echo "Missing installer: $f" >&2; exit 1; }
           done
-          printf '%s\n' "${files[@]}" > installers.txt
+          {
+            echo "FILES<<END_OF_FILES"
+            printf '%s\n' "${files[@]}"
+            echo "END_OF_FILES"
+          } >> "$GITHUB_OUTPUT"
 
-      # Installer-only upload. latest*.yml files are not uploaded, so the
-      # production auto-updater does not resolve the release.
-      - name: Upload installers to the release
-        if: inputs.release-tag != ''
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ inputs.release-tag }}
-        run: |
-          # macOS runners ship bash 3.2, which has no mapfile.
-          files=()
-          while IFS= read -r f; do files+=("$f"); done < installers.txt
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+      # Every signed build keeps its installers, so that a signed
+      # release-check gives installers to try and tests this step.
+      - name: Keep the installers for the upload job
+        if: inputs.sign || inputs.release-tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.platform }}
+          path: ${{ steps.installers.outputs.FILES }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
       - name: Remove the macOS signing keychain and the notarization key
         if: always() && inputs.sign && runner.os == 'macOS'
         shell: bash
         run: bash ./scripts/macos-signing-keychain.sh delete
+
+  # A hosted job attaches the installers of every platform to the release,
+  # because the self-hosted Mac does not have `gh`. If one platform fails, the
+  # installers of the others are still uploaded. The caller grants
+  # `contents: write`. Declaring it here would reject the read-only callers.
+  #
+  # Installers only: latest*.yml files are not uploaded, so the production
+  # auto-updater does not resolve the release.
+  upload-release:
+    needs: build
+    if: ${{ !cancelled() && inputs.release-tag != '' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      - name: Upload installers to the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          ls -l installers
+          gh release upload "$RELEASE_TAG" installers/* --clobber --repo "$GITHUB_REPOSITORY"

@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       sign:
-        description: 'Sign and notarize, as a release does. Nothing is uploaded.'
+        description: 'Sign and notarize, as a release does. The run keeps the installers as artifacts. No release is made.'
         type: boolean
         default: false
 
