@@ -17,31 +17,73 @@ on:
 
 jobs:
   build:
+    name: build (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
-        platform: [windows-2022, macos-15-intel, macos-latest, ubuntu-22.04, ubuntu-22.04-arm]
+        # `platform` names the build, and `runner` is where it runs. Both
+        # macOS builds run on the organization's self-hosted Apple silicon Mac
+        # (labels self-hosted/macOS/ARM64), because GitHub's hosted macOS
+        # runners are often not available. The one Mac takes the two jobs in
+        # turn. The Intel build uses an x64 node there, which runs through
+        # Rosetta: the build scripts fetch and build for `process.arch`.
+        #
+        # A pull request from a fork runs code that nobody in the organization
+        # wrote, so it never gets the self-hosted Mac: it builds on
+        # `fork-runner`, a hosted runner.
+        include:
+          - platform: windows-2022
+            runner: windows-2022
+          - platform: macos-15-intel
+            runner: [self-hosted, macOS, ARM64]
+            fork-runner: macos-15-intel
+            node-arch: x64
+          - platform: macos-latest
+            runner: [self-hosted, macOS, ARM64]
+            fork-runner: macos-latest
+            node-arch: arm64
+          - platform: ubuntu-22.04
+            runner: ubuntu-22.04
+          - platform: ubuntu-22.04-arm
+            runner: ubuntu-22.04-arm
     env:
       MACOSX_DEPLOYMENT_TARGET: 10.15
       # Without signing, electron-builder must not look for a keychain identity
       # and the afterSign hook must not notarize.
       CSC_IDENTITY_AUTO_DISCOVERY: ${{ inputs.sign && 'true' || 'false' }}
       MOSS_SKIP_NOTARIZE: ${{ !inputs.sign && '1' || '' }}
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ (matrix.fork-runner && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && matrix.fork-runner || matrix.runner }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup for macOS code signing
-        if: inputs.sign && (matrix.platform == 'macos-15-intel' || matrix.platform == 'macos-latest')
-        uses: matthme/import-codesign-certs@5565bb656f60c98c8fc515f3444dd8db73545dc2
-        with:
-          p12-file-base64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
-          p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+      # The certificate goes into a keychain of its own, which the last step
+      # of the job deletes. The login keychain of the Mac is not changed.
+      - name: Import the macOS signing certificate
+        if: inputs.sign && runner.os == 'macOS'
+        shell: bash
+        env:
+          P12_BASE64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+        run: bash ./scripts/macos-signing-keychain.sh create
 
       - name: setup node
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          architecture: ${{ matrix.node-arch }}
+
+      - name: Build tools of the self-hosted runner
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # A hosted image has these. A self-hosted machine must provide them.
+          command -v yarn >/dev/null || npm install --global yarn@1
+          missing=0
+          for tool in git cmake rustup cargo; do
+            command -v "$tool" >/dev/null || { echo "Missing on this runner: $tool" >&2; missing=1; }
+          done
+          [ "$missing" = 0 ]
+          echo "node $(node -p 'process.version + " " + process.arch'), yarn $(yarn --version)"
 
       - name: Retrieve name and version
         id: app
@@ -54,6 +96,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: 'stable'
+          architecture: ${{ matrix.node-arch }}
 
       - name: Environment setup
         run: |
@@ -192,3 +235,8 @@ jobs:
           files=()
           while IFS= read -r f; do files+=("$f"); done < installers.txt
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+
+      - name: Remove the macOS signing keychain
+        if: always() && inputs.sign && runner.os == 'macOS'
+        shell: bash
+        run: bash ./scripts/macos-signing-keychain.sh delete

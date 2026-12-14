@@ -29,7 +29,7 @@ const X86_64_V3_FLAGS = [
 
 /**
  * @param {NodeJS.Platform} platform
- * @param {string} arch  `process.arch` of the build host, which is the target arch on the release runners
+ * @param {string} arch  `process.arch` of the node that runs the build, which is the target arch
  * @returns {string[]}
  */
 export function whisperConfigureFlags(platform, arch) {
@@ -41,6 +41,9 @@ export function whisperConfigureFlags(platform, arch) {
     '-DBUILD_SHARED_LIBS=OFF',
     '-DGGML_NATIVE=OFF',
     ...(arch === 'x64' ? X86_64_V3_FLAGS : []),
+    // Without this, cmake builds for the architecture it runs as, which on a
+    // self-hosted Apple silicon runner is arm64 even when node is x64.
+    ...(isDarwin ? [`-DCMAKE_OSX_ARCHITECTURES=${arch === 'x64' ? 'x86_64' : 'arm64'}`] : []),
     `-DGGML_METAL=${isDarwin ? 'ON' : 'OFF'}`,
     `-DGGML_METAL_EMBED_LIBRARY=${isDarwin ? 'ON' : 'OFF'}`,
   ];

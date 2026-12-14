@@ -31,6 +31,14 @@ describe('whisperConfigureFlags', () => {
     expect(whisperConfigureFlags('linux', 'x64')).toContain('-DGGML_METAL=OFF');
   });
 
+  it('names the macOS target architecture, so an x64 build on Apple silicon is not arm64', () => {
+    expect(whisperConfigureFlags('darwin', 'x64')).toContain('-DCMAKE_OSX_ARCHITECTURES=x86_64');
+    expect(whisperConfigureFlags('darwin', 'arm64')).toContain('-DCMAKE_OSX_ARCHITECTURES=arm64');
+    expect(whisperConfigureFlags('linux', 'x64').join(' ')).not.toContain(
+      'CMAKE_OSX_ARCHITECTURES',
+    );
+  });
+
   it('builds one static release binary', () => {
     const flags = whisperConfigureFlags('linux', 'x64');
     expect(flags).toContain('-DCMAKE_BUILD_TYPE=Release');
