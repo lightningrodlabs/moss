@@ -92,21 +92,31 @@ searchAssets: async (appletClient, appletHash, weaveServices, searchFilter, opti
       snippet: match.snippet,
       label: 'Note',
       openContext: { offset: match.offset },
+      timestamp: match.writtenAt,
     })),
     matchCount: note.matches.length,
+    lastModified: note.lastModified,
   }));
 },
 ```
 
-Return one hit per item, with the item's own WAL. Return the best hits first and at most `options.limit` of them, because Moss shows no more than that for one Tool.
+Return one hit per item, with the item's own WAL. Return at most `options.limit` of them, because Moss shows no more than that for one Tool. If more items match, return the most recent ones, most recent first.
 
 `matches` lists the places where the text matched in the item's content, at most `options.maxMatchesPerHit` of them. Leave it out when the match is only in the name. Moss decides how many matches it shows and how. Each match has these fields:
 
 - `snippet` holds the matching text and the text around it. `snippetAround(text, searchFilter)` from `@theweave/api` makes one for the first match in a text.
 - `label` is an optional short label for where the match is, for example `'Comment'`.
+- `timestamp` is the optional time the matched part was written. See below.
 - `openContext` is an optional value that lets the Tool show the match. When the user opens the hit, Moss opens the item's WAL with this value as its `context`. Moss does not put it into the WAL that the user copies to the pocket, so the pocket holds the item itself.
 
 `matchCount` is the total number of matches in the item, for the case that it is more than `matches` holds.
+
+Moss shows the hits of all Tools in one list, with the most recent first. Two optional fields give Moss the time, in milliseconds since the Unix epoch:
+
+- `lastModified` on a hit is the time the item last changed.
+- `timestamp` on a match is the time the matched part was written, for example the time of a chat message.
+
+Moss ranks a hit by the newest of these times. A hit with no time comes after all hits that have one, so set at least `lastModified`. A Holochain action timestamp counts microseconds. Divide it by 1000.
 
 Keep `search` as well, because an earlier Moss version only calls `search`. A Tool that does not define `searchAssets` works as before.
 
