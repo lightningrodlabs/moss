@@ -32,7 +32,7 @@ export class WalToPocket extends LitElement {
 
   render() {
     return html`
-      <sl-tooltip content=${msg('Add to Clipboard')}>
+      <sl-tooltip content=${msg('Add to Pocket')}>
         <div
           class="row btn"
           tabindex="0"

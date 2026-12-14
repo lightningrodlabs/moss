@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Si prega di notare che le traduzioni linguistiche qui sono state fatte dall'IA. Se trovi errori, inviaci il tuo feedback. Puoi attivare lo strumento di screenshot/feedback in-app nella finestra di dialogo Feedback accessibile dal pulsante Feedback nella pagina iniziale.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>per aprire gli appunti</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Niente nella tua tasca. Cerca le icone della tasca per aggiungere elementi alla tua tasca.</target>
@@ -4458,6 +4454,10 @@ inizia ora</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Data e ora</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>per aprire la Tasca</target>
 </trans-unit>
 </body>
 </file>

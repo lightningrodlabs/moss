@@ -1254,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Veuillez noter que les traductions linguistiques ici ont été réalisées par l'IA. Si vous trouvez des erreurs, veuillez nous envoyer vos commentaires. Vous pouvez activer l'outil de capture d'écran/feedbacks accessible depuis le bouton Feedback sur la page d'accueil.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>pour ouvrir le presse-papiers</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Rien dans votre poche. Cherchez les icônes de la Poche pour ajouter des éléments à votre Poche.</target>
@@ -4458,6 +4454,10 @@ commence maintenant</target>
 <trans-unit id="s4d1fe77d90575785">
   <source>Date and time</source>
   <target>Date et heure</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>pour ouvrir la Poche</target>
 </trans-unit>
 </body>
 </file>

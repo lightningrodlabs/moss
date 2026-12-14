@@ -23,6 +23,7 @@ import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '@shoelace-style/shoelace/dist/components/icon-button/icon-button.js';
 
 import '@theweave/elements/dist/elements/select-asset-menu.js';
+import '@theweave/elements/dist/elements/wal-to-pocket.js';
 
 import './edit-post.js';
 import './asset-element.js';
