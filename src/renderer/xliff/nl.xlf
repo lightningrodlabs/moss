@@ -642,22 +642,6 @@
   <source>received by:</source>
   <target>ontvangen door:</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>Foyer</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>De Foyer is een ruimte om tijdelijke berichten te sturen naar andere leden van de groep.</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>Geen van deze berichten wordt ooit opgeslagen en ze gaan alleen naar andere leden die als online verschijnen in de ledenlijst van de groep.</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>Foyer-berichten:</target>
-</trans-unit>
 <trans-unit id="s92c66a30f352bb00">
   <source>my message</source>
   <target>mijn bericht</target>
@@ -2267,10 +2251,6 @@ begint nu</target>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>Opties</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>Foyer (chat)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4455,6 +4435,109 @@ begint nu</target>
   <source>Date and time</source>
   <target>Datum en tijd</target>
 </trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>Berichten gaan alleen naar leden die in de ledenlijst van de groep als online worden weergegeven. Als je afwezig bent, kun je ze later niet ophalen.</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss bewaart de berichten die je hebt verzonden en ontvangen 24 uur op deze computer. Een lijn in het gesprek laat zien wanneer je afwezig was.</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>Je was afwezig: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target>Je was <x id="0" equiv-text="${cuts.length}"/> keer afwezig: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>Haard (chat)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>De Haard is een ruimte om tijdelijke berichten te sturen naar andere leden van de groep.</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>De Haard haalt berichten van tijdens je afwezigheid niet op</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>Haard-berichten:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>Haard</target>
+</trans-unit>
+<trans-unit id="s75b58577b61d1fae">
+  <source>Add to message</source>
+  <target>Aan bericht toevoegen</target>
+</trans-unit>
+<trans-unit id="sbeb49d25c8f597fb">
+  <source>Send file</source>
+  <target>Bestand verzenden</target>
+</trans-unit>
+<trans-unit id="s0efddc00e76a4551">
+  <source>Available while Moss is open</source>
+  <target>Beschikbaar zolang Moss open is</target>
+</trans-unit>
+<trans-unit id="s209ea341a698436c">
+  <source>No longer shared</source>
+  <target>Niet meer gedeeld</target>
+</trans-unit>
+<trans-unit id="s752f8d9ba5e51d72">
+  <source>Received</source>
+  <target>Ontvangen</target>
+</trans-unit>
+<trans-unit id="se92059f9f57b9e40">
+  <source>No longer available</source>
+  <target>Niet meer beschikbaar</target>
+</trans-unit>
+<trans-unit id="s25eaa8c98bbc9e31">
+  <source>Interrupted</source>
+  <target>Onderbroken</target>
+</trans-unit>
+<trans-unit id="sc3ec8e4e3d76466b">
+  <source>Sender is offline</source>
+  <target>Afzender is offline</target>
+</trans-unit>
+<trans-unit id="s13be1af9766661e9">
+  <source>Accept</source>
+  <target>Accepteren</target>
+</trans-unit>
+<trans-unit id="s1fe0e4fe4b57397f">
+  <source>Files can be at most 100 MB</source>
+  <target>Bestanden mogen maximaal 100 MB groot zijn</target>
+</trans-unit>
+<trans-unit id="s2adf9d436a637884">
+  <source>This image cannot be read</source>
+  <target>Deze afbeelding kan niet worden gelezen</target>
+</trans-unit>
+<trans-unit id="safb106491fdb1a48">
+  <source>Mention a member</source>
+  <target>Een lid vermelden</target>
+</trans-unit>
+<trans-unit id="sb68bad0cd49e6469">
+  <source>Pasted image</source>
+  <target>Geplakte afbeelding</target>
+</trans-unit>
+<trans-unit id="s20eb419b9f966ef3">
+  <source>This file cannot be read</source>
+  <target>Dit bestand kan niet worden gelezen</target>
+</trans-unit>
+<trans-unit id="s86c64f58c1f9f5d9">
+  <source>Show the image at full size</source>
+  <target>Afbeelding op volledige grootte tonen</target>
+</trans-unit>
+<trans-unit id="sb7632ac252ccffa8">
+  <source>A message can have at most <x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/> characters. Send longer text as a file.</source>
+        <target>Een bericht kan maximaal <x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/> tekens hebben. Verstuur langere tekst als bestand.</target>
+</trans-unit>
+<trans-unit id="s631784b3d687db57">
+  <source>The message was not sent</source>
+        <target>Het bericht is niet verzonden</target>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>om de Pocket te openen</target>

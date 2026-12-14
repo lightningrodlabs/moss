@@ -1,19 +1,17 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { localized, msg, str } from '@lit/localize';
+import { notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { consume } from '@lit/context';
 import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
 import '../../ui/moss-dialog.js';
-import '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@shoelace-style/shoelace/dist/components/dropdown/dropdown.js';
 import '@shoelace-style/shoelace/dist/components/menu/menu.js';
 import '@shoelace-style/shoelace/dist/components/menu-item/menu-item.js';
-import SlTextarea from '@shoelace-style/shoelace/dist/components/textarea/textarea.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 
 import { groupStoreContext } from '../context.js';
@@ -21,6 +19,8 @@ import { GroupStore } from '../group-store.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStoreContext } from '../../context.js';
 import { Message, Payload, Stream } from '../stream.js';
+import { type FoyerStore, GROUP_STREAM } from '../foyer.js';
+import { type FoyerCut, foyerTimeline } from '../foyer-history.js';
 import { get, StoreSubscriber } from '@holochain-open-dev/stores';
 import {
   AgentPubKey,
@@ -28,13 +28,18 @@ import {
   decodeHashFromBase64,
   encodeHashToBase64,
 } from '@holochain/client';
-import { mdiChat, mdiMessageCog, mdiSofa } from '@mdi/js';
+import { mdiChat, mdiMessageCog } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
-import { sendIcon } from '../../ui/icons.js';
-import '../../asr/dictation-button.js';
-import { appendTranscript } from '../../asr/dictation.js';
+import { hearthIcon } from '../../ui/icons.js';
+import './foyer-file-offer.js';
+import './foyer-input.js';
+import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-attachment.js';
+import type { FoyerDraft } from './foyer-draft.js';
+import { liveFoyer } from '../live-foyer.js';
+import type { MentionMember } from './foyer-mentions.js';
 import { foyerMessageHtml } from './foyer-text.js';
+import { foyerTime } from './foyer-time.js';
 import {
   FoyerNotificationSettings,
   FoyerMessageUrgency,
@@ -56,62 +61,60 @@ export class FoyerStream extends LitElement {
     () => [this.groupStore],
   );
 
+  _profiles = new StoreSubscriber(
+    this,
+    () => this.groupStore.allProfiles,
+    () => [this.groupStore],
+  );
+
   @state()
   stream: Stream | undefined;
-
-  @query('#msg-input')
-  private _msgInput!: SlTextarea;
 
   @query('#stream')
   private _conversationContainer!: HTMLElement;
 
-  // Once the message wraps past one line, the mic and send buttons stack
-  // in a column so the text keeps more width. They go back side by side
-  // only when the input is empty, because stacking widens the input and
-  // could otherwise unwrap the text and flip the layout back and forth.
+  private _boundGroupStore: GroupStore | undefined;
+
+  // Moss replaces the group store, and the foyer store with it, when groups
+  // or tools change, so the view follows whichever store is current.
+  willUpdate() {
+    if (!this.groupStore || this.groupStore === this._boundGroupStore) return;
+    const groupStore = this.groupStore;
+    this._boundGroupStore = groupStore;
+    this._notificationSettings = groupStore.getFoyerNotificationSettingsValue();
+    groupStore.foyerReady
+      .then((foyer) => {
+        if (this._boundGroupStore === groupStore) this._showFoyer(foyer);
+      })
+      .catch((e) => console.error('Failed to load the foyer:', e));
+  }
+
+  private _showFoyer(foyer: FoyerStore) {
+    this._foyer = foyer;
+    this.stream = get(foyer.streams)[GROUP_STREAM];
+    if (this._messages) return;
+    this._messages = new StoreSubscriber(
+      this,
+      () => this.stream!.messages,
+      () => [this.stream],
+    );
+    this._acks = new StoreSubscriber(
+      this,
+      () => this.stream!.acks(),
+      () => [this.stream],
+    );
+    this._cuts = new StoreSubscriber(
+      this,
+      () => this._foyer!.history.cuts,
+      () => [this._foyer],
+    );
+  }
+
   @state()
-  _stackButtons = false;
+  private _foyer: FoyerStore | undefined;
 
-  private _singleLineInputHeight = 0;
-
-  private _inputResize = new ResizeObserver(() => this._updateButtonStacking());
-
-  private _updateButtonStacking() {
-    const height = this._msgInput?.getBoundingClientRect().height ?? 0;
-    if (height === 0) return; // hidden; nothing to measure
-    if (!this._msgInput.value) {
-      this._singleLineInputHeight = height;
-      this._stackButtons = false;
-    } else if (this._singleLineInputHeight && height > this._singleLineInputHeight + 4) {
-      this._stackButtons = true;
-    }
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    if (this._msgInput) this._inputResize.observe(this._msgInput);
-  }
-
-  async firstUpdated() {
-    this._inputResize.observe(this._msgInput);
-    console.log('this.groupStore.foyerStore', this.groupStore.foyerStore);
-    // Load notification settings
-    this._notificationSettings = this.groupStore.getFoyerNotificationSettingsValue();
-
-    setTimeout(() => {
-      this.stream = get(this.groupStore.foyerStore.streams)['_all'];
-      this._messages = new StoreSubscriber(
-        this,
-        () => this.stream!.messages,
-        () => [this.stream],
-      );
-      this._acks = new StoreSubscriber(
-        this,
-        () => this.stream!.acks(),
-        () => [this.stream],
-      );
-    }, 100);
-  }
+  @state()
+  _cuts: StoreSubscriber<FoyerCut[]> | undefined;
 
   @state()
   _messages: StoreSubscriber<Message[]> | undefined;
@@ -124,9 +127,6 @@ export class FoyerStream extends LitElement {
 
   @state()
   previousMessageCount: number = 0;
-
-  @state()
-  disabled = true;
 
   @state()
   _notificationSettings: FoyerNotificationSettings = DEFAULT_FOYER_NOTIFICATION_SETTINGS;
@@ -159,7 +159,6 @@ export class FoyerStream extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._inputResize.disconnect();
     document.removeEventListener('click', this._boundCloseOnOutsideClick);
   }
 
@@ -195,33 +194,67 @@ export class FoyerStream extends LitElement {
     else {
       for (const key in peers) {
         const status = peers[key];
-        if (key != this.groupStore.foyerStore.myPubKeyB64 && status.status !== 'offline')
+        if (
+          key != encodeHashToBase64(this.groupStore.groupClient.myPubKey) &&
+          status.status !== 'offline'
+        )
           agents.push(decodeHashFromBase64(key));
       }
     }
     return agents;
   }
 
+  /** Only online members, because nobody else receives the message. */
+  getMentionMembers(): MentionMember[] {
+    if (this._profiles.value?.status !== 'complete') return [];
+    const online = new Set(this.getRecipients().map((agent) => encodeHashToBase64(agent)));
+    const members: MentionMember[] = [];
+    for (const [key, profile] of this._profiles.value.value.entries()) {
+      const agent = encodeHashToBase64(key);
+      if (profile.type === 'profile' && online.has(agent)) {
+        members.push({ agent, nickname: profile.profile.entry.nickname });
+      }
+    }
+    return members;
+  }
+
   convertMessageText = (text: string): string => foyerMessageHtml(text);
 
-  sendMessage = async () => {
+  /** Resolves with the part of the draft that was not sent, for the user to keep. */
+  sendDraft = async (draft: FoyerDraft): Promise<FoyerDraft | undefined> => {
+    const { mossStore } = this;
+    const { groupDnaHash, files } = this.groupStore;
+    // A store that replaces the current one does not know yet who is online.
+    const recipients = this.getRecipients();
+    let attachment: Attachment | undefined = draft.image;
+    if (draft.file) {
+      try {
+        attachment = await files.shares.offer(draft.file);
+      } catch (e) {
+        console.warn('Failed to offer a file:', e);
+        notifyError(msg('This file cannot be read'));
+        return { text: draft.text };
+      }
+    }
+    let foyer: FoyerStore;
+    try {
+      foyer = await liveFoyer((hash) => mossStore.groupStore(hash), groupDnaHash);
+    } catch (e) {
+      console.warn('Failed to send a message:', e);
+      notifyError(msg('The message was not sent'));
+      return draft;
+    }
     const payload: Payload = {
       type: 'Msg',
-      text: this._msgInput.value,
+      text: attachment && !draft.text.trim() ? fallbackText(attachment) : draft.text,
       created: Date.now(),
+      attachment,
     };
-    const hashes = this.getRecipients();
-    console.log('SENDING TO', hashes, this.groupStore.foyerStore);
-    await this.groupStore.foyerStore.sendMessage('_all', payload, hashes);
-    this._msgInput.value = '';
-    this.disabled = true;
-    this._msgInput.focus();
-  };
-
-  /** Dictated text goes into the input for the user to edit and send. */
-  appendDictation = (text: string) => {
-    this._msgInput.value = appendTranscript(this._msgInput.value, text);
-    this.disabled = !this._msgInput.value;
+    // From here on the message is in the conversation, and is sent again if this fails.
+    foyer
+      .sendMessage(GROUP_STREAM, payload, recipients)
+      .catch((e) => console.warn('Failed to send a message:', e));
+    return undefined;
   };
 
   getAckCount = (acks: { [key: number]: HoloHashMap<Uint8Array, boolean> }, msgId): number => {
@@ -265,30 +298,107 @@ export class FoyerStream extends LitElement {
   renderFoyerInfo() {
     return html` <moss-dialog
       id="foyer-info-dialog"
-      width="500px"
+      width="580px"
       headerAlign="center"
       contentPadding="32px 40px"
     >
-      <span slot="header" class="row" style="align-items: center; justify-content: center;">
-        <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
+      <span
+        slot="header"
+        class="row"
+        style="align-items: center; justify-content: center; gap: 6px;"
+      >
+        ${hearthIcon()}
         <sl-icon .src=${wrapPathInSvg(mdiChat)}></sl-icon>
-        <span style="margin-left: 5px;">${msg('Foyer')}</span>
+        <span>${msg('Hearth')}</span>
       </span>
       <div slot="content">
         <div style="font-size: 20px;">
           <p>
             ${msg(
-              'The Foyer is a space for sending ephemeral messages to other members of the group.',
+              'The Hearth is a space for sending ephemeral messages to other members of the group.',
             )}
           </p>
           <p>
             ${msg(
-              "None of these messages are ever stored, and they only go to other members who show as online in the group's member list.",
+              "Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.",
+            )}
+          </p>
+          <p>
+            ${msg(
+              'Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.',
             )}
           </p>
         </div>
       </div>
     </moss-dialog>`;
+  }
+
+  renderCut(cuts: FoyerCut[]) {
+    const from = foyerTime(cuts[0].from);
+    const to = foyerTime(cuts[cuts.length - 1].to);
+    return html`
+      <div class="cut" role="separator">
+        <div class="cut-title">
+          ${cuts.length === 1
+            ? msg(str`You were away ${from} – ${to}`)
+            : msg(str`You were away ${cuts.length} times, ${from} – ${to}`)}
+        </div>
+        <div>${msg('The Hearth does not catch up on messages sent while you were away')}</div>
+      </div>
+    `;
+  }
+
+  @state()
+  private _openImage: ImageAttachment | undefined;
+
+  renderAttachment(attachment: Attachment, sender: AgentPubKey) {
+    if (attachment.kind === 'file') {
+      const senderB64 = encodeHashToBase64(sender);
+      const status = this._peersStatus.value?.[senderB64]?.status;
+      return html`
+        <foyer-file-offer
+          .offer=${attachment}
+          .sender=${sender}
+          .downloads=${this.groupStore.files.downloads}
+          .isMine=${senderB64 === encodeHashToBase64(this.groupStore.groupClient.myPubKey)}
+          .isShared=${this.groupStore.files.shares.has(attachment.fileId)}
+          .senderOnline=${!!status && status !== 'offline'}
+        ></foyer-file-offer>
+      `;
+    }
+    return html`
+      <button
+        class="image-button"
+        aria-label=${msg('Show the image at full size')}
+        @click=${() => {
+          this._openImage = attachment;
+        }}
+      >
+        <img
+          src=${attachment.dataUrl}
+          width=${attachment.width}
+          height=${attachment.height}
+          alt=""
+        />
+      </button>
+    `;
+  }
+
+  renderOpenImage() {
+    return html`
+      <moss-dialog
+        class="image-dialog"
+        width="fit-content"
+        .noHeader=${true}
+        contentPadding="24px"
+        ?open=${!!this._openImage}
+        @sl-after-hide=${() => {
+          this._openImage = undefined;
+        }}
+      >
+        ${this._openImage ? html`<img slot="content" src=${this._openImage.dataUrl} alt="" />` : ''}
+      </moss-dialog>
+    `;
   }
 
   renderStream() {
@@ -312,12 +422,16 @@ export class FoyerStream extends LitElement {
         }
       }
     }
-    return this._messages.value.map((msg) => {
-      const isMyMessage = encodeHashToBase64(msg.from) == this.groupStore.foyerStore.myPubKeyB64;
+    const myPubKey = encodeHashToBase64(this.groupStore.groupClient.myPubKey);
+    return foyerTimeline(this._messages.value, this._cuts?.value ?? []).map((item) => {
+      if (item.type === 'cut') return this.renderCut(item.cuts);
+      const msg = item.message;
+      const attachment = msg.payload.type === 'Msg' ? msg.payload.attachment : undefined;
+      const isMyMessage = encodeHashToBase64(msg.from) === myPubKey;
       const msgText = this.convertMessageText((msg.payload as any).text);
       const ackCount = this._acks ? this.getAckCount(this._acks.value, msg.payload.created) : 0;
       return html`
-        <div class="row" style="position: relative;">
+        <div class="row ${item.beforeCut ? 'before-cut' : ''}" style="position: relative;">
           ${isMyMessage ? html`<span style="flex: 1;"></span>` : html``}
           ${!isMyMessage
             ? html`
@@ -333,7 +447,10 @@ export class FoyerStream extends LitElement {
             <div class="msg-content">
               ${msg.payload.type === 'Msg'
                 ? html`
-                    ${unsafeHTML(msgText)}
+                    ${attachment ? this.renderAttachment(attachment, msg.from) : ''}
+                    ${attachment && msg.payload.text === fallbackText(attachment)
+                      ? ''
+                      : unsafeHTML(msgText)}
                     <div class="msg-meta">
                       <span
                         class="msg-timestamp"
@@ -394,7 +511,7 @@ export class FoyerStream extends LitElement {
 
   render() {
     return html`
-      ${this.renderFoyerInfo()}
+      ${this.renderFoyerInfo()} ${this.renderOpenImage()}
       <div class="person-feed">
         <div class="header">
           <div class="column">
@@ -408,10 +525,11 @@ export class FoyerStream extends LitElement {
               class="row info"
               style="align-items: center; font-size: 1.5rem; cursor: help;"
             >
-              <sl-icon .src=${wrapPathInSvg(mdiSofa)}></sl-icon>
+              ${hearthIcon()}
             </div>
             <span
-              >${msg('Foyer Messages:')} ${this._messages ? this._messages.value.length : '0'}</span
+              >${msg('Hearth Messages:')}
+              ${this._messages ? this._messages.value.length : '0'}</span
             >
           </div>
           <div style="display:flex; align-items: center; margin-right: 8px; position: relative;">
@@ -527,42 +645,7 @@ export class FoyerStream extends LitElement {
               ${this.newMessages} new message(s)
             </div>`
           : html``}
-        <div class="send-controls">
-          <sl-textarea
-            id="msg-input"
-            class="msg-input"
-            rows="1"
-            resize="auto"
-            @sl-input=${() => {
-              this.disabled = !this._msgInput?.value;
-            }}
-            @keydown=${(e: KeyboardEvent) => {
-              // Enter sends; Shift+Enter starts a new line; Enter that
-              // confirms an IME composition belongs to the IME.
-              if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-                e.preventDefault();
-                this.sendMessage();
-                e.stopPropagation();
-              }
-            }}
-            placeholder=${msg('my message')}
-          ></sl-textarea>
-          <div class="send-buttons ${this._stackButtons ? 'stacked' : ''}">
-            <moss-dictation-button
-              @dictation-text=${(e: CustomEvent<string>) => this.appendDictation(e.detail)}
-            ></moss-dictation-button>
-            <sl-tooltip content=${msg('Send')}>
-              <button
-                class="moss-button send-button"
-                aria-label=${msg('Send')}
-                ?disabled=${this.disabled}
-                @click=${() => this.sendMessage()}
-              >
-                <div class="column center-content" style="padding-top: 2px;">${sendIcon(18)}</div>
-              </button>
-            </sl-tooltip>
-          </div>
-        </div>
+        <foyer-input .members=${this.getMentionMembers()} .send=${this.sendDraft}></foyer-input>
       </div>
     `;
   }
@@ -615,6 +698,67 @@ export class FoyerStream extends LitElement {
         background: color-mix(in srgb, var(--moss-color-text) 20%, transparent);
         border-radius: 3px;
       }
+      .image-button {
+        all: unset;
+        display: flex;
+        cursor: zoom-in;
+        margin: 4px 0;
+      }
+      .image-button:focus-visible {
+        outline: 2px solid currentColor;
+      }
+      .image-button img {
+        /* The attributes give the shape before the image is decoded, so the
+           stream does not jump. */
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 240px;
+        border-radius: 6px;
+      }
+      .image-dialog img {
+        display: block;
+        max-width: 100%;
+        /* Leaves room for the dialog's margins and padding, so that it does not scroll. */
+        max-height: calc(100vh - 280px);
+      }
+      .before-cut {
+        opacity: 0.6;
+      }
+      .before-cut:hover,
+      .before-cut:focus-within {
+        opacity: 1;
+      }
+      .cut {
+        margin: 10px 0;
+        padding: 12px 10px;
+        position: relative;
+        text-align: center;
+        font-size: 12px;
+        color: var(--moss-color-text);
+      }
+      .cut-title {
+        font-weight: 600;
+      }
+      /* A torn edge above and below the text. */
+      .cut::before,
+      .cut::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background-color: currentColor;
+        opacity: 0.5;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 5 L6 1 L12 5' fill='none' stroke='currentColor'/%3E%3C/svg%3E")
+          repeat-x;
+      }
+      .cut::before {
+        top: 0;
+      }
+      .cut::after {
+        bottom: 0;
+      }
       .msg {
         display: flex;
         flex-direction: column;
@@ -623,6 +767,7 @@ export class FoyerStream extends LitElement {
         color: var(--moss-color-text);
         padding: 3px 10px;
         flex-shrink: 1;
+        min-width: 0;
         align-self: flex-start;
         background-color: var(--moss-color-surface);
         max-width: calc(100% - 10px);
@@ -651,45 +796,6 @@ export class FoyerStream extends LitElement {
         color: var(--moss-color-text-on-accent);
       }
 
-      .send-controls {
-        display: flex;
-        justify-content: flex-end;
-        /* The input grows upward with its text; the buttons stay one line
-           tall at the bottom. */
-        align-items: flex-end;
-        padding: 5px;
-        gap: 8px;
-      }
-
-      .send-buttons {
-        display: flex;
-        gap: 8px;
-        align-items: flex-end;
-        flex-shrink: 0;
-      }
-      /* One line of the input tall, whether side by side or stacked. */
-      .send-buttons moss-dictation-button,
-      .send-buttons .send-button {
-        height: 40px;
-        box-sizing: border-box;
-      }
-      .send-buttons.stacked {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .msg-input {
-        flex: 1;
-        min-width: 0;
-      }
-      .msg-input::part(textarea) {
-        max-height: 9em;
-        overflow-y: auto;
-      }
-      .send-button {
-        padding: 0 11px;
-        border-radius: 9px;
-        flex-shrink: 0;
-      }
       .msg-meta {
         display: flex;
         flex-direction: row;

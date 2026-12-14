@@ -1,10 +1,15 @@
 import { AgentPubKey } from '@holochain/client';
-import { ToolTransferManifest, ToolTransferMessage, ToolTransferRequest } from '@theweave/moss-types';
+import {
+  ToolTransferManifest,
+  ToolTransferMessage,
+  ToolTransferRequest,
+} from '@theweave/moss-types';
 import {
   streamLayout,
   TOOL_TRANSFER_CHUNK_SIZE,
   validateToolTransferManifest,
 } from '@theweave/utils';
+import { downloadChunks } from '../chunked-download';
 import { ToolTransferTransport } from './transport';
 
 export type RequesterOptions = {
@@ -113,35 +118,14 @@ export async function requestToolFromPeer(
     throw new Error(`Peer offered chunk size ${manifest.chunkSize}, expected ${options.chunkSize}`);
   }
 
-  const layout = streamLayout(manifest);
-  const bytes = new Uint8Array(layout.totalSize);
-  let done = 0;
-  let next = 0;
-  let failed = false;
-  // Each worker pulls the next unclaimed chunk until the stream is complete,
-  // which keeps `window` requests in flight without any per-chunk bookkeeping.
-  const worker = async () => {
-    while (next < layout.chunkCount && !failed) {
-      const index = next++;
-      try {
-        const chunk = await fetchChunk(transport, me, peer, requestId, request, index, options);
-        const expectedLength = Math.min(
-          options.chunkSize,
-          layout.totalSize - index * options.chunkSize,
-        );
-        if (chunk.length !== expectedLength) {
-          throw new Error(`Chunk ${index} has ${chunk.length} bytes, expected ${expectedLength}`);
-        }
-        bytes.set(chunk, index * options.chunkSize);
-        done++;
-        onEvent({ type: 'progress', peer, chunksDone: done, chunksTotal: layout.chunkCount });
-      } catch (e) {
-        failed = true;
-        throw e;
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.max(1, options.window) }, worker));
+  const bytes = await downloadChunks({
+    totalSize: streamLayout(manifest).totalSize,
+    chunkSize: options.chunkSize,
+    window: options.window,
+    fetchChunk: (index) => fetchChunk(transport, me, peer, requestId, request, index, options),
+    onProgress: (chunksDone, chunksTotal) =>
+      onEvent({ type: 'progress', peer, chunksDone, chunksTotal }),
+  });
   return { manifest, bytes };
 }
 

@@ -1262,22 +1262,6 @@
   <source>drop to add to pocket</source>
   <target>ドロップしてポケットに追加</target>
 </trans-unit>
-<trans-unit id="s04b098165a8b8e1a">
-  <source>Foyer</source>
-  <target>フォイエ</target>
-</trans-unit>
-<trans-unit id="sf72cde0d8fea70e1">
-  <source>The Foyer is a space for sending ephemeral messages to other members of the group.</source>
-  <target>フォイエは、グループの他のメンバーに一時的なメッセージを送信するためのスペースです。</target>
-</trans-unit>
-<trans-unit id="sd8ea620cc72ecf78">
-  <source>None of these messages are ever stored, and they only go to other members who show as online in the group's member list.</source>
-  <target>これらのメッセージは保存されず、グループのメンバーリストでオンラインとして表示されている他のメンバーにのみ送信されます。</target>
-</trans-unit>
-<trans-unit id="sa9f7f0bd2f12faa0">
-  <source>Foyer Messages:</source>
-  <target>フォイエメッセージ:</target>
-</trans-unit>
 <trans-unit id="s2535b903f4f0e868">
   <source>You need to create or join a Group before you can install Tools.</source>
   <target>ツールをインストールする前に、グループを作成するか参加する必要があります。</target>
@@ -2267,10 +2251,6 @@ starts now</source>
 <trans-unit id="s463b8c4e92751ba5">
   <source>Options</source>
   <target>オプション</target>
-</trans-unit>
-<trans-unit id="s9e25ce9db7de5dbf">
-  <source>Foyer (chat)</source>
-  <target>ホワイエ(チャット)</target>
 </trans-unit>
 <trans-unit id="s8a99b0bc3b99dc00">
   <source>Cycle background color</source>
@@ -4455,6 +4435,109 @@ starts now</source>
   <source>Date and time</source>
   <target>日付と時刻</target>
 </trans-unit>
+<trans-unit id="s23660d179bb5fcba">
+  <source>Messages only go to members who show as online in the group's member list. If you are away, you cannot get them later.</source>
+  <target>メッセージは、グループのメンバーリストでオンラインと表示されているメンバーにのみ届きます。不在の間のメッセージを後から取得することはできません。</target>
+</trans-unit>
+<trans-unit id="sc28f3adc97a7c56b">
+  <source>Moss keeps the messages you sent and received on this computer for 24 hours. A line in the conversation shows when you were away.</source>
+  <target>Moss は、送受信したメッセージをこのコンピューターに 24 時間保存します。会話内の線は、不在だった時間を示します。</target>
+</trans-unit>
+<trans-unit id="s47edf3774d796188">
+  <source>You were away <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></source>
+  <target>不在でした: <x id="0" equiv-text="${from}"/> – <x id="1" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s4f79315a4d8282ce">
+  <source>You were away <x id="0" equiv-text="${cuts.length}"/> times, <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></source>
+  <target><x id="0" equiv-text="${cuts.length}"/> 回不在でした: <x id="1" equiv-text="${from}"/> – <x id="2" equiv-text="${to}"/></target>
+</trans-unit>
+<trans-unit id="s8e5f9c1f58498a52">
+  <source>Hearth (chat)</source>
+  <target>囲炉裏(チャット)</target>
+</trans-unit>
+<trans-unit id="s4342afe25c066092">
+  <source>The Hearth is a space for sending ephemeral messages to other members of the group.</source>
+  <target>囲炉裏は、グループの他のメンバーに一時的なメッセージを送信するためのスペースです。</target>
+</trans-unit>
+<trans-unit id="s409e034ffb0cccbc">
+  <source>The Hearth does not catch up on messages sent while you were away</source>
+  <target>不在中に送信されたメッセージは囲炉裏に後から届きません</target>
+</trans-unit>
+<trans-unit id="s790629753b47b693">
+  <source>Hearth Messages:</source>
+  <target>囲炉裏メッセージ:</target>
+</trans-unit>
+<trans-unit id="s1f57a1c3bfd907b1">
+  <source>Hearth</source>
+  <target>囲炉裏</target>
+</trans-unit>
+<trans-unit id="s75b58577b61d1fae">
+  <source>Add to message</source>
+  <target>メッセージに追加</target>
+</trans-unit>
+<trans-unit id="sbeb49d25c8f597fb">
+  <source>Send file</source>
+  <target>ファイルを送信</target>
+</trans-unit>
+<trans-unit id="s0efddc00e76a4551">
+  <source>Available while Moss is open</source>
+  <target>Moss を開いている間は利用可能</target>
+</trans-unit>
+<trans-unit id="s209ea341a698436c">
+  <source>No longer shared</source>
+  <target>共有は終了しました</target>
+</trans-unit>
+<trans-unit id="s752f8d9ba5e51d72">
+  <source>Received</source>
+  <target>受信済み</target>
+</trans-unit>
+<trans-unit id="se92059f9f57b9e40">
+  <source>No longer available</source>
+  <target>利用できなくなりました</target>
+</trans-unit>
+<trans-unit id="s25eaa8c98bbc9e31">
+  <source>Interrupted</source>
+  <target>中断されました</target>
+</trans-unit>
+<trans-unit id="sc3ec8e4e3d76466b">
+  <source>Sender is offline</source>
+  <target>送信者はオフラインです</target>
+</trans-unit>
+<trans-unit id="s13be1af9766661e9">
+  <source>Accept</source>
+  <target>受け取る</target>
+</trans-unit>
+<trans-unit id="s1fe0e4fe4b57397f">
+  <source>Files can be at most 100 MB</source>
+  <target>ファイルは最大 100 MB までです</target>
+</trans-unit>
+<trans-unit id="s2adf9d436a637884">
+  <source>This image cannot be read</source>
+  <target>この画像を読み込めません</target>
+</trans-unit>
+<trans-unit id="safb106491fdb1a48">
+  <source>Mention a member</source>
+  <target>メンバーにメンション</target>
+</trans-unit>
+<trans-unit id="sb68bad0cd49e6469">
+  <source>Pasted image</source>
+  <target>貼り付けた画像</target>
+</trans-unit>
+<trans-unit id="s20eb419b9f966ef3">
+  <source>This file cannot be read</source>
+  <target>このファイルを読み込めません</target>
+</trans-unit>
+<trans-unit id="s86c64f58c1f9f5d9">
+  <source>Show the image at full size</source>
+  <target>画像を原寸で表示</target>
+</trans-unit>
+<trans-unit id="sb7632ac252ccffa8">
+  <source>A message can have at most <x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/> characters. Send longer text as a file.</source>
+        <target>メッセージは最大<x id="0" equiv-text="${MAX_MESSAGE_CHARACTERS}"/>文字です。長い文章はファイルとして送信してください。</target>
+</trans-unit>
+<trans-unit id="s631784b3d687db57">
+  <source>The message was not sent</source>
+        <target>メッセージは送信されませんでした</target>
 <trans-unit id="s558ea0bb62198b37">
   <source>to open the Pocket</source>
   <target>でポケットを開く</target>

@@ -57,6 +57,8 @@ import {
   WeaveLocation,
   ZomeCallLogInfo,
 } from '@theweave/api';
+import { GroupFiles } from './groups/file-transfer/group-files.js';
+import { foyerImageStore } from './groups/foyer-image-store.js';
 import { GroupStore } from './groups/group-store.js';
 import { DnaLocation, HrlLocation, locateHrl } from './processes/hrl/locate-hrl.js';
 import {
@@ -226,6 +228,8 @@ export class MossStore {
     this.isAppletDev = !!appletDevConfig;
     if (appletDevConfig) this.devModeToolLibrary = devModeToolLibraryFromDevConfig(appletDevConfig);
 
+    foyerImageStore().prepare();
+
     // Preload notification sounds
     notificationAudio.preloadBuiltinSounds();
     const soundSettings = this.persistedStore.notificationSoundSettings.value();
@@ -238,6 +242,24 @@ export class MossStore {
   version: string;
 
   persistedStore: PersistedStore = new PersistedStore();
+
+  private _groupFiles = new DnaHashMap<GroupFiles>();
+
+  /**
+   * The files that a group exchanges. They live here because a GroupStore is
+   * replaced whenever groups or Tools change, and offers and downloads must
+   * outlast that. Each new GroupStore passes its client.
+   */
+  groupFiles(groupDnaHash: DnaHash, groupClient: GroupClient): GroupFiles {
+    let files = this._groupFiles.get(groupDnaHash);
+    if (files) {
+      files.use(groupClient);
+    } else {
+      files = new GroupFiles(groupClient);
+      this._groupFiles.set(groupDnaHash, files);
+    }
+    return files;
+  }
 
   mossCache: MossCache = new MossCache();
 
@@ -1202,6 +1224,9 @@ export class MossStore {
     );
 
     await this.reloadManualStores();
+    this._groupFiles.get(groupDnaHash)?.cleanup();
+    this._groupFiles.delete(groupDnaHash);
+    this.persistedStore.removeFoyerHistory(encodeHashToBase64(groupDnaHash));
   }
 
   /**
@@ -1328,6 +1353,8 @@ export class MossStore {
     } else {
       onlineDebugLog('[OnlineDebug] groupStores.reload(): initial load (no previous stores)');
     }
+
+    this.persistedStore.removeExpiredFoyerHistories();
 
     const groupStores = new DnaHashMap<GroupStore>();
     const apps = await this.adminWebsocket.listApps({});

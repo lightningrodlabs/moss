@@ -1,4 +1,5 @@
 import { html } from 'lit';
+import { mdiFire } from '@mdi/js';
 
 export const mossIcon = (size = 58) => html`
   <svg
@@ -763,3 +764,18 @@ export const turingBlobIconHover = (size = 48) =>
       </filter>
     </defs>
   </svg>`;
+
+/** A large flame under a mantel. The default size follows the text, as `sl-icon` does. */
+export const hearthIcon = (size: number | string = '1em') => html`
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width=${size}
+    height=${size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M1 2h22v3H1zM2 6h2.2v16H2zM19.8 6H22v16h-2.2z" />
+    <path transform="translate(2.4 4.6) scale(0.8)" d=${mdiFire} />
+  </svg>
+`;

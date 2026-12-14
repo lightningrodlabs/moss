@@ -1,9 +1,11 @@
 import { AgentPubKey, HoloHashMap } from '@holochain/client';
-import { writable, type Readable, type Writable, derived } from 'svelte/store';
+import { get, writable, type Readable, type Writable, derived } from 'svelte/store';
+import type { Attachment } from './foyer-attachment.js';
 
 export type Msg = {
   created: number;
   text: string;
+  attachment?: Attachment;
 };
 
 export type Payload =
@@ -30,7 +32,8 @@ export class Stream {
   acks() {
     return derived(this._acks, (store) => store);
   }
-  addMessage(message: Message) {
+  /** Returns whether the message adds something new; a peer can send the same one again. */
+  addMessage(message: Message): boolean {
     if (message.payload.type == 'Ack') {
       this._acks.update((acks) => {
         let ack = acks[message.payload.created];
@@ -43,14 +46,34 @@ export class Stream {
       });
     } else if (message.payload.type == 'Msg') {
       if (!(message.payload.created in this._store)) {
-        console.log('Adding Message', message);
         this._store[message.payload.created] = message;
         this.store.update((messages) => {
           messages.push(message);
           return messages;
         });
+        return true;
       }
     }
+    return false;
+  }
+  /** Completes a message whose attachment was loaded after its text. */
+  setAttachment(created: number, attachment: Attachment) {
+    const message: Message | undefined = this._store[created];
+    if (message?.payload.type !== 'Msg') return;
+    message.payload.attachment = attachment;
+    this.store.update((messages) => messages);
+  }
+  /** Returns whether any message was removed. */
+  removeReceivedBefore(time: number): boolean {
+    const expired = get(this.store).filter((m) => m.received < time);
+    if (expired.length === 0) return false;
+    for (const { payload } of expired) delete this._store[payload.created];
+    this._acks.update((acks) => {
+      for (const { payload } of expired) delete acks[payload.created];
+      return acks;
+    });
+    this.store.update((messages) => messages.filter((m) => m.received >= time));
+    return true;
   }
   findMessage(msgId: number) {
     return this._store[msgId];
