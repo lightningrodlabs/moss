@@ -373,26 +373,23 @@ export class NotificationAsset extends LitElement {
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 5px;
-        background: var(--moss-dark-green);
-        color: #fff;
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         flex: 1;
       }
       .notification-card:hover {
-        background: var(--moss-hint-green);
+        background: var(--moss-color-control-hover);
         cursor: pointer;
       }
       .notification-title {
         font-weight: bold;
-        color: #fff;
         flex: 1;
       }
       .notification-date {
         font-size: 0.9em;
-        color: #fff;
       }
       .notification-content {
         font-size: 1em;
-        color: #fff;
       }
     `,
   ];
