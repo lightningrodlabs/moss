@@ -43,10 +43,10 @@ export const feedbackIssueCardStyles = css`
     font-size: 14px;
   }
   .comment.team {
-    border-left-color: var(--moss-purple);
+    border-left-color: var(--moss-color-accent);
   }
   .comment.reporter {
-    border-left-color: var(--moss-main-green);
+    border-left-color: var(--moss-color-control-hover);
   }
   .comment.other {
     border-left-color: var(--moss-color-text-subtle);
@@ -61,7 +61,7 @@ export const feedbackIssueCardStyles = css`
   }
   .notification-dot {
     font-weight: bold;
-    background: var(--moss-purple);
+    background: var(--moss-color-accent);
     border-radius: 10px;
     height: 10px;
     min-width: 10px;

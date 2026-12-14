@@ -413,7 +413,7 @@ export class ToolInfoDialog extends LitElement {
         justify-content: flex-end;
         margin-top: 24px;
         padding-top: 20px;
-        border-top: 1px solid var(--moss-grey-light);
+        border-top: 1px solid var(--moss-color-border-subtle);
       }
       .action-footer button {
         padding: 10px 28px;

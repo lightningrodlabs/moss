@@ -1970,11 +1970,11 @@ export class MainDashboard extends LitElement {
           top: -4px;
           right: -8px;
           font-weight: bold;
-          background: var(--moss-purple);
+          background: var(--moss-color-accent);
           border-radius: 4px;
           height: 16px;
           min-width: 18px;
-          color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
+          color: var(--moss-color-text-on-accent);
           font-size: 12px;
           z-index: 1;
         }
@@ -2042,7 +2042,7 @@ export class MainDashboard extends LitElement {
         }
 
         .home-button:focus-visible {
-          outline: 2px solid var(--moss-purple);
+          outline: 2px solid var(--moss-color-accent);
         }
 
         .selected {
@@ -2167,7 +2167,7 @@ export class MainDashboard extends LitElement {
 
         .personal-view {
           /* background-color: #689d19; */
-          /* background-color: var(--moss-dark-green); */
+          /* background-color: var(--moss-color-text); */
           background: none;
         }
 
@@ -2235,7 +2235,7 @@ export class MainDashboard extends LitElement {
           align-items: center;
           justify-content: center;
           flex-direction: row;
-          color: var(--moss-purple);
+          color: var(--moss-color-accent);
           cursor: pointer;
           margin: 8px;
           height: 25px;

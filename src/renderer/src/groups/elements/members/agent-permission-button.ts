@@ -13,7 +13,7 @@ import { Accountability } from '@theweave/group-client';
 import { localized, msg } from '@lit/localize';
 import { groupStoreContext } from '../../context.js';
 import { GroupStore } from '../../group-store.js';
-import { canDelegateSteward } from '../../accountability-utils.js';
+import { canDelegateSteward, longestLasting } from '../../accountability-utils.js';
 import { mossStyles } from '../../../shared-styles.js';
 import { pencilIcon } from '../../../icons/icons.js';
 
@@ -56,7 +56,6 @@ export class AgentPermissionButton extends LitElement {
   }
 
   renderAccountability(accs: Accountability[]) {
-    console.log('Got Accountabilities: ', accs);
     // No accs == Member
     if (accs.length === 0) {
       return this.canIAddStewards() && !this.noSteward
@@ -70,8 +69,7 @@ export class AgentPermissionButton extends LitElement {
           </button>`
         : html``;
     }
-    // Take first one for now
-    const acc = accs[0];
+    const acc = longestLasting(accs)!;
     switch (acc.type) {
       case 'Progenitor':
         return html`<div class="hint">${msg('no expiry')}</div>`;
@@ -147,7 +145,7 @@ export class AgentPermissionButton extends LitElement {
       }
 
       .green-btn:focus-visible {
-        outline: 2px solid var(--moss-grey-green);
+        outline: 2px solid var(--moss-color-border-strong);
       }
 
       .hint {

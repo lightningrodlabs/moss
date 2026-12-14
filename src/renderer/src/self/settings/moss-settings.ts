@@ -200,7 +200,7 @@ export class MossSettings extends LitElement {
         top: -4px;
         right: -22px;
         font-weight: bold;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         border-radius: 4px;
         height: 16px;
         min-width: 18px;

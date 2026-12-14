@@ -219,6 +219,7 @@ export class AssetView extends LitElement {
         --bg-color: var(--moss-color-button-bg);
         --bg-color-hover: var(--moss-color-button-bg-hover);
         color: var(--moss-color-text-on-accent);
+        --icon-color: var(--moss-color-text-on-accent);
         margin: 3px 0;
         height: 34px;
         width: 34px;

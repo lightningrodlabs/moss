@@ -169,13 +169,9 @@ export class WalCreatedElement extends LitElement {
         background: var(--moss-color-control-hover);
       }
 
-      .share,
-      .add-to-pocket {
-        color: #151a11; /* color-check-ignore: a fixed light button */
-      }
-
       .share {
-        background: #a1f374; /* color-check-ignore: a fixed light button */
+        color: var(--moss-color-text);
+        background: color-mix(in srgb, var(--moss-color-success) 35%, var(--moss-color-surface));
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -185,10 +181,11 @@ export class WalCreatedElement extends LitElement {
       }
 
       .share:hover {
-        background: #c8ffaa; /* color-check-ignore: a fixed light button */
+        background: color-mix(in srgb, var(--moss-color-success) 20%, var(--moss-color-surface));
       }
 
       .add-to-pocket {
+        color: #151a11; /* color-check-ignore: a fixed light button */
         background: #2eb2d7; /* color-check-ignore: a fixed light button */
         align-items: center;
         justify-content: center;

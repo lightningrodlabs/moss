@@ -74,7 +74,7 @@ export const controlStyles = css`
   }
 
   .moss-sidebar-button:focus-visible {
-    outline: 2px solid var(--moss-purple);
+    outline: 2px solid var(--moss-color-accent);
     background: var(--moss-dark-button);
   }
 

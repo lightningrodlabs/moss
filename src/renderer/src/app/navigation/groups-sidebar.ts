@@ -452,7 +452,7 @@ export class GroupsSidebar extends LitElement {
 
       .add-group-button {
         all: unset;
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         background: var(--moss-dark-button);
         border-radius: 8px;
         cursor: pointer;
@@ -465,7 +465,7 @@ export class GroupsSidebar extends LitElement {
       }
 
       .add-group-button:focus-visible {
-        outline: 2px solid var(--moss-purple);
+        outline: 2px solid var(--moss-color-accent);
       }
 
       .context-menu {

@@ -931,8 +931,8 @@ export class GroupStore {
     this.groupClient.getAllAgentsAccountabilities(),
   );
 
-  agentAccountabilities = new LazyHoloHashMap((agent) =>
-    lazyLoad(() => this.groupClient.getAgentAccountabilities(agent)),
+  agentAccountabilities = new LazyHoloHashMap((agent: AgentPubKey) =>
+    lazyReloadableStore(() => this.groupClient.getAgentAccountabilities(agent)),
   );
 
   groupProfile = reloadableLazyLoadAndPollUntil(

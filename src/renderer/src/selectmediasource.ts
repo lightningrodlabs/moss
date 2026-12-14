@@ -109,6 +109,10 @@ export class SelectMediaSource extends LitElement {
     return [
       mossStyles,
       css`
+        :host {
+          color: var(--moss-color-text);
+        }
+
         .thumbnail {
           border-radius: 5px;
           border: 2px solid var(--moss-color-border-strong);

@@ -56,7 +56,7 @@ export class ShareWal extends LitElement {
         align-items: center;
         justify-content: center;
         background: var(--bg-color, var(--weave-color-surface, white));
-        color: var(--weave-color-text, inherit);
+        color: var(--icon-color, var(--weave-color-text, inherit));
         padding: 9px;
         border-radius: 50%;
         box-shadow: 1px 1px 3px #6b6b6b; /* color-check-ignore: shadow */
