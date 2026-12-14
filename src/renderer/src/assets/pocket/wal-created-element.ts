@@ -135,14 +135,15 @@ export class WalCreatedElement extends LitElement {
       .element {
         flex: 1;
         align-items: center;
-        background: #f5f5f5;
+        background: var(--moss-color-surface-sunken);
+        color: var(--moss-color-text);
         border-radius: 8px;
-        box-shadow: 0 0 5px black;
+        box-shadow: 0 0 5px black; /* color-check-ignore: shadow */
         cursor: pointer;
       }
 
       .element:hover {
-        background: #e6eeff;
+        background: var(--moss-color-control-hover);
       }
 
       .icon-container {
@@ -165,11 +166,16 @@ export class WalCreatedElement extends LitElement {
       }
 
       .open:hover {
-        background: #e6eeff;
+        background: var(--moss-color-control-hover);
+      }
+
+      .share,
+      .add-to-pocket {
+        color: #151a11; /* color-check-ignore: a fixed light button */
       }
 
       .share {
-        background: #a1f374;
+        background: #a1f374; /* color-check-ignore: a fixed light button */
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -179,11 +185,11 @@ export class WalCreatedElement extends LitElement {
       }
 
       .share:hover {
-        background: #c8ffaa;
+        background: #c8ffaa; /* color-check-ignore: a fixed light button */
       }
 
       .add-to-pocket {
-        background: #2eb2d7;
+        background: #2eb2d7; /* color-check-ignore: a fixed light button */
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -193,7 +199,7 @@ export class WalCreatedElement extends LitElement {
         cursor: pointer;
       }
       .add-to-pocket:hover {
-        background: #7fd3eb;
+        background: #7fd3eb; /* color-check-ignore: a fixed light button */
       }
     `,
   ];

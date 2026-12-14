@@ -312,7 +312,7 @@ export class PocketSearch extends LitElement implements FormField {
                 >
                   <div class="column center-content">
                     <sl-icon
-                      style="font-size: 26px; color: white;"
+                      style="font-size: 26px; color: var(--moss-color-text-on-accent);"
                       .src=${wrapPathInSvg(mdiArrowRight)}
                     ></sl-icon>
                   </div>
@@ -334,14 +334,15 @@ export class PocketSearch extends LitElement implements FormField {
         }
 
         .to-clipboard {
-          background: #2eb2d7;
+          background: #2eb2d7; /* color-check-ignore: a fixed light button */
+          color: #151a11; /* color-check-ignore: a fixed light button */
           border-radius: 5px;
           padding: 0 8px;
-          box-shadow: 0 0 3px black;
+          box-shadow: 0 0 3px black; /* color-check-ignore: shadow */
         }
 
         .to-clipboard:hover {
-          background: #7fd3eb;
+          background: #7fd3eb; /* color-check-ignore: a fixed light button */
         }
       `,
     ];

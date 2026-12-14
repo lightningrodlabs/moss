@@ -195,7 +195,7 @@ export class WalElement extends LitElement {
         background: var(--moss-color-surface-sunken);
         color: var(--moss-color-text);
         border-radius: 8px;
-        box-shadow: 0 0 5px black;
+        box-shadow: 0 0 5px black; /* color-check-ignore: shadow */
         cursor: pointer;
       }
 
@@ -233,7 +233,7 @@ export class WalElement extends LitElement {
       }
 
       .share {
-        background: #a1f374;
+        background: #a1f374; /* color-check-ignore: a fixed light button */
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -243,11 +243,11 @@ export class WalElement extends LitElement {
       }
 
       .share:hover {
-        background: #c8ffaa;
+        background: #c8ffaa; /* color-check-ignore: a fixed light button */
       }
 
       .clear {
-        background: #ffdbdb;
+        background: #ffdbdb; /* color-check-ignore: a fixed light button */
         align-items: center;
         justify-content: center;
         height: 40px;
@@ -257,7 +257,7 @@ export class WalElement extends LitElement {
         cursor: pointer;
       }
       .clear:hover {
-        background: #eaabab;
+        background: #eaabab; /* color-check-ignore: a fixed light button */
       }
     `,
   ];

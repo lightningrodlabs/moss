@@ -82,7 +82,7 @@ export class ViewFrame extends LitElement {
         style="flex: 1; padding: 0; margin: 0; ${this.loading ? '' : 'display: none'}"
       >
         <img src="loading_animation.svg" />
-        <div style="margin-left: 10px; font-size: 18px; color: #142510">
+        <div style="margin-left: 10px; font-size: 18px; color: var(--moss-color-text)">
           ${this.reloading ? msg('reloading...') : msg('loading...')}
         </div>
         ${this.slowLoading

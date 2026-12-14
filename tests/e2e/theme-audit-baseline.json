@@ -27,7 +27,6 @@
     "custom-view-summary",
     "dht-op-detail",
     "dna-properties-view",
-    "draggable-pocket",
     "edit-custom-view",
     "entry-title",
     "feedback-area-selector",
@@ -40,7 +39,6 @@
     "memory-chart",
     "notification-asset",
     "notification-card",
-    "overlay-pocket",
     "pocket-drop",
     "screen-area-overlay",
     "search-result-element",
@@ -55,7 +53,6 @@
     "wal-element",
     "wal-embed",
     "wal-link",
-    "wal-pocket",
     "wal-to-pocket",
     "wal-window"
   ],

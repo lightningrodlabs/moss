@@ -64,7 +64,7 @@ export class AssetsGraph extends LitElement {
           mass: 12,
           shadow: true,
           font: {
-            color: 'white',
+            color: 'white', // color-check-ignore: the experimental graph is drawn dark in both schemes
           },
         });
         // Add applet nodes and
@@ -110,7 +110,7 @@ export class AssetsGraph extends LitElement {
               mass: 8,
               shadow: true,
               font: {
-                color: 'white',
+                color: 'white', // color-check-ignore: the experimental graph is drawn dark in both schemes
               },
             });
             // Create a connection between the group node and the applet node
@@ -118,7 +118,7 @@ export class AssetsGraph extends LitElement {
               from: groupNodeId,
               to: `applet#${appletId}`,
               width: 8,
-              color: 'darkblue',
+              color: 'darkblue', // color-check-ignore: the experimental graph is drawn dark in both schemes
             });
           }),
         );
@@ -157,7 +157,7 @@ export class AssetsGraph extends LitElement {
                 size: 20,
 
                 font: {
-                  color: 'white',
+                  color: 'white', // color-check-ignore: the experimental graph is drawn dark in both schemes
                 },
               });
             }
@@ -171,7 +171,7 @@ export class AssetsGraph extends LitElement {
                 shadow: true,
                 size: 20,
                 font: {
-                  color: 'white',
+                  color: 'white', // color-check-ignore: the experimental graph is drawn dark in both schemes
                 },
               });
             }
@@ -183,7 +183,7 @@ export class AssetsGraph extends LitElement {
                 from: srcWalStringified,
                 to: dstWalStringified,
                 arrows: { to: true },
-                color: 'black',
+                color: 'black', // color-check-ignore: the experimental graph is drawn dark in both schemes
               });
             }
             assetRelationWithTags.tags.forEach((tag) => {
@@ -192,7 +192,7 @@ export class AssetsGraph extends LitElement {
                 to: dstWalStringified,
                 label: tag,
                 arrows: { to: true },
-                color: 'black',
+                color: 'black', // color-check-ignore: the experimental graph is drawn dark in both schemes
               });
             });
 
@@ -210,7 +210,7 @@ export class AssetsGraph extends LitElement {
                 from: `applet#${appletIdSrc}`,
                 to: srcWalStringified,
                 width: 6,
-                color: '#a00101',
+                color: '#a00101', // color-check-ignore: the experimental graph is drawn dark in both schemes
               });
               const existingEdges = appletToAssetMap[appletIdSrc];
               appletToAssetMap[appletIdSrc] = existingEdges
@@ -225,7 +225,7 @@ export class AssetsGraph extends LitElement {
                 from: `applet#${appletIdDst}`,
                 to: dstWalStringified,
                 width: 6,
-                color: '#a00101',
+                color: '#a00101', // color-check-ignore: the experimental graph is drawn dark in both schemes
               });
               const existingEdges = appletToAssetMap[appletIdDst];
               appletToAssetMap[appletIdDst] = existingEdges
@@ -339,8 +339,13 @@ export class AssetsGraph extends LitElement {
         display: block;
         width: calc(100vw - 74px);
         height: calc(100vh - 17px);
-        color: white;
-        background: rgb(0, 0, 0, 0.2);
+        color: white; /* color-check-ignore: the experimental graph is drawn dark in both schemes */
+        background: rgb(
+          0,
+          0,
+          0,
+          0.2
+        ); /* color-check-ignore: the experimental graph is drawn dark in both schemes */
         border-radius: 10px;
         /* background: white; */
       }
