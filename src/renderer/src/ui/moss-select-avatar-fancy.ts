@@ -178,8 +178,8 @@ export class MossSelectAvatarFancy extends LitElement implements FormField {
         height: 80px;
         width: 80px;
         cursor: pointer;
-        border: 1px solid #778355;
-        background-color: var(--moss-light-green);
+        border: 1px solid var(--moss-color-text-subtle);
+        background-color: var(--moss-color-surface-hover);
       }
 
       .image-picker-img {
@@ -202,8 +202,8 @@ export class MossSelectAvatarFancy extends LitElement implements FormField {
       }
 
       .overlay:hover {
-        background: #000000a9;
-        color: white;
+        background: color-mix(in srgb, var(--moss-color-button-bg) 66%, transparent);
+        color: var(--moss-color-text-on-accent);
       }
 
       .icon-btn {
@@ -215,11 +215,11 @@ export class MossSelectAvatarFancy extends LitElement implements FormField {
         width: 24px;
         height: 24px;
         cursor: pointer;
-        background: #e0eed5;
+        background: var(--moss-color-control-hover);
       }
 
       .grey {
-        background: var(--moss-grey-light);
+        background: var(--moss-color-surface-muted);
       }
     `,
   ];

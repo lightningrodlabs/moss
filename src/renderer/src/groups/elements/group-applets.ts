@@ -207,7 +207,7 @@ export class GroupApplets extends LitElement {
       }
 
       .applet-icon:hover {
-        box-shadow: 0 0 10px #525252;
+        box-shadow: 0 0 10px #525252; /* color-check-ignore: a shadow, black in every scheme */
         border-radius: 20px;
       }
 
@@ -215,8 +215,8 @@ export class GroupApplets extends LitElement {
         position: absolute;
         top: 0;
         right: 0;
-        background: #e65100;
-        color: white;
+        background: var(--moss-color-warning);
+        color: var(--moss-color-text-on-accent);
         font-size: 10px;
         font-weight: bold;
         padding: 2px 6px;

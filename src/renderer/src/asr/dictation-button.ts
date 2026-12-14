@@ -145,15 +145,15 @@ export class MossDictationButton extends LitElement {
       }
       .mic-button.finishing:disabled {
         opacity: 1;
-        background: black;
+        background: var(--moss-color-button-bg);
       }
       .mic-button sl-spinner {
         font-size: 20px;
-        --indicator-color: white;
-        --track-color: rgba(255, 255, 255, 0.3);
+        --indicator-color: var(--moss-color-text-on-accent);
+        --track-color: color-mix(in srgb, var(--moss-color-text-on-accent) 30%, transparent);
       }
       .mic-button.listening {
-        background: #c0392b;
+        background: var(--moss-color-danger);
         animation: pulse 1.4s ease-in-out infinite;
       }
       @keyframes pulse {

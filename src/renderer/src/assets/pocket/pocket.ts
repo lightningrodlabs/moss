@@ -199,10 +199,10 @@ export class MossPocket extends LitElement {
                   style="position: absolute; bottom: -10px; right: -10px; color: var(--sl-color-secondary-950);"
                 >
                   <span
-                    style="background: #e0e0e0; padding: 2px 5px; border-radius: 4px; color: black;"
+                    style="background: var(--moss-color-surface-muted); padding: 2px 5px; border-radius: 4px; color: var(--moss-color-text);"
                     >Alt + S</span
                   >
-                  ${msg('to open Clipboard')}
+                  ${msg('to open the Pocket')}
                 </div>`
               : html``
           }
@@ -228,10 +228,7 @@ export class MossPocket extends LitElement {
                     @click=${() => this.requestCreate()}
                   >
                     <div class="row" style="align-items: center;">
-                      <img
-                        src="magic-wand.svg"
-                        style="color: white; height: 20px; margin-right: 4px;"
-                      />
+                      <img src="magic-wand.svg" style="height: 20px; margin-right: 4px;" />
                       <div>${msg('Create New')}</div>
                     </div>
                   </sl-button>

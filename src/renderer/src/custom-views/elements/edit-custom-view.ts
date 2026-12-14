@@ -99,7 +99,7 @@ export class EditCustomView extends LitElement {
         <form
           class="row"
           ${onSubmit((f) => this.updateCustomView(f))}
-          style="align-items: center; padding: 16px; background-color: white"
+          style="align-items: center; padding: 16px; background-color: var(--moss-color-surface)"
         >
           <select-avatar
             name="logo"

@@ -232,7 +232,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           >
             <moss-mini-button
               variant="secondary"
-              color="#C35C1D"
+              color="var(--moss-color-warning)"
               style="margin-right: 5px;"
               @click=${() => deprecateTool(this.groupStore, this.appletHash)}
               @keypress=${async (e: KeyboardEvent) => {
@@ -419,7 +419,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
   renderAdvancedSection() {
     return html`
       <div class="column meta-settings">
-        <div style="color:#89D6AA">${devIcon(16)} ${msg('Advanced Settings')}</div>
+        <div style="color: var(--console-heading)">${devIcon(16)} ${msg('Advanced Settings')}</div>
         <div class="row items-center">
           <div class="row items-center">
             <span style="margin-left:8px; margin-bottom: 4px; margin-top: 4px;"
@@ -427,7 +427,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
             >
             <div class="row">
               <copy-hash
-                styles="color:#E7EEC4"
+                styles="color: var(--console-value)"
                 .hash=${encodeHashToBase64(this.appletHash)}
               ></copy-hash>
             </div>
@@ -457,8 +457,10 @@ export abstract class BaseAppletSettingsCard extends LitElement {
       }
 
       .meta-settings {
-        color: var(--moss-grey-light);
-        background-color: #151a11;
+        --console-heading: #89d6aa; /* color-check-ignore: the advanced panel is a dark console in both schemes */
+        --console-value: #e7eec4; /* color-check-ignore: the advanced panel is a dark console in both schemes */
+        color: #e8e8e8; /* color-check-ignore: the advanced panel is a dark console in both schemes */
+        background-color: #151a11; /* color-check-ignore: the advanced panel is a dark console in both schemes */
         border-radius: 8px;
         padding: 10px;
         margin: 15px 0 10px 0;

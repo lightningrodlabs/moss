@@ -44,7 +44,7 @@ export const toolSettingsStyles = [
     .tool-deprecated {
       font-size: 11px;
       border-radius: 4px;
-      background-color: rgba(116, 97, 235, 0.3);
+      background-color: color-mix(in srgb, var(--moss-color-accent) 30%, transparent);
       text-transform: uppercase;
       padding: 3px;
     }

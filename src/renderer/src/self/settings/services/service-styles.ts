@@ -46,7 +46,7 @@ export const serviceStyles = css`
   .service-row {
     padding: 10px 12px;
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.04);
+    background: color-mix(in srgb, var(--moss-color-text) 4%, transparent);
     align-items: center;
     gap: 12px;
   }
@@ -65,7 +65,7 @@ export const serviceStyles = css`
    * long enough that cards would push the rest of the pane off screen.
    */
   .service-listbox {
-    border: 1px solid rgba(0, 0, 0, 0.12);
+    border: 1px solid color-mix(in srgb, var(--moss-color-text) 12%, transparent);
     border-radius: 6px;
     max-height: 200px;
     overflow-y: auto;
@@ -77,7 +77,7 @@ export const serviceStyles = css`
     gap: 10px;
     padding: 4px 10px;
     min-height: 32px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    border-bottom: 1px solid color-mix(in srgb, var(--moss-color-text) 7%, transparent);
   }
 
   .service-line:last-child {
@@ -116,7 +116,7 @@ export const serviceStyles = css`
   }
 
   .service-error {
-    color: var(--sl-color-danger-600, #b00);
+    color: var(--moss-color-danger);
     font-family: monospace;
   }
 `;

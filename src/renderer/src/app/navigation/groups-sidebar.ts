@@ -452,7 +452,7 @@ export class GroupsSidebar extends LitElement {
 
       .add-group-button {
         all: unset;
-        color: var(--moss-purple);
+        color: var(--moss-color-accent);
         background: var(--moss-dark-button);
         border-radius: 8px;
         cursor: pointer;
@@ -465,14 +465,14 @@ export class GroupsSidebar extends LitElement {
       }
 
       .add-group-button:focus-visible {
-        outline: 2px solid var(--moss-purple);
+        outline: 2px solid var(--moss-color-accent);
       }
 
       .context-menu {
-        background: white;
-        border: 1px solid #ccc;
+        background: var(--moss-color-surface);
+        border: 1px solid var(--moss-color-border);
         border-radius: 6px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 2px 8px var(--moss-color-shadow);
         padding: 4px 0;
       }
 
@@ -489,7 +489,7 @@ export class GroupsSidebar extends LitElement {
       }
 
       .context-menu-item:hover {
-        background: #eff7ea;
+        background: var(--moss-color-control-hover);
       }
 
       .context-menu-item.danger {

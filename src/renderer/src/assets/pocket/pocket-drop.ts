@@ -87,7 +87,7 @@ export class PocketDrop extends LitElement {
     return html`
       <div
         class="column flex-1"
-        style="align-items: center; position: relative; color: white; background: transparent;"
+        style="align-items: center; position: relative; color: var(--moss-color-text); background: transparent;"
         @dragover=${(e: DragEvent) => {
           e.preventDefault();
         }}
@@ -113,7 +113,7 @@ export class PocketDrop extends LitElement {
         >
           <div
             class="column center-content flex-1"
-            style="opacity: 0.4; margin: 35px; border-radius: 50px; border: 3px dashed white;"
+            style="opacity: 0.4; margin: 35px; border-radius: 50px; border: 3px dashed currentColor;"
           >
             <div class="row items-center">
               <sl-icon
@@ -139,13 +139,11 @@ export class PocketDrop extends LitElement {
         }
 
         .hover-area {
-          /* background: #87d11a4f; */
-          /* background: #1e3300; */
-          background: #000723;
+          background: var(--moss-color-surface-sunken);
         }
 
         .hovering {
-          background: #232d53;
+          background: var(--moss-color-control-hover);
         }
       `,
     ];

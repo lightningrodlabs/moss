@@ -112,7 +112,7 @@ export class MossCreateProfile extends LitElement {
           ? html`
               <div
                 class="error-message"
-                style="background-color: #fee; border: 2px solid #c33; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; width: 350px; color: #c33;"
+                style="background-color: color-mix(in srgb, var(--moss-color-danger) 10%, var(--moss-color-surface)); border: 2px solid var(--moss-color-danger); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; width: 350px; color: var(--moss-color-danger);"
               >
                 <div style="font-weight: 600; margin-bottom: 4px;">${msg('Error')}</div>
                 <div style="font-size: 14px;">${this.errorMessage}</div>
