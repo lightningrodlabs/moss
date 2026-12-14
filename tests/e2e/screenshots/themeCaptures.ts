@@ -81,6 +81,14 @@ export async function captureAssignSteward(w: Page, nickname: string) {
   // A date in the past would let the member lose the role at once.
   const value = await datePicker.evaluate((el) => (el as HTMLInputElement).value);
   expect(new Date(value).getTime()).toBeGreaterThan(Date.now());
+  // Chromium draws the calendar popup outside the page, in the color scheme of the field.
+  const popupScheme = await datePicker.evaluate(
+    (el) => getComputedStyle(el.shadowRoot!.querySelector('input')!).colorScheme,
+  );
+  const scheme = await w.evaluate(() =>
+    document.documentElement.getAttribute('data-moss-color-scheme'),
+  );
+  expect(popupScheme).toBe(scheme === 'dark' ? 'dark' : 'light');
   await w.waitForTimeout(DIALOG_SETTLE_MS);
   await themeShot(w, 'assign-steward');
   await list.getByRole('button', { name: 'Cancel', exact: true }).click();

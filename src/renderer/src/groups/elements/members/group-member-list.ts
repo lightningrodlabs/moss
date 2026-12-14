@@ -315,6 +315,11 @@ export class GroupMemberList extends LitElement {
         background: var(--moss-color-surface-hover);
         padding: 10px 16px;
       }
+
+      /* Chromium draws the calendar popup and its icon from the color scheme of the field. */
+      :host-context(html[data-moss-color-scheme='dark']) #date-picker {
+        color-scheme: dark;
+      }
     `,
   ];
 }
