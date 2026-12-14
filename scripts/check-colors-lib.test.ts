@@ -11,6 +11,16 @@ import {
 const values = (text: string): string[] => findLiteralColors(text).map((c) => c.value);
 
 describe('findLiteralColors', () => {
+  it('allows the fallback of a Weave role, which a Tool needs in a host that sends no theme', () => {
+    expect(findLiteralColors('background: var(--bg, var(--weave-color-surface, white));')).toEqual(
+      [],
+    );
+    expect(findLiteralColors('color: var(--weave-color-text, #283c70);')).toEqual([]);
+    expect(findLiteralColors('color: var(--other, #283c70);')).toEqual([
+      { line: 1, value: '#283c70' },
+    ]);
+  });
+
   it('finds hex colors of every valid length', () => {
     expect(
       values('a { color: #FFF; background: #e0eed5; border: 1px solid #324d4781; fill: #abcd }'),

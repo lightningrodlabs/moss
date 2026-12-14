@@ -58,3 +58,28 @@ export function canDelegateSteward(accountabilities: Accountability[]): boolean 
     (a) => a.type === 'Progenitor' || (a.type === 'Steward' && !a.content.permission.expiry),
   );
 }
+
+/** How long an accountability lasts, as a sortable number in microseconds. */
+function lastsUntil(a: Accountability): number {
+  if (a.type === 'Steward') return a.content.permission.expiry ?? Infinity;
+  return a.type === 'Progenitor' ? Infinity : 0;
+}
+
+/** The accountability to show for an agent who holds several: the progenitor
+ * role first, then the steward claim that lasts longest. */
+export function longestLasting(accountabilities: Accountability[]): Accountability | undefined {
+  let best: Accountability | undefined;
+  for (const a of accountabilities) {
+    if (a.type === 'Progenitor') return a;
+    if (!best || lastsUntil(a) > lastsUntil(best)) best = a;
+  }
+  return best;
+}
+
+/** The expiry (microseconds) that a new steward claim must exceed to extend
+ * the role. Undefined when the agent holds no dated claim, or already holds
+ * one that never expires. */
+export function latestStewardExpiry(accountabilities: Accountability[]): number | undefined {
+  const best = longestLasting(accountabilities);
+  return best?.type === 'Steward' ? best.content.permission.expiry : undefined;
+}

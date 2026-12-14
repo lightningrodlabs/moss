@@ -65,7 +65,7 @@ export class GroupsForApplet extends LitElement {
                 return html`
                   <div
                     class="column center-content"
-                    style="margin-right: 3px; background: gray; border-radius: 50%; height: ${this
+                    style="margin-right: 3px; background: var(--moss-color-text-subtle); border-radius: 50%; height: ${this
                       .size
                       ? `${this.size}px`
                       : '34px'}; width: ${this.size ? `${this.size}px` : '34px'};"

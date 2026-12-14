@@ -57,9 +57,17 @@ export class FeedbackHistory extends LitElement {
     return html`
       <sl-tab-group>
         <sl-tab slot="nav" panel="open">
-          <span class="tab-label">${msg('Open', { id: 'feedback-tab-open', desc: 'Issue state tab label, not the verb' })} ${this._renderBadge(openUnread)}</span>
+          <span class="tab-label"
+            >${msg('Open', {
+              id: 'feedback-tab-open',
+              desc: 'Issue state tab label, not the verb',
+            })}
+            ${this._renderBadge(openUnread)}</span
+          >
         </sl-tab>
-        <sl-tab slot="nav" panel="closed">${msg('Closed', { id: 'feedback-tab-closed', desc: 'Issue state tab label' })}</sl-tab>
+        <sl-tab slot="nav" panel="closed"
+          >${msg('Closed', { id: 'feedback-tab-closed', desc: 'Issue state tab label' })}</sl-tab
+        >
         <sl-tab-panel name="open">
           ${open.length === 0
             ? html`<p class="muted">${msg('No open feedback.')}</p>`
@@ -93,7 +101,7 @@ export class FeedbackHistory extends LitElement {
         top: -4px;
         right: -8px;
         font-weight: bold;
-        background: var(--moss-purple);
+        background: var(--moss-color-accent);
         border-radius: 10px;
         height: 10px;
         min-width: 10px;
@@ -104,7 +112,7 @@ export class FeedbackHistory extends LitElement {
         height: 16px;
         min-width: 18px;
         border-radius: 4px;
-        color: white;
+        color: var(--moss-color-text-on-accent);
         font-size: 12px;
       }
 

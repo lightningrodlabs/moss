@@ -68,7 +68,7 @@ import { appIdFromAppletHash, toolCompatibilityIdFromDistInfoString } from '@the
 import { GroupStore } from '../groups/group-store.js';
 import { HrlLocation } from '../processes/hrl/locate-hrl.js';
 import { getLocale } from '../locales/localization.js';
-import { currentUiHints } from './ui-hints.js';
+import { currentUiHints, groupThemeOf } from './ui-hints.js';
 
 export function getIframeKind(
   message: MessageEvent<AppletToParentMessage>,
@@ -461,7 +461,7 @@ export async function handleAppletIframeMessage(
           appPort: mossStore.conductorInfo.app_port,
           weaveProtocolVersion: mossStore.conductorInfo.weave_protocol_version,
           mossVersion: mossStore.conductorInfo.moss_version,
-          uiHints: currentUiHints(),
+          uiHints: currentUiHints(await groupThemeOf(groupStore)),
           profilesLocation: {
             authenticationToken: groupStore!.groupClient.authenticationToken,
             profilesRoleName: 'group',

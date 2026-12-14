@@ -170,7 +170,7 @@ export class CreatablePalette extends LitElement {
             <img
               class="magic-wand"
               src="magic-wand.svg"
-              style="width: 30px; height: 30px; margin-top: -3px; margin-right: 6px; filter: invert(100%);"
+              style="width: 30px; height: 30px; margin-top: -3px; margin-right: 6px;"
               />
             <span>${msg('Create New Asset')}</span>
           </div>
@@ -221,6 +221,14 @@ export class CreatablePalette extends LitElement {
       css`
         :host {
           display: flex;
+        }
+
+        /* The wand is white: dark on the light dialog, white on the dark one. */
+        .magic-wand {
+          filter: invert(100%);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) .magic-wand {
+          filter: none;
         }
 
         .creatable-item {

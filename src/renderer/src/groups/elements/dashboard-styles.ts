@@ -44,10 +44,10 @@ export function dashboardStyles() {
       z-index: 20;
       width: 110px;
       box-sizing: border-box;
-      background: var(--sl-color-neutral-0, #fff);
-      border: 1px solid var(--sl-color-neutral-300, #ddd);
+      background: var(--sl-color-neutral-0);
+      border: 1px solid var(--sl-color-neutral-300);
       border-radius: 8px;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32); /* color-check-ignore: a shadow, black in every scheme */
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -59,10 +59,10 @@ export function dashboardStyles() {
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
-      background: var(--sl-color-neutral-100, #f4f4f4);
+      background: var(--sl-color-neutral-100);
       font-size: 12px;
       line-height: 1;
-      color: var(--sl-color-neutral-600, #555);
+      color: var(--sl-color-neutral-600);
       cursor: move;
       user-select: none;
     }
@@ -83,7 +83,7 @@ export function dashboardStyles() {
     }
     /* Palette grip gets a separator from its body. */
     group-dashboard .palette-grip {
-      border-bottom: 1px solid var(--sl-color-neutral-200, #e5e5e5);
+      border-bottom: 1px solid var(--sl-color-neutral-200);
     }
     group-dashboard .palette-body {
       padding: 8px 10px 10px;
@@ -97,12 +97,12 @@ export function dashboardStyles() {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--sl-color-neutral-500, #888);
+      color: var(--sl-color-neutral-500);
       margin-top: 4px;
     }
     group-dashboard .palette-hint {
       font-size: 11px;
-      color: var(--sl-color-neutral-400, #aaa);
+      color: var(--sl-color-neutral-400);
       margin-top: -4px;
     }
     /* Palette chip. why: no ancestor selector here — gridstack moves the
@@ -112,8 +112,8 @@ export function dashboardStyles() {
     .dash-palette-item {
       box-sizing: border-box;
       margin-right: 2px;
-      background: var(--sl-color-neutral-100, #f4f4f4);
-      border-left: 2px solid var(--sl-color-neutral-300, #ddd);
+      background: var(--sl-color-neutral-100);
+      border-left: 2px solid var(--sl-color-neutral-300);
       padding: 6px;
       font-size: 13px;
       cursor: grab;
@@ -124,7 +124,7 @@ export function dashboardStyles() {
       text-align: center;
     }
     .dash-palette-item:hover {
-      background: var(--sl-color-neutral-200, #e5e5e5);
+      background: var(--sl-color-neutral-200);
     }
     .dash-palette-item:active,
     .dash-palette-item.ui-draggable-dragging {
@@ -145,8 +145,9 @@ export function dashboardStyles() {
     group-dashboard .tile-content {
       display: flex;
       flex-direction: column;
-      background: var(--moss-main-green);
-      border: 1px solid var(--sl-color-neutral-200, #e5e5e5);
+      background: var(--moss-color-app-bg);
+      color: var(--moss-color-text);
+      border: 1px solid var(--sl-color-neutral-200);
       border-radius: 8px;
       overflow: hidden;
       height: 100%;
@@ -161,8 +162,8 @@ export function dashboardStyles() {
     /* Fixed tiles aren't draggable, so the grip affordance is suppressed. */
     group-dashboard .tile-fixed > .grid-stack-item-content > .tile-header {
       cursor: default;
-      background: var(--sl-color-warning-100, #fff8e1);
-      color: var(--sl-color-warning-800, #856404);
+      background: var(--sl-color-warning-100);
+      color: var(--sl-color-warning-800);
     }
     group-dashboard .tile-kind-label {
       font-weight: 500;
@@ -176,16 +177,16 @@ export function dashboardStyles() {
       cursor: pointer;
       padding: 2px 4px;
       border-radius: 4px;
-      color: var(--sl-color-neutral-700, #444);
+      color: var(--sl-color-neutral-700);
       display: inline-flex;
       align-items: center;
     }
     group-dashboard .tile-header-btn:hover {
-      background: var(--sl-color-neutral-200, #e5e5e5);
+      background: var(--sl-color-neutral-200);
     }
     group-dashboard .tile-header-btn-active {
-      background: var(--sl-color-primary-200, #c7e0c0);
-      color: var(--sl-color-primary-800, #2c4a25);
+      background: var(--sl-color-primary-200);
+      color: var(--sl-color-primary-800);
     }
     group-dashboard .tile-header-btn[disabled] {
       opacity: 0.3;
@@ -209,7 +210,7 @@ export function dashboardStyles() {
     group-dashboard .add-tile-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.4);
+      background: var(--moss-color-overlay);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -217,14 +218,14 @@ export function dashboardStyles() {
     }
     group-dashboard .add-tile-panel {
       position: relative;
-      background: var(--sl-color-neutral-0, #fff);
+      background: var(--sl-color-neutral-0);
       border-radius: 16px;
       padding: 40px 60px;
       width: 560px;
       max-width: calc(100vw - 64px);
       max-height: calc(100vh - 64px);
       overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); /* color-check-ignore: a shadow, black in every scheme */
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -237,20 +238,20 @@ export function dashboardStyles() {
       cursor: pointer;
       padding: 6px;
       border-radius: 6px;
-      color: var(--sl-color-neutral-700, #444);
+      color: var(--sl-color-neutral-700);
     }
     group-dashboard .add-tile-close:hover {
-      background: var(--sl-color-neutral-100, #f4f4f4);
+      background: var(--sl-color-neutral-100);
     }
     group-dashboard .add-tile-title {
       font-size: 24px;
       font-weight: 600;
       text-align: center;
-      color: var(--sl-color-neutral-900, #111);
+      color: var(--sl-color-neutral-900);
     }
     group-dashboard .empty-hint {
       font-size: 13px;
-      color: var(--sl-color-neutral-500, #888);
+      color: var(--sl-color-neutral-500);
       margin-top: 8px;
     }
     group-dashboard .empty-state {
@@ -260,7 +261,7 @@ export function dashboardStyles() {
       justify-content: center;
       gap: 16px;
       padding: 60px 20px;
-      color: var(--sl-color-neutral-600, #555);
+      color: var(--sl-color-neutral-600);
     }
   </style>`;
 }

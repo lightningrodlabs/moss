@@ -28,7 +28,8 @@ export const SCREENSHOT_DIR =
 /** Writes one PNG per capture point for the user guide. */
 export function guideConsumer(): TourConsumer {
   return {
-    async visit({ name, page, target, clip }: CapturePoint) {
+    async visit({ name, page, target, clip, themeOnly }: CapturePoint) {
+      if (themeOnly) return;
       fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
       const file = path.join(SCREENSHOT_DIR, `${name}.png`);
       if (target) await target.screenshot({ path: file });

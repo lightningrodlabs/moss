@@ -52,13 +52,17 @@ import '../self/cross-group/cross-group-main.js';
 import '../tool-library/tool-library.js';
 import '../layout/views/asset-view.js';
 import '../groups/elements/group-container.js';
-import type { GroupContainer } from '../groups/elements/group-container.js';
+import {
+  GROUP_FRAME_COLOR_EVENT,
+  type GroupContainer,
+} from '../groups/elements/group-container.js';
 import type { GroupContextAction } from './navigation/group-context-menu-items.js';
 import './debugging-panel/debugging-panel.js';
 
 import '../ui/moss-dialog.js';
 import '../self/settings/moss-settings.js';
 import './design-feedback/design-feedback-controller.js';
+import '../theme/elements/theme-editor.js';
 import './dialogs/tool-info-dialog.js';
 import '../audio-sources/audio-source-chips.js';
 import { initAudioSourceGrantsStore } from '../audio-sources/grants-store.js';
@@ -616,10 +620,27 @@ export class MainDashboard extends LitElement {
     this.reenableToolDialog?.show(detail);
   };
 
+  /**
+   * The frame and the border of the selected group's icon take the color of
+   * the group's theme. Without one they keep the color of the user's theme.
+   */
+  private setFrameColor(color: string | undefined) {
+    if (color) this.style.setProperty('--moss-frame-bg', color);
+    else this.style.removeProperty('--moss-frame-bg');
+  }
+
+  protected updated() {
+    if (this._dashboardState.value.viewType !== 'group') this.setFrameColor(undefined);
+  }
+
+  private _frameColorListener = (e: Event) =>
+    this.setFrameColor((e as CustomEvent<{ color?: string }>).detail.color);
+
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('open-tool-info', this._toolInfoListener);
     this.addEventListener('open-reenable-tool', this._reenableToolListener);
+    this.addEventListener(GROUP_FRAME_COLOR_EVENT, this._frameColorListener);
     window.electronAPI
       .getFeedbackUnreadCount()
       .then((count) => (this._feedbackUnread = count))
@@ -879,6 +900,7 @@ export class MainDashboard extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('open-tool-info', this._toolInfoListener);
     this.removeEventListener('open-reenable-tool', this._reenableToolListener);
+    this.removeEventListener(GROUP_FRAME_COLOR_EVENT, this._frameColorListener);
     this._feedbackUnreadUnsub?.();
     this._feedbackUnreadUnsub = undefined;
     this._openFeedbackSettingsUnsub?.();
@@ -1489,13 +1511,18 @@ export class MainDashboard extends LitElement {
         src="turing-pattern-bottom-left.svg"
         style="position: fixed; bottom: 0; left: 0; height: 250px;"
       />
-      <moss-dialog id="settings-dialog" width="900px">
+      <moss-dialog id="settings-dialog" width="900px" contentPadding="40px 60px">
         <span slot="header">${msg('Settings')}</span>
         <div slot="content">
           <moss-settings></moss-settings>
         </div>
       </moss-dialog>
       <design-feedback-controller></design-feedback-controller>
+      <moss-theme-editor
+        .openGroup=${this._dashboardState.value.viewType === 'group'
+          ? encodeHashToBase64(this._dashboardState.value.groupHash)
+          : undefined}
+      ></moss-theme-editor>
       <moss-audio-source-chips></moss-audio-source-chips>
       <tag-selection-dialog
         id="tag-selection-dialog"
@@ -1717,10 +1744,10 @@ export class MainDashboard extends LitElement {
           >
             <div class="column center-content">${magnifyingGlassIcon(20)}</div>
           </button>
-          <sl-tooltip .content="${msg('Tool Library')}" placement="right" hoist>
+          <sl-tooltip .content="${msg('Library')}" placement="right" hoist>
             <button
               class="moss-sidebar-button ${this.isLibrarySelected() ? 'library-selected' : ''}"
-              aria-label=${msg('Tool Library')}
+              aria-label=${msg('Library')}
               style="position: relative;"
               @click=${() => {
                 this._mossStore.setDashboardState({
@@ -1807,7 +1834,7 @@ export class MainDashboard extends LitElement {
         </div>
         <div
           @dblclick=${() => this.openZomeCallPanel()}
-          style="color: white; text-align: center; margin-bottom: 3px;"
+          style="/* color-check-ignore: on the app frame, which is dark in both schemes */ color: white; text-align: center; margin-bottom: 3px;"
           title=${this.appVersion ? `Moss version ${this.appVersion}` : ``}
         >
           ${this.appVersion ? `v${this.appVersion}` : ''}
@@ -1873,7 +1900,7 @@ export class MainDashboard extends LitElement {
         style="${this.reloading ? '' : 'display: none;'}"
       >
         <img src="loading_animation.svg" />
-        <div style="margin-left: 10px; font-size: 18px; color: #142510">
+        <div style="margin-left: 10px; font-size: 18px; color: var(--moss-color-text)">
           ${this.reloading ? msg('reloading...') : msg('loading...')}
         </div>
         ${this.slowLoading
@@ -1943,11 +1970,11 @@ export class MainDashboard extends LitElement {
           top: -4px;
           right: -8px;
           font-weight: bold;
-          background: var(--moss-purple);
+          background: var(--moss-color-accent);
           border-radius: 4px;
           height: 16px;
           min-width: 18px;
-          color: white;
+          color: var(--moss-color-text-on-accent);
           font-size: 12px;
           z-index: 1;
         }
@@ -1962,7 +1989,7 @@ export class MainDashboard extends LitElement {
           bottom: 0;
           left: 0;
           right: 0;
-          background: #ffffff00;
+          background: transparent;
           z-index: 99;
           display: flex;
         }
@@ -1971,44 +1998,28 @@ export class MainDashboard extends LitElement {
           background: url(Moss-launch-background.png);
           background-size: cover;
         }
-
-        /* .esc-pocket-msg {
-          position: fixed;
-          top: 13px;
-          left: 15px;
-          font-size: 23px;
-          color: white;
-        } */
-
-        /* .close-overlay-btn {
-          all: unset;
-          color: white;
-          cursor: pointer;
-          position: fixed;
-          top: 10px;
-          right: 20px;
-          font-size: 60px;
-          font-weight: 500;
-        } */
-
-        /* .close-overlay-btn:hover {
-          color: #c3ffc7;
-        } */
+        :host-context(html[data-moss-color-scheme='dark']) .reloading-overlay {
+          background-image: url(Moss-launch-background-dark.png);
+        }
+        :host-context(html[data-moss-color-scheme='dark']) img[src='loading_animation.svg'] {
+          filter: invert(1);
+        }
 
         .arrow-left {
           width: 0;
           height: 0;
           border-top: 15px solid transparent;
           border-bottom: 15px solid transparent;
-          border-right: 15px solid #dbe755;
+          border-right: 15px solid #dbe755; /* color-check-ignore: on the app frame, which is dark in both schemes */
         }
 
         .added-to-pocket {
           padding: 20px 5px;
           border-radius: 10px;
-          background: #dbe755;
+          background: #dbe755; /* color-check-ignore: on the app frame, which is dark in both schemes */
+          color: black; /* color-check-ignore: on the fixed yellow of the indicator */
           min-width: 200px;
-          box-shadow: 0 0 2px 2px #042007b4;
+          box-shadow: 0 0 2px 2px #042007b4; /* color-check-ignore: shadow */
         }
 
         .hidden {
@@ -2024,7 +2035,7 @@ export class MainDashboard extends LitElement {
           width: 48px;
           height: 48px;
           cursor: pointer;
-          color: white;
+          color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
         }
 
         .home-button:hover {
@@ -2032,22 +2043,22 @@ export class MainDashboard extends LitElement {
         }
 
         .home-button:focus-visible {
-          outline: 2px solid var(--moss-purple);
+          outline: 2px solid var(--moss-color-accent);
         }
 
         .selected {
-          color: black;
+          color: black; /* color-check-ignore: on the app frame, which is dark in both schemes */
           background: var(--moss-dark-button);
         }
 
         .library-selected {
-          border: solid 4px var(--moss-main-green);
-          color: black;
-          background: var(--moss-main-green);
+          border: solid 4px var(--moss-color-app-bg);
+          color: var(--moss-color-text);
+          background: var(--moss-color-app-bg);
         }
 
         .library-selected:hover {
-          color: black;
+          color: black; /* color-check-ignore: on the fixed light green of the hover */
           background: var(--moss-main-green);
         }
 
@@ -2058,7 +2069,9 @@ export class MainDashboard extends LitElement {
           height: 20px;
           border-radius: 2px;
           width: 12px;
-          background-image: url(indicator.svg);
+          /* The notch shape, filled with the frame color so that it joins the frame. */
+          background: var(--moss-color-app-bg);
+          mask-image: url(indicator.svg);
         }
         .moss-sidebar-items {
           position: relative;
@@ -2067,7 +2080,7 @@ export class MainDashboard extends LitElement {
         .sidebar-divider {
           width: 40px;
           height: 1px;
-          background: white;
+          background: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
           opacity: 0.4;
         }
 
@@ -2083,15 +2096,15 @@ export class MainDashboard extends LitElement {
 
         .drawer-separator {
           width: 4px;
-          background: var(--sl-color-tertiary-200);
+          background: var(--moss-color-border);
           cursor: col-resize;
           z-index: 1000;
         }
 
         .side-drawer {
           position: relative;
-          background: var(--sl-color-tertiary-0);
-          border-top: 4px solid var(--sl-color-tertiary-50);
+          background: var(--moss-color-surface);
+          border-top: 4px solid var(--moss-color-surface);
         }
 
         .drawer-height-constrained {
@@ -2107,12 +2120,9 @@ export class MainDashboard extends LitElement {
           left: 79px;
           bottom: 50px;
           right: 0;
-          background: var(--sl-color-tertiary-0);
-          box-shadow: 0 0 4px 1px var(--sl-color-tertiary-0);
-          /* box-shadow: 0 0 4px 1px #51ed18; */
+          background: var(--moss-color-surface);
+          box-shadow: 0 0 4px 1px var(--moss-color-surface);
           border-radius: 20px 0 0 0;
-          /* border-top: 1px solid #51ed18;
-          border-left: 1px solid #51ed18; */
         }
 
         .group-viewer {
@@ -2123,8 +2133,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          /* background-color: #224b21; */
-          background-color: var(--moss-main-green);
+          background-color: var(--moss-frame-bg);
           border-radius: 0 0 10px 10px;
           overflow: hidden;
         }
@@ -2137,8 +2146,7 @@ export class MainDashboard extends LitElement {
           left: 80px;
           bottom: 8px;
           right: 8px;
-          /* background-color: #224b21; */
-          background-color: var(--moss-main-green);
+          background-color: var(--moss-frame-bg);
           border-radius: 0 0 10px 10px;
           overflow-x: auto;
         }
@@ -2160,7 +2168,7 @@ export class MainDashboard extends LitElement {
 
         .personal-view {
           /* background-color: #689d19; */
-          /* background-color: var(--moss-dark-green); */
+          /* background-color: var(--moss-color-text); */
           background: none;
         }
 
@@ -2186,8 +2194,8 @@ export class MainDashboard extends LitElement {
         }
 
         .close-tab-button:hover {
-          background: var(--sl-color-tertiary-900);
-          color: var(--sl-color-tertiary-50);
+          background: var(--moss-color-button-bg);
+          color: var(--moss-color-text-on-accent);
         }
 
         .asset-view-bar {
@@ -2196,19 +2204,16 @@ export class MainDashboard extends LitElement {
           padding-left: 5px;
           height: 50px;
           border-radius: 5px 0 5px 5px;
-          color: var(--sl-color-secondary-950);
-          /* background: #51ed18; */
-          /* background: var(--sl-color-secondary-950); */
-          background: var(--sl-color-tertiary-100);
+          color: var(--moss-color-text);
+          background: var(--moss-color-panel);
           z-index: 1;
         }
 
         .entry-tab {
           height: 40px;
           width: 200px;
-          background: var(--sl-color-tertiary-400);
-          color: black;
-          /* background: var(--sl-color-primary-400); */
+          background: var(--moss-color-control-hover);
+          color: var(--moss-color-text);
           border-radius: 4px;
           margin-right: 5px;
           padding-left: 4px;
@@ -2217,12 +2222,12 @@ export class MainDashboard extends LitElement {
         }
 
         .entry-tab:hover {
-          background: var(--sl-color-tertiary-0);
+          background: var(--moss-color-surface);
         }
 
         .tab-selected {
-          background: var(--sl-color-tertiary-0);
-          box-shadow: 0 0 3px #808080;
+          background: var(--moss-color-surface);
+          box-shadow: 0 0 3px #808080; /* color-check-ignore: shadow */
         }
 
         .asset-viever-toggle-btn {
@@ -2231,7 +2236,7 @@ export class MainDashboard extends LitElement {
           align-items: center;
           justify-content: center;
           flex-direction: row;
-          color: var(--moss-purple);
+          color: var(--moss-color-accent);
           cursor: pointer;
           margin: 8px;
           height: 25px;
@@ -2240,21 +2245,21 @@ export class MainDashboard extends LitElement {
         }
 
         .asset-viever-toggle-btn:hover {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
           /* margin: 0; */
           /* border-radius: 5px 0 0 5px; */
           /* height: 50px; */
         }
 
         .asset-viever-toggle-btn:focus-visible {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
         }
 
         .btn-selected {
-          background: var(--sl-color-tertiary-50);
-          color: var(--sl-color-tertiary-950);
+          background: var(--moss-color-surface-hover);
+          color: var(--moss-color-text);
           /* margin: 0;
           border-radius: 5px 0 0 5px;
           height: 50px; */
@@ -2267,7 +2272,7 @@ export class MainDashboard extends LitElement {
         .open-tab-btn {
           background: var(--sl-color-primary-900);
           font-weight: 600;
-          color: white;
+          color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
           height: 40px;
           align-items: center;
           padding: 0 8px;
@@ -2303,8 +2308,7 @@ export class MainDashboard extends LitElement {
 
         .top-bar {
           position: relative;
-          /* background: #224b21; */
-          background: var(--moss-main-green);
+          background: var(--moss-color-app-bg);
           min-height: var(--sidebar-width);
           align-items: center;
           overflow-x: auto;
@@ -2327,7 +2331,7 @@ export class MainDashboard extends LitElement {
           top: 80px;
           left: 80px;
           font-size: 18px;
-          background: #689d19;
+          background: var(--moss-color-success);
           padding: 5px;
           border-radius: 0 0 10px 10px;
         }

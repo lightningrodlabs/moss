@@ -191,7 +191,7 @@ export class TagSelectionDialog extends LitElement {
             >
               <div class="column center-content">
                 <sl-icon
-                  style="font-size: 26px; color: white;"
+                  style="font-size: 26px; color: var(--moss-color-text-on-accent);"
                   .src=${wrapPathInSvg(mdiArrowRight)}
                 ></sl-icon>
               </div>
@@ -232,7 +232,7 @@ export class TagSelectionDialog extends LitElement {
         }
 
         .btn:focus-visible {
-          background: #4b97ee;
+          background: var(--moss-color-button-bg-hover);
         }
 
         .btn {
@@ -240,18 +240,22 @@ export class TagSelectionDialog extends LitElement {
           cursor: pointer;
           border-radius: 10px;
           border: 2px solid transparent;
-          background: #00346e;
+          background: var(--moss-color-button-bg);
         }
 
         .tag-btn {
           border-radius: 3px;
-          background: #145cae;
+          background: var(--moss-color-accent);
           padding: 2px;
-          color: white;
+          color: var(--moss-color-text-on-accent);
         }
 
         .tag-btn:hover {
-          background: #4b97ee;
+          background: color-mix(
+            in srgb,
+            var(--moss-color-accent) 80%,
+            var(--moss-color-text-on-accent)
+          );
         }
       `,
     ];

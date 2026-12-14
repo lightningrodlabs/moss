@@ -38,6 +38,11 @@ import './app-debugging-details.js';
 import './memory-chart.js';
 
 import { createLanBeaconProbe, type LanBeaconReading } from './lan-beacon-probe.js';
+
+/** Series colors of the single-series memory charts. A chart is a canvas, which reads no CSS role. */
+const CHART_TOTAL = '#9C27B0'; // color-check-ignore: a chart series color
+const CHART_RSS = '#F44336'; // color-check-ignore: a chart series color
+const CHART_VIRTUAL = '#FF9800'; // color-check-ignore: a chart series color
 import { mossStoreContext } from '../../context.js';
 import { MossStore, ZomeCallCounts } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
@@ -688,7 +693,9 @@ export class DebuggingPanel extends LitElement {
     if (!dnas || dnas.length === 0) return html``;
     const historyData = this._storageHistory[appId] || [];
     return html`
-      <div style="margin-left: 60px; margin-bottom: 4px; font-size: 12px; color: #555;">
+      <div
+        style="margin-left: 60px; margin-bottom: 4px; font-size: 12px; color: var(--moss-color-text-muted);"
+      >
         ${dnas.map(
           (dna) => html`
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -714,7 +721,7 @@ export class DebuggingPanel extends LitElement {
           ? html`
               <memory-chart
                 title="Total Storage"
-                .series=${[{ label: 'Total', color: '#9C27B0', data: historyData }]}
+                .series=${[{ label: 'Total', color: CHART_TOTAL, data: historyData }]}
                 .height=${100}
                 .width=${300}
                 style="margin-top: 4px;"
@@ -803,8 +810,8 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="RSS Comparison"
                   .series=${[
-                    { label: 'Renderer', color: '#2196F3', data: rssWin.data },
-                    { label: 'Main', color: '#FF9800', data: mainRssWin.data },
+                    { label: 'Renderer', color: '#2196F3', data: rssWin.data }, // color-check-ignore: a chart series color
+                    { label: 'Main', color: '#FF9800', data: mainRssWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${rssWin.maxPoints}
                   .intervalSecs=${rssWin.intervalSecs}
@@ -813,9 +820,9 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="Main Process Breakdown"
                   .series=${[
-                    { label: 'Heap', color: '#4CAF50', data: heapWin.data },
-                    { label: 'External', color: '#FF5722', data: extWin.data },
-                    { label: 'ArrayBuf', color: '#9C27B0', data: abWin.data },
+                    { label: 'Heap', color: '#4CAF50', data: heapWin.data }, // color-check-ignore: a chart series color
+                    { label: 'External', color: '#FF5722', data: extWin.data }, // color-check-ignore: a chart series color
+                    { label: 'ArrayBuf', color: '#9C27B0', data: abWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${heapWin.maxPoints}
                   .intervalSecs=${heapWin.intervalSecs}
@@ -825,8 +832,8 @@ export class DebuggingPanel extends LitElement {
                 <memory-chart
                   title="Renderer Breakdown"
                   .series=${[
-                    { label: 'Private', color: '#E91E63', data: privWin.data },
-                    { label: 'Shared', color: '#00BCD4', data: sharedWin.data },
+                    { label: 'Private', color: '#E91E63', data: privWin.data }, // color-check-ignore: a chart series color
+                    { label: 'Shared', color: '#00BCD4', data: sharedWin.data }, // color-check-ignore: a chart series color
                   ]}
                   .maxPoints=${privWin.maxPoints}
                   .intervalSecs=${privWin.intervalSecs}
@@ -838,7 +845,9 @@ export class DebuggingPanel extends LitElement {
           : html``}
         ${!this._memoryPolling && !this._rendererMemory
           ? html`
-              <div style="color: #666;">Click "Start Polling" to begin memory monitoring.</div>
+              <div style="color: var(--moss-color-text-muted);">
+                Click "Start Polling" to begin memory monitoring.
+              </div>
             `
           : html``}
       </div>
@@ -876,14 +885,14 @@ export class DebuggingPanel extends LitElement {
               return html`
                 <memory-chart
                   title="Conductor RSS"
-                  .series=${[{ label: 'RSS', color: '#F44336', data: rssWin.data }]}
+                  .series=${[{ label: 'RSS', color: CHART_RSS, data: rssWin.data }]}
                   .maxPoints=${rssWin.maxPoints}
                   .intervalSecs=${rssWin.intervalSecs}
                   .fillWidth=${fw}
                 ></memory-chart>
                 <memory-chart
                   title="Conductor Virtual"
-                  .series=${[{ label: 'Virtual', color: '#FF9800', data: vmWin.data }]}
+                  .series=${[{ label: 'Virtual', color: CHART_VIRTUAL, data: vmWin.data }]}
                   .maxPoints=${vmWin.maxPoints}
                   .intervalSecs=${vmWin.intervalSecs}
                   .fillWidth=${fw}
@@ -894,7 +903,7 @@ export class DebuggingPanel extends LitElement {
           : html``}
         ${!this._conductorMemoryPolling && !this._conductorMemory
           ? html`
-              <div style="color: #666;">
+              <div style="color: var(--moss-color-text-muted);">
                 Click "Start Polling" to monitor the Holochain conductor subprocess memory (Linux
                 only).
               </div>
@@ -940,7 +949,7 @@ export class DebuggingPanel extends LitElement {
 
     return html`
       <div
-        style="margin-bottom: 12px; padding: 8px; background: #9fb0ff; border: 2px solid #03004c; border-radius: 4px;"
+        style="margin-bottom: 12px; padding: 8px; background: var(--moss-color-accent-subtle); border: 2px solid var(--moss-color-border-strong); border-radius: 4px;"
       >
         <b>Zome Call Summary</b> (tracking for ${elapsedStr})
         <div style="margin-top: 4px;">
@@ -1285,7 +1294,7 @@ export class DebuggingPanel extends LitElement {
     if (filteredPeerUrls.length === 0) {
       return html`<div class="stats-item">
         <em>No blocked messages for this app</em>
-        <div style="font-size: 10px; color: #666; margin-top: 4px;">
+        <div style="font-size: 10px; color: var(--moss-color-text-muted); margin-top: 4px;">
           (Global: ${totalBlockedPeers} peers, ${allSpaceIds.size} spaces | App DNAs:
           ${appDnaHashesB64.size} | Matched spaces: ${spaceIdToDnaHashB64.size} | Connected peers:
           ${connectedPubKeys.size})
@@ -1298,7 +1307,7 @@ export class DebuggingPanel extends LitElement {
         <div><b>Total blocked:</b> incoming: ${totalIncoming}, outgoing: ${totalOutgoing}</div>
         <div>
           <b>Blocked peers:</b> ${filteredPeerUrls.length}
-          <span style="font-size: 10px; color: #666;">
+          <span style="font-size: 10px; color: var(--moss-color-text-muted);">
             (of ${totalBlockedPeers} global, ${connectedPubKeys.size} connected)
           </span>
         </div>
@@ -1319,14 +1328,20 @@ export class DebuggingPanel extends LitElement {
             : null;
 
           return html`
-            <div style="margin-top: 8px; padding-left: 10px; border-left: 2px solid #666;">
+            <div
+              style="margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--moss-color-border-strong);"
+            >
               <div style="font-size: 12px;">
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
-                  : html`<span style="color: #999;">(no mapping)</span>`}
+                  : html`<span style="color: var(--moss-color-text-subtle);">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: #666; word-break: break-all;">${peerUrl}</div>
+              <div
+                style="font-size: 11px; color: var(--moss-color-text-muted); word-break: break-all;"
+              >
+                ${peerUrl}
+              </div>
               ${relevantSpaces.map(([spaceId, counts]) => {
                 const dnaHashB64 = spaceIdToDnaHashB64.get(spaceId)!;
                 const formattedHash =
@@ -1335,7 +1350,7 @@ export class DebuggingPanel extends LitElement {
                     : dnaHashB64;
                 return html`
                   <div style="padding-left: 10px; font-size: 11px;">
-                    <span style="color: #666;">DNA ${formattedHash}:</span>
+                    <span style="color: var(--moss-color-text-muted);">DNA ${formattedHash}:</span>
                     incoming: ${counts.incoming}, outgoing: ${counts.outgoing}
                   </div>
                 `;
@@ -1369,7 +1384,7 @@ export class DebuggingPanel extends LitElement {
     return html`
       <div
         class="column"
-        style="border: 1px solid black; border-radius: 10px; padding: 20px; background: #9cb0e1;"
+        style="border: 1px solid var(--moss-color-border-strong); border-radius: 10px; padding: 20px; background: var(--moss-color-accent-subtle);"
       >
         <div style="margin-bottom: 12px;">
           <b>Local Agent:</b> <span title="${localAgent}">${formattedLocalAgent}</span>
@@ -1382,7 +1397,7 @@ export class DebuggingPanel extends LitElement {
         </div>
 
         <h4>Connections: ${networkStats.connections.length}</h4>
-        <div style="font-size: 10px; color: #666; margin-bottom: 8px;">
+        <div style="font-size: 10px; color: var(--moss-color-text-muted); margin-bottom: 8px;">
           (Agent mappings from agentInfo: ${this._transportToAgentMap[appId]?.size || 0})
         </div>
         ${networkStats.connections.map((connection) => {
@@ -1402,9 +1417,11 @@ export class DebuggingPanel extends LitElement {
                 <b>agent:</b>
                 ${formattedAgentKey
                   ? html`<span title="${agentKeyB64}">${formattedAgentKey}</span>`
-                  : html`<span style="color: #999;">(no mapping)</span>`}
+                  : html`<span style="color: var(--moss-color-text-subtle);">(no mapping)</span>`}
               </div>
-              <div style="font-size: 11px; color: #666;">pub_key: ${connection.pub_key}</div>
+              <div style="font-size: 11px; color: var(--moss-color-text-muted);">
+                pub_key: ${connection.pub_key}
+              </div>
               <div>
                 opened_at: ${connection.opened_at_s} (${new Date(connection.opened_at_s * 1000)})
               </div>
@@ -1574,7 +1591,7 @@ export class DebuggingPanel extends LitElement {
                     <div class="item-extra">
                       ${window.__ZOME_CALL_LOGGING_ENABLED__
                         ? html`<span
-                            style="cursor: pointer; text-decoration: underline; color: blue; margin-left: 20px; min-width: 60px;"
+                            style="cursor: pointer; text-decoration: underline; color: var(--moss-color-accent); margin-left: 20px; min-width: 60px;"
                             @click=${() => this.toggleGroupDetails(groupId)}
                             >${showDetails ? 'Hide' : 'Details'}</span
                           >`
@@ -1684,7 +1701,7 @@ export class DebuggingPanel extends LitElement {
                   <div class="item-extra">
                     ${window.__ZOME_CALL_LOGGING_ENABLED__
                       ? html` <span
-                          style="cursor: pointer; text-decoration: underline; color: blue; margin-left: 20px; min-width: 60px;"
+                          style="cursor: pointer; text-decoration: underline; color: var(--moss-color-accent); margin-left: 20px; min-width: 60px;"
                           @click=${() => this.toggleAppletDetails(appletId)}
                           >${showDetails ? 'Hide' : 'Details'}</span
                         >`
@@ -1924,18 +1941,18 @@ export class DebuggingPanel extends LitElement {
       }
 
       .warning {
-        background: #9fb0ff;
+        background: var(--moss-color-accent-subtle);
         border-radius: 12px;
         padding: 20px;
-        border: 2px solid #03004c;
+        border: 2px solid var(--moss-color-border-strong);
         font-weight: bold;
       }
 
       .stats-item {
-        border: solid 1px gray;
+        border: solid 1px var(--moss-color-text-subtle);
         border-radius: 10px;
         padding: 10px;
-        background-color: white;
+        background-color: var(--moss-color-surface);
         width: fit-content;
       }
 
@@ -1963,7 +1980,7 @@ export class DebuggingPanel extends LitElement {
         font-size: 18px;
       }
       .item-count-detail {
-        color: blue;
+        color: var(--moss-color-accent);
       }
       .item-extra {
         width: 90px;

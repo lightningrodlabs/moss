@@ -384,7 +384,7 @@ export class AppletDetailCard extends LitElement {
           <span>${msg('Always-online nodes should install this tool by default')}</span>
           <span class="flex flex-1"></span>
           <sl-switch
-            style="--sl-color-primary-600: #e5d825; margin-bottom: 5px;"
+            style="--sl-color-primary-600: var(--moss-color-warning); margin-bottom: 5px;"
             size="large"
             ?checked=${this.alwaysOnlineNodesShouldInstall(this.groupAppletsMetaData.value.value)}
             @sl-change=${async () => this.toggleAlwaysOnlineNodesSetting()}
@@ -482,7 +482,7 @@ export class AppletDetailCard extends LitElement {
                 : msg('Enable')}
             >
               <sl-switch
-                style="--sl-color-primary-600: #35bf20; margin-bottom: 5px;"
+                style="--sl-color-primary-600: var(--moss-color-success); margin-bottom: 5px;"
                 size="large"
                 ?checked=${this.appInfo && isAppRunning(this.appInfo)}
                 ?disabled=${!this.appInfo}
@@ -614,17 +614,17 @@ export class AppletDetailCard extends LitElement {
         border-radius: 10px;
         padding: 8px 12px;
         margin-top: 5px;
-        box-shadow: 0 0 5px 0 black;
+        box-shadow: 0 0 5px 0 black; /* color-check-ignore: a shadow, black in every scheme */
       }
       .meta-settings {
-        background: #cdcdcd;
+        background: var(--moss-color-surface-muted);
         border-radius: 10px;
         padding: 5px 10px;
         margin: 15px 0 10px 0;
       }
       .dev-override-badge {
-        background: #e65100;
-        color: white;
+        background: var(--moss-color-warning);
+        color: var(--moss-color-text-on-accent);
         font-size: 11px;
         font-weight: bold;
         padding: 2px 8px;

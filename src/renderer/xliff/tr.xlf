@@ -214,10 +214,6 @@
   <source>Published by:</source>
   <target>Yayınlayan:</target>
 </trans-unit>
-<trans-unit id="s3d4ca40eab578130">
-  <source>Tool Library</source>
-  <target>Araç Kitaplığı</target>
-</trans-unit>
 <trans-unit id="sd05405ee1ffc6ddd">
   <source>Add to Pocket</source>
   <target>Cebe Ekle</target>
@@ -693,14 +689,6 @@
 <trans-unit id="s043ccb66dea567af">
   <source>until:</source>
   <target>şu tarihe kadar:</target>
-</trans-unit>
-<trans-unit id="sac8252732f2edb19">
-  <source>Date</source>
-  <target>Tarih</target>
-</trans-unit>
-<trans-unit id="s48e186fb300e5464">
-  <source>Time</source>
-  <target>Saat</target>
 </trans-unit>
 <trans-unit id="sa7d03b23138f5267">
   <source>forever (no expiration date)</source>
@@ -1266,10 +1254,6 @@
   <source>Please note that the language translations here were made by AI. If you find any mistakes please send us feedback. You can activate the in-app screenshot/feedback tool in the Feedback dialog accessible from the Feedback button on the home page.</source>
   <target>Lütfen buradaki dil çevirilerinin yapay zeka tarafından yapıldığını unutmayın. Herhangi bir hata bulursanız lütfen bize geri bildirim gönderin. Ana sayfadaki Geri Bildirim düğmesinden erişilebilen Geri Bildirim iletişim kutusundaki uygulama içi ekran görüntüsü/geri bildirim aracını etkinleştirebilirsiniz.</target>
 </trans-unit>
-<trans-unit id="s14539699e3c478c2">
-  <source>to open Clipboard</source>
-  <target>Panoyu açmak için</target>
-</trans-unit>
 <trans-unit id="sbe33c7c17242705f">
   <source>Nothing in your pocket. Watch out for pocket icons to add things to your pocket.</source>
   <target>Cebinizde hiçbir şey yok. Cebinize bir şeyler eklemek için cep simgelerine dikkat edin.</target>
@@ -1277,10 +1261,6 @@
 <trans-unit id="se2e3d764f68cee6b">
   <source>drop to add to pocket</source>
   <target>cebe eklemek için bırakın</target>
-</trans-unit>
-<trans-unit id="sc1407b21ee25eeab">
-  <source>Nothing in your pocket. Watch out for pocket icons to add assets to your pocket.</source>
-  <target>Cebinizde hiçbir şey yok. Cebinize varlık eklemek için cep simgelerine dikkat edin.</target>
 </trans-unit>
 <trans-unit id="s04b098165a8b8e1a">
   <source>Foyer</source>
@@ -2111,10 +2091,6 @@ starts now</source>
 <trans-unit id="s256cb9ca5cacfc88">
   <source>Confirm Reset</source>
   <target>Sıfırlamayı Onayla</target>
-</trans-unit>
-<trans-unit id="s255ac18852a2c391">
-  <source>Tool Sources</source>
-  <target>Araç Kaynakları</target>
 </trans-unit>
 <trans-unit id="s2d257675024acff2">
   <source>Cannot update Tool from distribution type other than 'web2-tool-list'</source>
@@ -3838,10 +3814,6 @@ starts now</source>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Hata: Katılınmamış Araçlar alınamadı</target>
 </trans-unit>
-<trans-unit id="sc078f4d431663a8d">
-  <source>This group doesn't have any Tools installed yet. Go to the Tool Library (the </source>
-  <target>Bu grupta henüz yüklü Araç yok. Araç Kitaplığına gidin (yukarıdaki </target>
-</trans-unit>
 <trans-unit id="sc5d0d0801938afa3">
   <source> icon above) to install Tools to this group.</source>
   <target> simgesi) ve bu gruba Araç yükleyin.</target>
@@ -4027,13 +3999,465 @@ starts now</source>
   <source>Dark</source>
   <target>Koyu</target>
 </trans-unit>
-<trans-unit id="se0ef6c3e1f4247c6">
-  <source>Dark colors are experimental. Most of Moss stays light for now.</source>
-  <target>Koyu renkler deneyseldir. Moss'un büyük bölümü şimdilik açık kalır.</target>
-</trans-unit>
 <trans-unit id="sf0e261e04eda82ff">
   <source>Appearance</source>
   <target>Görünüm</target>
+</trans-unit>
+<trans-unit id="s23d74188b868fc00">
+  <source>Failed to change the group theme.</source>
+  <target>Grup teması değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="saab875d8cfcfe712">
+  <source>Theme</source>
+  <target>Tema</target>
+</trans-unit>
+<trans-unit id="s6fc8c91bb21af24f">
+  <source>Light only</source>
+  <target>Yalnızca açık</target>
+</trans-unit>
+<trans-unit id="s4bed2bfc53f9ccc1">
+  <source>Dark only</source>
+  <target>Yalnızca koyu</target>
+</trans-unit>
+<trans-unit id="se8026f1f188de555">
+  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
+  <target>Bu grupta henüz yüklü Araç yok. Kitaplığa gidin (yukarıdaki </target>
+</trans-unit>
+<trans-unit id="s59759c25cee3f326">
+  <source>Light and dark</source>
+  <target>Açık ve koyu</target>
+</trans-unit>
+<trans-unit id="s5f53f0a2033b3aed">
+  <source>Remove <x id="0" equiv-text="${theme.definition.name}"/> from My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> temasını Temalarım’dan kaldır</target>
+</trans-unit>
+<trans-unit id="s49f7ac8996676a47">
+  <source>Add <x id="0" equiv-text="${theme.definition.name}"/> to My Themes</source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> temasını Temalarım’a ekle</target>
+</trans-unit>
+<trans-unit id="sc0672135930a14f0">
+  <source>Library</source>
+  <target>Kitaplık</target>
+</trans-unit>
+<trans-unit id="se757a0691e4629d3">
+  <source>Themes</source>
+  <target>Temalar</target>
+</trans-unit>
+<trans-unit id="s91e3a47599412f51">
+  <source>Sources</source>
+  <target>Kaynaklar</target>
+</trans-unit>
+<trans-unit id="s37a6f6aec56f1653">
+  <source>Moss</source>
+  <target>Moss</target>
+</trans-unit>
+<trans-unit id="s89e7d25758de75b6">
+  <source>Made by you</source>
+  <target>Sizin yaptığınız</target>
+</trans-unit>
+<trans-unit id="se0d282ec78f5142b">
+  <source>Copy of <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> kopyası</target>
+</trans-unit>
+<trans-unit id="s65bd9b4356434a3c">
+  <source>The theme was not saved.</source>
+  <target>Tema kaydedilmedi.</target>
+</trans-unit>
+<trans-unit id="sfaed3be7e11497b4">
+  <source>Remove "<x id="0" equiv-text="${theme.definition.name}"/>"? You made this theme, and My Themes has the only copy.</source>
+  <target>"<x id="0" equiv-text="${theme.definition.name}"/>" kaldırılsın mı? Bu temayı siz yaptınız ve tek kopyası Temalarım içinde.</target>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+  <target>Kaldır</target>
+</trans-unit>
+<trans-unit id="sf0e48502eebcb9d0">
+  <source>Some text is hard to read in this theme.</source>
+  <target>Bu temada bazı metinlerin okunması zor.</target>
+</trans-unit>
+<trans-unit id="s3148e7d84a5d0b9c">
+  <source>This theme has changes that are not saved.</source>
+  <target>Bu temada kaydedilmemiş değişiklikler var.</target>
+</trans-unit>
+<trans-unit id="sf471ec2496f904cc">
+  <source>Discard changes</source>
+  <target>Değişiklikleri at</target>
+</trans-unit>
+<trans-unit id="sc4494728c38f212f">
+  <source>Same as <x id="0" equiv-text="${color.alias}"/></source>
+  <target><x id="0" equiv-text="${color.alias}"/> ile aynı</target>
+</trans-unit>
+<trans-unit id="sc79017abcf33fece">
+  <source>Preview in</source>
+  <target>Önizleme yeri</target>
+</trans-unit>
+<trans-unit id="s4b99753befa5a6ea">
+  <source>This group</source>
+  <target>Bu grup</target>
+</trans-unit>
+<trans-unit id="s67a8a7a6d95253df">
+  <source>This group has its own theme, so the preview does not show here. Select "This group" to see it.</source>
+  <target>Bu grubun kendi teması var, bu yüzden önizleme burada görünmüyor. Görmek için "Bu grup" seçeneğini seçin.</target>
+</trans-unit>
+<trans-unit id="s82568e6cbb7f3fda">
+  <source>Only you see this preview. The group theme does not change.</source>
+  <target>Bu önizlemeyi yalnızca siz görürsünüz. Grup teması değişmez.</target>
+</trans-unit>
+<trans-unit id="s934db4e7208236dc">
+  <source>Edit theme</source>
+  <target>Temayı düzenle</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Ad</target>
+</trans-unit>
+<trans-unit id="s63d894b1ddb06289">
+  <source>Description</source>
+  <target>Açıklama</target>
+</trans-unit>
+<trans-unit id="sd89a2e529b31ef43">
+  <source>Revert</source>
+  <target>Geri al</target>
+</trans-unit>
+<trans-unit id="s7b936339df9bfd0a">
+  <source>Backgrounds</source>
+  <target>Arka planlar</target>
+</trans-unit>
+<trans-unit id="s2492f5fb1b05b45e">
+  <source>Text</source>
+  <target>Metin</target>
+</trans-unit>
+<trans-unit id="sfa31adc78eb90e2c">
+  <source>Borders</source>
+  <target>Kenarlıklar</target>
+</trans-unit>
+<trans-unit id="s73c329dcdaa813b3">
+  <source>Buttons and accent</source>
+  <target>Düğmeler ve vurgu</target>
+</trans-unit>
+<trans-unit id="sad3e3c8146fc920f">
+  <source>Status</source>
+  <target>Durum</target>
+</trans-unit>
+<trans-unit id="sf1ce28b968b995e6">
+  <source>Overlay and shadow</source>
+  <target>Kaplama ve gölge</target>
+</trans-unit>
+<trans-unit id="sff204ac178603ceb">
+  <source>Window background</source>
+  <target>Pencere arka planı</target>
+</trans-unit>
+<trans-unit id="s852dbd098736dca9">
+  <source>Cards, dialogs and inputs</source>
+  <target>Kartlar, iletişim kutuları ve girişler</target>
+</trans-unit>
+<trans-unit id="scfeeddc183e0ab80">
+  <source>Menus, tooltips and popovers</source>
+  <target>Menüler, ipuçları ve açılır pencereler</target>
+</trans-unit>
+<trans-unit id="s434ccd250e1504ac">
+  <source>Fields and wells</source>
+  <target>Alanlar ve çukur yüzeyler</target>
+</trans-unit>
+<trans-unit id="se82fb4ed230460a8">
+  <source>A row or item under the pointer</source>
+  <target>İşaretçinin altındaki satır veya öğe</target>
+</trans-unit>
+<trans-unit id="s6763fdc65132fd9f">
+  <source>Main text</source>
+  <target>Ana metin</target>
+</trans-unit>
+<trans-unit id="s35b679156b635a64">
+  <source>Secondary text</source>
+  <target>İkincil metin</target>
+</trans-unit>
+<trans-unit id="sbdab80fa8b928668">
+  <source>Placeholders and hints</source>
+  <target>Yer tutucular ve ipuçları</target>
+</trans-unit>
+<trans-unit id="s0468d57daa9348a9">
+  <source>Text on the accent color and on strong buttons</source>
+  <target>Vurgu rengi ve güçlü düğmeler üzerindeki metin</target>
+</trans-unit>
+<trans-unit id="sd68d1071b2229060">
+  <source>Default border</source>
+  <target>Varsayılan kenarlık</target>
+</trans-unit>
+<trans-unit id="s6cc22cf7b9e91a99">
+  <source>Border of an input in use</source>
+  <target>Kullanımdaki girişin kenarlığı</target>
+</trans-unit>
+<trans-unit id="s1859ea18106b4e03">
+  <source>Primary button</source>
+  <target>Birincil düğme</target>
+</trans-unit>
+<trans-unit id="sd24eaece47e9775b">
+  <source>Primary button under the pointer</source>
+  <target>İşaretçinin altındaki birincil düğme</target>
+</trans-unit>
+<trans-unit id="s7163f0cdef1b20e7">
+  <source>Selection, focus ring and links</source>
+  <target>Seçim, odak halkası ve bağlantılar</target>
+</trans-unit>
+<trans-unit id="s3166b89fdb02ac3f">
+  <source>Tinted background of the accent</source>
+  <target>Vurgunun renkli arka planı</target>
+</trans-unit>
+<trans-unit id="s92a0d19a28995530">
+  <source>Success</source>
+  <target>Başarı</target>
+</trans-unit>
+<trans-unit id="s34be76c6b1eadbef">
+  <source>Warning</source>
+  <target>Uyarı</target>
+</trans-unit>
+<trans-unit id="sae3cfc89fe745812">
+  <source>Danger and errors</source>
+  <target>Tehlike ve hatalar</target>
+</trans-unit>
+<trans-unit id="sb207a170028a1cda">
+  <source>Backdrop behind a dialog</source>
+  <target>İletişim kutusunun arkasındaki perde</target>
+</trans-unit>
+<trans-unit id="sacc775771c3791b6">
+  <source>Shadows</source>
+  <target>Gölgeler</target>
+</trans-unit>
+<trans-unit id="s370aa0468dbf1ecd">
+  <source>curator:</source>
+  <target>küratör:</target>
+</trans-unit>
+<trans-unit id="s078a31033464ef65">
+  <source>The group theme is updated.</source>
+  <target>Grup teması güncellendi.</target>
+</trans-unit>
+<trans-unit id="s28f1cc381f9a4124">
+  <source>Hard to read on <x id="0" equiv-text="${problem.background}"/>: contrast <x id="1" equiv-text="${problem.ratio}"/>, and <x id="2" equiv-text="${problem.min}"/> is needed.</source>
+  <target><x id="0" equiv-text="${problem.background}"/> üzerinde okunması zor: kontrast <x id="1" equiv-text="${problem.ratio}"/>, gereken <x id="2" equiv-text="${problem.min}"/>.</target>
+</trans-unit>
+<trans-unit id="sc38a61ad2dda5d90">
+  <source>Back to automatic</source>
+  <target>Otomatiğe dön</target>
+</trans-unit>
+<trans-unit id="sd200028b9f6015e4">
+  <source>Automatic</source>
+  <target>Otomatik</target>
+</trans-unit>
+<trans-unit id="sa73554a86dc4bb72">
+  <source>Set a color for <x id="0" equiv-text="${role}"/></source>
+  <target><x id="0" equiv-text="${role}"/> için renk belirle</target>
+</trans-unit>
+<trans-unit id="s8e372f8a804eaa0f">
+  <source>More colors for Moss</source>
+  <target>Moss için diğer renkler</target>
+</trans-unit>
+<trans-unit id="sfee16e1bf12ccd9d">
+  <source>Moss derives these colors from the ones above. A color that you set here applies to Moss only. Tools do not receive it.</source>
+  <target>Moss bu renkleri yukarıdakilerden türetir. Burada belirlediğiniz renk yalnızca Moss için geçerlidir. Tool'lar bunu almaz.</target>
+</trans-unit>
+<trans-unit id="s93c64dae6be9963c">
+  <source>Add dark colors</source>
+  <target>Koyu renkler ekle</target>
+</trans-unit>
+<trans-unit id="s28c17c9e4f16f46c">
+  <source>Add light colors</source>
+  <target>Açık renkler ekle</target>
+</trans-unit>
+<trans-unit id="s28920f959d185e46">
+  <source>Colors for</source>
+  <target>Renkler</target>
+</trans-unit>
+<trans-unit id="s119465f502dace26">
+  <source>Remove the dark colors</source>
+  <target>Koyu renkleri kaldır</target>
+</trans-unit>
+<trans-unit id="s5314124788080e36">
+  <source>Remove the light colors</source>
+  <target>Açık renkleri kaldır</target>
+</trans-unit>
+<trans-unit id="s30adc9e91e835eb1">
+  <source>This theme has colors for one scheme. In the other scheme, Moss uses the next theme in line.</source>
+  <target>Bu temanın tek bir şema için renkleri var. Diğer şemada Moss sıradaki temayı kullanır.</target>
+</trans-unit>
+<trans-unit id="se5a6e06a597e6177">
+  <source><x id="0" equiv-text="${problems.length}"/> color pairs are hard to read. You can still save.</source>
+  <target><x id="0" equiv-text="${problems.length}"/> renk çiftinin okunması zor. Yine de kaydedebilirsiniz.</target>
+</trans-unit>
+<trans-unit id="s7504444b4d8befb7">
+  <source>This group still shows the theme as it was before your changes.</source>
+  <target>Bu grup temayı hâlâ değişikliklerinizden önceki haliyle gösteriyor.</target>
+</trans-unit>
+<trans-unit id="sabcec0b36b0b2bba">
+  <source>Update group theme</source>
+  <target>Grup temasını güncelle</target>
+</trans-unit>
+<trans-unit id="s7802cbfa6d82d317">
+  <source>Are the colors of this file for light mode or for dark mode?</source>
+  <target>Bu dosyadaki renkler açık mod için mi, koyu mod için mi?</target>
+</trans-unit>
+<trans-unit id="sd1631c86b9e145e8">
+  <source>"<x id="0" equiv-text="${result.theme.definition.name}"/>" is in My Themes.</source>
+  <target>"<x id="0" equiv-text="${result.theme.definition.name}"/>" Temalarım içinde.</target>
+</trans-unit>
+<trans-unit id="s3d8a01ff4d6edbd9">
+  <source>Import theme</source>
+  <target>Tema içe aktar</target>
+</trans-unit>
+<trans-unit id="s4a08d33005c67f3e">
+  <source>Import tokens</source>
+  <target>Token içe aktar</target>
+</trans-unit>
+<trans-unit id="s0deb7f9363718cd5">
+  <source>The file is too large. The limit is 1 MB.</source>
+  <target>Dosya çok büyük. Sınır 1 MB.</target>
+</trans-unit>
+<trans-unit id="s88f1a08f59c13dba">
+  <source>The file is not a JSON file.</source>
+  <target>Dosya bir JSON dosyası değil.</target>
+</trans-unit>
+<trans-unit id="s31278234d3a54b6a">
+  <source>Moss cannot use this theme file.</source>
+  <target>Moss bu tema dosyasını kullanamıyor.</target>
+</trans-unit>
+<trans-unit id="se93ae0a45546a0b1">
+  <source>The file has no color for a role of a theme.</source>
+  <target>Dosyada bir tema rolü için renk yok.</target>
+</trans-unit>
+<trans-unit id="s50cf5c43284f0617">
+  <source>The file does not say if its colors are light or dark.</source>
+  <target>Dosya, renklerinin açık mı koyu mu olduğunu belirtmiyor.</target>
+</trans-unit>
+<trans-unit id="scd6bc678a8c9802d">
+  <source><x id="0" equiv-text="${found}"/> of <x id="1" equiv-text="${roles.length}"/> roles found.</source>
+  <target><x id="1" equiv-text="${roles.length}"/> rolden <x id="0" equiv-text="${found}"/> tanesi bulundu.</target>
+</trans-unit>
+<trans-unit id="s7e83882f63227c35">
+  <source>Export <x id="0" equiv-text="${this.theme.definition.name}"/></source>
+  <target><x id="0" equiv-text="${this.theme.definition.name}"/> dışa aktar</target>
+</trans-unit>
+<trans-unit id="s293aa6a6446fb153">
+  <source>Export</source>
+  <target>Dışa aktar</target>
+</trans-unit>
+<trans-unit id="scb2f12bdda39f60c">
+  <source>Moss theme file</source>
+  <target>Moss tema dosyası</target>
+</trans-unit>
+<trans-unit id="s8a12966ed8170217">
+  <source>Design tokens, dark</source>
+  <target>Tasarım token'ları, koyu</target>
+</trans-unit>
+<trans-unit id="s2e3f66d9c168c9a9">
+  <source>Design tokens, light</source>
+  <target>Tasarım token'ları, açık</target>
+</trans-unit>
+<trans-unit id="s02ca9e451db2f991">
+  <source>Add to My Themes</source>
+  <target>Temalarım'a ekle</target>
+</trans-unit>
+<trans-unit id="sc6428fd80465e6b1">
+  <source>From a group</source>
+  <target>Bir gruptan</target>
+</trans-unit>
+<trans-unit id="s0ebe299b8be8e4e0">
+  <source>The group can share <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> themes at most. Remove one first.</source>
+  <target>Grup en fazla <x id="0" equiv-text="${MAX_SHELF_THEMES}"/> tema paylaşabilir. Önce birini kaldırın.</target>
+</trans-unit>
+<trans-unit id="s8df2d9713d4cf3cb">
+  <source>Failed to change the themes of the group.</source>
+  <target>Grubun temaları değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="s513e5dc996f7aac4">
+  <source>Group theme of <x id="0" equiv-text="${use.groupName}"/></source>
+  <target><x id="0" equiv-text="${use.groupName}"/> grubunun teması</target>
+</trans-unit>
+<trans-unit id="s1897bda85643da84">
+  <source>Shared by <x id="0" equiv-text="${name}"/> in <x id="1" equiv-text="${use.groupName}"/></source>
+  <target><x id="0" equiv-text="${name}"/> tarafından <x id="1" equiv-text="${use.groupName}"/> içinde paylaşıldı</target>
+</trans-unit>
+<trans-unit id="s2f49954bddbb77f5">
+  <source>Shared in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target><x id="0" equiv-text="${use.groupName}"/> içinde paylaşıldı</target>
+</trans-unit>
+<trans-unit id="sdc0178ba5ed3da87">
+  <source>Shared by you in <x id="0" equiv-text="${use.groupName}"/></source>
+  <target>Sizin tarafınızdan <x id="0" equiv-text="${use.groupName}"/> içinde paylaşıldı</target>
+</trans-unit>
+<trans-unit id="s9f6c516e9c21b166">
+  <source>More actions for <x id="0" equiv-text="${theme.definition.name}"/></source>
+  <target><x id="0" equiv-text="${theme.definition.name}"/> için diğer işlemler</target>
+</trans-unit>
+<trans-unit id="s37a9e8aec5713460">
+  <source>More</source>
+  <target>Diğer</target>
+</trans-unit>
+<trans-unit id="sd0e0c217a1e8b340">
+  <source>Share with a group</source>
+  <target>Bir grupla paylaş</target>
+</trans-unit>
+<trans-unit id="sb82c4ea7509defce">
+  <source>In My Themes</source>
+  <target>Temalarım'da</target>
+</trans-unit>
+<trans-unit id="s880a354f2dbadf2a">
+  <source>Available themes</source>
+  <target>Kullanılabilir temalar</target>
+</trans-unit>
+<trans-unit id="sf7b75896747aa309">
+  <source>Add a theme to My Themes to select it in Settings &gt; Appearance, and as a steward in the settings of a group. Clone a theme to make one of your own.</source>
+  <target>Bir temayı Ayarlar &gt; Görünüm bölümünde ve rehber olarak bir grubun ayarlarında seçmek için Temalarım'a ekleyin. Kendi temanızı oluşturmak için bir temayı klonlayın.</target>
+</trans-unit>
+<trans-unit id="sbe04d505f0814a42">
+  <source>No more themes could be loaded. Themes come from the sources of the Library, which need a network connection.</source>
+  <target>Başka tema yüklenemedi. Temalar, ağ bağlantısı gerektiren Kitaplık kaynaklarından gelir.</target>
+</trans-unit>
+<trans-unit id="s0cd15a508d835bc0">
+  <source>My theme for this group</source>
+  <target>Bu grup için temam</target>
+</trans-unit>
+<trans-unit id="s04cdde6eb186a259">
+  <source>Group default</source>
+  <target>Grup varsayılanı</target>
+</trans-unit>
+<trans-unit id="se41728c825ae1988">
+  <source>Make "<x id="0" equiv-text="${mine.definition.name}"/>" the group default</source>
+  <target>"<x id="0" equiv-text="${mine.definition.name}"/>" temasını grup varsayılanı yap</target>
+</trans-unit>
+<trans-unit id="sdcba45c7126faa8c">
+  <source>Remove the group default</source>
+  <target>Grup varsayılanını kaldır</target>
+</trans-unit>
+<trans-unit id="s11326fd2590f4e5e">
+  <source>Default</source>
+  <target>Varsayılan</target>
+</trans-unit>
+<trans-unit id="s7e81efc6992ec09f">
+  <source>You see this group and its Tools in the theme you select here. Only you see your choice. It is stored on this device.</source>
+  <target>Bu grubu ve Tool'larını burada seçtiğiniz temayla görürsünüz. Seçiminizi yalnızca siz görürsünüz. Bu cihazda saklanır.</target>
+</trans-unit>
+<trans-unit id="sc665d929e76f85d9">
+  <source>As a steward you can make your theme the group default. Members see the default, unless they select another theme for themselves.</source>
+  <target>Rehber olarak temanızı grup varsayılanı yapabilirsiniz. Üyeler, kendileri için başka bir tema seçmedikçe varsayılanı görür.</target>
+</trans-unit>
+<trans-unit id="sdd18593c4fa6b261">
+  <source>Stewards set the group default.</source>
+  <target>Grup varsayılanını rehberler belirler.</target>
+</trans-unit>
+<trans-unit id="s8718ee209a6555fd">
+  <source>The Library has more themes to add. A theme that has only light or only dark colors applies in that color scheme. In the other one, Moss uses its default colors.</source>
+  <target>Kitaplıkta başka temalar var. Yalnızca açık veya yalnızca koyu renkleri olan bir tema o renk düzeninde uygulanır. Diğerinde Moss varsayılan renklerini kullanır.</target>
+</trans-unit>
+<trans-unit id="sb79d1b845297240f">
+  <source>Show each group in its default theme</source>
+  <target>Her grubu varsayılan temasıyla göster</target>
+</trans-unit>
+<trans-unit id="s4d1fe77d90575785">
+  <source>Date and time</source>
+  <target>Tarih ve saat</target>
+</trans-unit>
+<trans-unit id="s558ea0bb62198b37">
+  <source>to open the Pocket</source>
+  <target>Cebi açmak için</target>
 </trans-unit>
 </body>
 </file>

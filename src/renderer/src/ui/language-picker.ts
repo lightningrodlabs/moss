@@ -105,11 +105,11 @@ export class LanguagePicker extends LitElement {
         font-size: 18px;
       }
       .language-button:focus-visible {
-        outline: 2px solid var(--moss-purple);
+        outline: 2px solid var(--moss-color-accent);
       }
       .language-button:hover {
         opacity: 1;
-        background: rgba(0, 0, 0, 0.06);
+        background: color-mix(in srgb, var(--moss-color-text) 6%, transparent);
       }
     `,
   ];

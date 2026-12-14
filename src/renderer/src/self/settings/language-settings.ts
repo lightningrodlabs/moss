@@ -95,7 +95,8 @@ export class MossLanguageSettings extends LitElement {
         padding: 8px 12px;
         border-radius: 6px;
         border: 1px solid var(--sl-color-neutral-300);
-        background: var(--sl-color-neutral-0);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         font-size: 14px;
         min-width: 200px;
         cursor: pointer;
@@ -116,7 +117,7 @@ export class MossLanguageSettings extends LitElement {
         opacity: 0.7;
         line-height: 1.5;
         padding: 12px;
-        background: rgba(0, 0, 0, 0.05);
+        background: color-mix(in srgb, var(--moss-color-text) 5%, transparent);
         border-radius: 6px;
       }
     `,
