@@ -212,6 +212,22 @@ jobs:
           files-folder: dist
           files-folder-filter: exe
 
+      - name: The packaged binaries are for the target architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          WANT: ${{ matrix.node-arch == 'x64' && 'x86_64' || 'arm64' }}
+        run: |
+          # Both macOS builds run on one Apple silicon Mac, so a binary of the
+          # host architecture in the Intel installer is a real risk.
+          bad=0
+          for f in resources/bins/*; do
+            got="$(lipo -archs "$f")"
+            echo "$got  $f"
+            [ "$got" = "$WANT" ] || bad=1
+          done
+          [ "$bad" = 0 ] || { echo "A packaged binary is not $WANT" >&2; exit 1; }
+
       - name: Check the installers exist
         shell: bash
         env:
