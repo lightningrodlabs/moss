@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('foyerImageStore', () => {
   it('opens one database for all its users', () => {
-    const open = vi.fn<[], object>(() => ({}));
+    const open = vi.fn<() => object>(() => ({}));
     vi.stubGlobal('indexedDB', { open });
     const store = foyerImageStore();
     expect(open).not.toHaveBeenCalled();
