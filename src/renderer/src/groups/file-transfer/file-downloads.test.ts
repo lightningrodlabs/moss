@@ -24,7 +24,7 @@ function setup() {
     resolve: (bytes: Uint8Array) => void;
     reject: (e: unknown) => void;
   }[] = [];
-  const download = vi.fn<Parameters<typeof downloadFile>, ReturnType<typeof downloadFile>>(
+  const download = vi.fn<typeof downloadFile>(
     (_transport, _me, _sender, _offer, progress, signal) =>
       new Promise((resolve, reject) => {
         calls.push({ progress, signal, resolve, reject });
