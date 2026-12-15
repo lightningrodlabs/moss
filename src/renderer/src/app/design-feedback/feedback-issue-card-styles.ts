@@ -20,6 +20,9 @@ export const feedbackIssueCardStyles = css`
     min-width: 0;
     align-items: flex-start;
   }
+  .title-row {
+    max-width: 100%;
+  }
   .title {
     font-size: 14px;
     overflow: hidden;

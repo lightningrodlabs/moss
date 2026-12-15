@@ -1,7 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { localized, msg, str } from '@lit/localize';
-import { notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { notify, notifyError, sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { consume } from '@lit/context';
 import '@holochain-open-dev/profiles/dist/elements/profiles-context.js';
 
@@ -33,7 +33,7 @@ import {
   decodeHashFromBase64,
   encodeHashToBase64,
 } from '@holochain/client';
-import { mdiChat, mdiMessageCog } from '@mdi/js';
+import { mdiChat, mdiContentCopy, mdiMessageCog } from '@mdi/js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { mossStyles } from '../../shared-styles.js';
 import { hearthIcon } from '../../ui/icons.js';
@@ -43,8 +43,10 @@ import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-at
 import type { FoyerDraft } from './foyer-draft.js';
 import { liveFoyer } from '../live-foyer.js';
 import type { MentionMember } from './foyer-mentions.js';
-import { foyerMessageHtml } from './foyer-text.js';
+import DOMPurify from 'dompurify';
+import { foyerMessageParts, HEARTH_MARKDOWN_SANITIZE } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
+import { clickIsOutside } from './outside-click.js';
 import {
   FoyerNotificationSettings,
   FoyerMessageUrgency,
@@ -150,7 +152,7 @@ export class FoyerStream extends LitElement {
   private _closeOnOutsideClick(e: MouseEvent) {
     const panel = this.shadowRoot?.querySelector('.notification-settings-panel');
     const icon = this.shadowRoot?.querySelector('.notification-settings-trigger');
-    if (panel && !panel.contains(e.target as Node) && !icon?.contains(e.target as Node)) {
+    if (panel && clickIsOutside(e.composedPath(), [panel, icon])) {
       this._showNotificationSettings = false;
       document.removeEventListener('click', this._boundCloseOnOutsideClick);
     }
@@ -238,7 +240,27 @@ export class FoyerStream extends LitElement {
     return members;
   }
 
-  convertMessageText = (text: string): string => foyerMessageHtml(text);
+  renderMessageText(text: string) {
+    return foyerMessageParts(text).map((part) =>
+      part.type === 'html'
+        ? unsafeHTML(DOMPurify.sanitize(part.html, HEARTH_MARKDOWN_SANITIZE))
+        : html`<div class="code-block">
+            <pre><code>${part.text}</code></pre>
+            <sl-tooltip content=${msg('Copy')}>
+              <button
+                class="moss-button-icon code-copy"
+                aria-label=${msg('Copy')}
+                @click=${async () => {
+                  await navigator.clipboard.writeText(part.text);
+                  notify(msg('Copied to clipboard'));
+                }}
+              >
+                <sl-icon .src=${wrapPathInSvg(mdiContentCopy)}></sl-icon>
+              </button>
+            </sl-tooltip>
+          </div>`,
+    );
+  }
 
   /** Resolves with the part of the draft that was not sent, for the user to keep. */
   sendDraft = async (draft: FoyerDraft): Promise<FoyerDraft | undefined> => {
@@ -448,7 +470,6 @@ export class FoyerStream extends LitElement {
       const msg = item.message;
       const attachment = msg.payload.type === 'Msg' ? msg.payload.attachment : undefined;
       const isMyMessage = encodeHashToBase64(msg.from) === myPubKey;
-      const msgText = this.convertMessageText((msg.payload as any).text);
       const ackCount = this._acks ? this.getAckCount(this._acks.value, msg.payload.created) : 0;
       return html`
         <div class="row ${item.beforeCut ? 'before-cut' : ''}" style="position: relative;">
@@ -470,7 +491,7 @@ export class FoyerStream extends LitElement {
                     ${attachment ? this.renderAttachment(attachment, msg.from) : ''}
                     ${attachment && msg.payload.text === fallbackText(attachment)
                       ? ''
-                      : unsafeHTML(msgText)}
+                      : this.renderMessageText(msg.payload.text)}
                     <div class="msg-meta">
                       <span
                         class="msg-timestamp"
@@ -827,6 +848,59 @@ export class FoyerStream extends LitElement {
       a {
         text-decoration: underline;
         color: inherit;
+      }
+      .msg-content p,
+      .msg-content ul,
+      .msg-content ol,
+      .msg-content pre,
+      .msg-content blockquote {
+        margin: 0;
+      }
+      .msg-content * + p,
+      .msg-content * + ul,
+      .msg-content * + ol,
+      .msg-content * + pre,
+      .msg-content * + blockquote {
+        margin-top: 6px;
+      }
+      .msg-content ul,
+      .msg-content ol {
+        padding-left: 20px;
+      }
+      .msg-content blockquote {
+        padding-left: 8px;
+        border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+      }
+      .msg-content code {
+        font-family: monospace;
+        font-size: 14px;
+        padding: 0 3px;
+        border-radius: 3px;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+      }
+      .msg-content pre {
+        white-space: pre-wrap;
+        padding: 4px 6px;
+        border-radius: 5px;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+      }
+      .msg-content pre code {
+        padding: 0;
+        background: none;
+      }
+      .code-block {
+        position: relative;
+      }
+      .code-block pre {
+        padding-right: 30px;
+      }
+      .code-copy {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        padding: 3px;
+        border-radius: 4px;
+        font-size: 14px;
       }
       .my-msg {
         align-self: flex-end;

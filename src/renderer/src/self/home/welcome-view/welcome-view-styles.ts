@@ -20,10 +20,15 @@ export const welcomeViewStyles = css`
 
   .update-nav-list {
     top: calc(50% - 110px);
+    /* Ends above the All streams button (10px from the bottom, 50px high) and
+       scrolls when a short window cannot show every stream. */
+    max-height: calc(50% + 110px - 70px);
+    overflow-y: auto;
+    scrollbar-width: thin;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    justify-content: center;
+    justify-content: flex-start;
     width: fit-content;
     align-items: center;
     z-index: 2;
@@ -34,6 +39,10 @@ export const welcomeViewStyles = css`
     transition:
       left 0.16s ease,
       transform 0.3s ease;
+  }
+
+  .update-nav-list.overflowing {
+    pointer-events: auto;
   }
 
   .update-nav-list.left {
