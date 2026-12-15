@@ -11,7 +11,7 @@ interface BuildConfig {
   productName: string;
   mac: { executableName?: string; extendInfo?: unknown };
   nsis: { shortcutName?: string; uninstallDisplayName?: string };
-  linux: { desktop?: { Name?: string } };
+  linux: { desktop?: { entry?: { Name?: string } } };
 }
 
 const buildConfig = yaml.load(
@@ -52,7 +52,7 @@ describe('install location versioning', () => {
    * so that side-by-side installs can be told apart.
    */
   it('launcher and uninstall labels are readable and versioned', () => {
-    expect(buildConfig.linux.desktop?.Name).toBe(versionedLabel);
+    expect(buildConfig.linux.desktop?.entry?.Name).toBe(versionedLabel);
     expect(buildConfig.nsis.shortcutName).toBe(versionedLabel);
     expect(buildConfig.nsis.uninstallDisplayName).toBe(versionedLabel);
   });
