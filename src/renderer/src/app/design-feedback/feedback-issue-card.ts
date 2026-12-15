@@ -223,7 +223,7 @@ export class FeedbackIssueCard extends LitElement {
         }}
       >
         <div class="summary column">
-          <span class="row" style="gap: 8px; align-items: center;">
+          <span class="row title-row" style="gap: 8px; align-items: center;">
             <span class="title">${cardTitle(r)}</span>
             ${this.unread > 0
               ? html`<span class="row center-content notification-dot urgent">
