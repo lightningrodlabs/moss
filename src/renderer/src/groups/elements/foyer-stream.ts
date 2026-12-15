@@ -46,6 +46,7 @@ import type { MentionMember } from './foyer-mentions.js';
 import DOMPurify from 'dompurify';
 import { foyerMessageHtml, HEARTH_MARKDOWN_SANITIZE } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
+import { clickIsOutside } from './outside-click.js';
 import {
   FoyerNotificationSettings,
   FoyerMessageUrgency,
@@ -151,7 +152,7 @@ export class FoyerStream extends LitElement {
   private _closeOnOutsideClick(e: MouseEvent) {
     const panel = this.shadowRoot?.querySelector('.notification-settings-panel');
     const icon = this.shadowRoot?.querySelector('.notification-settings-trigger');
-    if (panel && !panel.contains(e.target as Node) && !icon?.contains(e.target as Node)) {
+    if (panel && clickIsOutside(e.composedPath(), [panel, icon])) {
       this._showNotificationSettings = false;
       document.removeEventListener('click', this._boundCloseOnOutsideClick);
     }
