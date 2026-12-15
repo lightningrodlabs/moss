@@ -21,12 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup for macOS code signing
-        if: matrix.platform == 'macos-15-intel' || matrix.platform == 'macos-latest'
-        uses: matthme/import-codesign-certs@5565bb656f60c98c8fc515f3444dd8db73545dc2
-        with:
-          p12-file-base64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
-          p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+      - name: Import the macOS signing certificate and the notarization key
+        if: runner.os == 'macOS'
+        env:
+          P12_BASE64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: bash ./scripts/macos-signing-keychain.sh create
 
       - name: setup node
         uses: actions/setup-node@v7
@@ -68,9 +71,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           DEBUG: electron-osx-sign*,electron-notarize*
         run: |
           yarn build:mac-arm64
@@ -81,9 +81,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           DEBUG: electron-osx-sign*,electron-notarize*
         run: |
           yarn build:mac-x64
@@ -181,3 +178,7 @@ jobs:
           node ./scripts/merge-mac-yamls.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Remove the macOS signing keychain and the notarization key
+        if: always() && runner.os == 'macOS'
+        run: bash ./scripts/macos-signing-keychain.sh delete

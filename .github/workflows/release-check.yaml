@@ -11,6 +11,9 @@ on:
       - '.github/actions/**'
       - 'electron-builder.yml'
       - 'scripts/notarize.js'
+      - 'scripts/macos-signing-keychain.sh'
+      - 'scripts/build-whisper-server.mjs'
+      - 'scripts/whisper-build-flags.mjs'
       - 'scripts/update-linux-latest-yaml.mjs'
       - 'scripts/appimagetool-env.mjs'
       - 'scripts/apprun-patch.mjs'
@@ -20,6 +23,11 @@ on:
       - '!workers/**'
       - '!spikes/**'
   workflow_dispatch:
+    inputs:
+      sign:
+        description: 'Sign and notarize, as a release does. The run keeps the installers as artifacts. No release is made.'
+        type: boolean
+        default: false
 
 concurrency:
   group: release-check-${{ github.ref }}
@@ -31,4 +39,5 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-app.yaml
     with:
-      sign: false
+      sign: ${{ inputs.sign || false }}
+    secrets: inherit

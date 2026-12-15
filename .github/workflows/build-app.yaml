@@ -17,31 +17,87 @@ on:
 
 jobs:
   build:
+    name: build (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
-        platform: [windows-2022, macos-15-intel, macos-latest, ubuntu-22.04, ubuntu-22.04-arm]
+        # `platform` names the build, and `runner` is where it runs. Both
+        # macOS builds run on the organization's self-hosted Apple silicon Mac
+        # (labels self-hosted/macOS/ARM64), because GitHub's hosted macOS
+        # runners are often not available. The one Mac takes the two jobs in
+        # turn. The Intel build uses an x64 node there, which runs through
+        # Rosetta: the build scripts fetch and build for `process.arch`.
+        #
+        # A pull request from a fork runs code that nobody in the organization
+        # wrote, so it never gets the self-hosted Mac: it builds on
+        # `fork-runner`, a hosted runner.
+        include:
+          - platform: windows-2022
+            runner: windows-2022
+          - platform: macos-15-intel
+            runner: [self-hosted, macOS, ARM64]
+            fork-runner: macos-15-intel
+            node-arch: x64
+          - platform: macos-latest
+            runner: [self-hosted, macOS, ARM64]
+            fork-runner: macos-latest
+            node-arch: arm64
+          - platform: ubuntu-22.04
+            runner: ubuntu-22.04
+          - platform: ubuntu-22.04-arm
+            runner: ubuntu-22.04-arm
     env:
       MACOSX_DEPLOYMENT_TARGET: 10.15
       # Without signing, electron-builder must not look for a keychain identity
       # and the afterSign hook must not notarize.
       CSC_IDENTITY_AUTO_DISCOVERY: ${{ inputs.sign && 'true' || 'false' }}
       MOSS_SKIP_NOTARIZE: ${{ !inputs.sign && '1' || '' }}
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ (matrix.fork-runner && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && matrix.fork-runner || matrix.runner }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup for macOS code signing
-        if: inputs.sign && (matrix.platform == 'macos-15-intel' || matrix.platform == 'macos-latest')
-        uses: matthme/import-codesign-certs@5565bb656f60c98c8fc515f3444dd8db73545dc2
-        with:
-          p12-file-base64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
-          p12-password: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+      # The certificate goes into a keychain of its own and the notarization
+      # key into a file. The last step of the job deletes both. The login
+      # keychain of the Mac is not changed.
+      - name: Import the macOS signing certificate and the notarization key
+        if: inputs.sign && runner.os == 'macOS'
+        shell: bash
+        env:
+          P12_BASE64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: bash ./scripts/macos-signing-keychain.sh create
+
+      - name: Rosetta is installed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64' && matrix.node-arch == 'x64'
+        shell: bash
+        run: |
+          # The x64 node of the Intel build cannot start without Rosetta.
+          arch -x86_64 /usr/bin/true || {
+            echo "Rosetta is missing on this runner. Install it once with: softwareupdate --install-rosetta --agree-to-license" >&2
+            exit 1
+          }
 
       - name: setup node
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          architecture: ${{ matrix.node-arch }}
+
+      - name: Build tools of the self-hosted runner
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # A hosted image has these. A self-hosted machine must provide them.
+          command -v yarn >/dev/null || npm install --global yarn@1
+          missing=0
+          for tool in git cmake rustup cargo; do
+            command -v "$tool" >/dev/null || { echo "Missing on this runner: $tool" >&2; missing=1; }
+          done
+          [ "$missing" = 0 ]
+          echo "node $(node -p 'process.version + " " + process.arch'), yarn $(yarn --version)"
 
       - name: Retrieve name and version
         id: app
@@ -54,6 +110,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: 'stable'
+          architecture: ${{ matrix.node-arch }}
 
       - name: Environment setup
         run: |
@@ -76,9 +133,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           DEBUG: electron-osx-sign*,electron-notarize*
         run: |
           yarn build
@@ -90,9 +144,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_DEV_IDENTITY: ${{ secrets.APPLE_DEV_IDENTITY }}
-          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           DEBUG: electron-osx-sign*,electron-notarize*
         run: |
           yarn build
@@ -159,7 +210,24 @@ jobs:
           files-folder: dist
           files-folder-filter: exe
 
+      - name: The packaged binaries are for the target architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          WANT: ${{ matrix.node-arch == 'x64' && 'x86_64' || 'arm64' }}
+        run: |
+          # Both macOS builds run on one Apple silicon Mac, so a binary of the
+          # host architecture in the Intel installer is a real risk.
+          bad=0
+          for f in resources/bins/*; do
+            got="$(lipo -archs "$f")"
+            echo "$got  $f"
+            [ "$got" = "$WANT" ] || bad=1
+          done
+          [ "$bad" = 0 ] || { echo "A packaged binary is not $WANT" >&2; exit 1; }
+
       - name: Check the installers exist
+        id: installers
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -177,18 +245,51 @@ jobs:
           for f in "${files[@]}"; do
             [ -s "$f" ] || { echo "Missing installer: $f" >&2; exit 1; }
           done
-          printf '%s\n' "${files[@]}" > installers.txt
+          {
+            echo "FILES<<END_OF_FILES"
+            printf '%s\n' "${files[@]}"
+            echo "END_OF_FILES"
+          } >> "$GITHUB_OUTPUT"
 
-      # Installer-only upload. latest*.yml files are not uploaded, so the
-      # production auto-updater does not resolve the release.
-      - name: Upload installers to the release
-        if: inputs.release-tag != ''
+      # Every signed build keeps its installers, so that a signed
+      # release-check gives installers to try and tests this step.
+      - name: Keep the installers for the upload job
+        if: inputs.sign || inputs.release-tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.platform }}
+          path: ${{ steps.installers.outputs.FILES }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Remove the macOS signing keychain and the notarization key
+        if: always() && inputs.sign && runner.os == 'macOS'
         shell: bash
+        run: bash ./scripts/macos-signing-keychain.sh delete
+
+  # A hosted job attaches the installers of every platform to the release,
+  # because the self-hosted Mac does not have `gh`. If one platform fails, the
+  # installers of the others are still uploaded. The caller grants
+  # `contents: write`. Declaring it here would reject the read-only callers.
+  #
+  # Installers only: latest*.yml files are not uploaded, so the production
+  # auto-updater does not resolve the release.
+  upload-release:
+    needs: build
+    if: ${{ !cancelled() && inputs.release-tag != '' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      - name: Upload installers to the release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: |
-          # macOS runners ship bash 3.2, which has no mapfile.
-          files=()
-          while IFS= read -r f; do files+=("$f"); done < installers.txt
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          ls -l installers
+          gh release upload "$RELEASE_TAG" installers/* --clobber --repo "$GITHUB_REPOSITORY"

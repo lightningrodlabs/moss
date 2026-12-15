@@ -41,6 +41,7 @@ mac:
     NSAudioCaptureUsageDescription: Application requests permission to capture audio playing on this computer when a tool asks to share it.
     NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+    NSLocalNetworkUsageDescription: Moss uses the local network to connect directly to the people in your groups and to find groups near you.
   notarize: false
   # electron-builder deletes Electron's LICENSES.chromium.html from mac builds; ship a
   # copy in Contents/Resources so the About window can open the Chromium notices.
