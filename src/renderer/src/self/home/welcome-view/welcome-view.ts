@@ -130,8 +130,21 @@ export class WelcomeView extends LitElement {
 
   timeAgo = getLocalizedTimeAgo();
 
+  private _navListResize = new ResizeObserver(() => this._markNavListOverflow());
+
+  /**
+   * The stream list lets pointer events through to the Home feed behind it. A
+   * list that is too long for the window takes them, so that the wheel scrolls it.
+   */
+  private _markNavListOverflow() {
+    const list = this.shadowRoot?.querySelector('.update-nav-list');
+    if (!list) return;
+    list.classList.toggle('overflowing', list.scrollHeight > list.clientHeight);
+  }
+
   connectedCallback() {
     super.connectedCallback();
+    this._navListResize.observe(this);
     this._designFeedbackMode = this._persistedStore.designFeedbackMode.value();
     window.addEventListener(
       'design-feedback-mode-changed',
@@ -145,6 +158,7 @@ export class WelcomeView extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._navListResize.disconnect();
     window.removeEventListener(
       'design-feedback-mode-changed',
       this._onDesignFeedbackModeChanged as EventListener,
@@ -384,6 +398,7 @@ export class WelcomeView extends LitElement {
    * if they should no longer be collapsed (count > lastViewedCount).
    */
   updated(changedProperties: Map<string, unknown>) {
+    this._markNavListOverflow();
     super.updated(changedProperties);
 
     // Check if any collapsed sections should be expanded due to new notifications
