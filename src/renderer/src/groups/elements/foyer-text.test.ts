@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { foyerMessageHtml } from './foyer-text.js';
+import { foyerMessageHtml, foyerMessageParts } from './foyer-text.js';
 
 describe('foyerMessageHtml', () => {
   it('escapes HTML that a member types', () => {
@@ -77,5 +77,36 @@ describe('foyerMessageHtml', () => {
 
   it('labels an image without alt text as image', () => {
     expect(foyerMessageHtml('![](https://example.org/a.png)')).toContain('>image</a>');
+  });
+});
+
+describe('foyerMessageParts', () => {
+  it('keeps a message without a code block as one HTML part', () => {
+    expect(foyerMessageParts('**hi**')).toEqual([
+      { type: 'html', html: '<p><strong>hi</strong></p>' },
+    ]);
+  });
+
+  it('splits a fenced code block out with its raw text', () => {
+    const parts = foyerMessageParts('before\n\n```js\nif (a < b) x();\n```\n\nafter');
+    expect(parts.map((p) => p.type)).toEqual(['html', 'code', 'html']);
+    expect(parts[1]).toEqual({ type: 'code', text: 'if (a < b) x();' });
+    expect(parts[0].type === 'html' && parts[0].html).toContain('before');
+    expect(parts[2].type === 'html' && parts[2].html).toContain('after');
+  });
+
+  it('gives a message that is only a code block one code part', () => {
+    expect(foyerMessageParts('```\n<b>x</b>\n```')).toEqual([{ type: 'code', text: '<b>x</b>' }]);
+  });
+
+  it('resolves a reference link in a part after a code block', () => {
+    const parts = foyerMessageParts('```\nc\n```\n\n[site][r]\n\n[r]: https://example.org');
+    const last = parts[parts.length - 1];
+    expect(last.type === 'html' && last.html).toContain('<a href="https://example.org">site</a>');
+  });
+
+  it('keeps a code block inside a list in the HTML', () => {
+    const parts = foyerMessageParts('- item\n\n  ```\n  c\n  ```');
+    expect(parts.map((p) => p.type)).toEqual(['html']);
   });
 });

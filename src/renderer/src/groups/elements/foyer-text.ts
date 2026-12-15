@@ -5,7 +5,7 @@
 // become links. The stream also runs the result through DOMPurify.
 
 import type { Config } from 'dompurify';
-import { Marked } from 'marked';
+import { Marked, type Token, type TokensList } from 'marked';
 
 /** The schemes that the window-open handler of the main process opens. */
 const LINK_SCHEME = /^(?:https?|weave-\d+\.\d+):/i;
@@ -66,4 +66,35 @@ function linkWeaveUrls(text: string): string {
 
 export function foyerMessageHtml(text: string): string {
   return (hearthMarked.parse(linkWeaveUrls(text), { async: false }) as string).trim();
+}
+
+/**
+ * A message as HTML runs and top-level code blocks, so that the stream can
+ * draw each code block with a copy button. The text of a code part is raw,
+ * for the stream to bind as text.
+ */
+export type FoyerMessagePart = { type: 'html'; html: string } | { type: 'code'; text: string };
+
+export function foyerMessageParts(text: string): FoyerMessagePart[] {
+  const tokens = hearthMarked.lexer(linkWeaveUrls(text));
+  const parts: FoyerMessagePart[] = [];
+  let run: Token[] = [];
+  const flush = () => {
+    if (run.length === 0) return;
+    // Reference links are defined once for the whole message.
+    const list = Object.assign(run, { links: tokens.links }) as TokensList;
+    const html = hearthMarked.parser(list).trim();
+    if (html !== '') parts.push({ type: 'html', html });
+    run = [];
+  };
+  for (const token of tokens) {
+    if (token.type === 'code') {
+      flush();
+      parts.push({ type: 'code', text: token.text });
+    } else {
+      run.push(token);
+    }
+  }
+  flush();
+  return parts;
 }
