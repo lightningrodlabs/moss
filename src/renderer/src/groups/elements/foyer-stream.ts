@@ -43,7 +43,8 @@ import { type Attachment, fallbackText, type ImageAttachment } from '../foyer-at
 import type { FoyerDraft } from './foyer-draft.js';
 import { liveFoyer } from '../live-foyer.js';
 import type { MentionMember } from './foyer-mentions.js';
-import { foyerMessageHtml } from './foyer-text.js';
+import DOMPurify from 'dompurify';
+import { foyerMessageHtml, HEARTH_MARKDOWN_SANITIZE } from './foyer-text.js';
 import { foyerTime } from './foyer-time.js';
 import {
   FoyerNotificationSettings,
@@ -238,7 +239,8 @@ export class FoyerStream extends LitElement {
     return members;
   }
 
-  convertMessageText = (text: string): string => foyerMessageHtml(text);
+  convertMessageText = (text: string): string =>
+    DOMPurify.sanitize(foyerMessageHtml(text), HEARTH_MARKDOWN_SANITIZE);
 
   /** Resolves with the part of the draft that was not sent, for the user to keep. */
   sendDraft = async (draft: FoyerDraft): Promise<FoyerDraft | undefined> => {
@@ -827,6 +829,45 @@ export class FoyerStream extends LitElement {
       a {
         text-decoration: underline;
         color: inherit;
+      }
+      .msg-content p,
+      .msg-content ul,
+      .msg-content ol,
+      .msg-content pre,
+      .msg-content blockquote {
+        margin: 0;
+      }
+      .msg-content * + p,
+      .msg-content * + ul,
+      .msg-content * + ol,
+      .msg-content * + pre,
+      .msg-content * + blockquote {
+        margin-top: 6px;
+      }
+      .msg-content ul,
+      .msg-content ol {
+        padding-left: 20px;
+      }
+      .msg-content blockquote {
+        padding-left: 8px;
+        border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+      }
+      .msg-content code {
+        font-family: monospace;
+        font-size: 14px;
+        padding: 0 3px;
+        border-radius: 3px;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+      }
+      .msg-content pre {
+        white-space: pre-wrap;
+        padding: 4px 6px;
+        border-radius: 5px;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+      }
+      .msg-content pre code {
+        padding: 0;
+        background: none;
       }
       .my-msg {
         align-self: flex-end;
