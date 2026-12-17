@@ -77,3 +77,22 @@ Commits: the membrane commits.
 
 Choice: `weaveClient.membrane` exists only when the host offers it and is marked experimental in its doc comment.
 Commits: the membrane commits.
+
+## AP-13: the Audio Sources port path stays specific
+
+Choice: Audio Sources keeps its own port delivery (`audio-source-port`, the port receiver, the grants client) and moves only its control call and its switch onto the registry. The registry has no generic port transfer.
+Alternative: a generic `service-port` delivery keyed by call id.
+Reason: the port path has tested timing and orphan handling. A second stream service (File storage) is the time to generalize it, with two real cases.
+Commits: the Audio Sources commit.
+
+## AP-14: each window calls main directly; the renderer keeps a cache of switches and grants
+
+Choice: the main window and each WAL window send `service-call` straight to main, with the caller taken from the iframe origin. Service calls no longer use the WAL-to-main-renderer relay. Main sends events back to the window that made the call. The renderer reads switches and grants from a cache that main fills (one synchronous read at first use) and updates by event. `PersistedStore.localAiEnabled`, `audioSourcesEnabled` and `appletAsrConsent` keep their API and read the cache, so the settings UI changes little.
+Reason: the relay added a 60 s timeout that broke interactive operations. The cache keeps synchronous reads in UI code that exists today.
+Commits: the registry wire-up and renderer commits.
+
+## AP-15: Audio Sources stays on by default
+
+Choice: a service starts off, except when it declares `defaultEnabled` and every operation that uses a resource has consent mode `each`. The registry refuses a default-on service with `grant` operations. Audio Sources declares it, because its picker asks on every request. This keeps today's behavior (`audioSourcesEnabled` defaulted to true).
+Alternative: every service starts off, which turns Audio Sources off for people who never touched the switch.
+Commits: the default-switch commit.

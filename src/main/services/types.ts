@@ -64,6 +64,11 @@ export interface ServiceHost {
   readonly name: string;
   readonly egress: ServiceEgress;
   readonly ops: Record<string, OpSpec>;
+  /**
+   * The switch before the person sets it. Off unless every operation that
+   * uses a resource asks the person each time (consent `each`).
+   */
+  readonly defaultEnabled?: boolean;
   /** The grant scope of a call. Default: '' (one grant covers the service). */
   scope?(op: string, args: unknown): string;
   /** The hosts that a grant of this scope allows. Only for `remote` services. */

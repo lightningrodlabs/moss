@@ -14,7 +14,7 @@ interface StoredState {
 
 /**
  * The person's service switches and grants, owned by main and kept in one
- * JSON file. A switch that was never set is off. A file that cannot be read
+ * JSON file. A switch that was never set has the service's default. A file that cannot be read
  * or parsed counts as empty, so a damaged file can only remove permissions.
  */
 export class GrantStore {
@@ -24,8 +24,9 @@ export class GrantStore {
     this.state = parse(file.read());
   }
 
-  isEnabled(service: string): boolean {
-    return this.state.enabled[service] === true;
+  /** The person's explicit choice, or undefined when they never set the switch. */
+  enabledChoice(service: string): boolean | undefined {
+    return this.state.enabled[service];
   }
 
   setEnabled(service: string, enabled: boolean): void {
@@ -85,7 +86,7 @@ function parse(raw: string | undefined): StoredState {
       return empty;
     }
     const enabled: Record<string, boolean> = {};
-    for (const [k, v] of Object.entries(data.enabled)) if (v === true) enabled[k] = true;
+    for (const [k, v] of Object.entries(data.enabled)) if (typeof v === 'boolean') enabled[k] = v;
     const grants = (data.grants as unknown[]).filter(isGrant);
     return { v: 1, enabled, grants };
   } catch {
