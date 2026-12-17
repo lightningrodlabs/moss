@@ -3,11 +3,14 @@
 //   GATEWAY_GROUPS='{"my-group":"a-long-random-key"}' \
 //   GATEWAY_DATA=/var/lib/membrane-gateway/data.json PORT=8787 \
 //   node dist/node-server.js
+//
+// Behind a reverse proxy, set TRUST_PROXY=1 so that the rate limit counts the
+// address in X-Forwarded-For and not the proxy's address.
 
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 
-import { createGateway, type GatewayEnv } from './handler.js';
+import { createGateway, DEFAULT_LIMITS, type GatewayEnv } from './handler.js';
 import { FileStorage, MemoryStorage } from './storage.js';
 
 /** Starts an HTTP server for the handler. Resolves once it listens. */
@@ -15,12 +18,25 @@ export function serveGateway(
   env: GatewayEnv,
   port: number,
   host = '127.0.0.1',
+  opts: { trustProxy?: boolean } = {},
 ): Promise<{ url: string; close(): Promise<void> }> {
   const gateway = createGateway(env);
+  const limits = { ...DEFAULT_LIMITS, ...env.limits };
+  // No request the handler accepts is larger than this; stop reading past it.
+  const maxBody = Math.max(limits.snapshotBytes, limits.submissionBytes, 64 * 1024);
   const server = http.createServer(async (req, res) => {
     try {
       const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(chunk as Buffer);
+      let size = 0;
+      for await (const chunk of req) {
+        size += (chunk as Buffer).byteLength;
+        if (size > maxBody) {
+          res.writeHead(413, { connection: 'close' }).end('Too large');
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk as Buffer);
+      }
       const body = Buffer.concat(chunks);
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) {
@@ -31,7 +47,13 @@ export function serveGateway(
         headers,
         body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
       });
-      const response = await gateway.fetch(request, req.socket.remoteAddress ?? 'unknown');
+      const forwarded = opts.trustProxy
+        ? String(req.headers['x-forwarded-for'] ?? '')
+            .split(',')[0]
+            ?.trim()
+        : undefined;
+      const client = forwarded || req.socket.remoteAddress || 'unknown';
+      const response = await gateway.fetch(request, client);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       res.end(Buffer.from(await response.arrayBuffer()));
     } catch (e) {
@@ -64,5 +86,6 @@ if (isMain) {
     },
     Number(process.env.PORT ?? 8787),
     process.env.HOST ?? '127.0.0.1',
+    { trustProxy: process.env.TRUST_PROXY === '1' },
   ).then(({ url }) => console.log(`membrane gateway listening on ${url}`));
 }
