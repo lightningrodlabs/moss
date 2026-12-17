@@ -14,6 +14,16 @@ GATEWAY_GROUPS='{"my-group":"a-long-random-key"}' PORT=8787 node dist/node-serve
 
 Set `GATEWAY_DATA` to a file path to keep pages and the inbox across restarts.
 
+## Use it from Moss in dev mode
+
+Before you start Moss in dev mode, set `MOSS_MEMBRANE_TARGETS` to a JSON list of targets. `mossGroupId` is the base64 DNA hash of the Moss group whose tools may use the target. Packaged builds ignore this variable.
+
+```bash
+MOSS_MEMBRANE_TARGETS='[{"id":"t1","name":"Our page","mossGroupId":"uhC0k...","gatewayUrl":"http://127.0.0.1:8787","groupId":"my-group","publishKey":"a-long-random-key"}]' yarn tool-dev-example
+```
+
+Then switch Membrane on in Settings, Services, Permissions. A tool calls `weaveClient.membrane.targets()` and `publish(...)`, and Moss asks the person once per tool and target.
+
 ## API
 
 | Method and path                           | Who                                   | What                                                                             |
