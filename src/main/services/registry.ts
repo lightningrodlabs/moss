@@ -70,6 +70,11 @@ export class ServiceRegistry {
 
   register(host: ServiceHost): void {
     if (this.hosts.has(host.id)) throw new Error(`Service ${host.id} is already registered`);
+    const resourceOps = Object.values(host.ops).filter((o) => o.consent !== 'none');
+    if (host.defaultEnabled && resourceOps.some((o) => o.consent !== 'each')) {
+      // On by default is only safe when the person still decides every call.
+      throw new Error(`Service ${host.id} cannot be on by default: it has grant operations`);
+    }
     this.hosts.set(host.id, host);
   }
 
@@ -77,14 +82,14 @@ export class ServiceRegistry {
     return [...this.hosts.values()].map((h) => ({
       id: h.id,
       name: h.name,
-      enabled: this.b.store.isEnabled(h.id),
+      enabled: this.isEnabled(h.id),
       egress: h.egress,
       ops: Object.entries(h.ops).map(([name, spec]) => ({ name, consent: spec.consent })),
     }));
   }
 
   isEnabled(service: string): boolean {
-    return this.b.store.isEnabled(service);
+    return this.b.store.enabledChoice(service) ?? this.hosts.get(service)?.defaultEnabled ?? false;
   }
 
   async call(req: ServiceCallRequest, origin: CallOrigin): Promise<unknown> {
@@ -97,7 +102,7 @@ export class ServiceRegistry {
       throw new Error(`${host.name} does not accept calls from a ${origin.caller.kind} caller`);
     }
     const args = spec.parse ? spec.parse(req.args) : req.args;
-    const enabled = this.b.store.isEnabled(host.id);
+    const enabled = this.isEnabled(host.id);
     if (spec.consent !== 'none' && !enabled) {
       if (spec.disabledReply) return spec.disabledReply();
       throw new Error(`${host.name} is switched off in Moss settings`);
@@ -204,6 +209,11 @@ export class ServiceRegistry {
     await this.closeWhere((s) => s.origin.senderId === senderId, CLOSE_REASONS.frameGone);
   }
 
+  /** True when the person set the switch, so a migration must not override it. */
+  hasExplicitChoice(service: string): boolean {
+    return this.b.store.enabledChoice(service) !== undefined;
+  }
+
   async setEnabled(service: string, enabled: boolean): Promise<void> {
     if (!this.hosts.has(service)) throw new Error(`Unknown service: ${service}`);
     this.b.store.setEnabled(service, enabled);
@@ -231,8 +241,12 @@ export class ServiceRegistry {
     this.b.onStateChanged(this.state());
   }
 
+  /** Switches as they take effect (stored choice or default) for every registered service. */
   state(): ServicesState {
-    return this.b.store.snapshot();
+    const snapshot = this.b.store.snapshot();
+    const enabled: Record<string, boolean> = {};
+    for (const id of this.hosts.keys()) enabled[id] = this.isEnabled(id);
+    return { enabled, grants: snapshot.grants };
   }
 
   /**

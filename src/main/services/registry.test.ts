@@ -389,7 +389,33 @@ describe('GrantStore', () => {
       decidedAt: 1,
     });
     const reread = new GrantStore({ read: () => m.contents(), write: () => undefined });
-    expect(reread.isEnabled('asr')).toBe(true);
+    expect(reread.enabledChoice('asr')).toBe(true);
     expect(reread.find('asr', 'applet:A', '')?.decision).toBe('granted');
+  });
+});
+
+describe('ServiceRegistry default switch', () => {
+  const each = (id: string, defaultEnabled: boolean, consent: 'each' | 'grant'): ServiceHost => ({
+    id,
+    name: id,
+    egress: 'local',
+    defaultEnabled,
+    ops: { go: { consent } },
+    consentPrompt: () => ({ title: '', message: '', detail: '' }),
+    handle: async () => 'went',
+  });
+
+  it('starts on only when declared, and the person can still turn it off', async () => {
+    const { registry } = setup();
+    registry.register(each('picker', true, 'each'));
+    expect(registry.state().enabled.picker).toBe(true);
+    await registry.setEnabled('picker', false);
+    expect(registry.isEnabled('picker')).toBe(false);
+    expect(registry.hasExplicitChoice('picker')).toBe(true);
+  });
+
+  it('refuses a default-on service that has grant operations', () => {
+    const { registry } = setup();
+    expect(() => registry.register(each('sneaky', true, 'grant'))).toThrow(/on by default/);
   });
 });
