@@ -1,5 +1,6 @@
 import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { notifyError } from '@holochain-open-dev/elements';
 import { localized, msg, str } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
@@ -83,11 +84,13 @@ export class MossPermissionsSettings extends LitElement {
     return html`
       <section>
         <div class="row service-heading">
-          <h3>${service.name}</h3>
+          <h3>${serviceLabel(service)}</h3>
           <sl-switch
             ?checked=${service.enabled}
             @sl-change=${(e: Event) =>
-              void servicesState().setEnabled(service.id, (e.target as HTMLInputElement).checked)}
+              servicesState()
+                .setEnabled(service.id, (e.target as HTMLInputElement).checked)
+                .catch(() => notifyError(msg('Failed to change the setting.')))}
           >
             ${service.enabled ? msg('Enabled') : msg('Disabled')}
           </sl-switch>
@@ -108,4 +111,18 @@ export class MossPermissionsSettings extends LitElement {
   }
 
   static styles = [mossStyles, serviceStyles];
+}
+
+/** The service's name in the person's language; main sends it in English. */
+function serviceLabel(service: ServiceDescription): string {
+  switch (service.id) {
+    case 'asr':
+      return msg('Transcription');
+    case 'audio-sources':
+      return msg('Audio Sources');
+    case 'membrane':
+      return msg('Membrane');
+    default:
+      return service.name;
+  }
 }

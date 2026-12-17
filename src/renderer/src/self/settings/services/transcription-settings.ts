@@ -17,6 +17,7 @@
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
+import { notifyError } from '@holochain-open-dev/elements';
 import { localized, msg, str } from '@lit/localize';
 
 import '@shoelace-style/shoelace/dist/components/switch/switch.js';
@@ -244,7 +245,9 @@ export class MossTranscriptionSettings extends LitElement {
   private onEnabledChange(checked: boolean): void {
     this.enabled = checked;
     // Main closes every open session when the switch goes off.
-    void servicesState().setEnabled('asr', checked);
+    servicesState()
+      .setEnabled('asr', checked)
+      .catch(() => notifyError(msg('Failed to change the setting.')));
   }
 
   private revoke(appletId: AppletId): void {

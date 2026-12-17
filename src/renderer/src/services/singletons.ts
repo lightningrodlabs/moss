@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid';
 
 import type { IframeStore } from '../iframe-store.js';
 import { LocalStorageStore } from '../persisted-store.js';
-import { takeLegacyServiceState } from './legacy-migration.js';
+import { moveLegacyServiceState } from './legacy-migration.js';
 import { ServiceBridge, type MossServiceFrame } from './service-bridge.js';
 
 let bridge: ServiceBridge | undefined;
@@ -43,6 +43,7 @@ export function mossServices(): MossServiceFrame {
  * one time. Runs in the main window only.
  */
 export async function migrateLegacyServiceState(): Promise<void> {
-  const legacy = takeLegacyServiceState(new LocalStorageStore(), Date.now());
-  if (legacy) await window.electronAPI.servicesImportLegacy(legacy);
+  await moveLegacyServiceState(new LocalStorageStore(), Date.now(), (state) =>
+    window.electronAPI.servicesImportLegacy(state),
+  );
 }

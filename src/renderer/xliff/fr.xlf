@@ -4583,6 +4583,14 @@ commence maintenant</target>
   <source>Permissions</source>
   <target>Autorisations</target>
 </trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>Impossible de modifier le paramètre.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Membrane</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -4583,6 +4583,14 @@ beginnt jetzt</target>
   <source>Permissions</source>
   <target>Berechtigungen</target>
 </trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>Die Einstellung konnte nicht geändert werden.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Membran</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

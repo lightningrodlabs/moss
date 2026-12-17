@@ -4583,6 +4583,14 @@ starts now</source>
   <source>Permissions</source>
   <target>İzinler</target>
 </trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>Ayar değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Zar</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

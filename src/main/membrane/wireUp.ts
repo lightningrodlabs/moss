@@ -27,7 +27,11 @@ export function wireUpMembrane(services: ServiceRegistry, configDir: string): vo
       },
     },
     {
-      isEncryptionAvailable: () => safeStorage.isEncryptionAvailable(),
+      // On Linux without a keyring, Electron "encrypts" with a fixed password;
+      // that counts as no encryption.
+      isEncryptionAvailable: () =>
+        safeStorage.isEncryptionAvailable() &&
+        (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
       encrypt: (plain) => safeStorage.encryptString(plain.toString('base64')),
       decrypt: (cipher) => Buffer.from(safeStorage.decryptString(cipher), 'base64'),
     },

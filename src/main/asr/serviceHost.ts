@@ -34,8 +34,8 @@ export function createAsrServiceHost(deps: AsrServiceHostDeps): ServiceHost {
     name: 'Transcription',
     egress: 'local',
     ops: {
-      capabilities: { consent: 'none' },
-      status: { consent: 'none' },
+      capabilities: { consent: 'none', callers: ['applet', 'cross-group', 'moss'] },
+      status: { consent: 'none', callers: ['applet', 'cross-group', 'moss'] },
       // Warming loads the model for the tool. It never asks: a tool earns it by
       // having opened a session the person approved, so an idle tool cannot keep
       // the model loaded on a machine whose person never agreed to transcription.
