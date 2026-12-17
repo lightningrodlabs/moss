@@ -44,6 +44,12 @@ export const LOCALE_CHANGE_EVENT = 'locale-change';
 export const COLOR_SCHEME_ATTRIBUTE = 'data-weave-color-scheme';
 /** The attribute on the Tool's root element that names the theme in force. */
 export const THEME_ATTRIBUTE = 'data-weave-theme';
+/**
+ * The attribute a Tool puts on its root element, `<html data-weave-no-theme>`, when its UI
+ * does not follow the host's theme. The host then sets neither the color scheme nor the
+ * theme colors on it, so Weave elements inside the Tool keep their light defaults too.
+ */
+export const NO_THEME_ATTRIBUTE = 'data-weave-no-theme';
 
 /** The part of `window` that carries the hints from the host to the Tool. */
 export interface UiHintsWindow {
@@ -114,9 +120,15 @@ export function subscribeUiHints(
  * `background: var(--weave-color-surface, white)`.
  */
 export function applyUiHintsToDocument(
-  root: Pick<Element, 'setAttribute' | 'removeAttribute'> & { style?: ThemeStyleTarget },
+  root: Pick<Element, 'setAttribute' | 'removeAttribute'> & {
+    hasAttribute?: (name: string) => boolean;
+    style?: ThemeStyleTarget;
+  },
   hints: UiHints,
 ): void {
+  if (root.hasAttribute?.(NO_THEME_ATTRIBUTE)) {
+    hints = { ...hints, colorScheme: undefined, theme: undefined };
+  }
   if (hints.colorScheme) root.setAttribute(COLOR_SCHEME_ATTRIBUTE, hints.colorScheme);
   else root.removeAttribute(COLOR_SCHEME_ATTRIBUTE);
   if (hints.theme) root.setAttribute(THEME_ATTRIBUTE, hints.theme.id);

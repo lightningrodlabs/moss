@@ -131,8 +131,17 @@ describe('applyUiHintsToDocument', () => {
       attributes,
       setAttribute: (name: string, value: string) => void attributes.set(name, value),
       removeAttribute: (name: string) => void attributes.delete(name),
+      hasAttribute: (name: string) => attributes.has(name),
     };
   }
+
+  it('leaves a Tool that does not follow the theme alone', () => {
+    const root = fakeRoot();
+    root.setAttribute('data-weave-no-theme', '');
+    applyUiHintsToDocument(root, { locale: 'en', colorScheme: 'dark' });
+    expect(root.attributes.has('data-weave-color-scheme')).toBe(false);
+    expect(root.attributes.has('data-weave-theme')).toBe(false);
+  });
 
   it('exposes the color scheme as a data attribute for CSS selectors', () => {
     const root = fakeRoot();
