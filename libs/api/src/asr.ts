@@ -1,24 +1,15 @@
 // Public ASR (speech-to-text) surface exposed to applets via
-// WeaveClient.localModels.asr.
-//
-// The applet calls `weaveClient.localModels?.asr.openSession(...)` and
-// gets back an `AsrSession` it can push PCM audio to and receive
-// transcripts from. Behind the scenes the session round-trips its
-// requests through:
-//
-//   applet code
-//     ↓ WeaveClient.localModels.asr (this file)
-//     ↓ window.__WEAVE_API__.localModels.asr (set up in applet-iframe)
-//     ↓ postMessage to parent (renderer)
-//     ↓ window.electronAPI.asr* (preload)
-//     ↓ ipcMain handler in src/main/asr/ipcHandlers.ts
-//     ↓ AsrBroker → AsrSession → WhisperServer
-//
-// Events flow back along the reverse path. The factory in this file
-// is what the applet-iframe wires up; it relies on a small transport
-// interface that abstracts away postMessage so the AsrSession class
-// stays unit-testable without a real iframe environment.
+// WeaveClient.localModels.asr. It is the typed facade of the host service
+// `asr` (see services.ts): every method is a service call, and transcripts
+// arrive as service events for the session.
 
+import {
+  callService,
+  isRecord,
+  serviceEventsFor,
+  type ServiceTransport,
+  type UnsubscribeFn,
+} from './services.js';
 import type {
   AsrFinalEvent,
   AsrHostStatus,
@@ -88,8 +79,6 @@ export interface AsrSession {
   readonly sessionId: string;
 }
 
-export type UnsubscribeFn = () => void;
-
 export interface AsrApi {
   openSession(opts?: AsrSessionOptions): Promise<AsrSession>;
   /**
@@ -116,84 +105,45 @@ export interface LocalModelsApi {
   asr: AsrApi;
 }
 
-/**
- * Transport seam for AsrSession. The applet-iframe wires this with
- * real postMessage + parent-event-dispatch; tests pass a fake.
- */
-export interface AsrTransport {
-  /** Send a request to the parent (renderer). Resolves with the parent's reply. */
-  send: (request: AsrSessionRequest) => Promise<unknown>;
-  /**
-   * Subscribe to events from the parent. The transport invokes the
-   * callback for every 'asr-event' that arrives, regardless of
-   * sessionId — the AsrSession filters by its own id. Returns
-   * unsubscribe.
-   */
-  subscribe: (callback: (event: AsrIncomingEvent) => void) => UnsubscribeFn;
+
+/** The host service id of local speech-to-text. */
+export const ASR_SERVICE = 'asr';
+
+/** The payload of an `asr` service event. */
+export type AsrServiceEvent = (AsrFinalEvent & { kind: 'final' }) | { kind: 'error'; error: string };
+
+/** Builds `weaveClient.localModels` on a service transport. */
+export function createLocalModelsApi(transport: ServiceTransport): LocalModelsApi {
+  return {
+    capabilities: () => fetchAsrCapabilities(transport),
+    asr: {
+      openSession: (opts) => openAsrSession(transport, opts),
+      warmUp: async () => {
+        await callService(transport, ASR_SERVICE, 'warm-up');
+      },
+      status: () => fetchAsrStatus(transport),
+    },
+  };
 }
 
-export type AsrSessionRequest =
-  | { type: 'asr-capabilities' }
-  | { type: 'asr-warm-up' }
-  | { type: 'asr-status' }
-  | { type: 'asr-open-session'; opts?: AsrSessionOptions }
-  | {
-      type: 'asr-push-audio';
-      sessionId: string;
-      pcm: Uint8Array;
-      endOfUtterance?: boolean;
-    }
-  | { type: 'asr-close-session'; sessionId: string };
-
-export type AsrIncomingEvent =
-  | (AsrFinalEvent & { sessionId: string; eventType: 'final' })
-  | { sessionId: string; eventType: 'error'; error: string };
-
-/**
- * Factory: open a session via the supplied transport and return a
- * fully-wired AsrSession. Used by applet-iframe to back
- * `weaveClient.localModels.asr.openSession()`.
- */
 export async function openAsrSession(
-  transport: AsrTransport,
+  transport: ServiceTransport,
   opts?: AsrSessionOptions,
 ): Promise<AsrSession> {
-  const reply = await transport.send({ type: 'asr-open-session', opts });
-  const sessionId = extractSessionId(reply);
-  return new AppletAsrSession(transport, sessionId);
-}
-
-/**
- * Introspection fetch: asks the host what ASR capabilities are wired
- * up. Used by applet-iframe to back
- * `weaveClient.localModels.capabilities()`.
- */
-export async function fetchAsrCapabilities(
-  transport: AsrTransport,
-): Promise<LocalModelCapabilities> {
-  const reply = await transport.send({ type: 'asr-capabilities' });
-  return extractCapabilities(reply);
-}
-
-/** Ask the host to start the speech model; resolves once it is serving. */
-export async function warmUpAsr(transport: AsrTransport): Promise<void> {
-  await transport.send({ type: 'asr-warm-up' });
-}
-
-/** Ask the host whether the speech model is down, coming up, or serving. */
-export async function fetchAsrStatus(transport: AsrTransport): Promise<AsrHostStatus> {
-  const reply = await transport.send({ type: 'asr-status' });
-  const status = isObject(reply) ? reply.status : undefined;
-  if (status === 'idle' || status === 'starting' || status === 'ready') return status;
-  throw new Error(`Bad asr-status reply: ${JSON.stringify(reply)}`);
-}
-
-function extractCapabilities(reply: unknown): LocalModelCapabilities {
-  if (!isObject(reply) || !isObject(reply.asr)) {
-    throw new Error(`Bad asr-capabilities reply: ${JSON.stringify(reply)}`);
+  const reply = await callService(transport, ASR_SERVICE, 'open-session', opts ?? {});
+  if (!isRecord(reply) || typeof reply.sessionId !== 'string') {
+    throw new Error(`Bad asr open-session reply: ${JSON.stringify(reply)}`);
   }
-  const asr = reply.asr as Record<string, unknown>;
+  return new AppletAsrSession(transport, reply.sessionId);
+}
+
+export async function fetchAsrCapabilities(
+  transport: ServiceTransport,
+): Promise<LocalModelCapabilities> {
+  const reply = await callService(transport, ASR_SERVICE, 'capabilities');
+  const asr = isRecord(reply) ? reply.asr : undefined;
   if (
+    !isRecord(asr) ||
     typeof asr.available !== 'boolean' ||
     !Array.isArray(asr.languages) ||
     !asr.languages.every((l): l is string => typeof l === 'string') ||
@@ -201,7 +151,7 @@ function extractCapabilities(reply: unknown): LocalModelCapabilities {
     typeof asr.model !== 'string' ||
     (asr.latencyTier !== 'fast' && asr.latencyTier !== 'ok' && asr.latencyTier !== 'slow')
   ) {
-    throw new Error(`Bad asr-capabilities reply: ${JSON.stringify(reply)}`);
+    throw new Error(`Bad asr capabilities reply: ${JSON.stringify(reply)}`);
   }
   const capabilities: LocalAsrCapabilities = {
     available: asr.available,
@@ -213,20 +163,11 @@ function extractCapabilities(reply: unknown): LocalModelCapabilities {
   return { asr: capabilities };
 }
 
-function isObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null;
-}
-
-function extractSessionId(reply: unknown): string {
-  if (
-    reply &&
-    typeof reply === 'object' &&
-    'sessionId' in reply &&
-    typeof (reply as { sessionId: unknown }).sessionId === 'string'
-  ) {
-    return (reply as { sessionId: string }).sessionId;
-  }
-  throw new Error(`Bad asr-open-session reply: ${JSON.stringify(reply)}`);
+export async function fetchAsrStatus(transport: ServiceTransport): Promise<AsrHostStatus> {
+  const reply = await callService(transport, ASR_SERVICE, 'status');
+  const status = isRecord(reply) ? reply.status : undefined;
+  if (status === 'idle' || status === 'starting' || status === 'ready') return status;
+  throw new Error(`Bad asr status reply: ${JSON.stringify(reply)}`);
 }
 
 class AppletAsrSession implements AsrSession {
@@ -236,10 +177,12 @@ class AppletAsrSession implements AsrSession {
   private closed = false;
 
   constructor(
-    private readonly transport: AsrTransport,
+    private readonly transport: ServiceTransport,
     public readonly sessionId: string,
   ) {
-    this.unsubscribeTransport = transport.subscribe((ev) => this.onIncoming(ev));
+    this.unsubscribeTransport = serviceEventsFor(transport, ASR_SERVICE, (envelope) => {
+      if (envelope.sessionId === this.sessionId) this.onEvent(envelope.event as AsrServiceEvent);
+    });
   }
 
   async pushAudio(pcm16: Int16Array, endOfUtterance: boolean = false): Promise<void> {
@@ -248,8 +191,7 @@ class AppletAsrSession implements AsrSession {
     }
     // Send the underlying bytes; recipient reinterprets as Int16Array.
     const pcm = new Uint8Array(pcm16.buffer, pcm16.byteOffset, pcm16.byteLength);
-    await this.transport.send({
-      type: 'asr-push-audio',
+    await callService(this.transport, ASR_SERVICE, 'push-audio', {
       sessionId: this.sessionId,
       pcm,
       endOfUtterance,
@@ -278,7 +220,9 @@ class AppletAsrSession implements AsrSession {
     // finals are emitted before the close reply, so the transport stays
     // subscribed until the round-trip has completed.
     try {
-      await this.transport.send({ type: 'asr-close-session', sessionId: this.sessionId });
+      await callService(this.transport, ASR_SERVICE, 'close-session', {
+        sessionId: this.sessionId,
+      });
     } catch {
       // close errors are not actionable for the caller
     } finally {
@@ -286,9 +230,8 @@ class AppletAsrSession implements AsrSession {
     }
   }
 
-  private onIncoming(ev: AsrIncomingEvent): void {
-    if (ev.sessionId !== this.sessionId) return;
-    if (ev.eventType === 'final') {
+  private onEvent(ev: AsrServiceEvent): void {
+    if (ev.kind === 'final') {
       const final: AsrFinalEvent = {
         text: ev.text,
         tStart: ev.tStart,
@@ -303,7 +246,7 @@ class AppletAsrSession implements AsrSession {
           // listener errors must not break delivery to other listeners
         }
       }
-    } else if (ev.eventType === 'error') {
+    } else if (ev.kind === 'error') {
       const err = new Error(ev.error);
       for (const cb of this.errorSubs) {
         try {
