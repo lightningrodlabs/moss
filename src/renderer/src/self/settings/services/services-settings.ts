@@ -6,6 +6,7 @@ import './audio-sources-settings.js';
 import './transcription-settings.js';
 import './lan-discovery-settings.js';
 import './permissions-settings.js';
+import { OPEN_PERMISSIONS_EVENT } from './service-status.js';
 
 enum ServiceTab {
   AudioSources,
@@ -16,12 +17,19 @@ enum ServiceTab {
 
 /**
  * Services Moss provides on this device, one sub-tab each: those Tools can be
- * granted access to, and Moss's own local network discovery.
+ * granted access to, and Moss's own local network discovery. Switches and
+ * tool access for every tool-facing service live in one place, the
+ * Permissions sub-tab; the other sub-tabs hold what is specific to a service.
  */
 @localized()
 @customElement('moss-services-settings')
 export class MossServicesSettings extends LitElement {
   @state() tab: ServiceTab = ServiceTab.AudioSources;
+
+  constructor() {
+    super();
+    this.addEventListener(OPEN_PERMISSIONS_EVENT, () => (this.tab = ServiceTab.Permissions));
+  }
 
   renderContent() {
     switch (this.tab) {

@@ -1,11 +1,9 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import { servicesState } from '../../../services/services-state.js';
-import { notifyError } from '@holochain-open-dev/elements';
+import { SERVICES_STATE_CHANGED, servicesState } from '../../../services/services-state.js';
 import { localized, msg } from '@lit/localize';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import type { AudioCapabilities } from '@theweave/moss-types';
-import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 import '../../../ui/moss-dialog.js';
@@ -17,8 +15,9 @@ import { getAudioCapabilities, stopAudioSources } from '../../../electron-api.js
 import { audioSourceGrants } from '../../../audio-sources/grants-store.js';
 import { formatGrantSummary } from '../../../audio-sources/grant-summary.js';
 import { audioAvailabilityState } from './audio-availability-state.js';
+import { renderServiceStatus } from './service-status.js';
 
-/** The Audio Sources service: kill switch, who is capturing right now, and what this host can do. */
+/** The Audio Sources service: whether it is on, who is capturing right now, and what this host can do. */
 @localized()
 @customElement('moss-audio-sources-settings')
 export class MossAudioSourcesSettings extends LitElement {
@@ -35,8 +34,19 @@ export class MossAudioSourcesSettings extends LitElement {
   @query('#about-dialog')
   private _aboutDialog!: MossDialog;
 
-  firstUpdated() {
+  private onStateChanged = () => {
     this._enabled = servicesState().isEnabled('audio-sources');
+  };
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.onStateChanged();
+    window.addEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
   }
 
   // Probing loads the native audio addon, so it runs only when the user asks.
@@ -47,14 +57,6 @@ export class MossAudioSourcesSettings extends LitElement {
     } finally {
       this._checking = false;
     }
-  }
-
-  private toggle(e: Event) {
-    const checked = (e.target as HTMLInputElement).checked;
-    servicesState()
-      .setEnabled('audio-sources', checked)
-      .catch(() => notifyError(msg('Failed to change the setting.')));
-    this._enabled = checked;
   }
 
   private yesNo(v: boolean) {
@@ -109,7 +111,7 @@ export class MossAudioSourcesSettings extends LitElement {
     }
   }
 
-  private renderPermissions() {
+  private renderCaptures() {
     const grants = this._grants.value;
     if (grants.length === 0) {
       return html`<p class="service-empty">
@@ -164,9 +166,7 @@ export class MossAudioSourcesSettings extends LitElement {
               }}
               >ⓘ</span
             >
-            <sl-switch .checked=${this._enabled} @sl-change=${(e: Event) => this.toggle(e)}>
-              ${this._enabled ? msg('Enabled') : msg('Disabled')}
-            </sl-switch>
+            ${renderServiceStatus(this, this._enabled)}
           </div>
           <p class="service-note">
             ${msg(
@@ -176,8 +176,8 @@ export class MossAudioSourcesSettings extends LitElement {
         </section>
 
         <section>
-          <h3 style="margin: 0 0 8px 0;">${msg('Active permissions')}</h3>
-          ${this.renderPermissions()}
+          <h3 style="margin: 0 0 8px 0;">${msg('Active captures')}</h3>
+          ${this.renderCaptures()}
         </section>
       </div>
       ${this.renderAboutDialog()}
@@ -201,7 +201,7 @@ export class MossAudioSourcesSettings extends LitElement {
           </p>
           <p>
             ${msg(
-              'Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.',
+              'Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.',
             )}
           </p>
           <sl-details summary=${msg('Technical details')}>

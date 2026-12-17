@@ -2822,10 +2822,6 @@ starts now</source>
   <source>Languages:</source>
   <target>Diller:</target>
 </trans-unit>
-<trans-unit id="s6f87b8dc56fff501">
-  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
-  <target>Henüz hiçbir araca yerel transkripsiyon erişimi verilmedi. Bir araç ilk kez istediğinde size sorulacak.</target>
-</trans-unit>
 <trans-unit id="s3be7f9e932f476a3">
   <source>Allowed</source>
   <target>İzin verildi</target>
@@ -2841,14 +2837,6 @@ starts now</source>
 <trans-unit id="s71a069951bcde0c0">
   <source>Speech recognition</source>
   <target>Konuşma tanıma</target>
-</trans-unit>
-<trans-unit id="sa32eea12a8fcb38b">
-  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
-  <target>Moss konuşmayı bu cihazda metne dönüştürür. Araçlar ilk ihtiyaç duyduklarında erişim ister; bu kararları aşağıda inceleyip geri alabilirsiniz.</target>
-</trans-unit>
-<trans-unit id="sd0bce80972cf3be3">
-  <source>Tool permissions</source>
-  <target>Araç izinleri</target>
 </trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
@@ -2874,10 +2862,6 @@ starts now</source>
   <source>Moss uses
                 <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
   <target>Moss, whisper.cpp üzerinden çalışan açık bir konuşma tanıma modeli olan <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/> kullanır.</target>
-</trans-unit>
-<trans-unit id="s55b7e7ecf7286f55">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
-  <target>Bir araç yalnızca ilk kez istediğinde siz izin verirseniz erişim alır. Bunu Araç izinleri altından geri alabilirsiniz; anahtarı kapatmak tüm araçları aynı anda durdurur.</target>
 </trans-unit>
 <trans-unit id="sadf9ac04abb2c03e">
   <source>Technical details</source>
@@ -2927,10 +2911,6 @@ starts now</source>
   <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
   <target>Araçlar bu bilgisayarda çalan sesi yakalamak isteyebilir. Kaynağı her istekte siz seçersiniz ve süren bir yakalamayı aşağıdan durdurabilirsiniz.</target>
 </trans-unit>
-<trans-unit id="s0300a7b778a3485b">
-  <source>Active permissions</source>
-  <target>Etkin izinler</target>
-</trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
   <target>Moss, bu bilgisayarda çalan sesi bir araca aktarabilir — örneğin bir toplantı uygulamasının sesi ya da hoparlörlerinizden çıkan her şey.</target>
@@ -2938,10 +2918,6 @@ starts now</source>
 <trans-unit id="s74b7cab081fc7b15">
   <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
   <target>Her istek, aracın hangi kaynağı yakalayabileceğini tam olarak seçtiğiniz bir seçici açar. Moss sesi kendisi hiçbir yere göndermez; aracın aldığı sesle ne yapacağı o araca bağlıdır.</target>
-</trans-unit>
-<trans-unit id="s2840dee6319616ff">
-  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
-  <target>Anahtarı kapatmak araçların hiç sormasını engeller ve halihazırda süren bir yakalama „Etkin izinler“ altından durdurulabilir.</target>
 </trans-unit>
 <trans-unit id="s3e58e7d8979a34db">
   <source>All system audio (except Moss)</source>
@@ -4634,6 +4610,30 @@ starts now</source>
 <trans-unit id="s47fdd66e1d4e28e0">
   <source>Membrane</source>
   <target>Zar</target>
+</trans-unit>
+<trans-unit id="s9cb47de59e39300e">
+  <source>Active captures</source>
+  <target>Etkin yakalamalar</target>
+</trans-unit>
+<trans-unit id="se70b328117b87468">
+  <source>Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.</source>
+  <target>İzinler altında Ses kaynakları kapatıldığında araçlar hiç istekte bulunamaz. Devam eden bir yakalama Etkin yakalamalar altında durdurulabilir.</target>
+</trans-unit>
+<trans-unit id="scc43d286ea3209c7">
+  <source>Turn each service on or off, and see and change what each tool may use.</source>
+  <target>Her hizmeti açın veya kapatın, her aracın neleri kullanabileceğini görün ve değiştirin.</target>
+</trans-unit>
+<trans-unit id="s3f3c8eafec1db021">
+  <source>Manage in Permissions</source>
+  <target>İzinler altında yönet</target>
+</trans-unit>
+<trans-unit id="seb3d76dd2d2ff7f8">
+  <source>Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.</source>
+  <target>Moss konuşmayı metne dönüştürmeyi bu cihazda çalıştırır. Araçlar ilk ihtiyaç duyduklarında erişim ister. Bu kararları İzinler altında inceler ve geri alırsınız.</target>
+</trans-unit>
+<trans-unit id="s9de6339cb0b96b84">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
+  <target>Bir araç yalnızca siz izin verdikten sonra, ilk istediğinde erişim alır. Bunu İzinler altında geri alabilirsiniz; Transkripsiyon orada kapatılınca tüm araçlar aynı anda durur.</target>
 </trans-unit>
 </body>
 </file>

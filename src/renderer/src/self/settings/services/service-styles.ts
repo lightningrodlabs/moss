@@ -8,7 +8,7 @@ import { infoAboutStyles } from '../../../ui/info-about-styles.js';
  * A pane is a `.service-pane` column of `<section>`s. A section opens with
  * a `.service-heading` row — title, an optional `.info-icon` that opens an
  * about dialog (both styled by the shared info-about styles), an optional
- * switch — followed by a `.service-note` line of
+ * switch or `.service-status` — followed by a `.service-note` line of
  * explanation, then either `.service-rows` of `.service-row` cards, a
  * `.service-listbox` of one-line `.service-line` entries for longer lists,
  * or a `.service-empty` line. Diagnostics belong in `.service-details` inside
@@ -30,6 +30,11 @@ export const serviceStyles = css`
   .service-heading h3 {
     margin: 0;
     flex: 1;
+  }
+
+  .service-status {
+    font-size: 13px;
+    opacity: 0.7;
   }
 
   .service-note {

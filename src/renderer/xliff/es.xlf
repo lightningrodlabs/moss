@@ -2822,10 +2822,6 @@ comienza ahora</target>
   <source>Languages:</source>
   <target>Idiomas:</target>
 </trans-unit>
-<trans-unit id="s6f87b8dc56fff501">
-  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
-  <target>Ningún tool ha recibido todavía acceso a la transcripción local. La primera vez que un tool lo pida, se te preguntará.</target>
-</trans-unit>
 <trans-unit id="s3be7f9e932f476a3">
   <source>Allowed</source>
   <target>Permitido</target>
@@ -2841,14 +2837,6 @@ comienza ahora</target>
 <trans-unit id="s71a069951bcde0c0">
   <source>Speech recognition</source>
   <target>Reconocimiento de voz</target>
-</trans-unit>
-<trans-unit id="sa32eea12a8fcb38b">
-  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
-  <target>Moss convierte la voz en texto en este dispositivo. Los tools piden acceso la primera vez que lo necesitan; abajo puedes revisar y revocar esas decisiones.</target>
-</trans-unit>
-<trans-unit id="sd0bce80972cf3be3">
-  <source>Tool permissions</source>
-  <target>Permisos de tools</target>
 </trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
@@ -2874,10 +2862,6 @@ comienza ahora</target>
   <source>Moss uses
                 <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
   <target>Moss utiliza <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, un modelo abierto de reconocimiento de voz, ejecutado mediante whisper.cpp.</target>
-</trans-unit>
-<trans-unit id="s55b7e7ecf7286f55">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
-  <target>Un tool solo obtiene acceso cuando lo permites, la primera vez que lo pide. Puedes retirarlo en Permisos de tools, y apagar el interruptor detiene todos los tools a la vez.</target>
 </trans-unit>
 <trans-unit id="sadf9ac04abb2c03e">
   <source>Technical details</source>
@@ -2927,10 +2911,6 @@ comienza ahora</target>
   <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
   <target>Los tools pueden pedir capturar el audio que suena en este ordenador. Tú eliges la fuente cada vez que lo piden, y abajo puedes detener una captura en curso.</target>
 </trans-unit>
-<trans-unit id="s0300a7b778a3485b">
-  <source>Active permissions</source>
-  <target>Permisos activos</target>
-</trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
   <target>Moss puede pasar a un tool el audio que suena en este ordenador — el sonido de una app de reuniones, por ejemplo, o todo lo que sale de tus altavoces.</target>
@@ -2938,10 +2918,6 @@ comienza ahora</target>
 <trans-unit id="s74b7cab081fc7b15">
   <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
   <target>Cada solicitud abre un selector donde eliges exactamente qué fuente puede capturar el tool. Moss no envía el audio a ninguna parte; lo que el tool haga con el audio que recibe depende de ese tool.</target>
-</trans-unit>
-<trans-unit id="s2840dee6319616ff">
-  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
-  <target>Apagar el interruptor impide que los tools pregunten siquiera, y una captura que ya está en marcha se puede detener en «Permisos activos».</target>
 </trans-unit>
 <trans-unit id="s3e58e7d8979a34db">
   <source>All system audio (except Moss)</source>
@@ -4634,6 +4610,30 @@ comienza ahora</target>
 <trans-unit id="s47fdd66e1d4e28e0">
   <source>Membrane</source>
   <target>Membrana</target>
+</trans-unit>
+<trans-unit id="s9cb47de59e39300e">
+  <source>Active captures</source>
+  <target>Capturas activas</target>
+</trans-unit>
+<trans-unit id="se70b328117b87468">
+  <source>Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.</source>
+  <target>Desactivar Fuentes de audio en Permisos impide que las herramientas lo soliciten. Una captura en curso se puede detener en Capturas activas.</target>
+</trans-unit>
+<trans-unit id="scc43d286ea3209c7">
+  <source>Turn each service on or off, and see and change what each tool may use.</source>
+  <target>Activa o desactiva cada servicio, y consulta y cambia lo que cada herramienta puede usar.</target>
+</trans-unit>
+<trans-unit id="s3f3c8eafec1db021">
+  <source>Manage in Permissions</source>
+  <target>Gestionar en Permisos</target>
+</trans-unit>
+<trans-unit id="seb3d76dd2d2ff7f8">
+  <source>Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.</source>
+  <target>Moss ejecuta el reconocimiento de voz en este dispositivo. Las herramientas piden acceso la primera vez que lo necesitan. Revisas y revocas esas decisiones en Permisos.</target>
+</trans-unit>
+<trans-unit id="s9de6339cb0b96b84">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
+  <target>Una herramienta solo obtiene acceso después de que lo permitas, la primera vez que lo pide. Puedes retirarlo en Permisos, y desactivar Transcripción allí detiene todas las herramientas a la vez.</target>
 </trans-unit>
 </body>
 </file>

@@ -1,66 +1,43 @@
-// The Transcription service (Settings > Services > Transcription). Lets the user control on-device speech
-// recognition:
-//   - Global enable switch (persisted; default off). While off, tools
-//     cannot open ASR sessions regardless of per-tool consent.
+// The Transcription service (Settings > Services > Transcription): what is
+// specific to on-device speech recognition.
+//   - Whether the service is on, with the way to the Permissions tab, where
+//     the person switches it and manages each tool's access.
 //   - Info icon opens an about dialog: what runs locally, and the
 //     current capabilities (model, languages, latency tier) behind a
 //     technical-details turn-down.
 //   - Model section: lists the available speech models with download,
 //     resume, cancel, delete and select. Switching the active model stops
 //     open sessions, so it asks for confirmation when any are open.
-//   - Lists per-tool consent decisions with Revoke buttons.
-//
-// Turning the switch off or revoking a tool's consent also closes any
-// ASR sessions that are open at that moment, so the decision takes
-// effect immediately rather than at the next session open.
 
-import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import { notifyError } from '@holochain-open-dev/elements';
 import { localized, msg, str } from '@lit/localize';
 
-import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 import './asr-model-list.js';
 import '../../../ui/moss-dialog.js';
 import type { MossDialog } from '../../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 
-import type { AppletId, LocalModelCapabilities } from '@theweave/api';
+import type { LocalModelCapabilities } from '@theweave/api';
 import type {
   AsrModelDownloadEnded,
   AsrModelDownloadProgress,
   AsrModelListEntry,
 } from '@theweave/moss-types';
-import { decodeHashFromBase64 } from '@holochain/client';
 
-import { mossStoreContext } from '../../../context.js';
-import { MossStore } from '../../../moss-store.js';
 import { SERVICES_STATE_CHANGED, servicesState } from '../../../services/services-state.js';
 import { mossServices } from '../../../services/singletons.js';
-
-const APPLET_CALLER_PREFIX = 'applet:';
 import { mossStyles } from '../../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { resolveAppletName } from '../../../applets/applet-name.js';
-
-interface GrantRow {
-  appletId: AppletId;
-  value: 'granted' | 'denied';
-  name: string;
-}
+import { renderServiceStatus } from './service-status.js';
 
 @localized()
 @customElement('moss-transcription-settings')
 export class MossTranscriptionSettings extends LitElement {
-  @consume({ context: mossStoreContext, subscribe: true })
-  mossStore!: MossStore;
-
   @state() private enabled = false;
   @state() private capabilities: LocalModelCapabilities | null = null;
   @state() private capabilitiesError: string | null = null;
-  @state() private grants: GrantRow[] = [];
   @state() private models: AsrModelListEntry[] = [];
   @state() private progress: Map<string, AsrModelDownloadProgress> = new Map();
   @state() private modelErrors: Map<string, string> = new Map();
@@ -88,16 +65,16 @@ export class MossTranscriptionSettings extends LitElement {
   private unsubscribeProgress: (() => void) | null = null;
   private unsubscribeEnded: (() => void) | null = null;
 
-  private onGrantsChanged = () => {
+  private onStateChanged = () => {
     this.enabled = servicesState().isEnabled('asr');
-    void this.refreshGrants();
+    void this.refreshCapabilities();
   };
 
   connectedCallback(): void {
     super.connectedCallback();
     this.enabled = servicesState().isEnabled('asr');
     void this.refresh();
-    window.addEventListener(SERVICES_STATE_CHANGED, this.onGrantsChanged);
+    window.addEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
     this.unsubscribeProgress = window.electronAPI.onAsrModelDownloadProgress(
       this.onDownloadProgress,
     );
@@ -106,7 +83,7 @@ export class MossTranscriptionSettings extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    window.removeEventListener(SERVICES_STATE_CHANGED, this.onGrantsChanged);
+    window.removeEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
     this.unsubscribeProgress?.();
     this.unsubscribeProgress = null;
     this.unsubscribeEnded?.();
@@ -114,7 +91,7 @@ export class MossTranscriptionSettings extends LitElement {
   }
 
   private async refresh(): Promise<void> {
-    await Promise.all([this.refreshCapabilities(), this.refreshGrants(), this.refreshModels()]);
+    await Promise.all([this.refreshCapabilities(), this.refreshModels()]);
   }
 
   private async refreshModels(): Promise<void> {
@@ -219,42 +196,6 @@ export class MossTranscriptionSettings extends LitElement {
     }
   }
 
-  private async refreshGrants(): Promise<void> {
-    const raw = servicesState()
-      .grants('asr')
-      .filter((g) => g.callerKey.startsWith(APPLET_CALLER_PREFIX))
-      .map((g) => ({
-        appletId: g.callerKey.slice(APPLET_CALLER_PREFIX.length) as AppletId,
-        value: g.decision,
-      }));
-    const rows = await Promise.all(
-      raw.map(
-        async (g): Promise<GrantRow> => ({
-          ...g,
-          name: await resolveAppletName(this.mossStore, decodeHashFromBase64(g.appletId)),
-        }),
-      ),
-    );
-    rows.sort((a, b) => {
-      if (a.value !== b.value) return a.value === 'granted' ? -1 : 1;
-      return a.name.localeCompare(b.name);
-    });
-    this.grants = rows;
-  }
-
-  private onEnabledChange(checked: boolean): void {
-    this.enabled = checked;
-    // Main closes every open session when the switch goes off.
-    servicesState()
-      .setEnabled('asr', checked)
-      .catch(() => notifyError(msg('Failed to change the setting.')));
-  }
-
-  private revoke(appletId: AppletId): void {
-    // Main closes the tool's open sessions when its grant is revoked.
-    void servicesState().revoke('asr', `${APPLET_CALLER_PREFIX}${appletId}`);
-  }
-
   @query('#about-dialog')
   private _aboutDialog!: MossDialog;
 
@@ -281,33 +222,6 @@ export class MossTranscriptionSettings extends LitElement {
     `;
   }
 
-  private renderGrants() {
-    if (this.grants.length === 0) {
-      return html`<p class="service-empty">
-        ${msg(
-          'No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.',
-        )}
-      </p>`;
-    }
-    return html`
-      <div class="service-listbox">
-        ${this.grants.map(
-          (g) => html`
-            <div class="service-line">
-              <span class="service-line-name">${g.name}</span>
-              <span class="service-line-meta"
-                >${g.value === 'granted' ? msg('Allowed') : msg('Denied')}</span
-              >
-              <sl-button size="small" variant="default" @click=${() => this.revoke(g.appletId)}>
-                ${msg('Revoke')}
-              </sl-button>
-            </div>
-          `,
-        )}
-      </div>
-    `;
-  }
-
   render() {
     return html`
       <div class="column service-pane">
@@ -325,24 +239,13 @@ export class MossTranscriptionSettings extends LitElement {
               }}
               >ⓘ</span
             >
-            <sl-switch
-              ?checked=${this.enabled}
-              @sl-change=${(e: Event) =>
-                this.onEnabledChange((e.target as HTMLInputElement).checked)}
-            >
-              ${this.enabled ? msg('Enabled') : msg('Disabled')}
-            </sl-switch>
+            ${renderServiceStatus(this, this.enabled)}
           </div>
           <p class="service-note">
             ${msg(
-              'Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.',
+              'Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.',
             )}
           </p>
-        </section>
-
-        <section>
-          <h3 style="margin: 0 0 8px 0;">${msg('Tool permissions')}</h3>
-          ${this.renderGrants()}
         </section>
 
         <section>
@@ -450,7 +353,7 @@ export class MossTranscriptionSettings extends LitElement {
           </p>
           <p>
             ${msg(
-              'A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.',
+              'A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.',
             )}
           </p>
           <sl-details summary=${msg('Technical details')}>
