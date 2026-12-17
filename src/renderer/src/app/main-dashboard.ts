@@ -16,12 +16,7 @@ import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements
 import { localized, msg, str } from '@lit/localize';
 import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
-import {
-  mdiAccountLockOpen,
-  mdiAccountMultiplePlus,
-  mdiCog,
-  mdiToggleSwitchOutline,
-} from '@mdi/js';
+import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog, mdiPuzzle } from '@mdi/js';
 import {
   AppletHash,
   AppletId,
@@ -1839,10 +1834,7 @@ export class MainDashboard extends LitElement {
               @click=${() => this.openServices()}
             >
               <div class="column center-content" style="position: relative;">
-                <sl-icon
-                  .src=${wrapPathInSvg(mdiToggleSwitchOutline)}
-                  style="font-size: 24px;"
-                ></sl-icon>
+                <sl-icon .src=${wrapPathInSvg(mdiPuzzle)} style="font-size: 24px;"></sl-icon>
                 ${this._liveCaptures.value.length > 0
                   ? html`<div class="capture-live-dot"></div>`
                   : html``}
