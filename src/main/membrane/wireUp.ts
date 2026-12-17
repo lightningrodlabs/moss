@@ -16,7 +16,17 @@ export const MEMBRANE_TARGETS_FILE = 'membrane-targets.json';
  * Registers the `membrane` host and the settings channels through which the
  * person adds and removes targets. Tools never configure targets.
  */
-export function wireUpMembrane(services: ServiceRegistry, configDir: string): void {
+export function wireUpMembrane(
+  services: ServiceRegistry,
+  configDir: string,
+  opts: {
+    /**
+     * Dev mode only: a JSON list of targets to add at start, so the spike can
+     * run against a local gateway before a settings UI exists.
+     */
+    devTargets?: string;
+  } = {},
+): void {
   const file = path.join(configDir, MEMBRANE_TARGETS_FILE);
   const targets = new MembraneTargetStore(
     {
@@ -37,6 +47,17 @@ export function wireUpMembrane(services: ServiceRegistry, configDir: string): vo
     },
   );
   services.register(createMembraneServiceHost(targets));
+  if (opts.devTargets) {
+    try {
+      for (const t of JSON.parse(opts.devTargets) as MembraneTarget[]) {
+        putMembraneTarget(targets, services, t).catch((e) =>
+          console.warn(`[membrane] dev target ${String(t?.id)} not added`, e),
+        );
+      }
+    } catch (e) {
+      console.warn('[membrane] MOSS_MEMBRANE_TARGETS is not a valid list of targets', e);
+    }
+  }
 
   ipcMain.handle('membrane-targets-list', () => targets.list());
   ipcMain.handle('membrane-targets-put', (_e, target: MembraneTarget) =>

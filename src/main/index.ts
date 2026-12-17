@@ -1187,7 +1187,9 @@ if (!RUNNING_WITH_COMMAND) {
       fallbackWindow: () => MAIN_WINDOW ?? undefined,
     });
 
-    wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir);
+    wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir, {
+      devTargets: app.isPackaged ? undefined : process.env.MOSS_MEMBRANE_TARGETS,
+    });
 
     registerIPCHandlers(notificationIcon);
 
