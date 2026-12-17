@@ -65,6 +65,12 @@ export class ServiceRegistry {
   private readonly sessions = new Map<string, SessionRecord>();
   private readonly pendingConsent = new Map<string, Promise<boolean>>();
   private readonly releasedFrames = new Set<string>();
+  /**
+   * Change counters for a service's switch, a caller's grants and a window's
+   * page. A call compares them after each wait, so a switch-off, a revoke or a
+   * navigation that happens during a consent prompt or a slow open wins.
+   */
+  private readonly epochs = new Map<string, number>();
 
   constructor(private readonly b: RegistryBindings) {}
 
@@ -114,6 +120,7 @@ export class ServiceRegistry {
     }
 
     const scope = host.scope ? host.scope(req.op, args) : '';
+    const epoch = this.epochOf(host.id, key, origin.senderId);
     let egress: Egress = NO_EGRESS;
     if (spec.consent !== 'none') {
       // An `each` operation asks the person itself, with its own UI.
@@ -123,11 +130,15 @@ export class ServiceRegistry {
           : host.egress === 'remote'
             ? (host.destinations?.(scope) ?? [])
             : [];
+      this.assertUnchanged(host, key, origin, epoch);
       if (host.egress === 'remote') {
         egress = createEgress({
           destinations,
           allowLocalHttp: this.b.allowLocalHttp,
-          fetch: this.b.fetch,
+          fetch: (input, init) => {
+            this.assertUnchanged(host, key, origin, epoch);
+            return this.b.fetch(input, init);
+          },
         });
       }
     }
@@ -160,9 +171,10 @@ export class ServiceRegistry {
       if (typeof sessionId !== 'string') {
         throw new Error(`${host.name} opened a session without a session id`);
       }
-      if (!this.isOriginAlive(origin)) {
-        await this.closeHostSession(host, sessionId, CLOSE_REASONS.frameGone);
-        throw new Error(CLOSE_REASONS.frameGone);
+      const stale = this.staleReason(host, key, origin, epoch);
+      if (stale) {
+        await this.closeHostSession(host, sessionId, stale);
+        throw new Error(stale);
       }
       this.sessions.set(sessionKey(host.id, sessionId), {
         service: host.id,
@@ -203,6 +215,7 @@ export class ServiceRegistry {
 
   /** The window went away or navigated: close every session it owned. */
   async releaseSender(senderId: number): Promise<void> {
+    this.bump(senderEpochKey(senderId));
     for (const key of this.releasedFrames) {
       if (key.startsWith(`${senderId}:`)) this.releasedFrames.delete(key);
     }
@@ -217,6 +230,7 @@ export class ServiceRegistry {
   async setEnabled(service: string, enabled: boolean): Promise<void> {
     if (!this.hosts.has(service)) throw new Error(`Unknown service: ${service}`);
     this.b.store.setEnabled(service, enabled);
+    if (!enabled) this.bump(service);
     if (!enabled) await this.closeWhere((s) => s.service === service, CLOSE_REASONS.switchedOff);
     this.b.onStateChanged(this.state());
   }
@@ -224,6 +238,7 @@ export class ServiceRegistry {
   /** Removes the caller's grants (all scopes when scope is undefined) and closes its sessions. */
   async revoke(service: string, callerKeyValue: string, scope?: string): Promise<void> {
     this.b.store.revoke(service, callerKeyValue, scope);
+    this.bump(`${service}\0${callerKeyValue}`);
     await this.closeWhere(
       (s) =>
         s.service === service &&
@@ -309,11 +324,45 @@ export class ServiceRegistry {
     }
   }
 
-  private isOriginAlive(origin: CallOrigin): boolean {
-    return (
-      this.b.isSenderAlive(origin.senderId) &&
-      !this.releasedFrames.has(frameKeyOf(origin.senderId, origin.frameKey))
+  private bump(key: string): void {
+    this.epochs.set(key, (this.epochs.get(key) ?? 0) + 1);
+  }
+
+  private epochOf(service: string, key: string, senderId: number): string {
+    return [service, `${service}\0${key}`, senderEpochKey(senderId)]
+      .map((k) => this.epochs.get(k) ?? 0)
+      .join(':');
+  }
+
+  /** Why a call that started at `epoch` may no longer go on, if it may not. */
+  private staleReason(
+    host: ServiceHost,
+    key: string,
+    origin: CallOrigin,
+    epoch: string,
+  ): CloseReason | undefined {
+    const [service, caller, sender] = epoch.split(':');
+    const [nowService, nowCaller, nowSender] = this.epochOf(host.id, key, origin.senderId).split(
+      ':',
     );
+    const needsSwitch = Object.values(host.ops).some((o) => o.consent !== 'none');
+    if (service !== nowService || (needsSwitch && !this.isEnabled(host.id))) {
+      return CLOSE_REASONS.switchedOff;
+    }
+    if (caller !== nowCaller) return CLOSE_REASONS.revoked;
+    if (
+      sender !== nowSender ||
+      !this.b.isSenderAlive(origin.senderId) ||
+      this.releasedFrames.has(frameKeyOf(origin.senderId, origin.frameKey))
+    ) {
+      return CLOSE_REASONS.frameGone;
+    }
+    return undefined;
+  }
+
+  private assertUnchanged(host: ServiceHost, key: string, origin: CallOrigin, epoch: string): void {
+    const stale = this.staleReason(host, key, origin, epoch);
+    if (stale) throw new Error(stale);
   }
 
   private async closeWhere(
@@ -348,6 +397,10 @@ export class ServiceRegistry {
 
 function sessionKey(service: string, sessionId: string): string {
   return `${service}\0${sessionId}`;
+}
+
+function senderEpochKey(senderId: number): string {
+  return `sender:${senderId}`;
 }
 
 function frameKeyOf(senderId: number, frameKey: string): string {

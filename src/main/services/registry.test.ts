@@ -18,7 +18,13 @@ function memoryStore(initial?: string) {
   return { store, contents: () => contents };
 }
 
-function setup(opts: { consent?: boolean | (() => Promise<boolean>); enabled?: boolean } = {}) {
+function setup(
+  opts: {
+    consent?: boolean | (() => Promise<boolean>);
+    enabled?: boolean;
+    handleGate?: () => Promise<void>;
+  } = {},
+) {
   const { store } = memoryStore();
   const events: unknown[] = [];
   const askConsent = vi.fn(async () =>
@@ -60,6 +66,7 @@ function setup(opts: { consent?: boolean | (() => Promise<boolean>); enabled?: b
     }),
     handle: async (op, _args, ctx) => {
       seenCtx.push(ctx);
+      if (opts.handleGate) await opts.handleGate();
       if (op === 'open') return { sessionId: `s${++n}` };
       return `${op}-done`;
     },
@@ -198,7 +205,7 @@ describe('ServiceRegistry sessions', () => {
     await registry.releaseFrame(1, 'frame-1');
     expect(closed).toEqual([['s1', CLOSE_REASONS.frameGone]]);
     await expect(registry.call(call('open'), applet())).rejects.toThrow(/closed with its view/);
-    expect(closed.at(-1)).toEqual(['s2', CLOSE_REASONS.frameGone]);
+    expect(closed).toHaveLength(1);
   });
 
   it('closes the sessions of a window that went away', async () => {
@@ -244,6 +251,111 @@ describe('ServiceRegistry sessions', () => {
         event: { kind: 'final' },
       },
     ]);
+  });
+});
+
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+describe('ServiceRegistry changes while a call is in flight', () => {
+  it('refuses a call whose service was switched off while the person was asked', async () => {
+    const answer = deferred<boolean>();
+    const { registry, seenCtx } = setup({ consent: () => answer.promise });
+    const pending = registry.call(call('use'), applet());
+    await Promise.resolve();
+    await registry.setEnabled('svc', false);
+    answer.resolve(true);
+    await expect(pending).rejects.toThrow(/switched off/);
+    expect(seenCtx).toHaveLength(0);
+  });
+
+  it('closes a session whose service was switched off while it opened', async () => {
+    const gate = deferred<void>();
+    let blocking = false;
+    const { registry, closed } = setup({
+      handleGate: () => (blocking ? gate.promise : Promise.resolve()),
+    });
+    await registry.call(call('use'), applet());
+    blocking = true;
+    const pending = registry.call(call('open'), applet());
+    await new Promise((r) => setTimeout(r, 0));
+    await registry.setEnabled('svc', false);
+    gate.resolve();
+    await expect(pending).rejects.toThrow(/switched off/);
+    expect(closed).toEqual([['s1', CLOSE_REASONS.switchedOff]]);
+    expect(registry.openSessionCount('svc')).toBe(0);
+  });
+
+  it('closes a session whose grant was revoked while it opened', async () => {
+    const gate = deferred<void>();
+    let blocking = false;
+    const { registry, closed } = setup({
+      handleGate: () => (blocking ? gate.promise : Promise.resolve()),
+    });
+    await registry.call(call('use'), applet());
+    blocking = true;
+    const pending = registry.call(call('open'), applet());
+    await new Promise((r) => setTimeout(r, 0));
+    await registry.revoke('svc', 'applet:A1');
+    gate.resolve();
+    await expect(pending).rejects.toThrow(/revoked/);
+    expect(closed).toEqual([['s1', CLOSE_REASONS.revoked]]);
+  });
+
+  it('closes a session opened by a page that navigated away while it opened', async () => {
+    const gate = deferred<void>();
+    let blocking = false;
+    const { registry, closed } = setup({
+      handleGate: () => (blocking ? gate.promise : Promise.resolve()),
+    });
+    await registry.call(call('use'), applet());
+    blocking = true;
+    const pending = registry.call(call('open'), applet());
+    await new Promise((r) => setTimeout(r, 0));
+    await registry.releaseSender(1);
+    gate.resolve();
+    await expect(pending).rejects.toThrow(CLOSE_REASONS.frameGone);
+    expect(closed).toEqual([['s1', CLOSE_REASONS.frameGone]]);
+  });
+});
+
+describe('ServiceRegistry egress after a change', () => {
+  it('refuses to send once the service is switched off during the call', async () => {
+    const { store } = memoryStore();
+    store.setEnabled('net', true);
+    const fetchMock = vi.fn(async () => new Response('ok'));
+    const registry = new ServiceRegistry({
+      store,
+      askConsent: async () => true,
+      sendEvent: () => undefined,
+      isSenderAlive: () => true,
+      fetch: fetchMock as unknown as typeof fetch,
+      allowLocalHttp: false,
+      now: () => 1,
+      onStateChanged: () => undefined,
+    });
+    const gate = deferred<void>();
+    registry.register({
+      id: 'net',
+      name: 'Net',
+      egress: 'remote',
+      destinations: () => ['https://example.org'],
+      ops: { send: { consent: 'grant' } },
+      consentPrompt: () => ({ title: 't', message: 'm', detail: 'd' }),
+      handle: async (_op, _args, ctx) => {
+        await gate.promise;
+        return ctx.egress.fetch('https://example.org/x');
+      },
+    });
+    const pending = registry.call({ service: 'net', op: 'send', callId: 'c' }, applet());
+    await new Promise((r) => setTimeout(r, 0));
+    await registry.setEnabled('net', false);
+    gate.resolve();
+    await expect(pending).rejects.toThrow(/switched off/);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
