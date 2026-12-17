@@ -4,7 +4,9 @@ import {
   AudioSourceUnavailableError,
   deliveryFromAudioSourceReply,
   isAudioSourceUnavailableError,
+  requestAudioSourceDelivery,
 } from '../audio-source-capture';
+import { fakeServiceTransport } from '../services';
 
 const port = {} as MessagePort;
 
@@ -63,5 +65,25 @@ describe('isAudioSourceUnavailableError', () => {
     expect(
       isAudioSourceUnavailableError({ name: 'AudioSourceUnavailableError', reason: 'other' }),
     ).toBe(false);
+  });
+});
+
+describe('requestAudioSourceDelivery', () => {
+  it('calls the audio-sources service and pairs the reply with the transferred port', async () => {
+    const { port1 } = new MessageChannel();
+    const t = fakeServiceTransport({
+      reply: () => ({ status: 'granted', label: 'Firefox', canExcludeSelf: true }),
+      ports: () => [port1 as unknown as MessagePort],
+    });
+    const delivery = await requestAudioSourceDelivery(t);
+    expect(t.calls).toEqual([{ service: 'audio-sources', op: 'request' }]);
+    expect(delivery?.label).toBe('Firefox');
+    expect(delivery?.port).toBe(port1);
+    port1.close();
+  });
+
+  it('returns null when the person cancels the picker', async () => {
+    const t = fakeServiceTransport({ reply: () => ({ status: 'cancelled' }) });
+    await expect(requestAudioSourceDelivery(t)).resolves.toBeNull();
   });
 });

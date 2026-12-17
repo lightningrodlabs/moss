@@ -1,3 +1,4 @@
+import type { ServiceTransport } from './services.js';
 import { CaptureSession, type CaptureSessionStats } from './capture-session.js';
 import { PcmRing, RING_CAPACITY_SAMPLES } from './pcm-ring.js';
 
@@ -420,4 +421,19 @@ export async function createAudioSourceCapture(
     setInterval: (fn, ms) => setInterval(fn, ms),
     clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
   });
+}
+
+/** The host service id of audio-source capture. */
+export const AUDIO_SOURCES_SERVICE = 'audio-sources';
+
+/**
+ * Asks the host service `audio-sources` for a grant (the host shows its
+ * picker on every request) and returns the delivery, or null when the user
+ * cancelled.
+ */
+export async function requestAudioSourceDelivery(
+  transport: ServiceTransport,
+): Promise<AudioSourceDelivery | null> {
+  const { result, ports } = await transport.call({ service: AUDIO_SOURCES_SERVICE, op: 'request' });
+  return deliveryFromAudioSourceReply(result as AudioSourceRequestReply, ports);
 }

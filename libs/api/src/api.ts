@@ -33,6 +33,7 @@ import {
 } from './types';
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
+import type { ServicesApi } from './services.js';
 import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
@@ -355,6 +356,11 @@ export interface WeaveServices {
    * later without breaking changes.
    */
   localModels?: LocalModelsApi;
+  /**
+   * Discovery of the host services (Transcription, Audio Sources, ...) and
+   * the person's switch for each. Undefined on hosts without services.
+   */
+  services?: ServicesApi;
   /**
    *
    * @returns Version of Moss within which this method is being called in
@@ -683,6 +689,11 @@ export class WeaveClient implements WeaveServices {
    */
   get localModels(): LocalModelsApi | undefined {
     return window.__WEAVE_API__.localModels;
+  }
+
+  /** Host service discovery. Undefined on hosts without services. */
+  get services(): ServicesApi | undefined {
+    return window.__WEAVE_API__.services;
   }
 
   bootstrapUrls = (groupHash?: DnaHash) => window.__WEAVE_API__.bootstrapUrls(groupHash);
