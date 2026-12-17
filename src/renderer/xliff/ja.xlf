@@ -4603,6 +4603,30 @@ starts now</source>
   <source>Tool installed and activated.</source>
   <target>ツールをインストールして有効化しました。</target>
 </trans-unit>
+<trans-unit id="s8763e7dbdf84093d">
+  <source>Installation successful</source>
+  <target>インストール完了</target>
+</trans-unit>
+<trans-unit id="s64ec2e94eb7c12ce">
+  <source>Sends data to the web hosts that you allow</source>
+  <target>許可したウェブホストにデータを送信します</target>
+</trans-unit>
+<trans-unit id="s8e835a77acdd741a">
+  <source>Works on this device only</source>
+  <target>このデバイスでのみ動作します</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target><x id="0" equiv-text="${g.callerName}"/> を取り消す</target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>まだどのツールも要求していません。</target>
+</trans-unit>
+<trans-unit id="se8dca0132c66ae03">
+  <source>Permissions</source>
+  <target>権限</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

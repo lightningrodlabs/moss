@@ -4603,6 +4603,30 @@ beginnt jetzt</target>
   <source>Tool installed and activated.</source>
   <target>Tool installiert und aktiviert.</target>
 </trans-unit>
+<trans-unit id="s8763e7dbdf84093d">
+  <source>Installation successful</source>
+  <target>Installation erfolgreich</target>
+</trans-unit>
+<trans-unit id="s64ec2e94eb7c12ce">
+  <source>Sends data to the web hosts that you allow</source>
+  <target>Sendet Daten an die Webhosts, die du erlaubst</target>
+</trans-unit>
+<trans-unit id="s8e835a77acdd741a">
+  <source>Works on this device only</source>
+  <target>Funktioniert nur auf diesem Gerät</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target><x id="0" equiv-text="${g.callerName}"/> widerrufen</target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>Noch kein Tool hat angefragt.</target>
+</trans-unit>
+<trans-unit id="se8dca0132c66ae03">
+  <source>Permissions</source>
+  <target>Berechtigungen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

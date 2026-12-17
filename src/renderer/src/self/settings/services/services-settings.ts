@@ -5,11 +5,13 @@ import { mossStyles } from '../../../shared-styles.js';
 import './audio-sources-settings.js';
 import './transcription-settings.js';
 import './lan-discovery-settings.js';
+import './permissions-settings.js';
 
 enum ServiceTab {
   AudioSources,
   Transcription,
   LocalDiscovery,
+  Permissions,
 }
 
 /**
@@ -29,6 +31,8 @@ export class MossServicesSettings extends LitElement {
         return html`<moss-transcription-settings></moss-transcription-settings>`;
       case ServiceTab.LocalDiscovery:
         return html`<moss-lan-discovery-settings></moss-lan-discovery-settings>`;
+      case ServiceTab.Permissions:
+        return html`<moss-permissions-settings></moss-permissions-settings>`;
     }
   }
 
@@ -52,6 +56,12 @@ export class MossServicesSettings extends LitElement {
           @click=${() => (this.tab = ServiceTab.LocalDiscovery)}
         >
           ${msg('Local Discovery')}
+        </button>
+        <button
+          class="tab ${this.tab === ServiceTab.Permissions ? 'tab-selected' : ''}"
+          @click=${() => (this.tab = ServiceTab.Permissions)}
+        >
+          ${msg('Permissions')}
         </button>
       </div>
       <div class="column" style="margin-top: 16px;">${this.renderContent()}</div>
