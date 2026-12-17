@@ -485,6 +485,7 @@ const weaveApi: WeaveServices = {
   // when the on-before-unload message is sent to the iframe and Moss
   // is waiting for a response and will never get one.
   window.addEventListener('message', async (m: MessageEvent<ParentToAppletMessage>) => {
+    if (!isFromTopWindow(m)) return;
     // Validate the origin of the message to make sure it comes from the Moss main UI
     if (m.origin !== iframeConfig.mainUiOrigin) {
       console.warn('Got message from invalid origin: ', m.origin);
@@ -542,6 +543,7 @@ const weaveApi: WeaveServices = {
 
     // Message handler for ParentToApplet messages
     window.addEventListener('message', async (m: MessageEvent<ParentToAppletMessage>) => {
+      if (!isFromTopWindow(m)) return;
       // Validate the origin of the message to make sure it comes from the Moss main UI
       if (m.origin !== iframeConfig.mainUiOrigin) {
         console.warn('Got message from invalid origin: ', m.origin);
@@ -1104,4 +1106,15 @@ function renderNotInstalled(appletName: string) {
     <span>You don't have the applet ${appletName} installed.</span>
     <span>Install it from the group's home, and refresh this view.</span>
   </div>`;
+}
+
+/**
+ * Moss sends to a Tool frame from the top window: the main window or a WAL window, which
+ * post to the frame directly even when it is nested, as in an embedded asset view. Messages
+ * from anywhere else, such as frames inside the Tool, are not for this script and are
+ * ignored without a warning. Svelte 3, for example, measures elements with an iframe that
+ * posts to its parent on every resize.
+ */
+function isFromTopWindow(m: MessageEvent): boolean {
+  return m.source === window.top;
 }
