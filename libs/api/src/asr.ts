@@ -105,12 +105,13 @@ export interface LocalModelsApi {
   asr: AsrApi;
 }
 
-
 /** The host service id of local speech-to-text. */
 export const ASR_SERVICE = 'asr';
 
 /** The payload of an `asr` service event. */
-export type AsrServiceEvent = (AsrFinalEvent & { kind: 'final' }) | { kind: 'error'; error: string };
+export type AsrServiceEvent =
+  | (AsrFinalEvent & { kind: 'final' })
+  | { kind: 'error'; error: string };
 
 /** Builds `weaveClient.localModels` on a service transport. */
 export function createLocalModelsApi(transport: ServiceTransport): LocalModelsApi {

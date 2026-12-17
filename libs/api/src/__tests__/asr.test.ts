@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  fetchAsrCapabilities,
-  openAsrSession,
-  fetchAsrStatus,
-  createLocalModelsApi,
-} from '../asr';
+import { fetchAsrCapabilities, openAsrSession, fetchAsrStatus, createLocalModelsApi } from '../asr';
 import { fakeServiceTransport, type ServiceCall, type ServiceTransport } from '../services';
 
 /** A legacy-shaped event, translated to the `asr` service event envelope by `emit`. */

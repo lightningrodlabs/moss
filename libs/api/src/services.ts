@@ -97,9 +97,7 @@ export function serviceEventsFor(
 }
 
 /** Lists the services this host offers, with the person's switch for each. */
-export async function describeServices(
-  transport: ServiceTransport,
-): Promise<ServiceDescription[]> {
+export async function describeServices(transport: ServiceTransport): Promise<ServiceDescription[]> {
   const reply = await callService(transport, SERVICE_REGISTRY_ID, 'describe');
   if (!Array.isArray(reply) || !reply.every(isServiceDescription)) {
     throw new Error(`Bad describe reply: ${JSON.stringify(reply)}`);
