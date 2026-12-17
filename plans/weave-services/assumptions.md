@@ -68,10 +68,10 @@ Commits: 03d7e382.
 
 ## AP-11: membrane target configuration and keys
 
-Choice: a target is `{ id, name, gatewayUrl, groupId, publishKey }`. Targets are stored in main in `config/membrane-targets.json`. In this spike the person adds a target through a settings IPC that a later UI uses. One publish key per group, shared by the members who publish.
+Choice: a target is `{ id, name, mossGroupId, gatewayUrl, groupId, publishKey }`. Targets are stored in main in `config/membrane-targets.json`. In this spike the person adds a target through a settings IPC that a later UI uses. One publish key per group, shared by the members who publish.
 Alternative: a key per member, signed requests with the agent key.
 Reason: a spike. Per-member signing is the real design and needs the gateway to know the group membership.
-Commits: 3a59b4b7.
+Commits: 3a59b4b7, 69ac14f6.
 
 ## AP-12: membrane facade is experimental
 
@@ -87,7 +87,7 @@ Commits: 6870f444.
 
 ## AP-14: each window calls main directly; the renderer keeps a cache of switches and grants
 
-Choice: the main window and each WAL window send `service-call` straight to main, with the caller taken from the iframe origin. Service calls no longer use the WAL-to-main-renderer relay. Main sends events back to the window that made the call. The renderer reads switches and grants from a cache that main fills (one synchronous read at first use) and updates by event. `PersistedStore.localAiEnabled`, `audioSourcesEnabled` and `appletAsrConsent` keep their API and read the cache, so the settings UI changes little.
+Choice: the main window and each WAL window send `service-call` straight to main, with the caller taken from the iframe origin. Service calls no longer use the WAL-to-main-renderer relay. Main sends events back to the window that made the call. The renderer reads switches and grants from a cache that main fills (one synchronous read at first use) and updates by event. The old `PersistedStore` keys `localAiEnabled`, `audioSourcesEnabled` and `appletAsrConsent` are removed. The settings UI reads `servicesState()`, and a one-time migration moves the old values to main.
 Reason: the relay added a 60 s timeout that broke interactive operations. The cache keeps synchronous reads in UI code that exists today.
 Commits: 6870f444, efc224b6.
 
@@ -96,3 +96,17 @@ Commits: 6870f444, efc224b6.
 Choice: a service starts off, except when it declares `defaultEnabled` and every operation that uses a resource has consent mode `each`. The registry refuses a default-on service with `grant` operations. Audio Sources declares it, because its picker asks on every request. This keeps today's behavior (`audioSourcesEnabled` defaulted to true).
 Alternative: every service starts off, which turns Audio Sources off for people who never touched the switch.
 Commits: afc7ffdf.
+
+## AP-16: a membrane target belongs to one Moss group
+
+Choice: the person binds each target to a Moss group (`mossGroupId`). For membrane calls only, the main window adds the tool's group ids to the caller. Main lists and accepts only the targets of those groups, and checks this before it asks the person. Membrane calls from WAL windows and cross-group views are refused, because those windows have no group lookup.
+Alternative: targets visible to every tool, with the group named in the consent prompt.
+Reason: a review found that a tool in one group could ask to publish to another group's page. The group lookup is a local zome call, so it runs only for membrane calls.
+Commits: 69ac14f6.
+
+## AP-17: a change by the person during a call wins over the call
+
+Choice: the registry keeps change counters for each service switch, each caller's grants and each window's page. A call compares them after the consent prompt, after a session opens, and before each egress fetch. If the person switched the service off, revoked the grant or the page navigated, the call fails and a new session closes. Editing a membrane target revokes its grants.
+Reason: a review found that a call in flight during a consent prompt or a slow model load outlived a switch-off.
+Commits: e49240cb, 69ac14f6.
+
