@@ -125,6 +125,7 @@ function fakeRoot() {
     props,
     setAttribute: (k: string, v: string) => void attrs.set(k, v),
     removeAttribute: (k: string) => void attrs.delete(k),
+    hasAttribute: (k: string) => attrs.has(k),
     style: {
       setProperty: (k: string, v: string) => void props.set(k, v),
       removeProperty: (k: string) => (props.delete(k), ''),
@@ -158,6 +159,15 @@ describe('applying a theme', () => {
     const root = fakeRoot();
     applyThemeToStyle(root.style, theme({ accent: '#7461eb' }), 'moss');
     expect(root.props.get('--moss-color-accent')).toBe('#7461eb');
+  });
+
+  it('sets no colors on a Tool that does not follow the theme, and removes earlier ones', () => {
+    const root = fakeRoot();
+    applyUiHintsToDocument(root, { locale: 'en', theme: theme({ surface: '#fff' }) });
+    root.setAttribute('data-weave-no-theme', '');
+    applyUiHintsToDocument(root, { locale: 'en', theme: theme({ surface: '#222' }) });
+    expect([...root.props.keys()]).toEqual([]);
+    expect(root.attrs.has(THEME_ATTRIBUTE)).toBe(false);
   });
 
   it('still works on a root without style', () => {
