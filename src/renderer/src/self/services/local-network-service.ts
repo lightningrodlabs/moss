@@ -1,4 +1,4 @@
-// The Local Discovery page of the Services dialog. One
+// The Local Network page of the Services dialog. One
 // switch for mDNS LAN discovery, which lets group members on the same local
 // network find and reach each other directly, including when the bootstrap
 // and relay servers are unreachable.
@@ -22,12 +22,12 @@ import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
 import { renderServicePage } from './service-page.js';
 
-/** Tells the Services dialog the saved Local Discovery choice, so its list shows the switch. */
-export const LAN_DISCOVERY_CHANGED = 'lan-discovery-changed';
+/** Tells the Services dialog the saved Local Network choice, so its list shows the switch. */
+export const LOCAL_NETWORK_CHANGED = 'local-network-changed';
 
 @localized()
-@customElement('moss-local-discovery-service')
-export class MossLocalDiscoveryService extends LitElement {
+@customElement('moss-local-network-service')
+export class MossLocalNetworkService extends LitElement {
   @state() private info: LanDiscoveryInfo | undefined;
   @state() private error: string | undefined;
   @state() private relaunching = false;
@@ -45,7 +45,7 @@ export class MossLocalDiscoveryService extends LitElement {
       this.info = await window.electronAPI.getLanDiscovery();
       this.error = undefined;
       this.dispatchEvent(
-        new CustomEvent<boolean>(LAN_DISCOVERY_CHANGED, {
+        new CustomEvent<boolean>(LOCAL_NETWORK_CHANGED, {
           detail: this.info.saved,
           bubbles: true,
           composed: true,
@@ -77,8 +77,8 @@ export class MossLocalDiscoveryService extends LitElement {
       <div class="row service-row" style="align-items: center; margin-top: 12px;">
         <span style="flex: 1;">
           ${info.saved
-            ? msg('Local discovery turns on when Moss relaunches.')
-            : msg('Local discovery turns off when Moss relaunches.')}
+            ? msg('Local Network turns on when Moss relaunches.')
+            : msg('Local Network turns off when Moss relaunches.')}
         </span>
         <sl-button
           size="small"
@@ -96,7 +96,7 @@ export class MossLocalDiscoveryService extends LitElement {
     if (!this.info?.disabledByFlag) return html``;
     return html`<p class="service-note">
       ${msg(
-        'Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.',
+        'Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.',
       )}
     </p>`;
   }
@@ -105,15 +105,15 @@ export class MossLocalDiscoveryService extends LitElement {
     const enabled = this.info?.saved ?? false;
     return html`
       ${renderServicePage({
-        title: msg('Local Discovery'),
-        about: { label: msg('About local discovery'), open: () => this._aboutDialog.show() },
+        title: msg('Local Network'),
+        about: { label: msg('About Local Network'), open: () => this._aboutDialog.show() },
         switch: {
           checked: enabled,
           disabled: !this.info,
           onChange: (checked) => void this.onEnabledChange(checked),
         },
         note: msg(
-          'Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.',
+          'Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.',
         ),
         notices: html`${this.renderFlagNote()} ${this.renderPendingRelaunch()}
         ${this.error ? html`<div class="service-error">${this.error}</div>` : ''}`,
@@ -128,11 +128,16 @@ export class MossLocalDiscoveryService extends LitElement {
   private renderAboutDialog() {
     return html`
       <moss-dialog id="about-dialog" width="780px" headerAlign="left">
-        <span slot="header">${msg('About local discovery')}</span>
+        <span slot="header">${msg('About Local Network')}</span>
         <div slot="content" class="column service-about" style="gap: 16px;">
           <p>
             ${msg(
-              'Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.',
+              'Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.',
             )}
           </p>
           <p>

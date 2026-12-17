@@ -1,5 +1,5 @@
 /**
- * The user's LAN discovery choice (Services > Local Discovery).
+ * The user's LAN discovery choice (Services > Local Network).
  *
  * It lives in the profile's config directory rather than in the renderer's
  * storage because the main process needs it before the conductor starts: it

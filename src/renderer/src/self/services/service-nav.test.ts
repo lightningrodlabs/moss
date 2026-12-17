@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceDescription } from '@theweave/api';
 
-import { LOCAL_DISCOVERY_ID, serviceNav } from './service-nav';
+import { LOCAL_NETWORK_ID, serviceNav } from './service-nav';
 
 const described = (id: string, enabled: boolean): ServiceDescription => ({
   id,
@@ -12,12 +12,12 @@ const described = (id: string, enabled: boolean): ServiceDescription => ({
 });
 
 describe('serviceNav', () => {
-  it('puts the known services in a fixed order and Local Discovery last', () => {
+  it('puts the known services in a fixed order and Local Network last', () => {
     const nav = serviceNav(
       [described('membrane', false), described('audio-sources', true), described('asr', true)],
       true,
     );
-    expect(nav.map((e) => e.id)).toEqual(['asr', 'audio-sources', 'membrane', LOCAL_DISCOVERY_ID]);
+    expect(nav.map((e) => e.id)).toEqual(['asr', 'audio-sources', 'membrane', LOCAL_NETWORK_ID]);
   });
 
   it('places an unknown service after the known ones, by id', () => {
@@ -25,14 +25,14 @@ describe('serviceNav', () => {
       [described('zeta', false), described('asr', true), described('git', false)],
       false,
     );
-    expect(nav.map((e) => e.id)).toEqual(['asr', 'git', 'zeta', LOCAL_DISCOVERY_ID]);
+    expect(nav.map((e) => e.id)).toEqual(['asr', 'git', 'zeta', LOCAL_NETWORK_ID]);
   });
 
-  it('carries each switch, with Local Discovery off until its state is known', () => {
+  it('carries each switch, with Local Network off until its state is known', () => {
     const nav = serviceNav([described('asr', true)], undefined);
     expect(nav).toEqual([
       { id: 'asr', enabled: true },
-      { id: LOCAL_DISCOVERY_ID, enabled: false },
+      { id: LOCAL_NETWORK_ID, enabled: false },
     ]);
   });
 });

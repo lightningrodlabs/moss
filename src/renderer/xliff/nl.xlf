@@ -3051,33 +3051,9 @@ begint nu</target>
   <source>All group data received</source>
   <target>Alle groepsgegevens ontvangen</target>
 </trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>Lokale detectie wordt ingeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>Lokale detectie wordt uitgeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
 <trans-unit id="sa69cb99f88779c1b">
   <source>Relaunch now</source>
   <target>Nu opnieuw starten</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss is gestart met --disable-mdns, dus lokale detectie staat voor deze start uit, wat de schakelaar ook aangeeft.</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>Over lokale detectie</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>Vind leden van je groepen op hetzelfde wifi- of lokale netwerk en maak rechtstreeks verbinding, zodat jullie kunnen blijven samenwerken wanneer internet of de Moss-servers onbereikbaar zijn. Zolang dit aan staat, maakt dit apparaat zich bekend op het lokale netwerk.</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>Normaal gesproken vindt Moss de andere leden van een groep via een bootstrap-server en maakt het verbinding via een relayserver op internet. Lokale detectie voegt een tweede weg toe: apparaten op hetzelfde lokale netwerk vinden elkaar rechtstreeks via mDNS, hetzelfde mechanisme waarmee printers en speakers op je netwerk verschijnen.</target>
 </trans-unit>
 <trans-unit id="s0c064cfd548dfd33">
   <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
@@ -3106,10 +3082,6 @@ begint nu</target>
 <trans-unit id="scc148a8ce75e32d5">
   <source>Started with --disable-mdns:</source>
   <target>Gestart met --disable-mdns:</target>
-</trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>Lokale detectie</target>
 </trans-unit>
 <trans-unit id="s57adf424d57c8a0f">
   <source>Send</source>
@@ -4590,6 +4562,62 @@ begint nu</target>
 <trans-unit id="s86227346a6153aea">
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
   <target>Een tool krijgt pas toegang nadat je dat toestaat, de eerste keer dat hij erom vraagt. Je kunt dat intrekken onder Toegang voor tools, en Transcriptie uitzetten stopt alle tools tegelijk.</target>
+</trans-unit>
+<trans-unit id="s6ece56f47078f85e">
+  <source>You joined over the local network. To keep working with the members of this group on this network when the internet or the Moss servers are unreachable, turn on Local Network.</source>
+  <target>Je bent via het lokale netwerk lid geworden. Zet Lokaal netwerk aan om met de leden van deze groep op dit netwerk te blijven werken als het internet of de Moss-servers onbereikbaar zijn.</target>
+</trans-unit>
+<trans-unit id="s45c78b98771d4be8">
+  <source>While it is on, this device announces itself on the local network.</source>
+  <target>Zolang het aan staat, kondigt dit apparaat zich aan op het lokale netwerk.</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>Niet nu</target>
+</trans-unit>
+<trans-unit id="s3d0c0f48de38ec7e">
+  <source>Turn on Local Network</source>
+  <target>Lokaal netwerk aanzetten</target>
+</trans-unit>
+<trans-unit id="sb5e4020e459a50f1">
+  <source>Local Network turns on the next time Moss starts. You can relaunch now from Services → Local Network.</source>
+  <target>Lokaal netwerk gaat aan de volgende keer dat Moss start. Je kunt nu herstarten via Diensten → Lokaal netwerk.</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>OK</target>
+</trans-unit>
+<trans-unit id="s660106cabf6a340c">
+  <source>Keep working without servers?</source>
+  <target>Blijven werken zonder servers?</target>
+</trans-unit>
+<trans-unit id="s53e7cbb5788b9685">
+  <source>Local Network turns on when Moss relaunches.</source>
+  <target>Lokaal netwerk gaat aan wanneer Moss herstart.</target>
+</trans-unit>
+<trans-unit id="s70ca20bde03f4f31">
+  <source>Local Network turns off when Moss relaunches.</source>
+  <target>Lokaal netwerk gaat uit wanneer Moss herstart.</target>
+</trans-unit>
+<trans-unit id="s5376d25a2d295f81">
+  <source>Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.</source>
+  <target>Moss is gestart met --disable-mdns, dus Lokaal netwerk staat uit voor deze sessie, wat de schakelaar ook zegt.</target>
+</trans-unit>
+<trans-unit id="s774a762f1c83982b">
+  <source>About Local Network</source>
+  <target>Over Lokaal netwerk</target>
+</trans-unit>
+<trans-unit id="sa232be837290d556">
+  <source>Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Vind leden van je groepen op dit netwerk zonder de Moss-servers, zodat jullie kunnen blijven samenwerken als het internet of de servers onbereikbaar zijn. Zolang dit aan staat, kondigt dit apparaat zich aan op het lokale netwerk.</target>
+</trans-unit>
+<trans-unit id="sa6f4dace1b7c8a55">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>Normaal vindt Moss de andere leden van een groep via een bootstrapserver en maakt het verbinding via een relayserver op internet. Lokaal netwerk voegt een tweede weg toe die geen van beide nodig heeft: apparaten op hetzelfde netwerk vinden elkaar direct met mDNS, hetzelfde mechanisme waarmee printers en speakers in je netwerk verschijnen.</target>
+</trans-unit>
+<trans-unit id="sd80216cef2d330b2">
+  <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
+  <target>Lid worden van een groep met een uitnodiging via het lokale netwerk heeft deze schakelaar niet nodig. Moss luistert alleen naar uitnodigingen op het netwerk zolang het uitnodigings- of deelnamevenster open is. Deze schakelaar is voor daarna: hij laat de leden van je groepen elkaar op dit netwerk blijven vinden.</target>
 </trans-unit>
 </body>
 </file>

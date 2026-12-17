@@ -120,7 +120,14 @@ Commits: 42875cca.
 
 ## AP-19: Services is its own dialog, one page per service (replaces AP-18)
 
-Choice: a Services dialog, opened from a plug icon in the sidebar between Library and Settings, lists every service on the left with whether it is on: Transcription, Audio Sources, Membrane and Local Discovery. Each service page has the same parts in the same order: the switch with a note on what the service does and where its data goes, then Setup, Tool access and Activity, each hidden when it does not apply. Local Discovery uses the same page; its Tool access says only Moss uses it. Audio Sources has no stored decisions, so its permissions are its Activity, the captures running now. Settings no longer has a Services tab, and the Permissions tab is gone. The sidebar icon shows a red dot while a tool captures audio.
+Choice: a Services dialog, opened from a connection icon (two plug halves, mdiConnection) in the sidebar between Library and Settings, lists every service on the left with whether it is on: Transcription, Audio Sources, Membrane and Local Discovery. Each service page has the same parts in the same order: the switch with a note on what the service does and where its data goes, then Setup, Tool access and Activity, each hidden when it does not apply. Local Discovery uses the same page; its Tool access says only Moss uses it. Audio Sources has no stored decisions, so its permissions are its Activity, the captures running now. Settings no longer has a Services tab, and the Permissions tab is gone. The sidebar icon shows a red dot while a tool captures audio.
 Alternative: one sidebar menu icon that opens Library, Services or Settings, which keeps a slot for groups. Or a per-Tool view across services, which can be added as a second tab of the dialog later.
 Reason: with AP-18 some switches were in Permissions and one (Local Discovery) was not. One page shape per service puts every switch in the same spot and scales to Google, Git or a wallet. A live-capture indicator needs a visible place, which argues for a permanent icon.
 Commits: cf513886.
+
+## AP-20: "Local Network", and an offer after a local network join
+
+Choice: the mDNS switch is named Local Network (was Local Discovery). Its note and about dialog say it lets members find each other without the Moss servers, and that joining with a local network invite does not need it, because the invite beacon listens only while the invite or join dialog is open. After a successful local network join with the switch off, Moss offers to turn it on. The offer saves the setting for the next start and does not relaunch, because a relaunch right after a join would interrupt the new group while it sets up.
+Alternative: "Nearby Peers"; or offer "Relaunch now" in the prompt.
+Reason: the user's decision on the name. The offer closes the gap where someone joins offline and then cannot reach the inviter without servers.
+Commits: (this commit).

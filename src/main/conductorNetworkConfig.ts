@@ -79,7 +79,7 @@ export function composeAdvancedSettings(
 
 /**
  * LAN discovery announces this device on the local network, so it stays off
- * until the user turns it on under Services > Local Discovery.
+ * until the user turns it on under Services > Local Network.
  */
 export const LAN_DISCOVERY_DEFAULT = false;
 

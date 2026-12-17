@@ -391,7 +391,7 @@ program
   .option('--disable-os-notifications', 'Disables all notifications to the Operating System')
   .option(
     '--disable-mdns',
-    'Disables discovery of peers on the local network via mDNS for this launch, even if Local Discovery is turned on in Services. The saved setting is left unchanged.',
+    'Disables discovery of peers on the local network via mDNS for this launch, even if Local Network is turned on in Services. The saved setting is left unchanged.',
   )
   .option(
     '--tool-curation-url <url>',
