@@ -4563,6 +4563,26 @@ inizia ora</target>
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> giorni</target>
 </trans-unit>
+<trans-unit id="s64ec2e94eb7c12ce">
+  <source>Sends data to the web hosts that you allow</source>
+  <target>Invia dati agli host web che consenti</target>
+</trans-unit>
+<trans-unit id="s8e835a77acdd741a">
+  <source>Works on this device only</source>
+  <target>Funziona solo su questo dispositivo</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target>Revoca <x id="0" equiv-text="${g.callerName}"/></target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>Nessuno strumento lo ha ancora richiesto.</target>
+</trans-unit>
+<trans-unit id="se8dca0132c66ae03">
+  <source>Permissions</source>
+  <target>Autorizzazioni</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
