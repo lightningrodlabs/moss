@@ -110,3 +110,10 @@ Choice: the registry keeps change counters for each service switch, each caller'
 Reason: a review found that a call in flight during a consent prompt or a slow model load outlived a switch-off.
 Commits: e49240cb, 69ac14f6.
 
+## AP-18: Permissions is the one place for switches and tool access
+
+Choice: the Permissions sub-tab holds the switch of every tool-facing service and everything each tool may do, grouped by service: stored decisions with revoke, and the Audio Sources captures running now with stop. The Transcription and Audio Sources sub-tabs keep only what is specific to them (models, availability check, live capture details) and show whether the service is on, with a button to Permissions. Local Discovery is a Moss network setting, not a tool-facing service, so it keeps its own switch and has no row in Permissions.
+Alternative: no Permissions tab, a switch and grant list on each service tab, and a new tab for Membrane.
+Reason: in testing, the duplicated lists disagreed (Audio Sources captures did not appear in Permissions). One place answers "what can each tool do" as more services arrive.
+Commits: 42875cca.
+
