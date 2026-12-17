@@ -142,13 +142,19 @@ export class MossServicesPanel extends LitElement {
     mossStyles,
     serviceStyles,
     css`
+      /*
+       * A fixed height, so the dialog keeps its size and place when the
+       * person switches pages; a long page scrolls inside it.
+       */
       .services-layout {
         gap: 24px;
-        align-items: flex-start;
+        align-items: stretch;
+        height: min(600px, 70vh);
       }
 
       .service-nav {
         flex: 0 0 200px;
+        overflow-y: auto;
         gap: 2px;
       }
 
@@ -198,6 +204,7 @@ export class MossServicesPanel extends LitElement {
       .service-page {
         flex: 1;
         min-width: 0;
+        overflow-y: auto;
       }
     `,
   ];
