@@ -67,6 +67,7 @@ import {
 import { BINARIES_DIRECTORY, RESOURCES_DIRECTORY } from './const';
 import { registerAsrIpc } from './asr/wireUp';
 import { wireUpServiceRegistry } from './services/wireUp';
+import { wireUpMembrane } from './membrane/wireUp';
 import type { ServiceRegistry } from './services/registry';
 import { relayTimeoutMs } from './appletRelayPolicy';
 import { MOSS_CONFIG, feedbackWorkerUrl } from './mossConfig';
@@ -1185,6 +1186,8 @@ if (!RUNNING_WITH_COMMAND) {
       allowLocalHttp: !app.isPackaged,
       fallbackWindow: () => MAIN_WINDOW ?? undefined,
     });
+
+    wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir);
 
     registerIPCHandlers(notificationIcon);
 

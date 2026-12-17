@@ -3,6 +3,7 @@ export * from './types.js';
 export * from './audio-source-capture.js';
 export * from './asr.js';
 export * from './services.js';
+export * from './membrane.js';
 export * from './tool-config.js';
 export * from './data-migration.js';
 export * from './search.js';

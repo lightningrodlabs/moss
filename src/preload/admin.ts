@@ -317,6 +317,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('services-set-enabled', service, enabled) as Promise<void>,
   servicesRevoke: (service: string, callerKey: string, scope?: string) =>
     ipcRenderer.invoke('services-revoke', service, callerKey, scope) as Promise<void>,
+  membraneTargetsList: () => ipcRenderer.invoke('membrane-targets-list'),
+  membraneTargetsPut: (target: {
+    id: string;
+    name: string;
+    gatewayUrl: string;
+    groupId: string;
+    publishKey: string;
+  }) => ipcRenderer.invoke('membrane-targets-put', target) as Promise<void>,
+  membraneTargetsRemove: (id: string) =>
+    ipcRenderer.invoke('membrane-targets-remove', id) as Promise<void>,
   servicesImportLegacy: (legacy: { enabled: Record<string, boolean>; grants: ServiceGrant[] }) =>
     ipcRenderer.invoke('services-import-legacy', legacy) as Promise<void>,
 
