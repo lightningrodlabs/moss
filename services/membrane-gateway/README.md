@@ -26,3 +26,5 @@ Set `GATEWAY_DATA` to a file path to keep pages and the inbox across restarts.
 | `POST /api/groups/:group/inbox/ack`       | member                                | `{ ids }`: delete pulled messages                                                |
 
 Limits are in `DEFAULT_LIMITS` in `src/handler.ts`. One publish key per group is a spike shortcut. See `plans/weave-services/assumptions.md`, AP-11.
+
+The rate limit counts each client address, and an IPv6 client by its /64 network. If the gateway runs behind a reverse proxy, set `TRUST_PROXY=1`, so that the limit counts the address in `X-Forwarded-For`. A full inbox refuses new messages until members acknowledge old ones, so many clients together can fill it. A production gateway needs a stronger defense, for example a challenge on the form.

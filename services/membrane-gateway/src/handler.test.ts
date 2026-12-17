@@ -6,14 +6,14 @@ import { MemoryStorage } from './storage';
 const KEY = 'k-123';
 const BASE = 'https://gw.example.org';
 
-function gateway(limits = {}) {
+function gateway(limits = {}, clock?: () => number, newId?: () => string) {
   let t = 1_000;
   let n = 0;
   return createGateway({
     storage: new MemoryStorage(),
-    groups: { g1: KEY },
-    now: () => (t += 10),
-    newId: () => `id${++n}`,
+    groups: JSON.parse(JSON.stringify({ g1: KEY })) as Record<string, string>,
+    now: clock ?? (() => (t += 10)),
+    newId: newId ?? (() => `id${++n}`),
     limits,
   });
 }
@@ -156,5 +156,54 @@ describe('escapeHtml', () => {
     expect(escapeHtml(`<a href="x" onclick='y'>&</a>`)).toBe(
       '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;&lt;/a&gt;',
     );
+  });
+});
+
+describe('membrane gateway: hardening', () => {
+  it('knows only the groups it was given, not names inherited from Object', async () => {
+    const gw = gateway();
+    for (const [name, key] of [
+      ['constructor', String(Object)],
+      ['toString', String(Object.prototype.toString)],
+      ['__proto__', '[object Object]'],
+    ]) {
+      const res = await gw.fetch(
+        new Request(`${BASE}/api/groups/${name}/pages/p1`, {
+          method: 'PUT',
+          headers: { authorization: `Bearer ${key}` },
+          body: JSON.stringify(snapshot),
+        }),
+      );
+      expect(res.status).toBe(401);
+      expect((await gw.fetch(new Request(`${BASE}/g/${name}/p1`))).status).toBe(404);
+    }
+  });
+
+  it('never skips an item that arrives after a pull, whatever its clock or random id', async () => {
+    const ids = ['zzz', 'aaa'];
+    const gw = gateway(
+      {},
+      () => 5_000,
+      () => ids.shift() ?? 'x',
+    );
+    await submit(gw, { text: 'first' });
+    const first = (await (
+      await gw.fetch(new Request(`${BASE}/api/groups/g1/inbox`, { headers: auth }))
+    ).json()) as { cursor: string };
+    await submit(gw, { text: 'second' }, '5.6.7.8');
+    const next = (await (
+      await gw.fetch(
+        new Request(`${BASE}/api/groups/g1/inbox?after=${first.cursor}`, { headers: auth }),
+      )
+    ).json()) as { items: Array<{ text: string }> };
+    expect(next.items.map((i) => i.text)).toEqual(['second']);
+  });
+
+  it('counts IPv6 clients by their /64 network', async () => {
+    const gw = gateway({ submissionsPerMinute: 2 });
+    expect((await submit(gw, { text: 'a' }, '2001:db8:1:2::1')).status).toBe(202);
+    expect((await submit(gw, { text: 'b' }, '2001:db8:1:2::2')).status).toBe(202);
+    expect((await submit(gw, { text: 'c' }, '2001:db8:1:2:ffff::9')).status).toBe(429);
+    expect((await submit(gw, { text: 'd' }, '2001:db8:1:3::1')).status).toBe(202);
   });
 });

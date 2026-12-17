@@ -23,7 +23,11 @@ export interface GatewayLimits {
   snapshotBytes: number;
   /** Largest public submission, in bytes. */
   submissionBytes: number;
-  /** Public submissions per client address per minute. */
+  /**
+   * Public submissions per client per minute. The adapter passes the client
+   * address: on Cloudflare the `CF-Connecting-IP` header, on Node the socket
+   * address or, behind a trusted proxy, the address the proxy reports.
+   */
   submissionsPerMinute: number;
   /** Items kept in one group's inbox. Older items are refused, not dropped. */
   inboxCapacity: number;
@@ -55,7 +59,11 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function createGateway(env: GatewayEnv) {
   const limits = { ...DEFAULT_LIMITS, ...env.limits };
+  // Own entries only: a name such as `constructor` is not a group.
+  const groups = new Map(Object.entries(env.groups));
   const recentSubmissions = new Map<string, number[]>();
+  // One submission at a time per group, so inbox ids increase strictly.
+  const inboxQueues = new Map<string, Promise<unknown>>();
 
   async function handle(request: Request, clientAddress = 'unknown'): Promise<Response> {
     const url = new URL(request.url);
@@ -75,7 +83,7 @@ export function createGateway(env: GatewayEnv) {
         }
         return text(404, 'Not found');
       }
-      if (parts[0] === 'g' && parts[1] && env.groups[parts[1]] !== undefined) {
+      if (parts[0] === 'g' && parts[1] && groups.has(parts[1])) {
         const group = parts[1];
         if (request.method === 'POST' && parts[2] === 'inbox' && parts.length === 3) {
           return await submit(group, request, clientAddress);
@@ -92,7 +100,7 @@ export function createGateway(env: GatewayEnv) {
   }
 
   function authorized(request: Request, group: string): boolean {
-    const key = env.groups[group];
+    const key = groups.get(group);
     const header = request.headers.get('authorization') ?? '';
     return key !== undefined && header === `Bearer ${key}`;
   }
@@ -134,13 +142,24 @@ export function createGateway(env: GatewayEnv) {
     if (!textValue) throw new HttpError(400, 'A submission needs text');
     const name =
       typeof fields?.name === 'string' && fields.name.trim() ? fields.name.trim() : undefined;
-    const existing = await env.storage.list(inboxPrefix(group));
-    if (existing.length >= limits.inboxCapacity) throw new HttpError(503, 'The inbox is full');
-    const receivedAt = env.now();
-    // Keys sort by time, so `after` paging is a key comparison.
-    const id = `${String(receivedAt).padStart(15, '0')}-${env.newId()}`;
-    const item: InboxItem = { id, receivedAt, text: textValue, ...(name ? { name } : {}) };
-    await env.storage.put(`${inboxPrefix(group)}${id}`, JSON.stringify(item));
+    const id = await inGroupQueue(group, async () => {
+      const existing = await env.storage.list(inboxPrefix(group));
+      if (existing.length >= limits.inboxCapacity) throw new HttpError(503, 'The inbox is full');
+      // A sequence number leads the id, so ids sort in arrival order whatever
+      // the clock does, and `after` paging is a key comparison.
+      const seqKey = `inbox-seq:${group}`;
+      const seq = Number((await env.storage.get(seqKey)) ?? '0') + 1;
+      await env.storage.put(seqKey, String(seq));
+      const id = `${String(seq).padStart(15, '0')}-${env.newId()}`;
+      const item: InboxItem = {
+        id,
+        receivedAt: env.now(),
+        text: textValue,
+        ...(name ? { name } : {}),
+      };
+      await env.storage.put(`${inboxPrefix(group)}${id}`, JSON.stringify(item));
+      return id;
+    });
     return contentType.includes('application/x-www-form-urlencoded')
       ? new Response('<p>Thank you. The group will read your message.</p>', {
           status: 202,
@@ -170,12 +189,27 @@ export function createGateway(env: GatewayEnv) {
     return json(200, { acknowledged: body.ids.length });
   }
 
+  function inGroupQueue<T>(group: string, work: () => Promise<T>): Promise<T> {
+    const result = (inboxQueues.get(group) ?? Promise.resolve()).then(work);
+    inboxQueues.set(
+      group,
+      result.catch(() => undefined),
+    );
+    return result;
+  }
+
   function allowSubmission(clientAddress: string): boolean {
     const now = env.now();
-    const recent = (recentSubmissions.get(clientAddress) ?? []).filter((t) => now - t < 60_000);
+    const client = rateLimitKey(clientAddress);
+    if (recentSubmissions.size > 10_000) {
+      for (const [k, times] of recentSubmissions) {
+        if (times.every((t) => now - t >= 60_000)) recentSubmissions.delete(k);
+      }
+    }
+    const recent = (recentSubmissions.get(client) ?? []).filter((t) => now - t < 60_000);
     if (recent.length >= limits.submissionsPerMinute) return false;
     recent.push(now);
-    recentSubmissions.set(clientAddress, recent);
+    recentSubmissions.set(client, recent);
     return true;
   }
 
@@ -189,6 +223,24 @@ class HttpError extends Error {
   ) {
     super(message);
   }
+}
+
+/**
+ * The unit the rate limit counts. One IPv6 client usually holds a whole /64,
+ * so the limit counts the /64, not each address in it.
+ */
+export function rateLimitKey(address: string): string {
+  if (!address.includes(':') || address.startsWith('::ffff:')) return address;
+  const [head, tail = ''] = address.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = address.includes('::')
+    ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right]
+    : left;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.toLowerCase().replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
 }
 
 const pageKey = (group: string, page: string) => `page:${group}:${page}`;
