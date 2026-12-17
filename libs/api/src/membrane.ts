@@ -12,6 +12,8 @@ export const MEMBRANE_SERVICE = 'membrane';
 export interface MembraneTargetInfo {
   id: string;
   name: string;
+  /** The Moss group (DNA hash) the target belongs to; only its tools see it. */
+  mossGroupId: string;
   gatewayUrl: string;
   groupId: string;
 }

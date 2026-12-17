@@ -442,11 +442,18 @@ declare global {
       servicesSetEnabled: (service: string, enabled: boolean) => Promise<void>;
       servicesRevoke: (service: string, callerKey: string, scope?: string) => Promise<void>;
       membraneTargetsList: () => Promise<
-        Array<{ id: string; name: string; gatewayUrl: string; groupId: string }>
+        Array<{
+          id: string;
+          name: string;
+          mossGroupId: string;
+          gatewayUrl: string;
+          groupId: string;
+        }>
       >;
       membraneTargetsPut: (target: {
         id: string;
         name: string;
+        mossGroupId: string;
         gatewayUrl: string;
         groupId: string;
         publishKey: string;
