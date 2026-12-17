@@ -54,7 +54,19 @@ export function restoreWal(wals: WAL[], wal: WAL, index: number): WAL[] {
  * `wals` and fires `wals-change` with the new list when the user adds, removes or restores
  * an asset.
  *
+ * Styling from outside: the colors follow the host theme (`--weave-color-*`). A Tool can set
+ * its own on the element, `wal-strip { --wal-strip-surface: #222 }`, with
+ * `--wal-strip-border`, `-surface`, `-chip`, `-hover`, `-text` and `-icon` (the add button).
+ * Everything else can be reached with `::part()`.
+ *
  * @fires wals-change - detail: { wals: WAL[] }
+ * @csspart strip - the row, which is a tray with a border when the strip is editable
+ * @csspart chip - one asset
+ * @csspart add - the add button
+ * @csspart more - the +N button
+ * @csspart remove - the remove button on an asset
+ * @csspart popover - the list behind +N
+ * @csspart toast - the undo message
  */
 @localized()
 @customElement('wal-strip')
@@ -213,6 +225,7 @@ export class WalStrip extends LitElement {
     return html`<sl-tooltip hoist placement="bottom">
       <div slot="content" class="tip">${this._tip(url, info)}</div>
       <span
+        part="chip"
         class="chip ${bound ? 'bound' : ''} ${this._highlighted === url ? 'highlighted' : ''} ${!info ||
         this._openErrors[url]
           ? 'unavailable'
@@ -227,6 +240,7 @@ export class WalStrip extends LitElement {
         </button>
         ${removable
           ? html`<button
+              part="remove"
               class="remove"
               title=${msg(str`Remove from ${this.place}`)}
               aria-label=${msg(str`Remove from ${this.place}`)}
@@ -242,6 +256,7 @@ export class WalStrip extends LitElement {
   private _addButton(position: 'start' | 'end') {
     if (!this.editable || this.addAt !== position) return nothing;
     return html`<button
+      part="add"
       class="chip add ${position}"
       title=${msg('Add asset')}
       aria-label=${msg('Add asset')}
@@ -253,7 +268,7 @@ export class WalStrip extends LitElement {
 
   private _popover() {
     if (!this._showAll) return nothing;
-    return html`<div class="popover">
+    return html`<div class="popover" part="popover">
       ${this.wals.map((wal, index) => {
         const url = weaveUrlFromWal(wal);
         const info = this._info[url];
@@ -266,6 +281,7 @@ export class WalStrip extends LitElement {
             </button>
             ${this.editable
               ? html`<button
+                  part="remove"
                   class="remove"
                   title=${msg(str`Remove from ${this.place}`)}
                   aria-label=${msg(str`Remove from ${this.place}`)}
@@ -285,6 +301,7 @@ export class WalStrip extends LitElement {
     const hidden = this.wals.length - visible.length;
     const empty = !this.wide && this.wals.length === 0 && this.boundTo.length === 0;
     return html`<div
+      part="strip"
       class="strip ${this.size} ${this.editable ? 'tray' : ''} ${empty ? 'empty' : ''} ${this.wide
         ? 'wrap'
         : ''}"
@@ -293,6 +310,7 @@ export class WalStrip extends LitElement {
       ${visible.map((wal, i) => this._chip(wal, i, this.editable, false))}
       ${hidden > 0
         ? html`<button
+            part="more"
             class="chip more"
             title=${msg('Show all assets')}
             @click=${(e: Event) => {
@@ -309,7 +327,7 @@ export class WalStrip extends LitElement {
       ${this.boundTo.map((wal, i) => this._chip(wal, i, false, true))} ${this._addButton('end')}
       ${this._popover()}
       ${this._removed
-        ? html`<div class="toast">
+        ? html`<div class="toast" part="toast">
             ${msg(str`Removed from ${this.place}`)}
             <button @click=${() => this._undo()}>${msg('Undo')}</button>
           </div>`
@@ -326,6 +344,7 @@ export class WalStrip extends LitElement {
       --wal-strip-chip: var(--weave-color-surface-sunken, rgba(86, 94, 109, 0.08));
       --wal-strip-hover: var(--weave-color-surface-hover, rgba(0, 0, 0, 0.05));
       --wal-strip-text: var(--weave-color-text, #333);
+      --wal-strip-icon: var(--wal-strip-text);
     }
     .strip {
       position: relative;
@@ -492,14 +511,11 @@ export class WalStrip extends LitElement {
     .add-icon {
       width: 20px;
       height: 20px;
-      opacity: 0.8;
+      color: var(--wal-strip-icon);
     }
     .small .add-icon {
       width: 16px;
       height: 16px;
-    }
-    .add:hover .add-icon {
-      opacity: 1;
     }
     .more {
       padding: 0 10px;
