@@ -4,6 +4,8 @@ import type { SeedCipher } from '../feedback/reporterSeed';
 export interface MembraneTarget {
   id: string;
   name: string;
+  /** The Moss group (DNA hash) whose tools may use this target. */
+  mossGroupId: string;
   gatewayUrl: string;
   groupId: string;
   publishKey: string;
@@ -82,6 +84,9 @@ export class MembraneTargetStore {
 function validate(t: MembraneTarget): void {
   if (!ID_PATTERN.test(t.id)) throw new Error('A target id is letters, digits, - and _');
   if (!ID_PATTERN.test(t.groupId)) throw new Error('A group id is letters, digits, - and _');
+  if (typeof t.mossGroupId !== 'string' || !t.mossGroupId) {
+    throw new Error('A target belongs to a Moss group');
+  }
   if (!t.name.trim()) throw new Error('A target needs a name');
   if (!t.publishKey) throw new Error('A target needs a publish key');
   const url = new URL(t.gatewayUrl);
@@ -100,6 +105,7 @@ function parse(raw: string | undefined): StoredTarget[] {
         typeof t === 'object' &&
         t !== null &&
         typeof t.id === 'string' &&
+        typeof t.mossGroupId === 'string' &&
         typeof t.name === 'string' &&
         typeof t.gatewayUrl === 'string' &&
         typeof t.groupId === 'string' &&

@@ -119,7 +119,7 @@ export class ServiceRegistry {
       this.assertOwnsSession(host.id, args, origin, key);
     }
 
-    const scope = host.scope ? host.scope(req.op, args) : '';
+    const scope = host.scope ? host.scope(req.op, args, origin.caller) : '';
     const epoch = this.epochOf(host.id, key, origin.senderId);
     let egress: Egress = NO_EGRESS;
     if (spec.consent !== 'none') {

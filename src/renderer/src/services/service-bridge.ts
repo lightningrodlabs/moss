@@ -8,7 +8,13 @@ import type { ParentToAppletMessage } from '@theweave/api';
 
 /** Who calls, as main's registry expects it. Never taken from the message. */
 export type ServiceCaller =
-  | { kind: 'applet'; appletId: string; name: string }
+  | {
+      kind: 'applet';
+      appletId: string;
+      name: string;
+      /** The tool's groups (DNA hashes), given only for group-bound services. */
+      groupIds?: string[];
+    }
   | { kind: 'cross-group'; toolId: string; name: string }
   | { kind: 'moss' };
 

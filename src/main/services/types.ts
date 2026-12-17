@@ -2,7 +2,13 @@ import type { ServiceConsentMode, ServiceEgress } from '@theweave/api';
 
 /** Who is calling a service. The renderer derives it from the iframe origin. */
 export type ServiceCaller =
-  | { kind: 'applet'; appletId: string; name: string }
+  | {
+      kind: 'applet';
+      appletId: string;
+      name: string;
+      /** The tool's groups (DNA hashes), given only for services that are bound to a group. */
+      groupIds?: string[];
+    }
   | { kind: 'cross-group'; toolId: string; name: string }
   | { kind: 'moss' };
 
@@ -70,7 +76,7 @@ export interface ServiceHost {
    */
   readonly defaultEnabled?: boolean;
   /** The grant scope of a call. Default: '' (one grant covers the service). */
-  scope?(op: string, args: unknown): string;
+  scope?(op: string, args: unknown, caller: ServiceCaller): string;
   /** The hosts that a grant of this scope allows. Only for `remote` services. */
   destinations?(scope: string): string[];
   /** The text the person sees when a `grant` operation asks. */

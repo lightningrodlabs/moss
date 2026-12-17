@@ -3,7 +3,11 @@ import path from 'node:path';
 import { ipcMain, safeStorage } from 'electron';
 
 import type { ServiceRegistry } from '../services/registry';
-import { createMembraneServiceHost } from './serviceHost';
+import {
+  createMembraneServiceHost,
+  putMembraneTarget,
+  revokeMembraneTargetGrants,
+} from './serviceHost';
 import { MembraneTargetStore, type MembraneTarget } from './targets';
 
 export const MEMBRANE_TARGETS_FILE = 'membrane-targets.json';
@@ -31,14 +35,12 @@ export function wireUpMembrane(services: ServiceRegistry, configDir: string): vo
   services.register(createMembraneServiceHost(targets));
 
   ipcMain.handle('membrane-targets-list', () => targets.list());
-  ipcMain.handle('membrane-targets-put', (_e, target: MembraneTarget) => targets.put(target));
+  ipcMain.handle('membrane-targets-put', (_e, target: MembraneTarget) =>
+    putMembraneTarget(targets, services, target),
+  );
   ipcMain.handle('membrane-targets-remove', async (_e, id: string) => {
     targets.remove(id);
     // Grants for the target name its gateway; they go with it.
-    for (const grant of services.state().grants) {
-      if (grant.service === 'membrane' && grant.scope === id) {
-        await services.revoke('membrane', grant.callerKey, id);
-      }
-    }
+    await revokeMembraneTargetGrants(services, id);
   });
 }

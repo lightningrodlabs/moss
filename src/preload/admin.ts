@@ -321,6 +321,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   membraneTargetsPut: (target: {
     id: string;
     name: string;
+    mossGroupId: string;
     gatewayUrl: string;
     groupId: string;
     publishKey: string;

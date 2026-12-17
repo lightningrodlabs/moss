@@ -1,5 +1,6 @@
-import type { ServiceHost } from '../services/types';
-import type { MembraneTargetStore } from './targets';
+import type { ServiceRegistry } from '../services/registry';
+import type { ServiceCaller, ServiceHost } from '../services/types';
+import type { MembraneTarget, MembraneTargetStore } from './targets';
 
 /** A public submission as a tool receives it. `untrusted` is always true. */
 export interface MembraneInboxItem {
@@ -27,11 +28,15 @@ const MAX_SNAPSHOT_CHARS = 200_000;
  * other host.
  */
 export function createMembraneServiceHost(targets: MembraneTargetStore): ServiceHost {
-  const targetOf = (args: unknown) => {
+  // A tool sees and uses only the targets of its own groups.
+  const visibleTo = (caller: ServiceCaller, target: { mossGroupId: string }) =>
+    caller.kind === 'moss' ||
+    (caller.kind === 'applet' && (caller.groupIds ?? []).includes(target.mossGroupId));
+  const targetOf = (args: unknown, caller: ServiceCaller) => {
     const id = (args as { targetId?: unknown } | undefined)?.targetId;
     if (typeof id !== 'string') throw new Error('A targetId is required');
     const target = targets.get(id);
-    if (!target) throw new Error(`Unknown membrane target ${id}`);
+    if (!target || !visibleTo(caller, target)) throw new Error(`Unknown membrane target ${id}`);
     return target;
   };
 
@@ -45,7 +50,7 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
       'pull-inbox': { consent: 'grant', parse: parsePull },
       'ack-inbox': { consent: 'grant', parse: parseAck },
     },
-    scope: (op, args) => (op === 'targets' ? '' : targetOf(args).id),
+    scope: (op, args, caller) => (op === 'targets' ? '' : targetOf(args, caller).id),
     destinations: (scope) => {
       const target = targets.get(scope);
       return target ? [new URL(target.gatewayUrl).origin] : [];
@@ -64,8 +69,9 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
       };
     },
     handle: async (op, args, ctx) => {
-      if (op === 'targets') return targets.list();
-      const target = targetOf(args);
+      const caller = ctx.origin.caller;
+      if (op === 'targets') return targets.list().filter((t) => visibleTo(caller, t));
+      const target = targetOf(args, caller);
       const base = `${new URL(target.gatewayUrl).origin}/api/groups/${target.groupId}`;
       const headers = {
         authorization: `Bearer ${target.publishKey}`,
@@ -80,7 +86,10 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
             body: JSON.stringify(snapshot),
           });
           await expectOk(res, 'publish');
-          const { url } = (await res.json()) as { url: string };
+          const { url } = record(await res.json());
+          if (typeof url !== 'string' || !/^https?:$/.test(safeProtocol(url))) {
+            throw new Error('The gateway reply has no web address for the page');
+          }
           return { url };
         }
         case 'pull-inbox': {
@@ -88,7 +97,10 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
           const query = after ? `?after=${encodeURIComponent(after)}` : '';
           const res = await ctx.egress.fetch(`${base}/inbox${query}`, { headers });
           await expectOk(res, 'pull the inbox');
-          const body = (await res.json()) as { items: unknown[]; cursor: string };
+          const body = record(await res.json());
+          if (!Array.isArray(body.items) || typeof body.cursor !== 'string') {
+            throw new Error('The gateway reply is not an inbox');
+          }
           return { items: body.items.flatMap(toInboxItem), cursor: body.cursor };
         }
         case 'ack-inbox': {
@@ -106,6 +118,39 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
       }
     },
   };
+}
+
+/**
+ * Adds or replaces a target. A changed target can lead somewhere else, so the
+ * grants for its id go: every tool asks again.
+ */
+export async function putMembraneTarget(
+  targets: MembraneTargetStore,
+  services: ServiceRegistry,
+  target: MembraneTarget,
+): Promise<void> {
+  const existed = targets.get(target.id) !== undefined;
+  targets.put(target);
+  if (existed) await revokeMembraneTargetGrants(services, target.id);
+}
+
+export async function revokeMembraneTargetGrants(
+  services: ServiceRegistry,
+  targetId: string,
+): Promise<void> {
+  for (const grant of services.state().grants) {
+    if (grant.service === 'membrane' && grant.scope === targetId) {
+      await services.revoke('membrane', grant.callerKey, targetId);
+    }
+  }
+}
+
+function safeProtocol(url: string): string {
+  try {
+    return new URL(url).protocol;
+  } catch {
+    return '';
+  }
 }
 
 interface PublishArgs {

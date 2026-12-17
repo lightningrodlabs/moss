@@ -44,6 +44,7 @@ import { MossStore } from '../moss-store.js';
 import {
   AppletHash,
   AppletId,
+  MEMBRANE_SERVICE,
   stringifyWal,
   type DataMigrationSupport,
   type ToolDataExport,
@@ -510,6 +511,15 @@ export async function handleAppletIframeMessage(
               kind: 'applet',
               appletId: encodeHashToBase64(source.appletHash),
               name: await resolveAppletName(mossStore, source.appletHash),
+              // A membrane target belongs to a group; main shows a tool only
+              // the targets of its own groups.
+              ...(message.service === MEMBRANE_SERVICE
+                ? {
+                    groupIds: (await mossStore.getGroupsForApplet(source.appletHash)).map(
+                      encodeHashToBase64,
+                    ),
+                  }
+                : {}),
             }
           : {
               kind: 'cross-group',
