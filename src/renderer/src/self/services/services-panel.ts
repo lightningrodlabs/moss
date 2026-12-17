@@ -8,12 +8,12 @@ import { SERVICES_STATE_CHANGED } from '../../services/services-state.js';
 import { mossServices } from '../../services/singletons.js';
 import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { LOCAL_DISCOVERY_ID, serviceNav, type ServiceNavEntry } from './service-nav.js';
-import { LAN_DISCOVERY_CHANGED } from './local-discovery-service.js';
+import { LOCAL_NETWORK_ID, serviceNav, type ServiceNavEntry } from './service-nav.js';
+import { LOCAL_NETWORK_CHANGED } from './local-network-service.js';
 import './transcription-service.js';
 import './audio-sources-service.js';
 import './membrane-service.js';
-import './local-discovery-service.js';
+import './local-network-service.js';
 
 /**
  * The body of the Services dialog: every service Moss offers on this device
@@ -33,7 +33,7 @@ export class MossServicesPanel extends LitElement {
 
   constructor() {
     super();
-    this.addEventListener(LAN_DISCOVERY_CHANGED, (e) => {
+    this.addEventListener(LOCAL_NETWORK_CHANGED, (e) => {
       this.lanEnabled = (e as CustomEvent<boolean>).detail;
     });
   }
@@ -44,7 +44,7 @@ export class MossServicesPanel extends LitElement {
     void this.reload();
   }
 
-  /** Reads the services and the Local Discovery choice again, for a dialog that opens again. */
+  /** Reads the services and the Local Network choice again, for a dialog that opens again. */
   async reload(): Promise<void> {
     await Promise.all([
       this.refresh(),
@@ -83,8 +83,8 @@ export class MossServicesPanel extends LitElement {
         return msg('Audio Sources');
       case 'membrane':
         return msg('Membrane');
-      case LOCAL_DISCOVERY_ID:
-        return msg('Local Discovery');
+      case LOCAL_NETWORK_ID:
+        return msg('Local Network');
       default:
         return this.services.find((s) => s.id === id)?.name ?? id;
     }
@@ -118,8 +118,8 @@ export class MossServicesPanel extends LitElement {
         ></moss-audio-sources-service>`;
       case 'membrane':
         return html`<moss-membrane-service .description=${description}></moss-membrane-service>`;
-      case LOCAL_DISCOVERY_ID:
-        return html`<moss-local-discovery-service></moss-local-discovery-service>`;
+      case LOCAL_NETWORK_ID:
+        return html`<moss-local-network-service></moss-local-network-service>`;
       default:
         return html`<p class="service-empty">${msg('This service has no page yet.')}</p>`;
     }

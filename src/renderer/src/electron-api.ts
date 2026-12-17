@@ -517,7 +517,7 @@ export interface NetworkOverridesInfo {
 }
 
 /**
- * Local Discovery (mDNS) state. `saved` is what the next launch will use,
+ * Local Network (mDNS) state. `saved` is what the next launch will use,
  * `running` is what this launch is using; they differ until Moss relaunches.
  */
 export interface LanDiscoveryInfo {

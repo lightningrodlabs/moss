@@ -4695,6 +4695,62 @@ starts now</source>
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
   <target>ツールは、初めて求めたときにあなたが許可して初めてアクセスできます。「ツールのアクセス」で取り消すことができ、文字起こしをオフにするとすべてのツールが一度に停止します。</target>
 </trans-unit>
+<trans-unit id="s6ece56f47078f85e">
+  <source>You joined over the local network. To keep working with the members of this group on this network when the internet or the Moss servers are unreachable, turn on Local Network.</source>
+  <target>ローカルネットワーク経由で参加しました。インターネットや Moss サーバーに接続できないときも、このネットワークでこのグループのメンバーと作業を続けるには、ローカルネットワークをオンにしてください。</target>
+</trans-unit>
+<trans-unit id="s45c78b98771d4be8">
+  <source>While it is on, this device announces itself on the local network.</source>
+  <target>オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>後で</target>
+</trans-unit>
+<trans-unit id="s3d0c0f48de38ec7e">
+  <source>Turn on Local Network</source>
+  <target>ローカルネットワークをオンにする</target>
+</trans-unit>
+<trans-unit id="sb5e4020e459a50f1">
+  <source>Local Network turns on the next time Moss starts. You can relaunch now from Services → Local Network.</source>
+  <target>ローカルネットワークは次回 Moss の起動時にオンになります。今すぐ再起動するには「サービス → ローカルネットワーク」から行えます。</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>OK</target>
+</trans-unit>
+<trans-unit id="s660106cabf6a340c">
+  <source>Keep working without servers?</source>
+  <target>サーバーなしで作業を続けますか？</target>
+</trans-unit>
+<trans-unit id="s53e7cbb5788b9685">
+  <source>Local Network turns on when Moss relaunches.</source>
+  <target>Moss の再起動時にローカルネットワークがオンになります。</target>
+</trans-unit>
+<trans-unit id="s70ca20bde03f4f31">
+  <source>Local Network turns off when Moss relaunches.</source>
+  <target>Moss の再起動時にローカルネットワークがオフになります。</target>
+</trans-unit>
+<trans-unit id="s5376d25a2d295f81">
+  <source>Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.</source>
+  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの表示にかかわらず、この起動ではローカルネットワークはオフです。</target>
+</trans-unit>
+<trans-unit id="s774a762f1c83982b">
+  <source>About Local Network</source>
+  <target>ローカルネットワークについて</target>
+</trans-unit>
+<trans-unit id="sa232be837290d556">
+  <source>Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Moss サーバーを使わずに、このネットワーク上のグループのメンバーを見つけます。インターネットやサーバーに接続できないときも一緒に作業を続けられます。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="sa6f4dace1b7c8a55">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>通常、Moss はブートストラップサーバーでグループの他のメンバーを見つけ、インターネット上のリレーサーバーを通じて接続します。ローカルネットワークは、どちらのサーバーも必要としない二つ目の方法を加えます。同じネットワーク上のデバイスが、プリンターやスピーカーがネットワークに表示されるのと同じ仕組みである mDNS を使って直接見つけ合います。</target>
+</trans-unit>
+<trans-unit id="sd80216cef2d330b2">
+  <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
+  <target>ローカルネットワークの招待でグループに参加するのに、このスイッチは必要ありません。Moss がネットワーク上で招待を待ち受けるのは、招待または参加のダイアログが開いている間だけです。このスイッチは参加後のためのもので、グループのメンバーがこのネットワーク上で互いを見つけ続けられるようにします。</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

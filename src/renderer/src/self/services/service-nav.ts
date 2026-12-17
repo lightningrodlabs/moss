@@ -1,7 +1,7 @@
 import type { ServiceDescription } from '@theweave/api';
 
 /** Moss's own mDNS discovery. It has no entry in the service registry because no tool calls it. */
-export const LOCAL_DISCOVERY_ID = 'local-discovery';
+export const LOCAL_NETWORK_ID = 'local-network';
 
 /** The order the Services dialog lists the services it knows about. */
 const KNOWN_ORDER = ['asr', 'audio-sources', 'membrane'];
@@ -24,5 +24,5 @@ export function serviceNav(
   const registry = [...described]
     .sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id))
     .map((d): ServiceNavEntry => ({ id: d.id, enabled: d.enabled }));
-  return [...registry, { id: LOCAL_DISCOVERY_ID, enabled: lanEnabled ?? false }];
+  return [...registry, { id: LOCAL_NETWORK_ID, enabled: lanEnabled ?? false }];
 }
