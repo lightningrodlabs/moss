@@ -3,28 +3,46 @@ on:
   push:
     branches:
       - release
+  # Runs the same publish from any branch, for example to retry a release.
+  workflow_dispatch:
 
 jobs:
   publish:
+    name: publish (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
-        # platform: [windows-2022]
-        # platform: [ubuntu-22.04]
-        platform: [windows-2022, macos-15-intel, macos-latest, ubuntu-22.04, ubuntu-22.04-arm]
-        # platform: [ubuntu-22.04-arm]
-        # platform: [windows-2022, ubuntu-22.04]
+        # `platform` names the build, and `runner` is where it runs. Both
+        # macOS builds run on the organization's self-hosted Apple silicon Mac,
+        # as in build-app.yaml, because GitHub's hosted macOS runners are often
+        # not available. The one Mac takes the two jobs in turn, which also
+        # lets merge-mac-yamls.mjs see the first job's latest-mac.yml. The
+        # Intel build uses an x64 node there, which runs through Rosetta.
+        include:
+          - platform: windows-2022
+            runner: windows-2022
+          - platform: macos-15-intel
+            runner: [self-hosted, macOS, ARM64]
+            node-arch: x64
+          - platform: macos-latest
+            runner: [self-hosted, macOS, ARM64]
+            node-arch: arm64
+          - platform: ubuntu-22.04
+            runner: ubuntu-22.04
+          - platform: ubuntu-22.04-arm
+            runner: ubuntu-22.04-arm
     env:
       MACOSX_DEPLOYMENT_TARGET: 10.15
 
     permissions:
       contents: write
-    runs-on: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Import the macOS signing certificate and the notarization key
         if: runner.os == 'macOS'
+        shell: bash
         env:
           P12_BASE64: ${{ secrets.HBE_APPLE_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.HBE_APPLE_CERTIFICATE_PASS }}
@@ -33,10 +51,34 @@ jobs:
           API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         run: bash ./scripts/macos-signing-keychain.sh create
 
+      - name: Rosetta is installed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64' && matrix.node-arch == 'x64'
+        shell: bash
+        run: |
+          # The x64 node of the Intel build cannot start without Rosetta.
+          arch -x86_64 /usr/bin/true || {
+            echo "Rosetta is missing on this runner. Install it once with: softwareupdate --install-rosetta --agree-to-license" >&2
+            exit 1
+          }
+
       - name: setup node
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          architecture: ${{ matrix.node-arch }}
+
+      - name: Build tools of the self-hosted runner
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # A hosted image has these. A self-hosted machine must provide them.
+          command -v yarn >/dev/null || npm install --global yarn@1
+          missing=0
+          for tool in git cmake rustup cargo; do
+            command -v "$tool" >/dev/null || { echo "Missing on this runner: $tool" >&2; missing=1; }
+          done
+          [ "$missing" = 0 ]
+          echo "node $(node -p 'process.version + " " + process.arch'), yarn $(yarn --version)"
 
       - name: Retrieve version
         run: |
@@ -56,12 +98,30 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: 'stable'
+          architecture: ${{ matrix.node-arch }}
 
       - name: Environment setup
         run: |
           mkdir resources/default-apps
           mkdir resources/bins
           yarn setup:release
+
+      # Both macOS builds run on one Apple silicon Mac, so a binary of the host
+      # architecture in the Intel installer is a real risk. The check runs
+      # before the build because electron-builder uploads the installer.
+      - name: The packaged binaries are for the target architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          WANT: ${{ matrix.node-arch == 'x64' && 'x86_64' || 'arm64' }}
+        run: |
+          bad=0
+          for f in resources/bins/*; do
+            got="$(lipo -archs "$f")"
+            echo "$got  $f"
+            [ "$got" = "$WANT" ] || bad=1
+          done
+          [ "$bad" = 0 ] || { echo "A packaged binary is not $WANT" >&2; exit 1; }
 
       - name: Build zomes
         run: |
