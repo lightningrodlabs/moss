@@ -31,8 +31,11 @@ import { IframeStore } from './iframe-store';
 import { getIframeKind } from './applets/applet-host';
 import { deriveWalMessageSource, walZomeCallSigning } from './wal-message-source';
 import { replyWithError } from './applets/reply-envelope';
-import { audioSourceGrantsClient, releaseGrantsFor } from './audio-sources/singletons.js';
-import { TransferableReply, audioSourceReply } from './transferable-reply.js';
+import { releaseGrantsFor } from './audio-sources/singletons.js';
+import type { ToolServiceCaller } from './audio-sources/grants-client.js';
+import { TransferableReply } from './transferable-reply.js';
+import { handleFrameServiceCall } from './services/frame-call.js';
+import { installServiceBridge, serviceBridge } from './services/singletons.js';
 
 // import { ipcRenderer } from 'electron';
 
@@ -175,6 +178,9 @@ export class WalWindow extends LitElement {
       await walWindow.electronAPI.iframeStoreSync(storeContent);
     });
 
+    // Route host service events from main to this window's frames.
+    installServiceBridge(this.iframeStore);
+
     // set up handler to handle iframe messages
     window.addEventListener('message', async (message: MessageEvent<AppletToParentMessage>) => {
       const request = message.data;
@@ -227,17 +233,28 @@ export class WalWindow extends LitElement {
               return window.electronAPI.selectScreenOrWindow();
             case 'user-select-screen-area':
               return window.electronAPI.selectScreenArea();
-            // Must resolve locally, never `handleDefault()`: the reply carries a
-            // transferred `MessagePort` (see the TransferableReply below), and a
-            // transferred port cannot cross the IPC hop to the main window.
-            case 'request-audio-sources': {
-              const iframeKey = this.iframeStore.findIframeIdBySource(message.source);
-              const toolName =
+            // Handled in this window, never `handleDefault()`: main sends the
+            // session events back to the window that made the call, and an Audio
+            // Sources reply carries a transferred `MessagePort` that cannot cross
+            // the IPC hop to the main window.
+            case 'service-call': {
+              const caller: ToolServiceCaller =
                 iframeKind.type === 'applet'
-                  ? (this.appletName ?? encodeHashToBase64(iframeKind.appletHash))
-                  : iframeKind.toolCompatibilityId;
-              const outcome = await audioSourceGrantsClient.request({ iframeKey, toolName });
-              return audioSourceReply(outcome);
+                  ? {
+                      kind: 'applet',
+                      appletId: encodeHashToBase64(iframeKind.appletHash),
+                      name: this.appletName ?? encodeHashToBase64(iframeKind.appletHash),
+                    }
+                  : {
+                      kind: 'cross-group',
+                      toolId: iframeKind.toolCompatibilityId,
+                      name: iframeKind.toolCompatibilityId,
+                    };
+              return handleFrameServiceCall(
+                request.request,
+                caller,
+                this.iframeStore.findIframeIdBySource(message.source),
+              );
             }
             case 'request-close':
               return walWindow.electronAPI.closeWindow();
@@ -311,6 +328,7 @@ export class WalWindow extends LitElement {
                 );
               }
               releaseGrantsFor(request.request.id);
+              void serviceBridge().releaseFrame(request.request.id);
               return walWindow.electronAPI.appletMessageToParent({
                 request: request.request,
                 source: derivedSource,

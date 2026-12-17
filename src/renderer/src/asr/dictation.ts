@@ -3,7 +3,7 @@
 // Everything that touches Electron or the browser sits behind
 // `DictationHost`, so the start and stop logic runs in plain node tests.
 
-import type { AsrIncomingEvent, AsrSessionOptions } from '@theweave/api';
+import type { AsrServiceEvent, AsrSessionOptions } from '@theweave/api';
 
 import { floatToPcm16Bytes } from './pcm.js';
 
@@ -24,7 +24,7 @@ export interface DictationHost {
   pushAudio(req: { sessionId: string; pcm: Uint8Array }): Promise<void>;
   closeSession(req: { sessionId: string }): Promise<void>;
   /** Route the session's events to `listener` until `unregister`. */
-  registerListener(sessionId: string, listener: (event: AsrIncomingEvent) => void): void;
+  registerListener(sessionId: string, listener: (event: AsrServiceEvent) => void): void;
   unregister(sessionId: string): void;
 }
 
@@ -130,8 +130,8 @@ export class Dictation {
     }
   }
 
-  private onEvent(sessionId: string, event: AsrIncomingEvent): void {
-    if (event.eventType === 'final') {
+  private onEvent(sessionId: string, event: AsrServiceEvent): void {
+    if (event.kind === 'final') {
       const text = cleanTranscript(event.text);
       if (text) this.callbacks.onText(text);
       return;

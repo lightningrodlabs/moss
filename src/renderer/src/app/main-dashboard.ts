@@ -84,7 +84,7 @@ import '../assets/creatables/creatable-palette.js';
 import { MossPocket } from '../assets/pocket/pocket.js';
 import { CreatablePalette } from '../assets/creatables/creatable-palette.js';
 import { appletMessageHandler, handleAppletIframeMessage } from '../applets/applet-host.js';
-import { initAsrRendererBridge } from '../applets/asr-bridge.js';
+import { installServiceBridge, migrateLegacyServiceState } from '../services/singletons.js';
 import { openViewsContext } from '../layout/context.js';
 import { AppOpenViews } from '../layout/types.js';
 import { progenitorFromProperties } from '../utils.js';
@@ -686,10 +686,12 @@ export class MainDashboard extends LitElement {
     this._appletMessageListener = appletMessageHandler(this._mossStore, this.openViews);
     window.addEventListener('message', this._appletMessageListener);
 
-    // Wire window.electronAPI.onAsrEvent → AsrRendererBridge so that
-    // 'asr-event' IPC pushes from main reach every iframe hosting the
-    // session's applet (main-window iframes and WAL windows).
-    initAsrRendererBridge(this._mossStore);
+    // Route host service events from main to this window's frames, and move
+    // service switches and consents stored by older versions into main.
+    installServiceBridge(this._mossStore.iframeStore);
+    void migrateLegacyServiceState().catch((e) =>
+      console.warn('[services] moving stored switches and consents to main failed', e),
+    );
     // The speech model's cold start can take several seconds and is
     // otherwise invisible; say so while it happens.
     window.electronAPI.onAsrStatus((_e, status) => {
@@ -711,7 +713,6 @@ export class MainDashboard extends LitElement {
           payload.message.source,
           payload.message.request,
           'wal-window',
-          payload.senderWebContentsId,
         );
         const response: AppletHostResponse = { type: 'success', result };
         await window.electronAPI.appletMessageToParentResponse(response, payload.id);

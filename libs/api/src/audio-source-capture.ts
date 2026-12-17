@@ -41,7 +41,7 @@ export interface AudioSourceCaptureStats {
   unknownMessages: number;
 }
 
-/** What the host hands over on a successful `request-audio-sources`. @public */
+/** What the host hands over on a successful Audio Sources request. @public */
 export interface AudioSourceDelivery {
   label: string;
   canExcludeSelf: boolean;
@@ -57,7 +57,7 @@ export interface AudioSourceDelivery {
 export type AudioSourceRefusalReason = 'unsupported' | 'disabled';
 
 /**
- * The host's answer to `request-audio-sources`. A grant carries the frame port
+ * The host's answer to an Audio Sources request. A grant carries the frame port
  * in the transfer list of the same reply.
  * @public
  */

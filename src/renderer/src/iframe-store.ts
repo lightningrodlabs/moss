@@ -212,4 +212,16 @@ export class IframeStore {
       }),
     );
   }
+
+  /** Posts to the one iframe registered under `id`, applet or cross-group. */
+  postMessageToIframe(id: string, message: ParentToAppletMessage): void {
+    const all = [...Object.values(this.appletIframes), ...Object.values(this.crossGroupIframes)];
+    for (const iframes of all) {
+      const match = iframes?.find((info) => info.id === id);
+      if (match && match.source && match.source !== 'wal-window') {
+        match.source.postMessage(message, { targetOrigin: '*' });
+        return;
+      }
+    }
+  }
 }
