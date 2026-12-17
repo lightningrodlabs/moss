@@ -34,6 +34,7 @@ import {
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
 import type { ServicesApi } from './services.js';
+import type { MembraneApi } from './membrane.js';
 import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
@@ -362,6 +363,12 @@ export interface WeaveServices {
    */
   services?: ServicesApi;
   /**
+   * @experimental A group's membrane to the web: publish public pages and pull
+   * messages the public sent. Every call except `targets()` needs the person's
+   * grant for that target. Undefined on hosts without it.
+   */
+  membrane?: MembraneApi;
+  /**
    *
    * @returns Version of Moss within which this method is being called in
    */
@@ -677,6 +684,11 @@ export class WeaveClient implements WeaveServices {
    */
   get localModels(): LocalModelsApi | undefined {
     return window.__WEAVE_API__.localModels;
+  }
+
+  /** @experimental A group's membrane to the web. Undefined on hosts without it. */
+  get membrane(): MembraneApi | undefined {
+    return window.__WEAVE_API__.membrane;
   }
 
   /** Host service discovery. Undefined on hosts without services. */

@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { ipcMain, safeStorage } from 'electron';
+
+import type { ServiceRegistry } from '../services/registry';
+import { createMembraneServiceHost } from './serviceHost';
+import { MembraneTargetStore, type MembraneTarget } from './targets';
+
+export const MEMBRANE_TARGETS_FILE = 'membrane-targets.json';
+
+/**
+ * Registers the `membrane` host and the settings channels through which the
+ * person adds and removes targets. Tools never configure targets.
+ */
+export function wireUpMembrane(services: ServiceRegistry, configDir: string): void {
+  const file = path.join(configDir, MEMBRANE_TARGETS_FILE);
+  const targets = new MembraneTargetStore(
+    {
+      read: () => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined),
+      write: (contents) => {
+        fs.writeFileSync(`${file}.tmp`, contents, { mode: 0o600 });
+        fs.renameSync(`${file}.tmp`, file);
+      },
+    },
+    {
+      isEncryptionAvailable: () => safeStorage.isEncryptionAvailable(),
+      encrypt: (plain) => safeStorage.encryptString(plain.toString('base64')),
+      decrypt: (cipher) => Buffer.from(safeStorage.decryptString(cipher), 'base64'),
+    },
+  );
+  services.register(createMembraneServiceHost(targets));
+
+  ipcMain.handle('membrane-targets-list', () => targets.list());
+  ipcMain.handle('membrane-targets-put', (_e, target: MembraneTarget) => targets.put(target));
+  ipcMain.handle('membrane-targets-remove', async (_e, id: string) => {
+    targets.remove(id);
+    // Grants for the target name its gateway; they go with it.
+    for (const grant of services.state().grants) {
+      if (grant.service === 'membrane' && grant.scope === id) {
+        await services.revoke('membrane', grant.callerKey, id);
+      }
+    }
+  });
+}

@@ -63,6 +63,7 @@ import {
   ServiceEventEnvelope,
   ServiceTransport,
   createLocalModelsApi,
+  createMembraneApi,
   describeServices,
   requestAudioSourceDelivery,
 } from '@theweave/api';
@@ -434,6 +435,7 @@ const weaveApi: WeaveServices = {
   // Host services (see libs/api/src/services.ts): typed facades over one transport.
   localModels: createLocalModelsApi(serviceTransport),
   services: { describe: () => describeServices(serviceTransport) },
+  membrane: createMembraneApi(serviceTransport),
 };
 
 (async () => {
