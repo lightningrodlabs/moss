@@ -16,7 +16,7 @@
 // us). When a renderer goes away (window close, navigation), the
 // wire-up calls asrCloseAllForOwner() to free its sessions.
 
-import type { AsrIncomingEvent, AsrSessionOptions, LocalModelCapabilities } from '@theweave/api';
+import type { AsrFinalEvent, AsrSessionOptions, LocalModelCapabilities } from '@theweave/api';
 
 import type { AsrBroker, AsrHostStatus } from './broker';
 import type { SessionRegistry } from './sessionRegistry';
@@ -24,12 +24,10 @@ import type { SessionRegistry } from './sessionRegistry';
 /** Event fan-out target. The wire-up implements this with webContents.send. */
 export type AsrEventEmitter = (ownerId: number, event: AsrIpcEvent) => void;
 
-/**
- * The event shape that travels main → renderer → applet iframe is the
- * one the applet-side session already consumes, so the renderer bridge
- * can pass it through untouched.
- */
-export type AsrIpcEvent = AsrIncomingEvent;
+/** A session event, tagged with its session; the service host turns it into an `asr` service event. */
+export type AsrIpcEvent =
+  | (AsrFinalEvent & { sessionId: string; eventType: 'final' })
+  | { sessionId: string; eventType: 'error'; error: string };
 
 export interface AsrIpcHandlerContext {
   getBroker: () => AsrBroker;

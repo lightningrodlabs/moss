@@ -66,6 +66,8 @@ import {
 } from './peerToolAssets';
 import { BINARIES_DIRECTORY, RESOURCES_DIRECTORY } from './const';
 import { registerAsrIpc } from './asr/wireUp';
+import { wireUpServiceRegistry } from './services/wireUp';
+import type { ServiceRegistry } from './services/registry';
 import { relayTimeoutMs } from './appletRelayPolicy';
 import { MOSS_CONFIG, feedbackWorkerUrl } from './mossConfig';
 import {
@@ -612,6 +614,7 @@ if (!RUNNING_WITH_COMMAND) {
   let HOLOCHAIN_MANAGER: HolochainManager | undefined;
   let LAIR_HANDLE: childProcess.ChildProcessWithoutNullStreams | undefined;
   let MAIN_WINDOW: BrowserWindow | undefined | null;
+  let SERVICE_REGISTRY: ServiceRegistry | undefined;
   let SPLASH_SCREEN_WINDOW: BrowserWindow | undefined;
   let SYSTRAY_ICON_STATE: 'high' | 'medium' | undefined = undefined;
   let SYSTRAY: Tray | undefined = undefined;
@@ -1175,6 +1178,14 @@ if (!RUNNING_WITH_COMMAND) {
       disabledByFlag: RUN_OPTIONS.mdnsDisabledByFlag,
     });
 
+    // Host services for tools (Transcription, Audio Sources, ...). Created
+    // before any handler that registers a host on it.
+    SERVICE_REGISTRY = wireUpServiceRegistry({
+      configDir: WE_FILE_SYSTEM.profileConfigDir,
+      allowLocalHttp: !app.isPackaged,
+      fallbackWindow: () => MAIN_WINDOW ?? undefined,
+    });
+
     registerIPCHandlers(notificationIcon);
 
     // Local ASR (whisper.cpp sidecar). Lazy — sidecar doesn't actually
@@ -1182,6 +1193,7 @@ if (!RUNNING_WITH_COMMAND) {
     // plans/local-models-asr.md for context. Sidecar output goes through
     // WE_EMITTER so it lands in the same log file as lair and holochain.
     registerAsrIpc({
+      services: SERVICE_REGISTRY!,
       binariesDir: BINARIES_DIRECTORY,
       resourcesPath: RESOURCES_DIRECTORY,
       whisperServerVersion: MOSS_CONFIG.whisperServer,
@@ -1484,19 +1496,15 @@ if (!RUNNING_WITH_COMMAND) {
     );
     // Forward the message to the main window with a unique nano id and waits for the response
     // that should get sent via IPC ('applet-message-to-parent-response')
-    ipcMain.handle('applet-message-to-parent', (e, message: AppletToParentMessage) => {
+    ipcMain.handle('applet-message-to-parent', (_e, message: AppletToParentMessage) => {
       if (!MAIN_WINDOW) throw new Error('Main window does not exists.');
       const messageId = nanoid(5);
       if (message.request.type === 'open-view') {
         MAIN_WINDOW.show();
       }
-      // Include the sender's webContents id so the main renderer can
-      // route UI that needs to attach to the originating window (e.g.
-      // the native ASR consent dialog) back to that WAL window.
       emitToWindow(MAIN_WINDOW!, 'applet-to-parent-message', {
         message,
         id: messageId,
-        senderWebContentsId: e.sender.id,
       });
       return new Promise((resolve, reject) => {
         const timeoutMs = relayTimeoutMs(message.request.type);
@@ -1533,36 +1541,6 @@ if (!RUNNING_WITH_COMMAND) {
     // attached to the BrowserWindow that actually initiated the request
     // (WAL windows have their own window; applet iframes live inside
     // the main window) so it can't hide behind another surface.
-    ipcMain.handle(
-      'asr-request-consent',
-      async (
-        _e,
-        { appletName, senderWebContentsId }: { appletName: string; senderWebContentsId?: number },
-      ): Promise<'granted' | 'denied'> => {
-        let targetWindow: BrowserWindow | null = null;
-        if (typeof senderWebContentsId === 'number') {
-          const wc = webContents.fromId(senderWebContentsId);
-          if (wc && !wc.isDestroyed()) {
-            targetWindow = BrowserWindow.fromWebContents(wc);
-          }
-        }
-        if (!targetWindow) targetWindow = MAIN_WINDOW!;
-        const { response } = await dialog.showMessageBox(targetWindow, {
-          type: 'question',
-          title: 'Allow local transcription?',
-          message: `${appletName} wants to transcribe audio locally`,
-          detail:
-            'Moss will run the on-device speech-to-text model for this tool. ' +
-            'Audio stays on this device and is never sent to an external service. ' +
-            'You can revoke this permission later from Settings → Services → Transcription.',
-          buttons: ['Deny', 'Allow'],
-          defaultId: 1,
-          cancelId: 0,
-          noLink: true,
-        });
-        return response === 1 ? 'granted' : 'denied';
-      },
-    );
     ipcMain.handle(
       'parent-to-applet-message',
       (_e, message: ParentToAppletMessage, forApplets: AppletId[]) => {
@@ -1647,8 +1625,11 @@ if (!RUNNING_WITH_COMMAND) {
           emitToWindow(MAIN_WINDOW, 'audio-source-grants-changed', list);
       },
     });
-    registerAudioSourceIpc(audioSourceGrants, audioSourcePicker, () =>
-      probeAudioCapabilities(audioBackendThunk(), process.platform),
+    registerAudioSourceIpc(
+      audioSourceGrants,
+      audioSourcePicker,
+      () => probeAudioCapabilities(audioBackendThunk(), process.platform),
+      SERVICE_REGISTRY!,
     );
     registerScreenPickerIpc();
     ipcMain.handle('capture-screen', async () => {
