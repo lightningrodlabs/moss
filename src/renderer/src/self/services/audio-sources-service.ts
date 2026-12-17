@@ -1,53 +1,45 @@
 import { css, html, LitElement } from 'lit';
-import { customElement, query, state } from 'lit/decorators.js';
-import { SERVICES_STATE_CHANGED, servicesState } from '../../../services/services-state.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import type { ServiceDescription } from '@theweave/api';
 import { localized, msg } from '@lit/localize';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import type { AudioCapabilities } from '@theweave/moss-types';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
-import '../../../ui/moss-dialog.js';
-import type { MossDialog } from '../../../ui/moss-dialog.js';
+import '../../ui/moss-dialog.js';
+import type { MossDialog } from '../../ui/moss-dialog.js';
 
-import { mossStyles } from '../../../shared-styles.js';
+import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { getAudioCapabilities, stopAudioSources } from '../../../electron-api.js';
-import { audioSourceGrants } from '../../../audio-sources/grants-store.js';
-import { formatGrantSummary } from '../../../audio-sources/grant-summary.js';
+import { getAudioCapabilities, stopAudioSources } from '../../electron-api.js';
+import { audioSourceGrants } from '../../audio-sources/grants-store.js';
+import { formatGrantSummary } from '../../audio-sources/grant-summary.js';
 import { audioAvailabilityState } from './audio-availability-state.js';
-import { renderServiceStatus } from './service-status.js';
+import { registrySwitch, renderServicePage } from './service-page.js';
+import { activeCaptures } from './access-rows.js';
 
-/** The Audio Sources service: whether it is on, who is capturing right now, and what this host can do. */
+/**
+ * The Audio Sources page of the Services dialog. The person picks a source
+ * each time a tool asks, so no decision is stored and the page's Activity,
+ * the captures running now, is where each permission lives.
+ */
 @localized()
-@customElement('moss-audio-sources-settings')
-export class MossAudioSourcesSettings extends LitElement {
+@customElement('moss-audio-sources-service')
+export class MossAudioSourcesService extends LitElement {
+  /** The registry's description of the service, with its switch. */
+  @property({ attribute: false }) description: ServiceDescription | undefined;
+
   _grants = new StoreSubscriber(
     this,
     () => audioSourceGrants,
     () => [],
   );
 
-  @state() _enabled = true;
   @state() _capabilities: AudioCapabilities | undefined;
   @state() _checking = false;
 
   @query('#about-dialog')
   private _aboutDialog!: MossDialog;
-
-  private onStateChanged = () => {
-    this._enabled = servicesState().isEnabled('audio-sources');
-  };
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.onStateChanged();
-    window.addEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    window.removeEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
-  }
 
   // Probing loads the native audio addon, so it runs only when the user asks.
   private async checkAvailability() {
@@ -112,13 +104,9 @@ export class MossAudioSourcesSettings extends LitElement {
   }
 
   private renderCaptures() {
-    const grants = this._grants.value;
+    const grants = activeCaptures(this._grants.value);
     if (grants.length === 0) {
-      return html`<p class="service-empty">
-        ${msg(
-          'No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.',
-        )}
-      </p>`;
+      return html`<p class="service-empty">${msg('No tool is capturing audio right now.')}</p>`;
     }
     const now = Date.now();
     return html`
@@ -151,35 +139,20 @@ export class MossAudioSourcesSettings extends LitElement {
 
   render() {
     return html`
-      <div class="column service-pane">
-        <section>
-          <div class="row service-heading">
-            <h3>${msg('Audio capture')}</h3>
-            <span
-              class="info-icon"
-              tabindex="0"
-              role="button"
-              aria-label=${msg('About audio capture')}
-              @click=${() => this._aboutDialog.show()}
-              @keypress=${(e: KeyboardEvent) => {
-                if (e.key === 'Enter') this._aboutDialog.show();
-              }}
-              >ⓘ</span
-            >
-            ${renderServiceStatus(this, this._enabled)}
-          </div>
-          <p class="service-note">
-            ${msg(
-              'Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.',
-            )}
-          </p>
-        </section>
-
-        <section>
-          <h3 style="margin: 0 0 8px 0;">${msg('Active captures')}</h3>
-          ${this.renderCaptures()}
-        </section>
-      </div>
+      ${renderServicePage({
+        title: msg('Audio Sources'),
+        about: { label: msg('About audio capture'), open: () => this._aboutDialog.show() },
+        switch: registrySwitch(this.description),
+        note: msg(
+          'Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.',
+        ),
+        access: html`<p class="service-empty">
+          ${msg(
+            'Tools get no lasting access. Each time a tool asks, you pick the source it may capture.',
+          )}
+        </p>`,
+        activity: this.renderCaptures(),
+      })}
       ${this.renderAboutDialog()}
     `;
   }
@@ -201,7 +174,7 @@ export class MossAudioSourcesSettings extends LitElement {
           </p>
           <p>
             ${msg(
-              'Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.',
+              'Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.',
             )}
           </p>
           <sl-details summary=${msg('Technical details')}>

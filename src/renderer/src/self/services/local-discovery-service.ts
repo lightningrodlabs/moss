@@ -1,4 +1,4 @@
-// The Local Discovery service (Settings > Services > Local Discovery). One
+// The Local Discovery page of the Services dialog. One
 // switch for mDNS LAN discovery, which lets group members on the same local
 // network find and reach each other directly, including when the bootstrap
 // and relay servers are unreachable.
@@ -14,16 +14,20 @@ import { localized, msg } from '@lit/localize';
 import '@shoelace-style/shoelace/dist/components/switch/switch.js';
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
-import '../../../ui/moss-dialog.js';
-import type { MossDialog } from '../../../ui/moss-dialog.js';
+import '../../ui/moss-dialog.js';
+import type { MossDialog } from '../../ui/moss-dialog.js';
 
-import type { LanDiscoveryInfo } from '../../../electron-api.js';
-import { mossStyles } from '../../../shared-styles.js';
+import type { LanDiscoveryInfo } from '../../electron-api.js';
+import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
+import { renderServicePage } from './service-page.js';
+
+/** Tells the Services dialog the saved Local Discovery choice, so its list shows the switch. */
+export const LAN_DISCOVERY_CHANGED = 'lan-discovery-changed';
 
 @localized()
-@customElement('moss-lan-discovery-settings')
-export class MossLanDiscoverySettings extends LitElement {
+@customElement('moss-local-discovery-service')
+export class MossLocalDiscoveryService extends LitElement {
   @state() private info: LanDiscoveryInfo | undefined;
   @state() private error: string | undefined;
   @state() private relaunching = false;
@@ -40,6 +44,13 @@ export class MossLanDiscoverySettings extends LitElement {
     try {
       this.info = await window.electronAPI.getLanDiscovery();
       this.error = undefined;
+      this.dispatchEvent(
+        new CustomEvent<boolean>(LAN_DISCOVERY_CHANGED, {
+          detail: this.info.saved,
+          bubbles: true,
+          composed: true,
+        }),
+      );
     } catch (e) {
       this.error = (e as Error).message;
     }
@@ -93,39 +104,23 @@ export class MossLanDiscoverySettings extends LitElement {
   render() {
     const enabled = this.info?.saved ?? false;
     return html`
-      <div class="column service-pane">
-        <section>
-          <div class="row service-heading">
-            <h3>${msg('Local network discovery')}</h3>
-            <span
-              class="info-icon"
-              tabindex="0"
-              role="button"
-              aria-label=${msg('About local discovery')}
-              @click=${() => this._aboutDialog.show()}
-              @keypress=${(e: KeyboardEvent) => {
-                if (e.key === 'Enter') this._aboutDialog.show();
-              }}
-              >ⓘ</span
-            >
-            <sl-switch
-              ?checked=${enabled}
-              ?disabled=${!this.info}
-              @sl-change=${(e: Event) =>
-                this.onEnabledChange((e.target as HTMLInputElement).checked)}
-            >
-              ${enabled ? msg('Enabled') : msg('Disabled')}
-            </sl-switch>
-          </div>
-          <p class="service-note">
-            ${msg(
-              'Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.',
-            )}
-          </p>
-          ${this.renderFlagNote()} ${this.renderPendingRelaunch()}
-          ${this.error ? html`<div class="service-error">${this.error}</div>` : ''}
-        </section>
-      </div>
+      ${renderServicePage({
+        title: msg('Local Discovery'),
+        about: { label: msg('About local discovery'), open: () => this._aboutDialog.show() },
+        switch: {
+          checked: enabled,
+          disabled: !this.info,
+          onChange: (checked) => void this.onEnabledChange(checked),
+        },
+        note: msg(
+          'Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.',
+        ),
+        notices: html`${this.renderFlagNote()} ${this.renderPendingRelaunch()}
+        ${this.error ? html`<div class="service-error">${this.error}</div>` : ''}`,
+        access: html`<p class="service-empty">
+          ${msg('Only Moss uses this service. Tools cannot call it.')}
+        </p>`,
+      })}
       ${this.renderAboutDialog()}
     `;
   }

@@ -2838,10 +2838,6 @@ commence maintenant</target>
   <source>Revoke</source>
   <target>Révoquer</target>
 </trans-unit>
-<trans-unit id="s71a069951bcde0c0">
-  <source>Speech recognition</source>
-  <target>Reconnaissance vocale</target>
-</trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
   <target>Transcription</target>
@@ -2883,10 +2879,6 @@ commence maintenant</target>
   <source>Excludes Moss playback:</source>
   <target>Exclut le son de Moss :</target>
 </trans-unit>
-<trans-unit id="sf49b5528bbd4ff20">
-  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
-  <target>Aucun outil ne capture d’audio pour le moment. Chaque fois qu’un outil le demande, vous choisissez la source qu’il peut capturer.</target>
-</trans-unit>
 <trans-unit id="s4851f8219fef1d32">
   <source>Capturing</source>
   <target>Capture depuis</target>
@@ -2903,17 +2895,9 @@ commence maintenant</target>
   <source>stalls</source>
   <target>interruptions</target>
 </trans-unit>
-<trans-unit id="s4d088d8ab006d443">
-  <source>Audio capture</source>
-  <target>Capture audio</target>
-</trans-unit>
 <trans-unit id="s421dbeafa6c159ce">
   <source>About audio capture</source>
   <target>À propos de la capture audio</target>
-</trans-unit>
-<trans-unit id="s493a0e3177112cbd">
-  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
-  <target>Les outils peuvent demander à capturer l’audio qui joue sur cet ordinateur. Vous choisissez la source à chaque demande, et vous pouvez arrêter ci-dessous une capture en cours.</target>
 </trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
@@ -3083,10 +3067,6 @@ commence maintenant</target>
   <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
   <target>Moss a été lancé avec --disable-mdns : la découverte locale est donc désactivée pour ce lancement, quel que soit l’interrupteur.</target>
 </trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>Découverte sur le réseau local</target>
-</trans-unit>
 <trans-unit id="s68593adda10b572b">
   <source>About local discovery</source>
   <target>À propos de la découverte locale</target>
@@ -3158,10 +3138,6 @@ commence maintenant</target>
 <trans-unit id="s8e0cfad6a9a8f63c">
   <source>Multilingual</source>
   <target>Multilingue</target>
-</trans-unit>
-<trans-unit id="s5da52af9b083c29a">
-  <source>Model</source>
-  <target>Modèle</target>
 </trans-unit>
 <trans-unit id="sfe1bb68c9a596303">
   <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
@@ -4539,14 +4515,6 @@ commence maintenant</target>
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> jours</target>
 </trans-unit>
-<trans-unit id="s64ec2e94eb7c12ce">
-  <source>Sends data to the web hosts that you allow</source>
-  <target>Envoie des données aux hôtes web que vous autorisez</target>
-</trans-unit>
-<trans-unit id="s8e835a77acdd741a">
-  <source>Works on this device only</source>
-  <target>Fonctionne uniquement sur cet appareil</target>
-</trans-unit>
 <trans-unit id="s73cdc8069c2966b5">
   <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
   <target>Révoquer <x id="0" equiv-text="${g.callerName}"/></target>
@@ -4554,10 +4522,6 @@ commence maintenant</target>
 <trans-unit id="sa583b32dc05f6b74">
   <source>No tool has asked yet.</source>
   <target>Aucun outil n'a encore demandé.</target>
-</trans-unit>
-<trans-unit id="se8dca0132c66ae03">
-  <source>Permissions</source>
-  <target>Autorisations</target>
 </trans-unit>
 <trans-unit id="s5eeb138692132636">
   <source>Failed to change the setting.</source>
@@ -4567,29 +4531,65 @@ commence maintenant</target>
   <source>Membrane</source>
   <target>Membrane</target>
 </trans-unit>
-<trans-unit id="s9cb47de59e39300e">
-  <source>Active captures</source>
-  <target>Captures actives</target>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Services : un outil capture de l’audio</target>
 </trans-unit>
-<trans-unit id="se70b328117b87468">
-  <source>Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.</source>
-  <target>Désactiver Sources audio dans Autorisations empêche les outils de faire toute demande. Une capture déjà en cours peut être arrêtée dans Captures actives.</target>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Aucun outil ne capture d’audio pour le moment.</target>
 </trans-unit>
-<trans-unit id="scc43d286ea3209c7">
-  <source>Turn each service on or off, and see and change what each tool may use.</source>
-  <target>Activez ou désactivez chaque service, et consultez et modifiez ce que chaque outil peut utiliser.</target>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Les outils peuvent demander à capturer l’audio joué sur cet ordinateur. Vous choisissez la source à chaque demande. Moss n’envoie l’audio nulle part lui-même.</target>
 </trans-unit>
-<trans-unit id="s3f3c8eafec1db021">
-  <source>Manage in Permissions</source>
-  <target>Gérer dans Autorisations</target>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Les outils n’obtiennent aucun accès durable. À chaque demande, vous choisissez la source que l’outil peut capturer.</target>
 </trans-unit>
-<trans-unit id="seb3d76dd2d2ff7f8">
-  <source>Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.</source>
-  <target>Moss exécute la reconnaissance vocale sur cet appareil. Les outils demandent l'accès la première fois qu'ils en ont besoin. Vous examinez et révoquez ces décisions dans Autorisations.</target>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Désactiver les sources audio empêche les outils de faire toute demande. Une capture en cours peut être arrêtée sous Activité.</target>
 </trans-unit>
-<trans-unit id="s9de6339cb0b96b84">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
-  <target>Un outil n'obtient l'accès qu'après votre autorisation, la première fois qu'il le demande. Vous pouvez la retirer dans Autorisations, et y désactiver Transcription arrête tous les outils à la fois.</target>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Seul Moss utilise ce service. Les outils ne peuvent pas l’appeler.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Aucune passerelle n’est configurée.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Les outils d’un groupe peuvent publier sur une passerelle web que vous configurez pour ce groupe, et lire ce que le public y envoie. Moss ne contacte que les passerelles listées sous Configuration, et seulement pour les outils que vous autorisez.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Configuration</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Accès des outils</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Activité</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Activé</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Ce service n’a pas encore de page.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss convertit la parole en texte sur cet ordinateur. Votre audio ne quitte pas cet appareil. Les outils demandent l’accès la première fois qu’ils en ont besoin.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Un outil n’obtient l’accès qu’après votre autorisation, la première fois qu’il le demande. Vous pouvez la retirer sous Accès des outils, et désactiver la transcription arrête tous les outils d’un coup.</target>
 </trans-unit>
 </body>
 </file>

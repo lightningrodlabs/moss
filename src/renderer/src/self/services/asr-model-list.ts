@@ -1,4 +1,4 @@
-// The speech-model table under Settings > Services > Transcription. Dumb
+// The speech-model table on the Transcription page of the Services dialog. Dumb
 // by design: it renders what it is given and asks its host to act, so the
 // host owns IPC, confirmation and refresh.
 
@@ -10,7 +10,7 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/progress-bar/progress-bar.js';
 
 import type { AsrModelDownloadProgress, AsrModelListEntry } from '@theweave/moss-types';
-import { mossStyles } from '../../../shared-styles.js';
+import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
 import { formatModelSize, isEnglishOnly, modelRowState } from './model-row-state.js';
 

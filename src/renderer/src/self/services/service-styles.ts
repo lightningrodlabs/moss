@@ -1,15 +1,17 @@
 import { css } from 'lit';
-import { infoAboutStyles } from '../../../ui/info-about-styles.js';
+import { infoAboutStyles } from '../../ui/info-about-styles.js';
 
 /**
- * The shared shape of a pane under Settings > Services, so every service
- * reads the same way and a new one only has to supply its content.
+ * The shared shape of a service page in the Services dialog, so every
+ * service reads the same way and a new one only has to supply its content.
+ * `renderServicePage` in service-page.ts builds the frame.
  *
- * A pane is a `.service-pane` column of `<section>`s. A section opens with
+ * A page is a `.service-pane` column of `<section>`s. The first opens with
  * a `.service-heading` row — title, an optional `.info-icon` that opens an
- * about dialog (both styled by the shared info-about styles), an optional
- * switch or `.service-status` — followed by a `.service-note` line of
- * explanation, then either `.service-rows` of `.service-row` cards, a
+ * about dialog (both styled by the shared info-about styles) and the
+ * switch — followed by a `.service-note` line of explanation. Each later
+ * section is one part (Setup, Tool access, Activity) under a `.service-part`
+ * heading, holding `.service-rows` of `.service-row` cards, a
  * `.service-listbox` of one-line `.service-line` entries for longer lists,
  * or a `.service-empty` line. Diagnostics belong in `.service-details` inside
  * the about dialog's technical-details section, not on the pane itself.
@@ -32,8 +34,12 @@ export const serviceStyles = css`
     flex: 1;
   }
 
-  .service-status {
+  .service-part {
+    margin: 0 0 8px 0;
     font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     opacity: 0.7;
   }
 

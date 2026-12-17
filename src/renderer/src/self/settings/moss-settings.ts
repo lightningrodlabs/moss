@@ -8,7 +8,6 @@ import './language-settings.js';
 import './appearance-settings.js';
 import './notification-settings.js';
 import './danger-zone-settings.js';
-import './services/services-settings.js';
 import '../../app/design-feedback/feedback-settings.js';
 import { badgeText } from '../../app/design-feedback/thread-view.js';
 
@@ -17,7 +16,6 @@ enum TabsState {
   Language,
   Appearance,
   Notifications,
-  Services,
   Feedback,
   DangerZone,
 }
@@ -74,10 +72,6 @@ export class MossSettings extends LitElement {
     return html`<moss-notification-sound-settings></moss-notification-sound-settings>`;
   }
 
-  renderServices() {
-    return html`<moss-services-settings></moss-services-settings>`;
-  }
-
   renderFeedback() {
     return html`<feedback-settings></feedback-settings>`;
   }
@@ -96,8 +90,6 @@ export class MossSettings extends LitElement {
         return this.renderAppearance();
       case TabsState.Notifications:
         return this.renderNotifications();
-      case TabsState.Services:
-        return this.renderServices();
       case TabsState.Feedback:
         return this.renderFeedback();
       case TabsState.DangerZone:
@@ -139,14 +131,6 @@ export class MossSettings extends LitElement {
           }}
         >
           ${msg('Notifications')}
-        </button>
-        <button
-          class="tab ${this.tabsState === TabsState.Services ? 'tab-selected' : ''}"
-          @click=${() => {
-            this.tabsState = TabsState.Services;
-          }}
-        >
-          ${msg('Services')}
         </button>
         <button
           class="tab ${this.tabsState === TabsState.Feedback ? 'tab-selected' : ''}"

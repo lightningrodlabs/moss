@@ -15,7 +15,7 @@ import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements
 import { localized, msg, str } from '@lit/localize';
 import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
-import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog } from '@mdi/js';
+import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog, mdiPowerPlugOutline } from '@mdi/js';
 import {
   AppletHash,
   AppletId,
@@ -61,6 +61,8 @@ import './debugging-panel/debugging-panel.js';
 
 import '../ui/moss-dialog.js';
 import '../self/settings/moss-settings.js';
+import '../self/services/services-panel.js';
+import { audioSourceGrants } from '../audio-sources/grants-store.js';
 import './design-feedback/design-feedback-controller.js';
 import '../theme/elements/theme-editor.js';
 import './dialogs/tool-info-dialog.js';
@@ -171,6 +173,9 @@ export class MainDashboard extends LitElement {
   @query('#settings-dialog')
   settingsDialog!: MossDialog;
 
+  @query('#services-dialog')
+  servicesDialog!: MossDialog;
+
   @query('moss-settings')
   _mossSettings!: MossSettings;
 
@@ -239,6 +244,13 @@ export class MainDashboard extends LitElement {
 
   @state()
   slowReloadTimeout: number | undefined;
+
+  /** Audio captures running now; the Services button shows a dot while there are any. */
+  _liveCaptures = new StoreSubscriber(
+    this,
+    () => audioSourceGrants,
+    () => [],
+  );
 
   _dashboardState = new StoreSubscriber(
     this,
@@ -1518,6 +1530,12 @@ export class MainDashboard extends LitElement {
           <moss-settings></moss-settings>
         </div>
       </moss-dialog>
+      <moss-dialog id="services-dialog" width="900px" contentPadding="40px 60px">
+        <span slot="header">${msg('Services')}</span>
+        <div slot="content">
+          <moss-services-panel></moss-services-panel>
+        </div>
+      </moss-dialog>
       <design-feedback-controller></design-feedback-controller>
       <moss-theme-editor
         .openGroup=${this._dashboardState.value.viewType === 'group'
@@ -1764,6 +1782,29 @@ export class MainDashboard extends LitElement {
             </button>
           </sl-tooltip>
           ${this.isLibrarySelected() ? html`<div class="indicator"></div>` : ''}
+          <sl-tooltip
+            .content="${this._liveCaptures.value.length > 0
+              ? msg('Services: a tool is capturing audio')
+              : msg('Services')}"
+            placement="right"
+            hoist
+          >
+            <button
+              class="moss-sidebar-button"
+              aria-label=${msg('Services')}
+              @click=${() => this.servicesDialog.show()}
+            >
+              <div class="column center-content" style="position: relative;">
+                <sl-icon
+                  .src=${wrapPathInSvg(mdiPowerPlugOutline)}
+                  style="font-size: 24px;"
+                ></sl-icon>
+                ${this._liveCaptures.value.length > 0
+                  ? html`<div class="capture-live-dot"></div>`
+                  : html``}
+              </div>
+            </button>
+          </sl-tooltip>
           <sl-tooltip .content="${msg('Settings')}" placement="right" hoist>
             <button
               class="moss-sidebar-button"
@@ -1978,6 +2019,17 @@ export class MainDashboard extends LitElement {
           color: var(--moss-color-text-on-accent);
           font-size: 12px;
           z-index: 1;
+        }
+
+        /* A capture is running: shown like a recording light on the Services button. */
+        .capture-live-dot {
+          position: absolute;
+          top: -2px;
+          right: -4px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--moss-color-danger);
         }
 
         .feedback-unread-dot.padded {

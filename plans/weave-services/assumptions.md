@@ -117,3 +117,10 @@ Alternative: no Permissions tab, a switch and grant list on each service tab, an
 Reason: in testing, the duplicated lists disagreed (Audio Sources captures did not appear in Permissions). One place answers "what can each tool do" as more services arrive.
 Commits: 42875cca.
 
+
+## AP-19: Services is its own dialog, one page per service (replaces AP-18)
+
+Choice: a Services dialog, opened from a plug icon in the sidebar between Library and Settings, lists every service on the left with whether it is on: Transcription, Audio Sources, Membrane and Local Discovery. Each service page has the same parts in the same order: the switch with a note on what the service does and where its data goes, then Setup, Tool access and Activity, each hidden when it does not apply. Local Discovery uses the same page; its Tool access says only Moss uses it. Audio Sources has no stored decisions, so its permissions are its Activity, the captures running now. Settings no longer has a Services tab, and the Permissions tab is gone. The sidebar icon shows a red dot while a tool captures audio.
+Alternative: one sidebar menu icon that opens Library, Services or Settings, which keeps a slot for groups. Or a per-Tool view across services, which can be added as a second tab of the dialog later.
+Reason: with AP-18 some switches were in Permissions and one (Local Discovery) was not. One page shape per service puts every switch in the same spot and scales to Google, Git or a wallet. A live-capture indicator needs a visible place, which argues for a permanent icon.
+Commits: (this commit).
