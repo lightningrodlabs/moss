@@ -339,10 +339,10 @@ export class WalStrip extends LitElement {
     :host {
       display: block;
       min-width: 0;
-      --wal-strip-border: var(--weave-color-border, rgba(86, 94, 109, 0.2));
-      --wal-strip-surface: var(--weave-color-surface, rgba(255, 255, 255, 0.8));
-      --wal-strip-chip: var(--weave-color-surface-sunken, rgba(86, 94, 109, 0.08));
-      --wal-strip-hover: var(--weave-color-surface-hover, rgba(0, 0, 0, 0.05));
+      --wal-strip-border: var(--weave-color-border, #565e6d33);
+      --wal-strip-surface: var(--weave-color-surface, #ffffffcc);
+      --wal-strip-chip: var(--weave-color-surface-sunken, #565e6d14);
+      --wal-strip-hover: var(--weave-color-surface-hover, #0000000d);
       --wal-strip-text: var(--weave-color-text, #333);
       --wal-strip-icon: var(--wal-strip-text);
     }
@@ -405,7 +405,7 @@ export class WalStrip extends LitElement {
     @keyframes flash {
       0%,
       60% {
-        box-shadow: 0 0 0 3px rgba(255, 180, 0, 0.7);
+        box-shadow: 0 0 0 3px var(--weave-color-warning, #ffb400b3);
       }
       100% {
         box-shadow: none;
@@ -551,7 +551,7 @@ export class WalStrip extends LitElement {
       z-index: 20;
       background: var(--weave-color-surface-raised, white);
       border-radius: 8px;
-      box-shadow: 0 4px 20px var(--weave-color-shadow, rgba(0, 0, 0, 0.15));
+      box-shadow: 0 4px 20px var(--weave-color-shadow, #00000026);
     }
     .popover {
       min-width: 220px;
@@ -599,7 +599,7 @@ export class WalStrip extends LitElement {
       gap: 4px;
       margin-left: 8px;
       padding-left: 8px;
-      border-left: 1px solid rgba(255, 255, 255, 0.35);
+      border-left: 1px solid rgba(255, 255, 255, 0.35); /* color-check-ignore: on the fixed dark tooltip */
       vertical-align: middle;
       opacity: 0.85;
     }
@@ -611,7 +611,7 @@ export class WalStrip extends LitElement {
     .tip-error {
       display: block;
       margin-top: 4px;
-      color: #ffb4b4;
+      color: #ffb4b4; /* color-check-ignore: on the fixed dark tooltip */
     }
   `;
 }
