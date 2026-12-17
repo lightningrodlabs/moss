@@ -62,6 +62,7 @@ import './debugging-panel/debugging-panel.js';
 import '../ui/moss-dialog.js';
 import '../self/settings/moss-settings.js';
 import '../self/services/services-panel.js';
+import type { MossServicesPanel } from '../self/services/services-panel.js';
 import { audioSourceGrants } from '../audio-sources/grants-store.js';
 import './design-feedback/design-feedback-controller.js';
 import '../theme/elements/theme-editor.js';
@@ -175,6 +176,17 @@ export class MainDashboard extends LitElement {
 
   @query('#services-dialog')
   servicesDialog!: MossDialog;
+
+  @query('moss-services-panel')
+  servicesPanel: MossServicesPanel | undefined;
+
+  /**
+   * The Services panel calls the service bridge as soon as it connects, and
+   * the bridge is installed after the first render, so the panel is created
+   * only when the dialog first opens.
+   */
+  @state()
+  _servicesOpened = false;
 
   @query('moss-settings')
   _mossSettings!: MossSettings;
@@ -1511,6 +1523,13 @@ export class MainDashboard extends LitElement {
       </moss-dialog>
     `;
   }
+  /** Shows the Services dialog with what main reports now. */
+  openServices(): void {
+    if (this._servicesOpened) void this.servicesPanel?.reload();
+    this._servicesOpened = true;
+    void this.servicesDialog.show();
+  }
+
   isLibrarySelected(): boolean {
     return (
       this._dashboardState.value.viewType === 'personal' &&
@@ -1533,7 +1552,7 @@ export class MainDashboard extends LitElement {
       <moss-dialog id="services-dialog" width="900px" contentPadding="40px 60px">
         <span slot="header">${msg('Services')}</span>
         <div slot="content">
-          <moss-services-panel></moss-services-panel>
+          ${this._servicesOpened ? html`<moss-services-panel></moss-services-panel>` : html``}
         </div>
       </moss-dialog>
       <design-feedback-controller></design-feedback-controller>
@@ -1792,7 +1811,7 @@ export class MainDashboard extends LitElement {
             <button
               class="moss-sidebar-button"
               aria-label=${msg('Services')}
-              @click=${() => this.servicesDialog.show()}
+              @click=${() => this.openServices()}
             >
               <div class="column center-content" style="position: relative;">
                 <sl-icon

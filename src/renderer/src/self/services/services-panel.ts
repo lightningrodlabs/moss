@@ -41,11 +41,18 @@ export class MossServicesPanel extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     window.addEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
-    void this.refresh();
-    void window.electronAPI
-      .getLanDiscovery()
-      .then((info) => (this.lanEnabled = info.saved))
-      .catch(() => undefined);
+    void this.reload();
+  }
+
+  /** Reads the services and the Local Discovery choice again, for a dialog that opens again. */
+  async reload(): Promise<void> {
+    await Promise.all([
+      this.refresh(),
+      window.electronAPI
+        .getLanDiscovery()
+        .then((info) => (this.lanEnabled = info.saved))
+        .catch(() => undefined),
+    ]);
   }
 
   disconnectedCallback(): void {
