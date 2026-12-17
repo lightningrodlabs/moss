@@ -207,6 +207,11 @@ export class ServiceRegistry {
   /** The frame went away: close its sessions and refuse sessions still opening for it. */
   async releaseFrame(senderId: number, frameKey: string): Promise<void> {
     this.releasedFrames.add(frameKeyOf(senderId, frameKey));
+    // Only opens still in flight need the record; keep the newest ones.
+    if (this.releasedFrames.size > MAX_RELEASED_FRAMES) {
+      const oldest = this.releasedFrames.values().next().value;
+      if (oldest !== undefined) this.releasedFrames.delete(oldest);
+    }
     await this.closeWhere(
       (s) => s.origin.senderId === senderId && s.origin.frameKey === frameKey,
       CLOSE_REASONS.frameGone,
@@ -394,6 +399,8 @@ export class ServiceRegistry {
     }
   }
 }
+
+const MAX_RELEASED_FRAMES = 1000;
 
 function sessionKey(service: string, sessionId: string): string {
   return `${service}\0${sessionId}`;

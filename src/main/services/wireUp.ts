@@ -8,8 +8,9 @@ import { BrowserWindow, dialog, ipcMain, webContents } from 'electron';
 import type { Event, WebContents, WebContentsDidStartNavigationEventParams } from 'electron';
 
 import { GrantStore } from './grantStore';
+import { importLegacyServiceState } from './legacyImport';
 import { ServiceRegistry } from './registry';
-import type { ServiceCaller, ServiceGrant, ServicesState } from './types';
+import type { ServiceCaller, ServicesState } from './types';
 
 /** What a window sends with every service call. The caller comes from the iframe origin. */
 export interface ServiceCallIpcRequest {
@@ -127,17 +128,8 @@ export function wireUpServiceRegistry(config: ServicesWireUpConfig): ServiceRegi
   ipcMain.handle('services-revoke', (_e, service: string, callerKey: string, scope?: string) =>
     registry.revoke(service, callerKey, scope),
   );
-  ipcMain.handle(
-    'services-import-legacy',
-    (_e, legacy: { enabled: Record<string, boolean>; grants: ServiceGrant[] }) => {
-      for (const [service, on] of Object.entries(legacy.enabled)) {
-        if (registry.hasExplicitChoice(service)) continue;
-        registry
-          .setEnabled(service, on)
-          .catch((err) => console.warn(`[services] legacy switch ${service} not imported`, err));
-      }
-      for (const grant of legacy.grants) registry.importGrant(grant);
-    },
+  ipcMain.handle('services-import-legacy', (_e, legacy: unknown) =>
+    importLegacyServiceState(registry, legacy),
   );
 
   return registry;

@@ -20,14 +20,16 @@ export interface LegacyServiceState {
 }
 
 /**
- * Reads the switches and ASR consents that the renderer stored itself and
- * removes them. A switch keeps its explicit value, on or off. Returns undefined when
- * there is nothing to migrate. The caller hands the result to main.
+ * Moves the switches and ASR consents that the renderer stored itself to
+ * main. A switch keeps its explicit value, on or off. The keys are removed
+ * only after main accepted them, so a failed import loses nothing and runs
+ * again at the next start. Returns what moved, or undefined when nothing did.
  */
-export function takeLegacyServiceState(
+export async function moveLegacyServiceState(
   storage: LegacyStorage,
   now: number,
-): LegacyServiceState | undefined {
+  importToMain: (state: LegacyServiceState) => Promise<void>,
+): Promise<LegacyServiceState | undefined> {
   const enabled: Record<string, boolean> = {};
   const grants: ServiceGrantView[] = [];
   const taken: string[] = [];
@@ -54,6 +56,7 @@ export function takeLegacyServiceState(
     }
   }
   if (taken.length === 0) return undefined;
+  await importToMain({ enabled, grants });
   for (const key of taken) storage.removeItem(key);
   return { enabled, grants };
 }

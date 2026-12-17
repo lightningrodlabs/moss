@@ -4627,6 +4627,14 @@ starts now</source>
   <source>Permissions</source>
   <target>権限</target>
 </trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>設定を変更できませんでした。</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>メンブレン</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

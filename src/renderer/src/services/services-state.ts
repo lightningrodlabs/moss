@@ -59,7 +59,14 @@ export class ServicesStateCache {
     const state = this.current();
     this.state = { ...state, enabled: { ...state.enabled, [service]: enabled } };
     this.b.notify();
-    await this.b.setEnabled(service, enabled);
+    try {
+      await this.b.setEnabled(service, enabled);
+    } catch (e) {
+      // Main did not take the change: show main's state again.
+      this.state = this.b.readSync();
+      this.b.notify();
+      throw e;
+    }
   }
 
   decision(service: string, callerKey: string, scope = ''): 'granted' | 'denied' | undefined {

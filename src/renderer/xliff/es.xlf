@@ -4627,6 +4627,14 @@ comienza ahora</target>
   <source>Permissions</source>
   <target>Permisos</target>
 </trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>No se pudo cambiar el ajuste.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Membrana</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

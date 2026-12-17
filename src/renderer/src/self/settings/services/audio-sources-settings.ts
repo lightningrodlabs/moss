@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { servicesState } from '../../../services/services-state.js';
+import { notifyError } from '@holochain-open-dev/elements';
 import { localized, msg } from '@lit/localize';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import type { AudioCapabilities } from '@theweave/moss-types';
@@ -50,7 +51,9 @@ export class MossAudioSourcesSettings extends LitElement {
 
   private toggle(e: Event) {
     const checked = (e.target as HTMLInputElement).checked;
-    void servicesState().setEnabled('audio-sources', checked);
+    servicesState()
+      .setEnabled('audio-sources', checked)
+      .catch(() => notifyError(msg('Failed to change the setting.')));
     this._enabled = checked;
   }
 
