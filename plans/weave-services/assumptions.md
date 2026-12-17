@@ -130,4 +130,4 @@ Commits: cf513886.
 Choice: the mDNS switch is named Local Network (was Local Discovery). Its note and about dialog say it lets members find each other without the Moss servers, and that joining with a local network invite does not need it, because the invite beacon listens only while the invite or join dialog is open. After a successful local network join with the switch off, Moss offers to turn it on. The offer saves the setting for the next start and does not relaunch, because a relaunch right after a join would interrupt the new group while it sets up.
 Alternative: "Nearby Peers"; or offer "Relaunch now" in the prompt.
 Reason: the user's decision on the name. The offer closes the gap where someone joins offline and then cannot reach the inviter without servers.
-Commits: (this commit).
+Commits: 4924673a.
