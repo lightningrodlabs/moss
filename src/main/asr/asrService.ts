@@ -162,7 +162,7 @@ export function getAsrBroker(): AsrBroker {
   if (resolveError) throw resolveError;
   if (currentModelPath === null) {
     throw new Error(
-      'No ASR model is installed. Download one under Settings > Services > Transcription, set $MOSS_ASR_MODEL, or bundle resources/models/' +
+      'No ASR model is installed. Download one under Services > Transcription, set $MOSS_ASR_MODEL, or bundle resources/models/' +
         BUNDLED_ASR_MODEL_FILENAME,
     );
   }

@@ -4635,6 +4635,66 @@ beginnt jetzt</target>
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
   <target>Ein Tool erhält erst Zugriff, wenn du es erlaubst, beim ersten Anfragen. Du kannst das unter Berechtigungen zurücknehmen, und wenn du Transkription dort ausschaltest, werden alle Tools auf einmal gestoppt.</target>
 </trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Dienste: Ein Tool nimmt Audio auf</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Gerade nimmt kein Tool Audio auf.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Tools können anfragen, Audio aufzunehmen, das auf diesem Computer abgespielt wird. Du wählst die Quelle bei jeder Anfrage. Moss sendet das Audio selbst nirgendwohin.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Tools erhalten keinen dauerhaften Zugriff. Bei jeder Anfrage wählst du die Quelle, die das Tool aufnehmen darf.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Wenn du Audioquellen ausschaltest, können Tools gar nicht mehr anfragen. Eine laufende Aufnahme kannst du unter Aktivität beenden.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Nur Moss nutzt diesen Dienst. Tools können ihn nicht aufrufen.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Es ist kein Gateway eingerichtet.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Tools in einer Gruppe können auf einem Web-Gateway veröffentlichen, das du für diese Gruppe einrichtest, und lesen, was die Öffentlichkeit dorthin sendet. Moss kontaktiert nur die unter Einrichtung aufgeführten Gateways und nur für Tools, die du erlaubst.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Einrichtung</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Tool-Zugriff</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Aktivität</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>An</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Für diesen Dienst gibt es noch keine Seite.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss wandelt Sprache auf diesem Computer in Text um. Dein Audio verlässt dieses Gerät nicht. Tools fragen nach Zugriff, wenn sie ihn zum ersten Mal brauchen.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Ein Tool erhält erst Zugriff, wenn du es bei der ersten Anfrage erlaubst. Du kannst das unter Tool-Zugriff zurücknehmen, und wenn du Transkription ausschaltest, werden alle Tools auf einmal gestoppt.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

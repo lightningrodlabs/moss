@@ -1,41 +1,41 @@
-// The Transcription service (Settings > Services > Transcription): what is
-// specific to on-device speech recognition.
-//   - Whether the service is on, with the way to the Permissions tab, where
-//     the person switches it and manages each tool's access.
-//   - Info icon opens an about dialog: what runs locally, and the
-//     current capabilities (model, languages, latency tier) behind a
-//     technical-details turn-down.
-//   - Model section: lists the available speech models with download,
-//     resume, cancel, delete and select. Switching the active model stops
-//     open sessions, so it asks for confirmation when any are open.
+// The Transcription page of the Services dialog: on-device speech recognition.
+//   - The switch, and an info icon that opens an about dialog: what runs
+//     locally, and the current capabilities (model, languages, latency tier)
+//     behind a technical-details turn-down.
+//   - Setup: the available speech models with download, resume, cancel,
+//     delete and select. Switching the active model stops open sessions, so
+//     it asks for confirmation when any are open.
+//   - Tool access: the tools the person allowed or denied, with revoke.
 
 import { css, html, LitElement } from 'lit';
-import { customElement, query, state } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { localized, msg, str } from '@lit/localize';
 
 import '@shoelace-style/shoelace/dist/components/details/details.js';
 import './asr-model-list.js';
-import '../../../ui/moss-dialog.js';
-import type { MossDialog } from '../../../ui/moss-dialog.js';
+import '../../ui/moss-dialog.js';
+import type { MossDialog } from '../../ui/moss-dialog.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 
-import type { LocalModelCapabilities } from '@theweave/api';
+import type { LocalModelCapabilities, ServiceDescription } from '@theweave/api';
 import type {
   AsrModelDownloadEnded,
   AsrModelDownloadProgress,
   AsrModelListEntry,
 } from '@theweave/moss-types';
 
-import { SERVICES_STATE_CHANGED, servicesState } from '../../../services/services-state.js';
-import { mossServices } from '../../../services/singletons.js';
-import { mossStyles } from '../../../shared-styles.js';
+import { SERVICES_STATE_CHANGED } from '../../services/services-state.js';
+import { mossServices } from '../../services/singletons.js';
+import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { renderServiceStatus } from './service-status.js';
+import { registrySwitch, renderServicePage } from './service-page.js';
+import './service-access.js';
 
 @localized()
-@customElement('moss-transcription-settings')
-export class MossTranscriptionSettings extends LitElement {
-  @state() private enabled = false;
+@customElement('moss-transcription-service')
+export class MossTranscriptionService extends LitElement {
+  /** The registry's description of the service, with its switch. */
+  @property({ attribute: false }) description: ServiceDescription | undefined;
   @state() private capabilities: LocalModelCapabilities | null = null;
   @state() private capabilitiesError: string | null = null;
   @state() private models: AsrModelListEntry[] = [];
@@ -65,14 +65,10 @@ export class MossTranscriptionSettings extends LitElement {
   private unsubscribeProgress: (() => void) | null = null;
   private unsubscribeEnded: (() => void) | null = null;
 
-  private onStateChanged = () => {
-    this.enabled = servicesState().isEnabled('asr');
-    void this.refreshCapabilities();
-  };
+  private onStateChanged = () => void this.refreshCapabilities();
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.enabled = servicesState().isEnabled('asr');
     void this.refresh();
     window.addEventListener(SERVICES_STATE_CHANGED, this.onStateChanged);
     this.unsubscribeProgress = window.electronAPI.onAsrModelDownloadProgress(
@@ -222,78 +218,61 @@ export class MossTranscriptionSettings extends LitElement {
     `;
   }
 
+  private renderSetup() {
+    return html`
+      <p class="service-note" style="margin: 0 0 8px 0;">
+        ${msg(
+          'Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.',
+        )}
+      </p>
+      <asr-model-list
+        .models=${this.models}
+        .progress=${this.progress}
+        .errors=${this.modelErrors}
+        @model-download=${(e: CustomEvent<{ id: string }>) => void this.downloadModel(e.detail.id)}
+        @model-cancel=${(e: CustomEvent<{ id: string }>) => void this.cancelDownload(e.detail.id)}
+        @model-delete=${(e: CustomEvent<{ id: string }>) => void this.requestDelete(e.detail.id)}
+        @model-select=${(e: CustomEvent<{ id: string }>) => void this.requestSelect(e.detail.id)}
+      ></asr-model-list>
+      <sl-details class="model-help" summary=${msg('Which model should I use?')}>
+        <div class="column" style="gap: 10px;">
+          <p>
+            ${msg(
+              'An English-only model (.en) and the multilingual model of the same name are the same size because they are the same design, trained on different speech. For English, tiny.en and base.en are noticeably more accurate than tiny and base. From small upward the difference is slight.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'Choose a multilingual model if anyone will speak a language other than English. An English-only model turns other languages into nonsense.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'A bigger model is more accurate, but each step up is several times slower and needs more memory: roughly 0.4 GB for base, 0.9 GB for small, 2 GB for medium and 4 GB for large. On most laptops medium and large cannot keep up with live speech, so captions arrive late. Pick the largest model that still keeps up.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'large-v3-turbo is nearly as accurate as large-v3 and several times faster. Try it before large-v3.',
+            )}
+          </p>
+        </div>
+      </sl-details>
+    `;
+  }
+
   render() {
     return html`
-      <div class="column service-pane">
-        <section>
-          <div class="row service-heading">
-            <h3>${msg('Speech recognition')}</h3>
-            <span
-              class="info-icon"
-              tabindex="0"
-              role="button"
-              aria-label=${msg('About transcription')}
-              @click=${() => this._aboutDialog.show()}
-              @keypress=${(e: KeyboardEvent) => {
-                if (e.key === 'Enter') this._aboutDialog.show();
-              }}
-              >ⓘ</span
-            >
-            ${renderServiceStatus(this, this.enabled)}
-          </div>
-          <p class="service-note">
-            ${msg(
-              'Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.',
-            )}
-          </p>
-        </section>
-
-        <section>
-          <h3 style="margin: 0 0 8px 0;">${msg('Model')}</h3>
-          <p class="service-note" style="margin: 0 0 8px 0;">
-            ${msg(
-              'Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.',
-            )}
-          </p>
-          <asr-model-list
-            .models=${this.models}
-            .progress=${this.progress}
-            .errors=${this.modelErrors}
-            @model-download=${(e: CustomEvent<{ id: string }>) =>
-              void this.downloadModel(e.detail.id)}
-            @model-cancel=${(e: CustomEvent<{ id: string }>) =>
-              void this.cancelDownload(e.detail.id)}
-            @model-delete=${(e: CustomEvent<{ id: string }>) =>
-              void this.requestDelete(e.detail.id)}
-            @model-select=${(e: CustomEvent<{ id: string }>) =>
-              void this.requestSelect(e.detail.id)}
-          ></asr-model-list>
-          <sl-details class="model-help" summary=${msg('Which model should I use?')}>
-            <div class="column" style="gap: 10px;">
-              <p>
-                ${msg(
-                  'An English-only model (.en) and the multilingual model of the same name are the same size because they are the same design, trained on different speech. For English, tiny.en and base.en are noticeably more accurate than tiny and base. From small upward the difference is slight.',
-                )}
-              </p>
-              <p>
-                ${msg(
-                  'Choose a multilingual model if anyone will speak a language other than English. An English-only model turns other languages into nonsense.',
-                )}
-              </p>
-              <p>
-                ${msg(
-                  'A bigger model is more accurate, but each step up is several times slower and needs more memory: roughly 0.4 GB for base, 0.9 GB for small, 2 GB for medium and 4 GB for large. On most laptops medium and large cannot keep up with live speech, so captions arrive late. Pick the largest model that still keeps up.',
-                )}
-              </p>
-              <p>
-                ${msg(
-                  'large-v3-turbo is nearly as accurate as large-v3 and several times faster. Try it before large-v3.',
-                )}
-              </p>
-            </div>
-          </sl-details>
-        </section>
-      </div>
+      ${renderServicePage({
+        title: msg('Transcription'),
+        about: { label: msg('About transcription'), open: () => this._aboutDialog.show() },
+        switch: registrySwitch(this.description),
+        note: msg(
+          'Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.',
+        ),
+        setup: this.renderSetup(),
+        access: html`<moss-service-access serviceId="asr"></moss-service-access>`,
+      })}
       ${this.renderAboutDialog()} ${this.renderSwitchDialog()}
     `;
   }
@@ -353,7 +332,7 @@ export class MossTranscriptionSettings extends LitElement {
           </p>
           <p>
             ${msg(
-              'A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.',
+              'A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.',
             )}
           </p>
           <sl-details summary=${msg('Technical details')}>

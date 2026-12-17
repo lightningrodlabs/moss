@@ -23,7 +23,7 @@ import { groupModifiersToAppId } from '../../utils.js';
 import { dataFlowArrow, syncStatusBadge, syncStatusStyles } from './sync-status-visuals.js';
 import { syncStageIcons, syncStageIconStyles } from './sync-stage-icons.js';
 import { morphTransform } from './sync-morph.js';
-import { serviceStyles } from '../../self/settings/services/service-styles.js';
+import { serviceStyles } from '../../self/services/service-styles.js';
 import { DisplayStage, gateStage, GateState } from '../stage-gate.js';
 import { finalTimeline, MORPH_MS, SYNCED_HOLD_MS, TimerBag } from '../sync-final-sequence.js';
 import {

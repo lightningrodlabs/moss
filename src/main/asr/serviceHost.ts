@@ -50,7 +50,7 @@ export function createAsrServiceHost(deps: AsrServiceHostDeps): ServiceHost {
       detail:
         'Moss will run the on-device speech-to-text model for this tool. ' +
         'Audio stays on this device and is never sent to an external service. ' +
-        'You can revoke this permission later from Settings → Services → Transcription.',
+        'You can revoke this permission later in Services → Transcription.',
     }),
     handle: async (op, args, call) => {
       switch (op) {

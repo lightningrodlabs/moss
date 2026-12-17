@@ -4635,6 +4635,66 @@ inizia ora</target>
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
   <target>Uno strumento ottiene l'accesso solo dopo che lo consenti, la prima volta che lo chiede. Puoi ritirarlo in Autorizzazioni, e disattivare Trascrizione lì ferma tutti gli strumenti insieme.</target>
 </trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Servizi: uno strumento sta catturando audio</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Nessuno strumento sta catturando audio ora.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Gli strumenti possono chiedere di catturare l’audio riprodotto su questo computer. Scegli la sorgente a ogni richiesta. Moss non invia l’audio da nessuna parte da sé.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Gli strumenti non ottengono un accesso duraturo. A ogni richiesta scegli la sorgente che lo strumento può catturare.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Disattivare le sorgenti audio impedisce agli strumenti di chiedere. Una cattura in corso si può fermare in Attività.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Solo Moss usa questo servizio. Gli strumenti non possono chiamarlo.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Nessun gateway configurato.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Gli strumenti di un gruppo possono pubblicare su un gateway web che configuri per quel gruppo e leggere ciò che il pubblico vi invia. Moss contatta solo i gateway elencati in Configurazione, e solo per gli strumenti che autorizzi.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Configurazione</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Accesso degli strumenti</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Attività</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Attivo</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Questo servizio non ha ancora una pagina.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss converte il parlato in testo su questo computer. Il tuo audio non lascia questo dispositivo. Gli strumenti chiedono l’accesso la prima volta che ne hanno bisogno.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Uno strumento ottiene l’accesso solo dopo che lo autorizzi, la prima volta che lo chiede. Puoi revocarlo in Accesso degli strumenti, e disattivare la trascrizione ferma tutti gli strumenti insieme.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

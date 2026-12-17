@@ -65,7 +65,7 @@ export function createMembraneServiceHost(targets: MembraneTargetStore): Service
           `The tool can publish pages that anyone on the web can read, and read messages ` +
           `that the public sent to the group. It can reach only ${destinations.join(', ')}. ` +
           'Messages from the public are untrusted. ' +
-          'You can revoke this permission later from Settings → Services.',
+          'You can revoke this permission later in Services → Membrane.',
       };
     },
     handle: async (op, args, ctx) => {

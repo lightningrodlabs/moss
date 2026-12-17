@@ -4635,6 +4635,66 @@ begint nu</target>
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
   <target>Een tool krijgt pas toegang nadat je het toestaat, de eerste keer dat het vraagt. Je kunt dat intrekken onder Machtigingen, en Transcriptie daar uitzetten stopt alle tools tegelijk.</target>
 </trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Diensten: een tool neemt audio op</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Er neemt nu geen tool audio op.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Tools kunnen vragen om audio op te nemen die op deze computer speelt. Je kiest de bron bij elk verzoek. Moss stuurt de audio zelf nergens heen.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Tools krijgen geen blijvende toegang. Bij elk verzoek kies je de bron die de tool mag opnemen.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Als je Audiobronnen uitzet, kunnen tools helemaal niet meer vragen. Een lopende opname kun je stoppen onder Activiteit.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Alleen Moss gebruikt deze dienst. Tools kunnen hem niet aanroepen.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Er is geen gateway ingesteld.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Tools in een groep kunnen publiceren op een webgateway die je voor die groep instelt, en lezen wat het publiek ernaartoe stuurt. Moss maakt alleen contact met de gateways onder Instellen, en alleen voor tools die je toestaat.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Instellen</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Toegang voor tools</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Activiteit</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Aan</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Deze dienst heeft nog geen pagina.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss zet spraak om in tekst op deze computer. Je audio verlaat dit apparaat niet. Tools vragen om toegang wanneer ze die voor het eerst nodig hebben.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Een tool krijgt pas toegang nadat je dat toestaat, de eerste keer dat hij erom vraagt. Je kunt dat intrekken onder Toegang voor tools, en Transcriptie uitzetten stopt alle tools tegelijk.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

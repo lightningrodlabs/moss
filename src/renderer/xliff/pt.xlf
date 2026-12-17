@@ -4635,6 +4635,66 @@ começa agora</target>
   <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
   <target>Uma ferramenta só obtém acesso depois que você permite, na primeira vez que ela pede. Você pode retirar isso em Permissões, e desativar Transcrição ali interrompe todas as ferramentas de uma vez.</target>
 </trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Serviços: uma ferramenta está capturando áudio</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Nenhuma ferramenta está capturando áudio agora.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>As ferramentas podem pedir para capturar o áudio tocando neste computador. Você escolhe a fonte a cada pedido. O Moss não envia o áudio a lugar nenhum por conta própria.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>As ferramentas não recebem acesso permanente. A cada pedido, você escolhe a fonte que a ferramenta pode capturar.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Desativar as fontes de áudio impede que as ferramentas peçam. Uma captura em andamento pode ser parada em Atividade.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Só o Moss usa este serviço. As ferramentas não podem chamá-lo.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Nenhum gateway configurado.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>As ferramentas de um grupo podem publicar em um gateway web que você configura para esse grupo e ler o que o público envia para ele. O Moss só contata os gateways listados em Configuração, e só para as ferramentas que você permitir.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Configuração</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Acesso das ferramentas</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Atividade</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Ativado</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Este serviço ainda não tem página.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>O Moss converte fala em texto neste computador. Seu áudio não sai deste dispositivo. As ferramentas pedem acesso na primeira vez que precisam.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Uma ferramenta só recebe acesso depois que você permite, na primeira vez que ela pede. Você pode retirá-lo em Acesso das ferramentas, e desativar a transcrição para todas as ferramentas de uma vez.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
