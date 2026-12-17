@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid';
-import { PersistedStore } from '../persisted-store.js';
+import { AUDIO_SOURCES_SERVICE } from '@theweave/api';
+import type { AudioSourceRequestOutcome } from '@theweave/moss-types';
 import { AudioSourceGrantsClient } from './grants-client.js';
 import { AudioSourcePortReceiver } from './port-receiver.js';
 import './audio-source-picker-dialog.js';
@@ -16,9 +17,15 @@ export const audioSourcePortReceiver = new AudioSourcePortReceiver(window, (gran
 audioSourcePortReceiver.install(window);
 
 export const audioSourceGrantsClient = new AudioSourceGrantsClient({
-  isEnabled: () => new PersistedStore().audioSourcesEnabled.value(),
   newRequestId: () => nanoid(8),
-  requestAudioSources: (req) => window.electronAPI.requestAudioSources(req),
+  requestAudioSources: (req) =>
+    window.electronAPI.serviceCall({
+      service: AUDIO_SOURCES_SERVICE,
+      op: 'request',
+      callId: req.requestId,
+      caller: req.caller,
+      frameKey: req.frameKey,
+    }) as Promise<AudioSourceRequestOutcome>,
   stopAudioSources: (grantId, reason) => window.electronAPI.stopAudioSources(grantId, reason),
   expectPort: (requestId) => audioSourcePortReceiver.expect(requestId),
   armPortDeadline: (requestId) => audioSourcePortReceiver.armDeadline(requestId),

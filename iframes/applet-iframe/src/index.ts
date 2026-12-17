@@ -58,20 +58,13 @@ import {
   stringifyWal,
   IframeKind,
   createAudioSourceCapture,
-  deliveryFromAudioSourceReply,
   CaptureAudioSourcesOptions,
   AudioSourceCapture,
-  AudioSourceRequestReply,
-  AsrIncomingEvent,
-  AsrSession,
-  AsrSessionOptions,
-  AsrTransport,
-  LocalModelCapabilities,
-  LocalModelsApi,
-  fetchAsrCapabilities,
-  fetchAsrStatus,
-  openAsrSession,
-  warmUpAsr,
+  ServiceEventEnvelope,
+  ServiceTransport,
+  createLocalModelsApi,
+  describeServices,
+  requestAudioSourceDelivery,
 } from '@theweave/api';
 import { AsyncStatus, readable } from '@holochain-open-dev/stores';
 import { createAppWebsocket, instrumentZomeCallLogging, toOriginalCaseB64 } from '@theweave/utils';
@@ -106,7 +99,7 @@ declare global {
     'remote-signal-received': CustomEvent<Uint8Array>;
     'locale-change': CustomEvent<string>;
     'ui-hints-change': CustomEvent<UiHintsChange>;
-    'asr-event': CustomEvent<AsrIncomingEvent>;
+    'service-event': CustomEvent<ServiceEventEnvelope>;
   }
 }
 
@@ -132,10 +125,26 @@ const assetStoreCache = new Map<
 const captureAudioSources = async (
   opts?: CaptureAudioSourcesOptions,
 ): Promise<AudioSourceCapture | null> => {
-  const { result, ports } = await postMessageWithPorts({ type: 'request-audio-sources' });
-  const delivery = deliveryFromAudioSourceReply(result as AudioSourceRequestReply, ports);
+  const delivery = await requestAudioSourceDelivery(serviceTransport);
   if (!delivery) return null;
   return createAudioSourceCapture(delivery, opts);
+};
+
+/**
+ * The host service transport: calls go to the host as `service-call`
+ * requests, and `service-event` messages from the host are re-emitted as a
+ * window event that the service facades subscribe to.
+ */
+const serviceTransport: ServiceTransport = {
+  call: async (call) => {
+    const { result, ports } = await postMessageWithPorts({ type: 'service-call', ...call });
+    return { result, ports };
+  },
+  subscribe: (callback) => {
+    const listener = (e: CustomEvent<ServiceEventEnvelope>) => callback(e.detail);
+    window.addEventListener('service-event', listener as EventListener);
+    return () => window.removeEventListener('service-event', listener as EventListener);
+  },
 };
 
 /** All weaveApi functions shoot an event to parent */
@@ -422,29 +431,9 @@ const weaveApi: WeaveServices = {
       req,
     }),
 
-  // Local on-device models. Backed by Moss main process's ASR broker
-  // via postMessage → renderer → IPC. See libs/api/src/asr.ts for the
-  // session shape; the transport here is just a thin adapter from
-  // AsrTransport to applet-iframe's postMessage + window CustomEvents.
-  localModels: ((): LocalModelsApi => {
-    const transport: AsrTransport = {
-      send: (request) => postMessage(request),
-      subscribe: (callback) => {
-        const listener = (e: CustomEvent<AsrIncomingEvent>) => callback(e.detail);
-        window.addEventListener('asr-event', listener as EventListener);
-        return () => window.removeEventListener('asr-event', listener as EventListener);
-      },
-    };
-    return {
-      capabilities: (): Promise<LocalModelCapabilities> => fetchAsrCapabilities(transport),
-      asr: {
-        openSession: (opts?: AsrSessionOptions): Promise<AsrSession> =>
-          openAsrSession(transport, opts),
-        warmUp: (): Promise<void> => warmUpAsr(transport),
-        status: () => fetchAsrStatus(transport),
-      },
-    };
-  })(),
+  // Host services (see libs/api/src/services.ts): typed facades over one transport.
+  localModels: createLocalModelsApi(serviceTransport),
+  services: { describe: () => describeServices(serviceTransport) },
 };
 
 (async () => {
@@ -739,15 +728,12 @@ const handleParentMessageGeneral = async (
         }),
       );
       break;
-    case 'asr-event':
-      // Re-emit as a window CustomEvent. The AsrSession instance(s)
-      // listen for this and filter by sessionId.
-      window.dispatchEvent(
-        new CustomEvent('asr-event', {
-          detail: message.event,
-        }),
-      );
+    case 'service-event': {
+      // Re-emit as a window CustomEvent; each facade filters by service and session.
+      const { type: _type, ...envelope } = message;
+      window.dispatchEvent(new CustomEvent('service-event', { detail: envelope }));
       break;
+    }
     case 'remote-signal-received': {
       window.dispatchEvent(
         new CustomEvent('remote-signal-received', {
@@ -783,7 +769,7 @@ const handleParentMessageGeneral = async (
 /**
  * Sends a request to the host and resolves with the reply and any ports the
  * host transferred alongside it. Every request goes through here; only
- * `request-audio-sources` carries a port today.
+ * an Audio Sources `service-call` carries a port today.
  */
 async function postMessageWithPorts(
   request: AppletToParentRequest,

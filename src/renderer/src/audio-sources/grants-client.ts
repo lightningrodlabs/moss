@@ -3,14 +3,17 @@ import type {
   AudioSourceRequestOutcome,
   AudioSourceRequestResult,
 } from '@theweave/moss-types';
+import type { ServiceCaller } from '../services/service-bridge.js';
+
+export type ToolServiceCaller = Exclude<ServiceCaller, { kind: 'moss' }>;
 
 export interface AudioSourceGrantsClientBindings {
-  /** The persisted "Allow tools to request audio sources" switch. */
-  isEnabled: () => boolean;
   newRequestId: () => string;
+  /** The `audio-sources` service call to main; `requestId` keys the port delivery. */
   requestAudioSources: (req: {
     requestId: string;
-    toolName: string;
+    caller: ToolServiceCaller;
+    frameKey: string;
   }) => Promise<AudioSourceRequestOutcome>;
   stopAudioSources: (grantId: string, reason: 'user-stopped' | 'iframe-unloaded') => Promise<void>;
   /** Resolves the port main delivers for `requestId`; rejects once a deadline is armed and elapses. */
@@ -26,18 +29,15 @@ export interface AudioSourceGrantHandle {
   port: MessagePort;
 }
 
-/**
- * Main's outcome with the port attached on a grant. The switch is read here,
- * so a refusal for a switched-off service never reaches main.
- */
+/** Main's outcome with the port attached on a grant. */
 export type AudioSourceGrantOutcome =
   | ({ status: 'granted' } & AudioSourceGrantHandle)
   | { status: 'cancelled' }
   | { status: 'refused'; reason: AudioSourceRefusalReason };
 
 /**
- * The renderer side of a Tool's audio-source request: gates on the user's
- * switch, correlates the invoke with the port delivery, and remembers which
+ * The renderer side of a Tool's audio-source request: correlates the service
+ * call with the port delivery, and remembers which
  * iframe holds which grant so an unloading iframe releases its capture.
  */
 export class AudioSourceGrantsClient {
@@ -56,7 +56,7 @@ export class AudioSourceGrantsClient {
    */
   async request(req: {
     iframeKey: string | undefined;
-    toolName: string;
+    caller: ToolServiceCaller;
   }): Promise<AudioSourceGrantOutcome> {
     const iframeKey = req.iframeKey;
     if (iframeKey === undefined) {
@@ -64,7 +64,6 @@ export class AudioSourceGrantsClient {
         'The requesting iframe is not registered with the host; call get-iframe-config first.',
       );
     }
-    if (!this.b.isEnabled()) return { status: 'refused', reason: 'disabled' };
     const requestId = this.b.newRequestId();
     // Armed before the invoke: the port message and the invoke reply are
     // separate IPC deliveries with no ordering guarantee between them. The
@@ -76,7 +75,11 @@ export class AudioSourceGrantsClient {
     portPromise.catch(() => undefined);
     let outcome: AudioSourceRequestOutcome;
     try {
-      outcome = await this.b.requestAudioSources({ requestId, toolName: req.toolName });
+      outcome = await this.b.requestAudioSources({
+        requestId,
+        caller: req.caller,
+        frameKey: iframeKey,
+      });
     } catch (e) {
       this.b.cancelPortExpectation(requestId);
       throw e;

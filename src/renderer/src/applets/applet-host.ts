@@ -33,8 +33,12 @@ import {
   selectScreenArea,
   signZomeCallApplet,
 } from '../electron-api.js';
-import { audioSourceGrantsClient, releaseGrantsFor } from '../audio-sources/singletons.js';
-import { TransferableReply, audioSourceReply } from '../transferable-reply.js';
+import { releaseGrantsFor } from '../audio-sources/singletons.js';
+import { TransferableReply } from '../transferable-reply.js';
+import type { ToolServiceCaller } from '../audio-sources/grants-client.js';
+import { handleFrameServiceCall } from '../services/frame-call.js';
+import { serviceBridge } from '../services/singletons.js';
+import { servicesState } from '../services/services-state.js';
 import { MossStore } from '../moss-store.js';
 // import { AppletNotificationSettings } from './types.js';
 import {
@@ -54,9 +58,7 @@ import {
 } from '../utils.js';
 import { assertValidRequest } from './request-validation.js';
 import { hostTimeoutMessage, type IframeReadiness } from './host-timeout.js';
-import { warmUpRefusal } from '../asr/warm-up-gate.js';
 import { AppletStore } from './applet-store.js';
-import { getAsrRendererBridge, type SessionOrigin } from './asr-bridge.js';
 import { resolveAppletName } from './applet-name.js';
 import {
   requestDataMigrationSupport,
@@ -396,13 +398,6 @@ export async function handleAppletIframeMessage(
   source: IframeKind,
   message: AppletToParentRequest,
   eventSource: MessageEventSource | null | 'wal-window',
-  /**
-   * webContents id of the BrowserWindow that originated the request
-   * when it arrived via the WAL-window relay. Undefined for messages
-   * coming directly from a main-window iframe. Used to attach native
-   * dialogs to the correct window.
-   */
-  senderWebContentsId?: number,
 ) {
   assertValidRequest(message);
 
@@ -421,7 +416,7 @@ export async function handleAppletIframeMessage(
           uiHints: currentUiHints(),
           applets,
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
-          audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
+          audioCaptureAvailable: servicesState().isEnabled('audio-sources'),
         };
         mossStore.iframeStore.registerCrossGroupIframe(source.toolCompatibilityId, {
           id: message.id,
@@ -469,7 +464,7 @@ export async function handleAppletIframeMessage(
           groupProfiles: filteredGroupProfiles,
           groupHash: source.groupHash, // Use the groupHash from the iframe source if any
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
-          audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
+          audioCaptureAvailable: servicesState().isEnabled('audio-sources'),
         };
 
         mossStore.iframeStore.registerAppletIframe(encodeHashToBase64(source.appletHash), {
@@ -484,6 +479,7 @@ export async function handleAppletIframeMessage(
       if (source.type === 'cross-group') {
         mossStore.iframeStore.unregisterCrossGroupIframe(source.toolCompatibilityId, message.id);
         releaseGrantsFor(message.id);
+        void serviceBridge().releaseFrame(message.id);
         break;
       } else {
         mossStore.iframeStore.unregisterAppletIframe(
@@ -491,107 +487,32 @@ export async function handleAppletIframeMessage(
           message.id,
         );
         releaseGrantsFor(message.id);
-        void getAsrRendererBridge().closeSessionsForIframe(message.id);
+        void serviceBridge().releaseFrame(message.id);
         break;
       }
-    // ── Local ASR (whisper.cpp via Moss main) ────────────────────
-    // Open / push / close are forwarded directly to the main IPC
-    // handlers in src/main/asr/ipcHandlers.ts. The renderer-side
-    // bridge tracks sessionId → appletId so that the 'asr-event' IPC
-    // pushed back from main can be routed to the applet that opened
-    // the session, and so push/close can be refused for sessions the
-    // calling applet does not own.
-    case 'asr-capabilities': {
-      const caps = await window.electronAPI.asrCapabilities();
-      // Fold the renderer-side global enable switch into `available`,
-      // so a tool that calls `capabilities()` gets one authoritative
-      // answer for "can I call openSession right now?". Other fields
-      // (model, languages, latencyTier) still reflect what IS configured,
-      // useful for UX that wants to tell the user "enable Transcription in
-      // Moss settings to use transcription."
-      if (!mossStore.persistedStore.localAiEnabled.value()) {
-        return { asr: { ...caps.asr, available: false } };
+    case 'service-call': {
+      // A WAL window sends its frames' service calls to main itself, so only
+      // main-window frames arrive here.
+      if (eventSource === 'wal-window') {
+        throw new Error('Service calls from a WAL window are not relayed');
       }
-      return caps;
-    }
-    case 'asr-warm-up': {
-      // Warming loads the model on the tool's behalf. Consent is never asked
-      // here, only read: a tool earns the right to warm up by having opened a
-      // session the user approved, so an idle tool cannot keep the model
-      // resident on a machine whose user never agreed to transcription.
-      if (source.type !== 'applet') {
-        throw new Error('Local ASR is only available from applet iframes');
-      }
-      const refusal = warmUpRefusal({
-        transcriptionEnabled: mossStore.persistedStore.localAiEnabled.value(),
-        consent: mossStore.persistedStore.appletAsrConsent.value(
-          encodeHashToBase64(source.appletHash),
-        ),
-      });
-      if (refusal) throw new Error(refusal);
-      await window.electronAPI.asrWarmUp();
-      return undefined;
-    }
-    case 'asr-status': {
-      if (!mossStore.persistedStore.localAiEnabled.value()) {
-        return { status: 'idle' };
-      }
-      return { status: await window.electronAPI.asrStatus() };
-    }
-    case 'asr-open-session': {
-      // Gate order: global Transcription switch first, then per-tool consent.
-      // Capability checks (`capabilities()`) are intentionally not gated —
-      // advertising what Moss can do is not the same as giving a tool
-      // permission to actually use it.
-      if (!mossStore.persistedStore.localAiEnabled.value()) {
-        throw new Error('Transcription is disabled in Moss settings');
-      }
-      if (source.type !== 'applet') {
-        throw new Error('Local ASR is only available from applet iframes');
-      }
-      const appletId = encodeHashToBase64(source.appletHash);
-      let decision = mossStore.persistedStore.appletAsrConsent.value(appletId);
-      if (decision === undefined) {
-        const appletName = await resolveAppletName(mossStore, source.appletHash);
-        // Native dialog — the main process attaches it to the
-        // BrowserWindow that initiated the request (a WAL window if
-        // the call came from one). That way it isn't hidden behind
-        // whatever the user is actually looking at.
-        decision = await window.electronAPI.asrRequestConsent({
-          appletName,
-          senderWebContentsId,
-        });
-        mossStore.persistedStore.appletAsrConsent.set(decision, appletId);
-      }
-      if (decision === 'denied') {
-        throw new Error('Local ASR access denied by user');
-      }
-      const result = await window.electronAPI.asrOpenSession(message.opts ?? {});
-      // Register the session with its applet, for event routing and
-      // ownership checks, and with the view that opened it, so the
-      // session is released when that iframe or WAL window goes away
-      // even if the tool never calls close().
-      const origin: SessionOrigin =
-        eventSource === 'wal-window'
-          ? { walWebContentsId: senderWebContentsId }
-          : { iframeId: mossStore.iframeStore.findIframeIdBySource(eventSource) };
-      getAsrRendererBridge().registerSession(result.sessionId, appletId, origin);
-      return result;
-    }
-    case 'asr-push-audio': {
-      assertAsrSessionOwner(source, message.sessionId);
-      await window.electronAPI.asrPushAudio({
-        sessionId: message.sessionId,
-        pcm: message.pcm,
-        endOfUtterance: message.endOfUtterance,
-      });
-      return undefined;
-    }
-    case 'asr-close-session': {
-      assertAsrSessionOwner(source, message.sessionId);
-      await window.electronAPI.asrCloseSession({ sessionId: message.sessionId });
-      getAsrRendererBridge().unregisterSession(message.sessionId);
-      return undefined;
+      const caller: ToolServiceCaller =
+        source.type === 'applet'
+          ? {
+              kind: 'applet',
+              appletId: encodeHashToBase64(source.appletHash),
+              name: await resolveAppletName(mossStore, source.appletHash),
+            }
+          : {
+              kind: 'cross-group',
+              toolId: source.toolCompatibilityId,
+              name: source.toolCompatibilityId,
+            };
+      return handleFrameServiceCall(
+        message,
+        caller,
+        mossStore.iframeStore.findIframeIdBySource(eventSource),
+      );
     }
     case 'get-record-info': {
       const location = await toPromise(
@@ -623,18 +544,6 @@ export async function handleAppletIframeMessage(
       return selectScreenOrWindow();
     case 'user-select-screen-area':
       return selectScreenArea();
-    case 'request-audio-sources': {
-      const iframeKey = mossStore.iframeStore.findIframeIdBySource(eventSource);
-      let toolName: string;
-      if (source.type === 'applet') {
-        const appletStore = await toPromise(mossStore.appletStores.get(source.appletHash)!);
-        toolName = appletStore?.applet.custom_name ?? encodeHashToBase64(source.appletHash);
-      } else {
-        toolName = source.toolCompatibilityId;
-      }
-      const outcome = await audioSourceGrantsClient.request({ iframeKey, toolName });
-      return audioSourceReply(outcome);
-    }
     case 'toggle-pocket':
       return openViews.toggleClipboard();
     case 'notify-frame': {
@@ -1326,20 +1235,4 @@ async function getFirstGroupStoreForHrl(
     return undefined;
   }
   return Array.from(groupsForApplet.values())[0];
-}
-
-/**
- * Only the applet that opened an ASR session may push audio to it or
- * close it; session ids are opaque strings that any iframe could guess
- * or observe, so ownership is checked here rather than trusted.
- */
-function assertAsrSessionOwner(source: IframeKind, sessionId: string): void {
-  const owner = getAsrRendererBridge().appletIdForSession(sessionId);
-  if (
-    source.type !== 'applet' ||
-    owner === undefined ||
-    owner !== encodeHashToBase64(source.appletHash)
-  ) {
-    throw new Error('ASR session not owned by this applet');
-  }
 }

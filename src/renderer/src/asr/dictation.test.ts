@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AsrIncomingEvent, AsrSessionOptions } from '@theweave/api';
+import type { AsrServiceEvent, AsrSessionOptions } from '@theweave/api';
 
 import {
   appendTranscript,
@@ -44,7 +44,7 @@ class FakeMic implements MicCapture {
 }
 
 function makeHost(mic = new FakeMic()) {
-  const listeners = new Map<string, (ev: AsrIncomingEvent) => void>();
+  const listeners = new Map<string, (ev: AsrServiceEvent) => void>();
   const pushed: { sessionId: string; pcm: Uint8Array }[] = [];
   const opened: AsrSessionOptions[] = [];
   const host = {
@@ -58,7 +58,7 @@ function makeHost(mic = new FakeMic()) {
       pushed.push(req);
     }),
     closeSession: vi.fn(async (_req: { sessionId: string }): Promise<void> => undefined),
-    registerListener: vi.fn((sessionId: string, l: (ev: AsrIncomingEvent) => void) => {
+    registerListener: vi.fn((sessionId: string, l: (ev: AsrServiceEvent) => void) => {
       listeners.set(sessionId, l);
     }),
     unregister: vi.fn((sessionId: string) => {
@@ -150,8 +150,8 @@ describe('Dictation events', () => {
     const { dictation, texts } = makeDictation(host);
     await dictation.start();
     const emit = listeners.get('s1')!;
-    emit({ sessionId: 's1', eventType: 'final', text: '  hello there ', tStart: 0, tEnd: 1 });
-    emit({ sessionId: 's1', eventType: 'final', text: '   ', tStart: 1, tEnd: 2 });
+    emit({ kind: 'final', text: '  hello there ', tStart: 0, tEnd: 1 });
+    emit({ kind: 'final', text: '   ', tStart: 1, tEnd: 2 });
     expect(texts).toEqual(['hello there']);
   });
 
@@ -159,7 +159,7 @@ describe('Dictation events', () => {
     const { host, mic, listeners } = makeHost();
     const { dictation, errors } = makeDictation(host);
     await dictation.start();
-    listeners.get('s1')!({ sessionId: 's1', eventType: 'error', error: 'server died' });
+    listeners.get('s1')!({ kind: 'error', error: 'server died' });
     expect(errors).toEqual(['server died']);
     expect(mic.stopped).toBe(true);
     expect(dictation.state).toBe('idle');
@@ -191,8 +191,7 @@ describe('Dictation.stop', () => {
     const { dictation, texts } = makeDictation(host);
     host.closeSession.mockImplementation(async ({ sessionId }) => {
       listeners.get(sessionId)!({
-        sessionId,
-        eventType: 'final',
+        kind: 'final',
         text: 'last words',
         tStart: 0,
         tEnd: 1,
@@ -279,8 +278,8 @@ describe('Dictation marker filtering', () => {
     const { dictation, texts } = makeDictation(host);
     await dictation.start();
     const emit = listeners.get('s1')!;
-    emit({ sessionId: 's1', eventType: 'final', text: '[BLANK_AUDIO]', tStart: 0, tEnd: 1 });
-    emit({ sessionId: 's1', eventType: 'final', text: 'hi [BLANK_AUDIO]', tStart: 1, tEnd: 2 });
+    emit({ kind: 'final', text: '[BLANK_AUDIO]', tStart: 0, tEnd: 1 });
+    emit({ kind: 'final', text: 'hi [BLANK_AUDIO]', tStart: 1, tEnd: 2 });
     expect(texts).toEqual(['hi']);
   });
 });

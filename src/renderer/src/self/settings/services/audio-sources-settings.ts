@@ -1,5 +1,6 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
+import { servicesState } from '../../../services/services-state.js';
 import { localized, msg } from '@lit/localize';
 import { StoreSubscriber } from '@holochain-open-dev/stores';
 import type { AudioCapabilities } from '@theweave/moss-types';
@@ -11,7 +12,6 @@ import type { MossDialog } from '../../../ui/moss-dialog.js';
 
 import { mossStyles } from '../../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { PersistedStore } from '../../../persisted-store.js';
 import { getAudioCapabilities, stopAudioSources } from '../../../electron-api.js';
 import { audioSourceGrants } from '../../../audio-sources/grants-store.js';
 import { formatGrantSummary } from '../../../audio-sources/grant-summary.js';
@@ -21,7 +21,6 @@ import { audioAvailabilityState } from './audio-availability-state.js';
 @localized()
 @customElement('moss-audio-sources-settings')
 export class MossAudioSourcesSettings extends LitElement {
-  private _persistedStore = new PersistedStore();
   _grants = new StoreSubscriber(
     this,
     () => audioSourceGrants,
@@ -36,7 +35,7 @@ export class MossAudioSourcesSettings extends LitElement {
   private _aboutDialog!: MossDialog;
 
   firstUpdated() {
-    this._enabled = this._persistedStore.audioSourcesEnabled.value();
+    this._enabled = servicesState().isEnabled('audio-sources');
   }
 
   // Probing loads the native audio addon, so it runs only when the user asks.
@@ -51,7 +50,7 @@ export class MossAudioSourcesSettings extends LitElement {
 
   private toggle(e: Event) {
     const checked = (e.target as HTMLInputElement).checked;
-    this._persistedStore.audioSourcesEnabled.set(checked);
+    void servicesState().setEnabled('audio-sources', checked);
     this._enabled = checked;
   }
 

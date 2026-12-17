@@ -25,7 +25,6 @@ function rig(overrides: Partial<AudioSourceGrantsClientBindings> = {}) {
   const armPortDeadline = vi.fn();
   const cancelPortExpectation = vi.fn();
   const b: AudioSourceGrantsClientBindings = {
-    isEnabled: () => true,
     newRequestId: () => 'r1',
     requestAudioSources,
     stopAudioSources,
@@ -49,17 +48,9 @@ function rig(overrides: Partial<AudioSourceGrantsClientBindings> = {}) {
   };
 }
 
-describe('AudioSourceGrantsClient.request', () => {
-  it('switch off → refused as disabled without touching main', async () => {
-    const r = rig({ isEnabled: () => false });
-    expect(await r.client.request({ iframeKey: 'i1', toolName: 'Presence' })).toEqual({
-      status: 'refused',
-      reason: 'disabled',
-    });
-    expect(r.requestAudioSources).not.toHaveBeenCalled();
-    expect(r.expectPort).not.toHaveBeenCalled();
-  });
+const PRESENCE = { kind: 'applet' as const, appletId: 'A', name: 'Presence' };
 
+describe('AudioSourceGrantsClient.request', () => {
   it('arms the port expectation BEFORE invoking main, arms the deadline only AFTER, then returns result + port', async () => {
     const order: string[] = [];
     const r = rig({
@@ -75,10 +66,14 @@ describe('AudioSourceGrantsClient.request', () => {
         order.push('armDeadline');
       }),
     });
-    const out = await r.client.request({ iframeKey: 'i1', toolName: 'Presence' });
+    const out = await r.client.request({ iframeKey: 'i1', caller: PRESENCE });
     expect(order).toEqual(['expect', 'invoke', 'armDeadline']);
     expect(granted(out).result.grantId).toBe('g1');
-    expect(r.requestAudioSources).toHaveBeenCalledWith({ requestId: 'r1', toolName: 'Presence' });
+    expect(r.requestAudioSources).toHaveBeenCalledWith({
+      requestId: 'r1',
+      caller: PRESENCE,
+      frameKey: 'i1',
+    });
   });
 
   it('main cancels → cancelled, expectation cancelled, deadline never armed', async () => {
@@ -87,7 +82,7 @@ describe('AudioSourceGrantsClient.request', () => {
         async (): Promise<AudioSourceRequestOutcome> => ({ status: 'cancelled' }),
       ),
     });
-    expect(await r.client.request({ iframeKey: 'i1', toolName: 'Presence' })).toEqual({
+    expect(await r.client.request({ iframeKey: 'i1', caller: PRESENCE })).toEqual({
       status: 'cancelled',
     });
     expect(r.client.grantIdsFor('i1')).toEqual([]);
@@ -104,7 +99,7 @@ describe('AudioSourceGrantsClient.request', () => {
         }),
       ),
     });
-    expect(await r.client.request({ iframeKey: 'i1', toolName: 'Presence' })).toEqual({
+    expect(await r.client.request({ iframeKey: 'i1', caller: PRESENCE })).toEqual({
       status: 'refused',
       reason: 'unsupported',
     });
@@ -119,7 +114,7 @@ describe('AudioSourceGrantsClient.request', () => {
         throw failure;
       }),
     });
-    await expect(r.client.request({ iframeKey: 'i1', toolName: 'Presence' })).rejects.toBe(failure);
+    await expect(r.client.request({ iframeKey: 'i1', caller: PRESENCE })).rejects.toBe(failure);
     expect(r.cancelPortExpectation).toHaveBeenCalledWith('r1');
     expect(r.armPortDeadline).not.toHaveBeenCalled();
   });
@@ -130,7 +125,7 @@ describe('AudioSourceGrantsClient.request', () => {
         throw new Error('timed out');
       }),
     });
-    await expect(r.client.request({ iframeKey: 'i1', toolName: 'Presence' })).rejects.toThrow(
+    await expect(r.client.request({ iframeKey: 'i1', caller: PRESENCE })).rejects.toThrow(
       /timed out/,
     );
     expect(r.stopAudioSources).toHaveBeenCalledWith('g1', 'iframe-unloaded');
@@ -139,7 +134,7 @@ describe('AudioSourceGrantsClient.request', () => {
 
   it('an unregistered iframe is refused before main is asked', async () => {
     const r = rig();
-    await expect(r.client.request({ iframeKey: undefined, toolName: 'Presence' })).rejects.toThrow(
+    await expect(r.client.request({ iframeKey: undefined, caller: PRESENCE })).rejects.toThrow(
       /not registered with the host/,
     );
     expect(r.requestAudioSources).not.toHaveBeenCalled();
@@ -152,7 +147,7 @@ describe('AudioSourceGrantsClient.request', () => {
     const r = rig({
       expectPort: vi.fn(() => new Promise<MessagePort>((res) => (deliverPort = res))),
     });
-    const pending = r.client.request({ iframeKey: 'i1', toolName: 'Presence' });
+    const pending = r.client.request({ iframeKey: 'i1', caller: PRESENCE });
     // Let the invoke resolve; the port is still in flight.
     await new Promise((res) => setTimeout(res, 0));
     expect(r.client.grantIdsFor('i1')).toEqual(['g1']);
@@ -169,7 +164,7 @@ describe('AudioSourceGrantsClient.request', () => {
 
   it('records the grant under its iframe key', async () => {
     const r = rig();
-    await r.client.request({ iframeKey: 'i1', toolName: 'Presence' });
+    await r.client.request({ iframeKey: 'i1', caller: PRESENCE });
     expect(r.client.grantIdsFor('i1')).toEqual(['g1']);
   });
 });
@@ -186,9 +181,18 @@ describe('AudioSourceGrantsClient.endForIframe', () => {
         }),
       ),
     });
-    await r.client.request({ iframeKey: 'i1', toolName: 'A' });
-    await r.client.request({ iframeKey: 'i1', toolName: 'A' });
-    await r.client.request({ iframeKey: 'i2', toolName: 'B' });
+    await r.client.request({
+      iframeKey: 'i1',
+      caller: { kind: 'applet', appletId: 'A', name: 'A' },
+    });
+    await r.client.request({
+      iframeKey: 'i1',
+      caller: { kind: 'applet', appletId: 'A', name: 'A' },
+    });
+    await r.client.request({
+      iframeKey: 'i2',
+      caller: { kind: 'applet', appletId: 'B', name: 'B' },
+    });
     await r.client.endForIframe('i1');
     expect(r.stopAudioSources.mock.calls).toEqual([
       ['g-r1', 'iframe-unloaded'],
@@ -220,9 +224,18 @@ describe('AudioSourceGrantsClient.endForIframe', () => {
       ),
       stopAudioSources,
     });
-    await r.client.request({ iframeKey: 'i1', toolName: 'A' });
-    await r.client.request({ iframeKey: 'i1', toolName: 'A' });
-    await r.client.request({ iframeKey: 'i1', toolName: 'A' });
+    await r.client.request({
+      iframeKey: 'i1',
+      caller: { kind: 'applet', appletId: 'A', name: 'A' },
+    });
+    await r.client.request({
+      iframeKey: 'i1',
+      caller: { kind: 'applet', appletId: 'A', name: 'A' },
+    });
+    await r.client.request({
+      iframeKey: 'i1',
+      caller: { kind: 'applet', appletId: 'A', name: 'A' },
+    });
 
     await expect(r.client.endForIframe('i1')).rejects.toBe(failure);
     expect(stopAudioSources.mock.calls).toEqual([

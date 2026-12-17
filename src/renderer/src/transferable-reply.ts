@@ -3,7 +3,7 @@ import type { AudioSourceGrantOutcome } from './audio-sources/grants-client.js';
 
 /**
  * A handler result that must be posted with a transfer list. Only
- * `request-audio-sources` produces one; every other reply stays a plain value.
+ * An Audio Sources service call produces one; every other reply stays a plain value.
  */
 export class TransferableReply<T = unknown> {
   constructor(
@@ -13,7 +13,7 @@ export class TransferableReply<T = unknown> {
 }
 
 /**
- * The reply a Tool's `request-audio-sources` gets. A grant travels with its
+ * The reply a Tool's Audio Sources request gets. A grant travels with its
  * port in the transfer list; a cancel or refusal is a plain value.
  */
 export function audioSourceReply(

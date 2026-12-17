@@ -36,11 +36,13 @@ import { decodeHashFromBase64 } from '@holochain/client';
 
 import { mossStoreContext } from '../../../context.js';
 import { MossStore } from '../../../moss-store.js';
-import { APPLET_ASR_CONSENT_CHANGED_EVENT } from '../../../persisted-store.js';
+import { SERVICES_STATE_CHANGED, servicesState } from '../../../services/services-state.js';
+import { mossServices } from '../../../services/singletons.js';
+
+const APPLET_CALLER_PREFIX = 'applet:';
 import { mossStyles } from '../../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
 import { resolveAppletName } from '../../../applets/applet-name.js';
-import { getAsrRendererBridge } from '../../../applets/asr-bridge.js';
 
 interface GrantRow {
   appletId: AppletId;
@@ -86,14 +88,15 @@ export class MossTranscriptionSettings extends LitElement {
   private unsubscribeEnded: (() => void) | null = null;
 
   private onGrantsChanged = () => {
+    this.enabled = servicesState().isEnabled('asr');
     void this.refreshGrants();
   };
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.enabled = this.mossStore.persistedStore.localAiEnabled.value();
+    this.enabled = servicesState().isEnabled('asr');
     void this.refresh();
-    window.addEventListener(APPLET_ASR_CONSENT_CHANGED_EVENT, this.onGrantsChanged);
+    window.addEventListener(SERVICES_STATE_CHANGED, this.onGrantsChanged);
     this.unsubscribeProgress = window.electronAPI.onAsrModelDownloadProgress(
       this.onDownloadProgress,
     );
@@ -102,7 +105,7 @@ export class MossTranscriptionSettings extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
-    window.removeEventListener(APPLET_ASR_CONSENT_CHANGED_EVENT, this.onGrantsChanged);
+    window.removeEventListener(SERVICES_STATE_CHANGED, this.onGrantsChanged);
     this.unsubscribeProgress?.();
     this.unsubscribeProgress = null;
     this.unsubscribeEnded?.();
@@ -205,7 +208,10 @@ export class MossTranscriptionSettings extends LitElement {
   private async refreshCapabilities(): Promise<void> {
     this.capabilitiesError = null;
     try {
-      this.capabilities = await window.electronAPI.asrCapabilities();
+      this.capabilities = (await mossServices().call(
+        'asr',
+        'capabilities',
+      )) as LocalModelCapabilities;
     } catch (e) {
       this.capabilitiesError = (e as Error).message;
       this.capabilities = null;
@@ -213,7 +219,13 @@ export class MossTranscriptionSettings extends LitElement {
   }
 
   private async refreshGrants(): Promise<void> {
-    const raw = this.mossStore.persistedStore.listAppletAsrConsents();
+    const raw = servicesState()
+      .grants('asr')
+      .filter((g) => g.callerKey.startsWith(APPLET_CALLER_PREFIX))
+      .map((g) => ({
+        appletId: g.callerKey.slice(APPLET_CALLER_PREFIX.length) as AppletId,
+        value: g.decision,
+      }));
     const rows = await Promise.all(
       raw.map(
         async (g): Promise<GrantRow> => ({
@@ -231,14 +243,13 @@ export class MossTranscriptionSettings extends LitElement {
 
   private onEnabledChange(checked: boolean): void {
     this.enabled = checked;
-    this.mossStore.persistedStore.localAiEnabled.set(checked);
-    if (!checked) void getAsrRendererBridge().closeAllSessions();
+    // Main closes every open session when the switch goes off.
+    void servicesState().setEnabled('asr', checked);
   }
 
   private revoke(appletId: AppletId): void {
-    this.mossStore.persistedStore.revokeAppletAsrConsent(appletId);
-    void getAsrRendererBridge().closeSessionsForApplet(appletId);
-    void this.refreshGrants();
+    // Main closes the tool's open sessions when its grant is revoked.
+    void servicesState().revoke('asr', `${APPLET_CALLER_PREFIX}${appletId}`);
   }
 
   @query('#about-dialog')

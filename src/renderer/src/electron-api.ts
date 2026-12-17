@@ -19,13 +19,9 @@ import {
   WeaveLocation,
   ScreenSelection,
 } from '@theweave/api';
-import type {
-  AsrIncomingEvent,
-  AsrSessionOptions,
-  LocalModelCapabilities,
-  AsrHostStatus,
-  ToolWeaveConfig,
-} from '@theweave/api';
+import type { AsrHostStatus, ToolWeaveConfig } from '@theweave/api';
+import type { ServiceCallIpcRequest, ServiceEventIpcMessage } from './services/service-bridge.js';
+import type { ServiceGrantView, ServicesStateView } from './services/services-state.js';
 import {
   AppAssetsInfo,
   AppHashes,
@@ -33,7 +29,6 @@ import {
   AudioCapabilities,
   AudioSourceGrantInfo,
   AudioSourcePickerRequest,
-  AudioSourceRequestOutcome,
   DistributionInfo,
   AsrModelDownloadEnded,
   AsrModelDownloadProgress,
@@ -219,7 +214,6 @@ declare global {
           payload: {
             message: AppletToParentMessage;
             id: string;
-            senderWebContentsId?: number;
           },
         ) => void,
       ) => void;
@@ -336,10 +330,6 @@ declare global {
       ) => Promise<void>;
       selectScreenOrWindow: () => Promise<string>;
       selectScreenArea: () => Promise<ScreenSelection>;
-      requestAudioSources: (req: {
-        requestId: string;
-        toolName: string;
-      }) => Promise<AudioSourceRequestOutcome>;
       stopAudioSources: (
         grantId: string,
         reason: 'user-stopped' | 'iframe-unloaded',
@@ -438,24 +428,27 @@ declare global {
           payload: { bytes: Uint8Array; address: string; port: number },
         ) => unknown,
       ) => void;
-      // ── Local ASR (whisper.cpp via Moss main) ──
-      asrRequestConsent: (req: {
-        appletName: string;
-        senderWebContentsId?: number;
-      }) => Promise<'granted' | 'denied'>;
-      asrWarmUp: () => Promise<void>;
-      asrStatus: () => Promise<AsrHostStatus>;
+      // ── Host services (src/main/services) ──
+      serviceCall: (req: ServiceCallIpcRequest) => Promise<unknown>;
+      serviceReleaseFrame: (frameKey: string) => Promise<void>;
+      onServiceEvent: (
+        callback: (e: Electron.IpcRendererEvent, m: ServiceEventIpcMessage) => void,
+      ) => void;
+      servicesState: () => Promise<ServicesStateView>;
+      servicesStateSync: () => ServicesStateView;
+      onServicesStateChanged: (
+        callback: (e: Electron.IpcRendererEvent, s: ServicesStateView) => void,
+      ) => void;
+      servicesSetEnabled: (service: string, enabled: boolean) => Promise<void>;
+      servicesRevoke: (service: string, callerKey: string, scope?: string) => Promise<void>;
+      servicesImportLegacy: (legacy: {
+        enabled: Record<string, boolean>;
+        grants: ServiceGrantView[];
+      }) => Promise<void>;
+      // ── Local ASR settings ──
       onAsrStatus: (
         callback: (e: Electron.IpcRendererEvent, status: AsrHostStatus) => void,
       ) => void;
-      asrCapabilities: () => Promise<LocalModelCapabilities>;
-      asrOpenSession: (opts: AsrSessionOptions) => Promise<{ sessionId: string }>;
-      asrPushAudio: (req: {
-        sessionId: string;
-        pcm: Uint8Array;
-        endOfUtterance?: boolean;
-      }) => Promise<void>;
-      asrCloseSession: (req: { sessionId: string }) => Promise<void>;
       asrModelsList: () => Promise<AsrModelListEntry[]>;
       asrModelDownload: (req: { id: string }) => Promise<'complete' | 'cancelled'>;
       asrModelCancelDownload: (req: { id: string }) => Promise<void>;
@@ -470,9 +463,6 @@ declare global {
       ) => () => void;
       onWalWindowClosed: (
         callback: (e: Electron.IpcRendererEvent, info: { webContentsId: number }) => void,
-      ) => void;
-      onAsrEvent: (
-        callback: (e: Electron.IpcRendererEvent, event: AsrIncomingEvent) => void,
       ) => void;
     };
     __ZOME_CALL_LOGGING_ENABLED__: boolean;
@@ -668,9 +658,6 @@ export async function selectScreenArea(): Promise<ScreenSelection> {
   return window.electronAPI.selectScreenArea();
 }
 
-export async function requestAudioSources(req: { requestId: string; toolName: string }) {
-  return window.electronAPI.requestAudioSources(req);
-}
 export async function stopAudioSources(
   grantId: string,
   reason: 'user-stopped' | 'iframe-unloaded',

@@ -7,9 +7,9 @@ describe('assertValidRequest', () => {
   });
 
   it('throws for a malformed request, naming its type, so the host replies with an error', () => {
-    expect(() => assertValidRequest({ type: 'request-audio-sources', pid: 5 })).toThrow(
-      /request-audio-sources/,
-    );
+    expect(() =>
+      assertValidRequest({ type: 'service-call', service: 'asr', op: 'status', pid: 5 }),
+    ).toThrow(/service-call/);
   });
 
   it('throws for a request with an unknown type', () => {
