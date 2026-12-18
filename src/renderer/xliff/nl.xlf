@@ -4751,6 +4751,50 @@ begint nu</target>
   <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
   <target>Lid worden van een groep met een uitnodiging via het lokale netwerk heeft deze schakelaar niet nodig. Moss luistert alleen naar uitnodigingen op het netwerk zolang het uitnodigings- of deelnamevenster open is. Deze schakelaar is voor daarna: hij laat de leden van je groepen elkaar op dit netwerk blijven vinden.</target>
 </trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>Het relay kon niet worden opgeslagen.</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>Geen relay</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>Relay</target>
+</trans-unit>
+<trans-unit id="s1a6da2fddcc4dd22">
+  <source>A relay carries a call when two people cannot connect directly. A steward sets up the relay for a group. Moss contacts it only for tools that you allow.</source>
+  <target>Een relay draagt een gesprek wanneer twee mensen niet direct verbinding kunnen maken. Een steward stelt het relay voor een groep in. Moss maakt er alleen contact mee voor tools die je toestaat.</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>Nog geen tool gebruikt een relay.</target>
+</trans-unit>
+<trans-unit id="sbfcb7ee9d5fcc754">
+  <source>Enter a broker address that starts with https://.</source>
+  <target>Voer een brokeradres in dat begint met https://.</target>
+</trans-unit>
+<trans-unit id="s5c61462d35109098">
+  <source>Enter the group ID.</source>
+  <target>Voer de groeps-ID in.</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>Voer het toegangstoken in.</target>
+</trans-unit>
+<trans-unit id="s5a51e9499012622c">
+  <source>Broker address</source>
+  <target>Brokeradres</target>
+</trans-unit>
+<trans-unit id="s92a42b627ac792a6">
+  <source>Access token</source>
+  <target>Toegangstoken</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>Relay verwijderen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

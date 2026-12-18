@@ -9,7 +9,8 @@ export interface RelayConfig {
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 
-function isAllowedUrl(text: string, allowLocalHttp: boolean): boolean {
+/** HTTPS, or in dev mode plain http to this machine. */
+export function isAllowedBrokerUrl(text: string, allowLocalHttp: boolean): boolean {
   let url: URL;
   try {
     url = new URL(text);
@@ -38,7 +39,7 @@ export function parseRelayConfig(
   if (typeof r.groupId !== 'string' || r.groupId === '') return undefined;
   if (typeof r.token !== 'string') return undefined;
   if (r.label !== undefined && typeof r.label !== 'string') return undefined;
-  if (!isAllowedUrl(r.brokerUrl, opts.allowLocalHttp === true)) return undefined;
+  if (!isAllowedBrokerUrl(r.brokerUrl, opts.allowLocalHttp === true)) return undefined;
   const config: RelayConfig = { version: 1, brokerUrl: r.brokerUrl, groupId: r.groupId, token: r.token };
   if (r.label !== undefined) config.label = r.label;
   return config;

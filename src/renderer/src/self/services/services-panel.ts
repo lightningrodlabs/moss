@@ -12,6 +12,7 @@ import { LOCAL_NETWORK_ID, serviceNav, type ServiceNavEntry } from './service-na
 import { LOCAL_NETWORK_CHANGED } from './local-network-service.js';
 import './transcription-service.js';
 import './audio-sources-service.js';
+import './relay-service.js';
 import './membrane-service.js';
 import './local-network-service.js';
 
@@ -81,6 +82,8 @@ export class MossServicesPanel extends LitElement {
         return msg('Transcription');
       case 'audio-sources':
         return msg('Audio Sources');
+      case 'relay':
+        return msg('Relay');
       case 'membrane':
         return msg('Membrane');
       case LOCAL_NETWORK_ID:
@@ -116,6 +119,8 @@ export class MossServicesPanel extends LitElement {
         return html`<moss-audio-sources-service
           .description=${description}
         ></moss-audio-sources-service>`;
+      case 'relay':
+        return html`<moss-relay-service .description=${description}></moss-relay-service>`;
       case 'membrane':
         return html`<moss-membrane-service .description=${description}></moss-membrane-service>`;
       case LOCAL_NETWORK_ID:

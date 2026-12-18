@@ -4751,6 +4751,50 @@ starts now</source>
   <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
   <target>Yerel ağ davetiyle bir gruba katılmak için bu anahtar gerekmez. Moss ağda davetleri yalnızca davet veya katılma penceresi açıkken dinler. Bu anahtar sonrası içindir: gruplarınızın üyelerinin bu ağda birbirini bulmaya devam etmesini sağlar.</target>
 </trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>Aktarıcı kaydedilemedi.</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>Aktarıcı yok</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>Aktarıcı</target>
+</trans-unit>
+<trans-unit id="s1a6da2fddcc4dd22">
+  <source>A relay carries a call when two people cannot connect directly. A steward sets up the relay for a group. Moss contacts it only for tools that you allow.</source>
+  <target>Aktarıcı, iki kişi doğrudan bağlanamadığında bir aramayı taşır. Bir grubun aktarıcısını bir Rehber kurar. Moss ona yalnızca izin verdiğiniz araçlar için bağlanır.</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>Henüz hiçbir araç aktarıcı kullanmıyor.</target>
+</trans-unit>
+<trans-unit id="sbfcb7ee9d5fcc754">
+  <source>Enter a broker address that starts with https://.</source>
+  <target>Lütfen https:// ile başlayan bir broker adresi girin.</target>
+</trans-unit>
+<trans-unit id="s5c61462d35109098">
+  <source>Enter the group ID.</source>
+  <target>Lütfen grup kimliğini girin.</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>Lütfen erişim belirtecini girin.</target>
+</trans-unit>
+<trans-unit id="s5a51e9499012622c">
+  <source>Broker address</source>
+  <target>Broker adresi</target>
+</trans-unit>
+<trans-unit id="s92a42b627ac792a6">
+  <source>Access token</source>
+  <target>Erişim belirteci</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>Aktarıcıyı kaldır</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

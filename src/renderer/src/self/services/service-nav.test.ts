@@ -28,6 +28,14 @@ describe('serviceNav', () => {
     expect(nav.map((e) => e.id)).toEqual(['asr', 'git', 'zeta', LOCAL_NETWORK_ID]);
   });
 
+  it('puts Relay between Audio Sources and Membrane', () => {
+    const nav = serviceNav(
+      [described('membrane', false), described('relay', false), described('audio-sources', true)],
+      false,
+    );
+    expect(nav.map((e) => e.id)).toEqual(['audio-sources', 'relay', 'membrane', LOCAL_NETWORK_ID]);
+  });
+
   it('carries each switch, with Local Network off until its state is known', () => {
     const nav = serviceNav([described('asr', true)], undefined);
     expect(nav).toEqual([
