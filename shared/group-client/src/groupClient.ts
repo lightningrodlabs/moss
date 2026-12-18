@@ -37,6 +37,8 @@ import {
   GroupProfile,
   Accountability,
 } from './types.js';
+import type { RelayConfig } from '@theweave/turn-broker-client';
+import { GROUP_RELAY_NAME, decodeRelayRecord, encodeRelayRecord } from './relay-record.js';
 
 export class GroupClient {
   /**
@@ -387,6 +389,29 @@ export class GroupClient {
     local: boolean = true,
   ): Promise<EntryRecord<GroupMetaData> | undefined> {
     return this.getGroupMetaData(GROUP_DESCRIPTION_NAME, local);
+  }
+
+  async setGroupRelay(
+    permissionHash: ActionHash | undefined,
+    config: RelayConfig | null,
+  ): Promise<EntryRecord<GroupMetaData>> {
+    return this.setGroupMetaData({
+      permission_hash: permissionHash,
+      name: GROUP_RELAY_NAME,
+      data: encodeRelayRecord(config),
+    });
+  }
+
+  /**
+   * @param local Whether to use GetStrategy::Local or not
+   * @returns The steward's relay config, or undefined if none is set or it is invalid
+   */
+  async getGroupRelay(
+    local: boolean = true,
+    opts?: { allowLocalHttp?: boolean },
+  ): Promise<RelayConfig | undefined> {
+    const record = await this.getGroupMetaData(GROUP_RELAY_NAME, local);
+    return decodeRelayRecord(record?.entry.data, opts);
   }
 
   async setGroupAppletsMetaData(
