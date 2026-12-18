@@ -35,6 +35,7 @@ import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
 import type { ServicesApi } from './services.js';
 import type { MembraneApi } from './membrane.js';
+import type { RelayApi } from './relay.js';
 import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
@@ -369,6 +370,11 @@ export interface WeaveServices {
    */
   membrane?: MembraneApi;
   /**
+   * @experimental TURN/STUN servers from the group's relay, for tools that use
+   * WebRTC. Needs the person's grant. Undefined on hosts without it.
+   */
+  relay?: RelayApi;
+  /**
    *
    * @returns Version of Moss within which this method is being called in
    */
@@ -689,6 +695,11 @@ export class WeaveClient implements WeaveServices {
   /** @experimental A group's membrane to the web. Undefined on hosts without it. */
   get membrane(): MembraneApi | undefined {
     return window.__WEAVE_API__.membrane;
+  }
+
+  /** @experimental The group's relay for WebRTC. Undefined on hosts without it. */
+  get relay(): RelayApi | undefined {
+    return window.__WEAVE_API__.relay;
   }
 
   /** Host service discovery. Undefined on hosts without services. */
