@@ -1,0 +1,13 @@
+# Secrets are never listed here. Set each with `wrangler secret put <NAME>`:
+# ADMIN_KEY, CF_TURN_KEY_ID, CF_TURN_API_TOKEN (or COTURN_SECRET, COTURN_URLS).
+name = "turn-broker"
+main = "dist/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+PROVIDER = "cloudflare"
+MAX_TTL = "86400"
+
+[[kv_namespaces]]
+binding = "BROKER"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
