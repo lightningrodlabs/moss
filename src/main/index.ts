@@ -68,6 +68,7 @@ import { BINARIES_DIRECTORY, RESOURCES_DIRECTORY } from './const';
 import { registerAsrIpc } from './asr/wireUp';
 import { wireUpServiceRegistry } from './services/wireUp';
 import { wireUpMembrane } from './membrane/wireUp';
+import { wireUpRelay } from './relay/wireUp';
 import type { ServiceRegistry } from './services/registry';
 import { relayTimeoutMs } from './appletRelayPolicy';
 import { MOSS_CONFIG, feedbackWorkerUrl } from './mossConfig';
@@ -1189,6 +1190,11 @@ if (!RUNNING_WITH_COMMAND) {
 
     wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir, {
       devTargets: app.isPackaged ? undefined : process.env.MOSS_MEMBRANE_TARGETS,
+    });
+
+    wireUpRelay(SERVICE_REGISTRY, {
+      rustHandler: () => WE_RUST_HANDLER,
+      allowLocalHttp: !app.isPackaged,
     });
 
     registerIPCHandlers(notificationIcon);

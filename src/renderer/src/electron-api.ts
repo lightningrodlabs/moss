@@ -20,6 +20,7 @@ import {
   ScreenSelection,
 } from '@theweave/api';
 import type { AsrHostStatus, ToolWeaveConfig } from '@theweave/api';
+import type { RelayConfig } from '@theweave/turn-broker-client';
 import type { ServiceCallIpcRequest, ServiceEventIpcMessage } from './services/service-bridge.js';
 import type { ServiceGrantView, ServicesStateView } from './services/services-state.js';
 import {
@@ -459,6 +460,13 @@ declare global {
         publishKey: string;
       }) => Promise<void>;
       membraneTargetsRemove: (id: string) => Promise<void>;
+      relayConfigSet: (
+        mossGroupId: string,
+        relay: { config: RelayConfig; agentPubKey: Uint8Array } | undefined,
+      ) => Promise<void>;
+      relayConfigList: () => Promise<
+        Array<{ mossGroupId: string; brokerOrigin: string; label?: string }>
+      >;
       servicesImportLegacy: (legacy: {
         enabled: Record<string, boolean>;
         grants: ServiceGrantView[];
