@@ -1,4 +1,4 @@
-import type { IceServer, TurnProvider } from './handler';
+import type { IceServer, TurnProvider } from './handler.js';
 
 const CLOUDFLARE_ENDPOINT = 'https://rtc.live.cloudflare.com/v1/turn/keys';
 
