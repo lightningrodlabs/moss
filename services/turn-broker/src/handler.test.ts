@@ -12,7 +12,7 @@ import { memoryStorage, type BrokerStorage } from './storage';
 const BASE = 'https://broker.example.org';
 const NOW = Date.UTC(2026, 11, 18, 10, 0, 0);
 const SECRET = 'secret-token-xyz';
-const ADMIN = 'admin-key';
+const ADMIN = 'admin-key-0123456789';
 
 function b64u(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('base64url');
@@ -112,19 +112,27 @@ describe('turn broker: client route', () => {
     expect(h.calls).toEqual([{ ttl: 3600, label: h.agent.id.slice(0, 12) }]);
   });
 
-  it('checks the signature before the token', async () => {
+  it('checks the signature before looking up the group', async () => {
     const h = await harness();
-    const other = await newAgent();
-    const req = await h.signedRequest({ body: { token: 'wrong' } });
+    let lookups = 0;
+    const real = h.storage.getGroup.bind(h.storage);
+    h.storage.getGroup = async (id) => {
+      lookups++;
+      return real(id);
+    };
+    const req = await h.signedRequest({
+      body: { groupId: 'zz', token: 'wrong' },
+      path: '/v1/groups/zz/ice-servers',
+    });
     const forged = new Request(req.url, {
       method: 'POST',
       headers: { 'x-weave-signature': b64u(new Uint8Array(64)) },
       body: await req.text(),
     });
-    expect(other).toBeDefined();
     const res = await h.broker(forged);
     expect(res.status).toBe(401);
     expect(await json(res)).toEqual({ reason: 'unauthorized' });
+    expect(lookups).toBe(0);
   });
 
   it('rejects a body changed after signing', async () => {
@@ -237,6 +245,16 @@ describe('turn broker: client route', () => {
     expect(await json(res)).toEqual({ reason: 'quota', retryAfter: 3600 });
     const other = await newAgent();
     expect((await h.broker(await h.signedRequest({ agent: other }))).status).toBe(200);
+  });
+
+  it('holds the quota under concurrent requests', async () => {
+    const h = await harness();
+    await h.storage.putGroup({ id: 'g1', token: 'tok', blocked: [], dailyQuotaPerAgent: 2 });
+    const reqs = await Promise.all([1, 2, 3, 4, 5].map(() => h.signedRequest()));
+    const statuses = (await Promise.all(reqs.map((r) => h.broker(r)))).map((r) => r.status);
+    expect(statuses.filter((s) => s === 200)).toHaveLength(2);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(3);
+    expect(await h.storage.usage('g1', '2026-12-18')).toEqual({ [h.agent.id]: 2 });
   });
 
   it('caps ttl at maxTtl and rejects bad ttl', async () => {
@@ -367,6 +385,22 @@ describe('turn broker: admin', () => {
     const res = await h.broker(admin('/v1/admin/groups/g1/usage?day=2026-12-18'));
     expect(res.status).toBe(200);
     expect(await json(res)).toEqual({ [h.agent.id]: 1 });
+  });
+
+  it('refuses every admin request when the key is empty or missing', async () => {
+    for (const adminKey of ['', undefined, 'short']) {
+      const h = await harness({ adminKey: adminKey as unknown as string });
+      const bearer = `Bearer ${adminKey === undefined ? 'undefined' : adminKey}`;
+      const res = await h.broker(
+        new Request(`${BASE}/v1/admin/groups/g9`, {
+          method: 'PUT',
+          headers: { authorization: bearer },
+          body: '{}',
+        }),
+      );
+      expect(res.status).toBe(401);
+      expect(await h.storage.getGroup('g9')).toBeUndefined();
+    }
   });
 
   it('400 for an invalid group update', async () => {

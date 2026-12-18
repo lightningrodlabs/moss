@@ -16,6 +16,8 @@ export interface BrokerStorage {
   claimNonce(groupId: string, nonce: string, expiresAt: number): Promise<boolean>;
   /** Adds one to the agent's count for the day and resolves with the new count. */
   countMint(groupId: string, agent: string, day: string): Promise<number>;
+  /** Gives back one reserved count, never below zero. */
+  releaseMint(groupId: string, agent: string, day: string): Promise<void>;
   usage(groupId: string, day: string): Promise<Record<string, number>>;
 }
 
@@ -47,6 +49,13 @@ export function memoryStorage(now: () => number = Date.now): BrokerStorage {
       const next = (perAgent.get(agent) ?? 0) + 1;
       perAgent.set(agent, next);
       return next;
+    },
+    async releaseMint(groupId, agent, day) {
+      const perAgent = counts.get(`${groupId}\n${day}`);
+      const n = perAgent?.get(agent) ?? 0;
+      if (!perAgent || n === 0) return;
+      if (n === 1) perAgent.delete(agent);
+      else perAgent.set(agent, n - 1);
     },
     async usage(groupId, day) {
       return Object.fromEntries(counts.get(`${groupId}\n${day}`) ?? []);
