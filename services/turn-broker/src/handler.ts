@@ -28,6 +28,7 @@ export const CLOCK_WINDOW_MS = 120_000;
 export const DEFAULT_DAILY_QUOTA = 20;
 
 const DAY_MS = 86_400_000;
+const MIN_ADMIN_KEY_LENGTH = 16;
 const MAX_BODY_BYTES = 4096;
 const enc = new TextEncoder();
 
@@ -192,8 +193,10 @@ export function createBroker(env: BrokerEnv): (request: Request) => Promise<Resp
     if (group.blocked.includes(req.agent)) throw reject(403, 'blocked');
     if (group.paidUntil !== undefined && group.paidUntil < now) throw reject(402, 'payment');
     const day = utcDay(now);
-    const used = (await env.storage.usage(group.id, day))[req.agent] ?? 0;
-    if (used >= group.dailyQuotaPerAgent) {
+    // Reserve the slot first so concurrent requests cannot overshoot the quota.
+    const count = await env.storage.countMint(group.id, req.agent, day);
+    if (count > group.dailyQuotaPerAgent) {
+      await env.storage.releaseMint(group.id, req.agent, day);
       const nextMidnight = (Math.floor(now / DAY_MS) + 1) * DAY_MS;
       throw reject(429, 'quota', { retryAfter: Math.ceil((nextMidnight - now) / 1000) });
     }
@@ -201,13 +204,17 @@ export function createBroker(env: BrokerEnv): (request: Request) => Promise<Resp
     try {
       minted = await env.provider.mint(Math.min(req.ttl, env.maxTtl), req.agent.slice(0, 12));
     } catch {
+      await env.storage.releaseMint(group.id, req.agent, day);
       throw reject(502, 'provider');
     }
-    await env.storage.countMint(group.id, req.agent, day);
     return reply(200, { iceServers: minted.iceServers, expiresAt: minted.expiresAt });
   }
 
   async function admin(request: Request, parts: string[], url: URL): Promise<Response> {
+    // A missing or short key must never match, whatever the request sends.
+    if (typeof env.adminKey !== 'string' || env.adminKey.length < MIN_ADMIN_KEY_LENGTH) {
+      throw reject(401, 'unauthorized');
+    }
     const auth = request.headers.get('authorization') ?? '';
     if (!constantTimeEqual(auth, `Bearer ${env.adminKey}`)) throw reject(401, 'unauthorized');
     const id = parts[3];
