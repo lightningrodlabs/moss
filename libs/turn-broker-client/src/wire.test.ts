@@ -147,6 +147,22 @@ describe('requestIceServers', () => {
     expect((await pending).reason).toBe('network');
   });
 
+  it('reports network and aborts when the body read stalls', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let signal: AbortSignal | undefined;
+    const { deps } = await makeDeps(async (_url, init) => {
+      signal = init.signal ?? undefined;
+      const stalled = { status: 200, headers: new Headers(), json: () => new Promise<unknown>(() => {}) };
+      return stalled as unknown as Response;
+    });
+    const pending = reasonOf(deps);
+    await vi.waitFor(() => expect(signal).toBeDefined(), { interval: 5 });
+    expect(signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_001);
+    expect((await pending).reason).toBe('network');
+    expect(signal?.aborted).toBe(true);
+  });
+
   it.each<[string, () => Response]>([
     ['stun only', () => json(200, { iceServers: [{ urls: 'stun:s.example' }], expiresAt: NOW + 1000 })],
     ['http url', () => json(200, { iceServers: [{ urls: 'http://x.example' }], expiresAt: NOW + 1000 })],

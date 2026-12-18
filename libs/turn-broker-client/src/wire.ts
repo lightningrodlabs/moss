@@ -120,21 +120,37 @@ function parseReply(value: unknown, now: number): IceServersReply {
   return { iceServers, expiresAt: value.expiresAt };
 }
 
-async function readJson(res: Response): Promise<unknown> {
-  try {
-    return await res.json();
-  } catch {
-    return undefined;
-  }
+interface BrokerResponse {
+  status: number;
+  date: string | null;
+  body: unknown;
 }
 
-async function fetchWithTimeout(deps: BrokerClientDeps, url: string, init: RequestInit): Promise<Response> {
+/**
+ * Sends the request and reads the whole reply under one deadline. On timeout the
+ * request is aborted so nothing keeps running in the background.
+ */
+async function exchange(deps: BrokerClientDeps, url: string, init: RequestInit): Promise<BrokerResponse> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new BrokerError('network')), REQUEST_TIMEOUT_MS);
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new BrokerError('network'));
+    }, REQUEST_TIMEOUT_MS);
   });
+  const run = async (): Promise<BrokerResponse> => {
+    const res = await deps.fetch(url, { ...init, signal: controller.signal });
+    let body: unknown;
+    try {
+      body = await res.json();
+    } catch {
+      body = undefined;
+    }
+    return { status: res.status, date: res.headers.get('date'), body };
+  };
   try {
-    return await Promise.race([deps.fetch(url, init), timeout]);
+    return await Promise.race([run(), timeout]);
   } catch (e) {
     throw e instanceof BrokerError ? e : new BrokerError('network');
   } finally {
@@ -149,16 +165,16 @@ export async function requestIceServers(
   ttl: number = DEFAULT_TTL_SECONDS,
 ): Promise<IceServersReply> {
   const { url, body, signature } = await buildRequest(config, deps, ttl);
-  const res = await fetchWithTimeout(deps, url, {
+  const res = await exchange(deps, url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-weave-signature': signature },
     body,
   });
   switch (res.status) {
     case 200:
-      return parseReply(await readJson(res), deps.now());
+      return parseReply(res.body, deps.now());
     case 401: {
-      const date = Date.parse(res.headers.get('date') ?? '');
+      const date = Date.parse(res.date ?? '');
       if (!Number.isNaN(date) && Math.abs(date - deps.now()) > CLOCK_TOLERANCE_MS) {
         throw new BrokerError('clock');
       }
@@ -171,7 +187,7 @@ export async function requestIceServers(
     case 404:
       throw new BrokerError('unknown-group');
     case 429: {
-      const reply = await readJson(res);
+      const reply = res.body;
       const after = isRecord(reply) && typeof reply.retryAfter === 'number' ? reply.retryAfter : undefined;
       throw new BrokerError('quota', after);
     }
