@@ -64,6 +64,7 @@ import {
   ServiceTransport,
   createLocalModelsApi,
   createMembraneApi,
+  createRelayApi,
   describeServices,
   requestAudioSourceDelivery,
 } from '@theweave/api';
@@ -442,6 +443,7 @@ const weaveApi: WeaveServices = {
   localModels: createLocalModelsApi(serviceTransport),
   services: { describe: () => describeServices(serviceTransport) },
   membrane: createMembraneApi(serviceTransport),
+  relay: createRelayApi(serviceTransport),
 };
 
 (async () => {
