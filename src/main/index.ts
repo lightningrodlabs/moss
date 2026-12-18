@@ -1194,7 +1194,7 @@ if (!RUNNING_WITH_COMMAND) {
 
     wireUpRelay(SERVICE_REGISTRY, {
       rustHandler: () => WE_RUST_HANDLER,
-      allowLocalHttp: !app.isPackaged,
+      allowLocalHttp: !app.isPackaged || RUN_OPTIONS.dev,
     });
 
     registerIPCHandlers(notificationIcon);

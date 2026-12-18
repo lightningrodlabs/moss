@@ -196,6 +196,18 @@ describe('relay service against a broker', () => {
     expect(askConsent).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the cached credentials when the same record is set again', async () => {
+    const { call, registry, configs, config, agentPubKey, seen } = await setup();
+    await call('ice-servers', { groupId: GROUP });
+    await setGroupRelay(configs, registry, GROUP, { config: { ...config }, agentPubKey });
+    await setGroupRelay(configs, registry, GROUP, {
+      config: { ...config },
+      agentPubKey: new Uint8Array(agentPubKey),
+    });
+    await call('ice-servers', { groupId: GROUP });
+    expect(seen).toHaveLength(1);
+  });
+
   it('keeps the grants but drops the cached credentials when only the token changes', async () => {
     const { call, askConsent, registry, configs, config, agentPubKey, seen, storage } =
       await setup();

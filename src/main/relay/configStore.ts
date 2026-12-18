@@ -9,9 +9,9 @@ export interface GroupRelay {
 
 /**
  * The relay record of each group, as the renderer reads it from the group's
- * metadata. Held in memory: the renderer sets it again at every start. Each
- * `set` stores a new record object, so state derived from a record (cached
- * credentials) goes with it.
+ * metadata. Held in memory: the renderer sets it again at every start. A
+ * changed record is stored as a new object, so state derived from a record
+ * (cached credentials) goes with it; an equal one keeps the existing object.
  */
 export class RelayConfigStore {
   private readonly relays = new Map<string, GroupRelay>();
@@ -23,6 +23,7 @@ export class RelayConfigStore {
       this.relays.delete(mossGroupId);
       return previous !== undefined;
     }
+    if (previous && sameRelay(previous, relay)) return false;
     this.relays.set(mossGroupId, { mossGroupId, ...relay });
     return previous !== undefined && brokerOrigin(previous) !== brokerOrigin(relay);
   }
@@ -42,4 +43,12 @@ export class RelayConfigStore {
 
 export function brokerOrigin(relay: { config: RelayConfig }): string {
   return new URL(relay.config.brokerUrl).origin;
+}
+
+function sameRelay(a: GroupRelay, b: Omit<GroupRelay, 'mossGroupId'>): boolean {
+  return (
+    JSON.stringify(a.config) === JSON.stringify(b.config) &&
+    a.agentPubKey.length === b.agentPubKey.length &&
+    a.agentPubKey.every((byte, i) => byte === b.agentPubKey[i])
+  );
 }
