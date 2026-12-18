@@ -4619,6 +4619,50 @@ inizia ora</target>
   <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
   <target>Per unirti a un gruppo con un invito sulla rete locale non serve questo interruttore. Moss ascolta gli inviti sulla rete solo mentre la finestra di invito o di adesione è aperta. Questo interruttore serve dopo: permette ai membri dei tuoi gruppi di continuare a trovarsi su questa rete.</target>
 </trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>Impossibile salvare il relay.</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>Nessun relay</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>Relay</target>
+</trans-unit>
+<trans-unit id="s1a6da2fddcc4dd22">
+  <source>A relay carries a call when two people cannot connect directly. A steward sets up the relay for a group. Moss contacts it only for tools that you allow.</source>
+  <target>Un relay trasporta una chiamata quando due persone non riescono a connettersi direttamente. Un Referente configura il relay di un gruppo. Moss lo contatta solo per gli strumenti che autorizzi.</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>Nessuno strumento usa ancora un relay.</target>
+</trans-unit>
+<trans-unit id="sbfcb7ee9d5fcc754">
+  <source>Enter a broker address that starts with https://.</source>
+  <target>Inserisci un indirizzo del broker che inizi con https://.</target>
+</trans-unit>
+<trans-unit id="s5c61462d35109098">
+  <source>Enter the group ID.</source>
+  <target>Inserisci l’ID del gruppo.</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>Inserisci il token di accesso.</target>
+</trans-unit>
+<trans-unit id="s5a51e9499012622c">
+  <source>Broker address</source>
+  <target>Indirizzo del broker</target>
+</trans-unit>
+<trans-unit id="s92a42b627ac792a6">
+  <source>Access token</source>
+  <target>Token di accesso</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>Rimuovi relay</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -4,7 +4,7 @@ import type { ServiceDescription } from '@theweave/api';
 export const LOCAL_NETWORK_ID = 'local-network';
 
 /** The order the Services dialog lists the services it knows about. */
-const KNOWN_ORDER = ['asr', 'audio-sources', 'membrane'];
+const KNOWN_ORDER = ['asr', 'audio-sources', 'relay', 'membrane'];
 
 export type ServiceNavEntry = { id: string; enabled: boolean };
 
