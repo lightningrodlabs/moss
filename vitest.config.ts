@@ -9,6 +9,7 @@ export default defineConfig({
       'src/**/*.test.ts',
       'shared/**/src/**/*.test.ts',
       'libs/api/src/**/*.test.ts',
+      'libs/turn-broker-client/src/**/*.test.ts',
       'scripts/**/*.test.ts',
       'wdocker/src/**/*.test.ts',
       'libs/api/**/*.test.ts',
