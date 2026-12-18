@@ -13,6 +13,7 @@ import {
   WeaveLocation,
 } from '@theweave/api';
 import type { AsrHostStatus } from '@theweave/api';
+import type { RelayConfig } from '@theweave/turn-broker-client';
 import type { ServiceCallIpcRequest } from '../main/services/wireUp';
 import type { ServiceGrant, ServicesState } from '../main/services/types';
 
@@ -328,6 +329,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   }) => ipcRenderer.invoke('membrane-targets-put', target) as Promise<void>,
   membraneTargetsRemove: (id: string) =>
     ipcRenderer.invoke('membrane-targets-remove', id) as Promise<void>,
+  relayConfigSet: (
+    mossGroupId: string,
+    relay: { config: RelayConfig; agentPubKey: Uint8Array } | undefined,
+  ) => ipcRenderer.invoke('relay-config-set', mossGroupId, relay) as Promise<void>,
+  relayConfigList: () =>
+    ipcRenderer.invoke('relay-config-list') as Promise<
+      Array<{ mossGroupId: string; brokerOrigin: string; label?: string }>
+    >,
   servicesImportLegacy: (legacy: { enabled: Record<string, boolean>; grants: ServiceGrant[] }) =>
     ipcRenderer.invoke('services-import-legacy', legacy) as Promise<void>,
 
