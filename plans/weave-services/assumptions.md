@@ -131,3 +131,35 @@ Choice: the mDNS switch is named Local Network (was Local Discovery). Its note a
 Alternative: "Nearby Peers"; or offer "Relaunch now" in the prompt.
 Reason: the user's decision on the name. The offer closes the gap where someone joins offline and then cannot reach the inviter without servers.
 Commits: 4924673a.
+
+## AP-21: the group token stays in the request until membrane proofs cover every group
+
+Choice: the group token stays in the request until membrane proofs cover every group.
+Commits: 657a1e0e, 6ff05bc9.
+
+## AP-22: the record is `GroupMetaData`, so the token is permanent on the DHT and rotation is the only removal
+
+Choice: the record is `GroupMetaData`, so the token is permanent on the DHT and rotation is the only removal.
+Commits: db57bfc8.
+
+## AP-23: one relay per group, not a list
+
+Choice: one relay per group, not a list.
+Commits: db57bfc8, 6623fa35.
+
+## AP-24: credentials are per member (one mint per member per period), not one credential for the group
+
+Choice: credentials are per member (one mint per member per period), not one credential for the group.
+Reason: This gives usage per member.
+Commits: 6623fa35.
+
+## AP-25: the client package lives in Moss as its own npm package, and Presence depends on it
+
+Choice: the client package lives in Moss as its own npm package, and Presence depends on it.
+Commits: c135c01c.
+
+## AP-26: The broker reserves a quota slot before it mints and releases it on failure
+
+Choice: The broker reserves a quota slot before it mints and releases it on failure.
+Reason: Concurrent requests could otherwise pass the quota.
+Commits: 6ff05bc9.
