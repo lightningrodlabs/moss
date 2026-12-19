@@ -125,9 +125,10 @@ describe('relay service against a broker', () => {
     expect(prompt.title).toBe("Use the group's relay?");
     expect(prompt.message).toBe('Calls wants to use the relay of this group');
     expect(prompt.detail).toBe(
-      'A relay carries a call when two people cannot connect directly. To get access, Moss ' +
-        `contacts ${BROKER}. The operator of that server sees your IP address and when you ask. ` +
-        'The relay sees who you call and how much you send, but not the content. You can revoke ' +
+      'When a network blocks a direct WebRTC connection, a relay (a TURN server) forwards the ' +
+        `traffic instead. To get access, Moss contacts ${BROKER}. The operator of that server ` +
+        'sees your IP address and when you ask. The relay sees who you connect to and how much ' +
+        'you send, but not the content. You can revoke ' +
         'this permission later in Services → Relay.',
     );
   });

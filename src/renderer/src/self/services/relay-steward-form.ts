@@ -1,10 +1,11 @@
-// The steward's form on the Relay page: the broker a group's members use
-// when a call cannot connect directly. It holds the typed values and says
-// which field keeps them from being saved; the page does the writing.
+// The steward's form on the Relay page: the TURN broker that gives a group's
+// members short-lived TURN credentials when WebRTC cannot connect directly.
+// It holds the typed values and says which field keeps them from being saved;
+// the page does the writing.
 
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
+import { localized, msg, str } from '@lit/localize';
 import type { RelayConfig } from '@theweave/turn-broker-client';
 import '@shoelace-style/shoelace/dist/components/input/input.js';
 
@@ -27,21 +28,21 @@ export class MossRelayStewardForm extends LitElement {
   @property({ attribute: false }) config: RelayConfig | undefined;
   @property({ type: Boolean }) allowLocalHttp = false;
   @property({ type: Boolean }) busy = false;
+  /** The group's DNA hash: the group ID at the broker when the steward leaves it empty. */
+  @property() dnaHash = '';
 
-  @state() private form: RelayForm = configToForm(undefined);
+  @state() private form: RelayForm = configToForm(undefined, '');
   @state() private tried = false;
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.form = configToForm(this.config);
+    this.form = configToForm(this.config, this.dnaHash);
   }
 
   private problemText(): string | undefined {
     switch (relayFormProblem(this.form, this.allowLocalHttp)) {
       case 'url':
-        return msg('Enter a broker address that starts with https://.');
-      case 'group':
-        return msg('Enter the group ID.');
+        return msg('Enter a TURN broker URL that starts with https://.');
       case 'token':
         return msg('Enter the access token.');
       default:
@@ -56,13 +57,21 @@ export class MossRelayStewardForm extends LitElement {
   private save() {
     this.tried = true;
     if (relayFormProblem(this.form, this.allowLocalHttp)) return;
-    this.emit(RELAY_SAVE, formToConfig(this.form));
+    this.emit(RELAY_SAVE, formToConfig(this.form, this.dnaHash));
   }
 
-  private field(key: keyof RelayForm, label: string, type: 'text' | 'password' = 'text') {
+  private field(
+    key: keyof RelayForm,
+    label: string,
+    help: string,
+    placeholder: string = label,
+    type: 'text' | 'password' = 'text',
+  ) {
     return html`<sl-input
       class="moss-input"
       .label=${label}
+      placeholder=${placeholder}
+      help-text=${help}
       type=${type}
       ?password-toggle=${type === 'password'}
       .value=${this.form[key]}
@@ -76,8 +85,25 @@ export class MossRelayStewardForm extends LitElement {
     const problem = this.tried ? this.problemText() : undefined;
     return html`
       <div class="column relay-form">
-        ${this.field('brokerUrl', msg('Broker address'))} ${this.field('groupId', msg('Group ID'))}
-        ${this.field('token', msg('Access token'), 'password')} ${this.field('label', msg('Name'))}
+        ${this.field(
+          'brokerUrl',
+          msg('TURN broker URL'),
+          msg('The address of the broker, not of a TURN server.'),
+          'https://turn-broker.example.org',
+        )}
+        ${this.field(
+          'groupId',
+          msg('Group ID at the broker'),
+          msg(str`Leave empty to use the ID of this group: ${this.dnaHash}`),
+        )}
+        ${this.field(
+          'token',
+          msg('Broker access token'),
+          msg('The broker operator gives you this token.'),
+          msg('Broker access token'),
+          'password',
+        )}
+        ${this.field('label', msg('Name'), msg('Optional. Members see this name.'))}
         ${problem ? html`<div class="service-error" role="alert">${problem}</div>` : nothing}
         <div class="row relay-form-buttons">
           <button class="moss-button" ?disabled=${this.busy} @click=${() => this.save()}>
@@ -110,6 +136,11 @@ export class MossRelayStewardForm extends LitElement {
       .relay-form {
         gap: 8px;
         padding: 8px 10px 12px;
+      }
+
+      /* The group's DNA hash has no spaces, so it must break anywhere to stay in the form. */
+      .relay-form sl-input::part(form-control-help-text) {
+        overflow-wrap: anywhere;
       }
 
       .relay-form-buttons {

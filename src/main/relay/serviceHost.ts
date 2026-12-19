@@ -126,10 +126,11 @@ export function createRelayServiceHost(deps: RelayHostDeps): ServiceHost {
       title: "Use the group's relay?",
       message: `${callerName(caller)} wants to use the relay of this group`,
       detail:
-        'A relay carries a call when two people cannot connect directly. To get access, Moss ' +
-        `contacts ${destinations.join(', ')}. The operator of that server sees your IP address ` +
-        'and when you ask. The relay sees who you call and how much you send, but not the ' +
-        'content. You can revoke this permission later in Services → Relay.',
+        'When a network blocks a direct WebRTC connection, a relay (a TURN server) forwards the ' +
+        `traffic instead. To get access, Moss contacts ${destinations.join(', ')}. The operator ` +
+        'of that server sees your IP address and when you ask. The relay sees who you connect ' +
+        'to and how much you send, but not the content. You can revoke this permission later ' +
+        'in Services → Relay.',
     }),
     handle: async (op, _args, ctx) => {
       const caller = ctx.origin.caller;

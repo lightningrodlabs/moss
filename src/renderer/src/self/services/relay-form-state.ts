@@ -12,18 +12,18 @@ export interface RelayForm {
 export function relayFormProblem(
   form: RelayForm,
   allowLocalHttp: boolean,
-): 'url' | 'group' | 'token' | undefined {
+): 'url' | 'token' | undefined {
   if (!isAllowedBrokerUrl(form.brokerUrl.trim(), allowLocalHttp)) return 'url';
-  if (form.groupId.trim() === '') return 'group';
   if (form.token.trim() === '') return 'token';
   return undefined;
 }
 
-export function formToConfig(form: RelayForm): RelayConfig {
+/** The record to save. An empty group ID means the group's DNA hash, the broker's default ID for it. */
+export function formToConfig(form: RelayForm, dnaHash: string): RelayConfig {
   const config: RelayConfig = {
     version: 1,
     brokerUrl: form.brokerUrl.trim(),
-    groupId: form.groupId.trim(),
+    groupId: form.groupId.trim() || dnaHash,
     token: form.token.trim(),
   };
   const label = form.label.trim();
@@ -31,11 +31,15 @@ export function formToConfig(form: RelayForm): RelayConfig {
   return config;
 }
 
-/** The form filled from a group's record, or empty when the group has none. */
-export function configToForm(config: RelayConfig | undefined): RelayForm {
+/**
+ * The form filled from a group's record, or empty when the group has none.
+ * A group ID equal to the DNA hash stays empty, so the field shows its default.
+ */
+export function configToForm(config: RelayConfig | undefined, dnaHash: string): RelayForm {
+  const groupId = config?.groupId ?? '';
   return {
     brokerUrl: config?.brokerUrl ?? '',
-    groupId: config?.groupId ?? '',
+    groupId: groupId === dnaHash ? '' : groupId,
     token: config?.token ?? '',
     label: config?.label ?? '',
   };
