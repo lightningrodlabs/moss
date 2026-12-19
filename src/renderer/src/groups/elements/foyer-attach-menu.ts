@@ -16,6 +16,7 @@ import { DictationController } from '../../asr/dictation-controller.js';
 import { mossStoreContext } from '../../context.js';
 import type { MossStore } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
+import { servicesState } from '../../services/services-state.js';
 
 /** Fired once per final transcript segment; `detail` is the trimmed text. */
 export const DICTATION_TEXT_EVENT = 'dictation-text';
@@ -44,7 +45,7 @@ export class FoyerAttachMenu extends LitElement {
 
   private _dictation = new DictationController(
     this,
-    () => this.mossStore.persistedStore.localAiEnabled.value(),
+    () => servicesState().isEnabled('asr'),
     (text) => this.dispatchEvent(new CustomEvent(DICTATION_TEXT_EVENT, { detail: text })),
   );
 

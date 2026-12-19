@@ -2826,10 +2826,6 @@ begint nu</target>
   <source>Languages:</source>
   <target>Talen:</target>
 </trans-unit>
-<trans-unit id="s6f87b8dc56fff501">
-  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
-  <target>Nog geen enkele tool heeft toegang tot lokale transcriptie gekregen. De eerste keer dat een tool erom vraagt, wordt het je gevraagd.</target>
-</trans-unit>
 <trans-unit id="s3be7f9e932f476a3">
   <source>Allowed</source>
   <target>Toegestaan</target>
@@ -2841,18 +2837,6 @@ begint nu</target>
 <trans-unit id="s0e871352ba4b17d3">
   <source>Revoke</source>
   <target>Intrekken</target>
-</trans-unit>
-<trans-unit id="s71a069951bcde0c0">
-  <source>Speech recognition</source>
-  <target>Spraakherkenning</target>
-</trans-unit>
-<trans-unit id="sa32eea12a8fcb38b">
-  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
-  <target>Moss zet spraak om in tekst op dit apparaat. Tools vragen toegang de eerste keer dat ze die nodig hebben; hieronder kun je die beslissingen bekijken en intrekken.</target>
-</trans-unit>
-<trans-unit id="sd0bce80972cf3be3">
-  <source>Tool permissions</source>
-  <target>Toolrechten</target>
 </trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
@@ -2879,10 +2863,6 @@ begint nu</target>
                 <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
   <target>Moss gebruikt <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, een open spraakherkenningsmodel, uitgevoerd via whisper.cpp.</target>
 </trans-unit>
-<trans-unit id="s55b7e7ecf7286f55">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
-  <target>Een tool krijgt pas toegang nadat je dat toestaat, de eerste keer dat hij erom vraagt. Je kunt dat intrekken onder Toolrechten, en met de schakelaar uit stoppen alle tools tegelijk.</target>
-</trans-unit>
 <trans-unit id="sadf9ac04abb2c03e">
   <source>Technical details</source>
   <target>Technische details</target>
@@ -2898,10 +2878,6 @@ begint nu</target>
 <trans-unit id="s0f1c76735eee1f15">
   <source>Excludes Moss playback:</source>
   <target>Sluit Moss-audio uit:</target>
-</trans-unit>
-<trans-unit id="sf49b5528bbd4ff20">
-  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
-  <target>Op dit moment neemt geen enkele tool audio op. Elke keer dat een tool het vraagt, kies jij de bron die hij mag opnemen.</target>
 </trans-unit>
 <trans-unit id="s4851f8219fef1d32">
   <source>Capturing</source>
@@ -2919,21 +2895,9 @@ begint nu</target>
   <source>stalls</source>
   <target>haperingen</target>
 </trans-unit>
-<trans-unit id="s4d088d8ab006d443">
-  <source>Audio capture</source>
-  <target>Audio-opname</target>
-</trans-unit>
 <trans-unit id="s421dbeafa6c159ce">
   <source>About audio capture</source>
   <target>Over audio-opname</target>
-</trans-unit>
-<trans-unit id="s493a0e3177112cbd">
-  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
-  <target>Tools kunnen vragen om audio op te nemen die op deze computer wordt afgespeeld. Je kiest bij elke aanvraag de bron, en een lopende opname kun je hieronder stoppen.</target>
-</trans-unit>
-<trans-unit id="s0300a7b778a3485b">
-  <source>Active permissions</source>
-  <target>Actieve rechten</target>
 </trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
@@ -2942,10 +2906,6 @@ begint nu</target>
 <trans-unit id="s74b7cab081fc7b15">
   <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
   <target>Elke aanvraag opent een kiezer waarin je precies bepaalt welke bron de tool mag opnemen. Moss stuurt de audio zelf nergens heen; wat een tool doet met de ontvangen audio is aan die tool.</target>
-</trans-unit>
-<trans-unit id="s2840dee6319616ff">
-  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
-  <target>De schakelaar uitzetten voorkomt dat tools het überhaupt vragen, en een al lopende opname kun je stoppen onder ‘Actieve rechten’.</target>
 </trans-unit>
 <trans-unit id="s3e58e7d8979a34db">
   <source>All system audio (except Moss)</source>
@@ -3091,37 +3051,9 @@ begint nu</target>
   <source>All group data received</source>
   <target>Alle groepsgegevens ontvangen</target>
 </trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>Lokale detectie wordt ingeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>Lokale detectie wordt uitgeschakeld wanneer Moss opnieuw start.</target>
-</trans-unit>
 <trans-unit id="sa69cb99f88779c1b">
   <source>Relaunch now</source>
   <target>Nu opnieuw starten</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss is gestart met --disable-mdns, dus lokale detectie staat voor deze start uit, wat de schakelaar ook aangeeft.</target>
-</trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>Detectie op het lokale netwerk</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>Over lokale detectie</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>Vind leden van je groepen op hetzelfde wifi- of lokale netwerk en maak rechtstreeks verbinding, zodat jullie kunnen blijven samenwerken wanneer internet of de Moss-servers onbereikbaar zijn. Zolang dit aan staat, maakt dit apparaat zich bekend op het lokale netwerk.</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>Normaal gesproken vindt Moss de andere leden van een groep via een bootstrap-server en maakt het verbinding via een relayserver op internet. Lokale detectie voegt een tweede weg toe: apparaten op hetzelfde lokale netwerk vinden elkaar rechtstreeks via mDNS, hetzelfde mechanisme waarmee printers en speakers op je netwerk verschijnen.</target>
 </trans-unit>
 <trans-unit id="s0c064cfd548dfd33">
   <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
@@ -3151,10 +3083,6 @@ begint nu</target>
   <source>Started with --disable-mdns:</source>
   <target>Gestart met --disable-mdns:</target>
 </trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>Lokale detectie</target>
-</trans-unit>
 <trans-unit id="s57adf424d57c8a0f">
   <source>Send</source>
   <target>Verzenden</target>
@@ -3182,10 +3110,6 @@ begint nu</target>
 <trans-unit id="s8e0cfad6a9a8f63c">
   <source>Multilingual</source>
   <target>Meertalig</target>
-</trans-unit>
-<trans-unit id="s5da52af9b083c29a">
-  <source>Model</source>
-  <target>Model</target>
 </trans-unit>
 <trans-unit id="sfe1bb68c9a596303">
   <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
@@ -4562,6 +4486,251 @@ begint nu</target>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> dagen</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target><x id="0" equiv-text="${g.callerName}"/> intrekken</target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>Nog geen tool heeft erom gevraagd.</target>
+</trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>De instelling kon niet worden gewijzigd.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Membraan</target>
+</trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Diensten: een tool neemt audio op</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Er neemt nu geen tool audio op.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Tools kunnen vragen om audio op te nemen die op deze computer speelt. Je kiest de bron bij elk verzoek. Moss stuurt de audio zelf nergens heen.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Tools krijgen geen blijvende toegang. Bij elk verzoek kies je de bron die de tool mag opnemen.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Als je Audiobronnen uitzet, kunnen tools helemaal niet meer vragen. Een lopende opname kun je stoppen onder Activiteit.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Alleen Moss gebruikt deze dienst. Tools kunnen hem niet aanroepen.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Er is geen gateway ingesteld.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Tools in een groep kunnen publiceren op een webgateway die je voor die groep instelt, en lezen wat het publiek ernaartoe stuurt. Moss maakt alleen contact met de gateways onder Instellen, en alleen voor tools die je toestaat.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Instellen</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Toegang voor tools</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Activiteit</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Aan</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Deze dienst heeft nog geen pagina.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss zet spraak om in tekst op deze computer. Je audio verlaat dit apparaat niet. Tools vragen om toegang wanneer ze die voor het eerst nodig hebben.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Een tool krijgt pas toegang nadat je dat toestaat, de eerste keer dat hij erom vraagt. Je kunt dat intrekken onder Toegang voor tools, en Transcriptie uitzetten stopt alle tools tegelijk.</target>
+</trans-unit>
+<trans-unit id="s6ece56f47078f85e">
+  <source>You joined over the local network. To keep working with the members of this group on this network when the internet or the Moss servers are unreachable, turn on Local Network.</source>
+  <target>Je bent via het lokale netwerk lid geworden. Zet Lokaal netwerk aan om met de leden van deze groep op dit netwerk te blijven werken als het internet of de Moss-servers onbereikbaar zijn.</target>
+</trans-unit>
+<trans-unit id="s45c78b98771d4be8">
+  <source>While it is on, this device announces itself on the local network.</source>
+  <target>Zolang het aan staat, kondigt dit apparaat zich aan op het lokale netwerk.</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>Niet nu</target>
+</trans-unit>
+<trans-unit id="s3d0c0f48de38ec7e">
+  <source>Turn on Local Network</source>
+  <target>Lokaal netwerk aanzetten</target>
+</trans-unit>
+<trans-unit id="sb5e4020e459a50f1">
+  <source>Local Network turns on the next time Moss starts. You can relaunch now from Services → Local Network.</source>
+  <target>Lokaal netwerk gaat aan de volgende keer dat Moss start. Je kunt nu herstarten via Diensten → Lokaal netwerk.</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>OK</target>
+</trans-unit>
+<trans-unit id="s660106cabf6a340c">
+  <source>Keep working without servers?</source>
+  <target>Blijven werken zonder servers?</target>
+</trans-unit>
+<trans-unit id="s53e7cbb5788b9685">
+  <source>Local Network turns on when Moss relaunches.</source>
+  <target>Lokaal netwerk gaat aan wanneer Moss herstart.</target>
+</trans-unit>
+<trans-unit id="s70ca20bde03f4f31">
+  <source>Local Network turns off when Moss relaunches.</source>
+  <target>Lokaal netwerk gaat uit wanneer Moss herstart.</target>
+</trans-unit>
+<trans-unit id="s5376d25a2d295f81">
+  <source>Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.</source>
+  <target>Moss is gestart met --disable-mdns, dus Lokaal netwerk staat uit voor deze sessie, wat de schakelaar ook zegt.</target>
+</trans-unit>
+<trans-unit id="s774a762f1c83982b">
+  <source>About Local Network</source>
+  <target>Over Lokaal netwerk</target>
+</trans-unit>
+<trans-unit id="sa232be837290d556">
+  <source>Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Vind leden van je groepen op dit netwerk zonder de Moss-servers, zodat jullie kunnen blijven samenwerken als het internet of de servers onbereikbaar zijn. Zolang dit aan staat, kondigt dit apparaat zich aan op het lokale netwerk.</target>
+</trans-unit>
+<trans-unit id="sa6f4dace1b7c8a55">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>Normaal vindt Moss de andere leden van een groep via een bootstrapserver en maakt het verbinding via een relayserver op internet. Lokaal netwerk voegt een tweede weg toe die geen van beide nodig heeft: apparaten op hetzelfde netwerk vinden elkaar direct met mDNS, hetzelfde mechanisme waarmee printers en speakers in je netwerk verschijnen.</target>
+</trans-unit>
+<trans-unit id="sd80216cef2d330b2">
+  <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
+  <target>Lid worden van een groep met een uitnodiging via het lokale netwerk heeft deze schakelaar niet nodig. Moss luistert alleen naar uitnodigingen op het netwerk zolang het uitnodigings- of deelnamevenster open is. Deze schakelaar is voor daarna: hij laat de leden van je groepen elkaar op dit netwerk blijven vinden.</target>
+</trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>Het relay kon niet worden opgeslagen.</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>Geen relay</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>Relay</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>Nog geen tool gebruikt een relay.</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>Voer het toegangstoken in.</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>Relay verwijderen</target>
+</trans-unit>
+<trans-unit id="sf4dfc5346c3514a6">
+  <source>TURN broker at <x id="0" equiv-text="${host}"/></source>
+  <target>TURN-broker op <x id="0" equiv-text="${host}"/></target>
+</trans-unit>
+<trans-unit id="s2712969d455feaf0">
+  <source>About the relay</source>
+  <target>Over de relay</target>
+</trans-unit>
+<trans-unit id="sb925b2d28bf34186">
+  <source>When a direct connection fails, Tools that use WebRTC can connect through a relay. A steward sets up the relay for a group. Moss contacts it only for Tools that you allow.</source>
+  <target>Als een directe verbinding mislukt, kunnen Tools die WebRTC gebruiken via een relay verbinden. Een steward stelt de relay in voor een groep. Moss neemt alleen contact op met de relay voor Tools die je toestaat.</target>
+</trans-unit>
+<trans-unit id="s4e218eb516ac85ca">
+  <source>Tools that use WebRTC, for example for calls or screen sharing, connect people directly. When a network blocks a direct connection, a TURN server forwards the traffic instead.</source>
+  <target>Tools die WebRTC gebruiken, bijvoorbeeld voor gesprekken of schermdelen, verbinden mensen direct. Als een netwerk een directe verbinding blokkeert, stuurt een TURN-server het verkeer in plaats daarvan door.</target>
+</trans-unit>
+<trans-unit id="sa2c97cf7cdd77db3">
+  <source>A steward does not enter TURN server addresses or credentials here. The steward connects the group to a TURN broker: a small service that checks that a request comes from a member of the group, then gives out TURN credentials that expire after a short time. The broker can be run by the group itself, using its own Cloudflare account or TURN server, or by a paid provider.</source>
+  <target>Een steward voert hier geen adressen of inloggegevens van TURN-servers in. De steward verbindt de groep met een TURN-broker: een kleine dienst die controleert dat een verzoek van een lid van de groep komt en daarna TURN-inloggegevens uitgeeft die na korte tijd verlopen. De groep kan de broker zelf draaien, met een eigen Cloudflare-account of TURN-server, of een betaalde aanbieder kan dat doen.</target>
+</trans-unit>
+<trans-unit id="sce575f6be4a43ae7">
+  <source>The broker operator sees your IP address and when you ask for access. The TURN server sees who you connect to and how much you send, but not the content.</source>
+  <target>De beheerder van de broker ziet je IP-adres en wanneer je toegang vraagt. De TURN-server ziet met wie je verbindt en hoeveel je verstuurt, maar niet de inhoud.</target>
+</trans-unit>
+<trans-unit id="s4cab4e13bfe7ccde">
+  <source>Setup for stewards</source>
+  <target>Instellen voor stewards</target>
+</trans-unit>
+<trans-unit id="scef9e5c8a2a75110">
+  <source>TURN broker URL:</source>
+  <target>URL van de TURN-broker:</target>
+</trans-unit>
+<trans-unit id="s511d9bbfd7801e6a">
+  <source>the address of the broker, not of a TURN server.</source>
+  <target>het adres van de broker, niet van een TURN-server.</target>
+</trans-unit>
+<trans-unit id="s8b035465425a8dc4">
+  <source>Group ID at the broker:</source>
+  <target>Groeps-ID bij de broker:</target>
+</trans-unit>
+<trans-unit id="s2cf2236606ac257a">
+  <source>leave it empty to use the ID of this group. Give that ID to the broker operator.</source>
+  <target>laat dit leeg om de ID van deze groep te gebruiken. Geef die ID aan de beheerder van de broker.</target>
+</trans-unit>
+<trans-unit id="sadecc2aa12930ed7">
+  <source>Broker access token:</source>
+  <target>Toegangstoken van de broker:</target>
+</trans-unit>
+<trans-unit id="s1b91225b7da07b7b">
+  <source>the broker operator creates the group and gives you this token.</source>
+  <target>de beheerder van de broker maakt de groep aan en geeft je dit token.</target>
+</trans-unit>
+<trans-unit id="se7fcacda68c16afc">
+  <source>Enter a TURN broker URL that starts with https://.</source>
+  <target>Voer een URL van een TURN-broker in die begint met https://.</target>
+</trans-unit>
+<trans-unit id="sca5d67b35df2428a">
+  <source>TURN broker URL</source>
+  <target>URL van de TURN-broker</target>
+</trans-unit>
+<trans-unit id="s6212b6dda7e3b2ca">
+  <source>The address of the broker, not of a TURN server.</source>
+  <target>Het adres van de broker, niet van een TURN-server.</target>
+</trans-unit>
+<trans-unit id="sae4d93cecc5d3116">
+  <source>Group ID at the broker</source>
+  <target>Groeps-ID bij de broker</target>
+</trans-unit>
+<trans-unit id="sd95922d7ceeac3c5">
+  <source>Leave empty to use the ID of this group: <x id="0" equiv-text="${this.dnaHash}"/></source>
+  <target>Laat leeg om de ID van deze groep te gebruiken: <x id="0" equiv-text="${this.dnaHash}"/></target>
+</trans-unit>
+<trans-unit id="sa8c6200cbfe54477">
+  <source>Broker access token</source>
+  <target>Toegangstoken van de broker</target>
+</trans-unit>
+<trans-unit id="sf5e79b86d9871137">
+  <source>The broker operator gives you this token.</source>
+  <target>De beheerder van de broker geeft je dit token.</target>
+</trans-unit>
+<trans-unit id="s44daaf65c0862ae4">
+  <source>Optional. Members see this name.</source>
+  <target>Optioneel. Leden zien deze naam.</target>
+</trans-unit>
+<trans-unit id="hf990849d124bbbd2">
+  <source>To run your own broker, read the
+                    <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
+  <target>Lees de <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>README van turn-broker<x id="1" equiv-text="&lt;/a&gt;"/> om je eigen broker te draaien.</target>
 </trans-unit>
 </body>
 </file>

@@ -1,0 +1,11 @@
+{
+  "name": "@theweave/membrane-gateway",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Spike: a group's public web page and inbox. A Worker-shaped fetch handler with a Node server for a droplet.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/node-server.js"
+  }
+}

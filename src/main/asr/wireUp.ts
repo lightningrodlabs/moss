@@ -4,17 +4,17 @@
 //
 // Registers:
 //   - the broker singleton (initAsrService)
-//   - the session ipcMain handlers (capabilities, warm-up, status,
-//     open, push, close, open-session-count)
+//   - the host service `asr` on the service registry, which owns the
+//     tool-facing calls, consent and session cleanup
+//   - the open-session-count handler for settings
 //   - the model-management ipcMain handlers (list, download,
 //     cancel-download, delete, select) and the download-progress and download-ended pushes
-//   - per-renderer cleanup (close sessions when webContents goes away)
 //   - shutdown on app quit
 //
 // Call once from src/main/index.ts inside app.whenReady() before
 // renderers can land their first IPC.
 
-import { app, BrowserWindow, ipcMain, webContents } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 
 import {
@@ -24,20 +24,9 @@ import {
   setAsrModelPath,
   shutdownAsrService,
 } from './asrService';
-import {
-  AsrCloseSessionRequest,
-  AsrIpcHandlerContext,
-  AsrOpenSessionRequest,
-  AsrPushAudioRequest,
-  asrCloseAllForOwner,
-  asrCloseSession,
-  asrGetCapabilities,
-  asrOpenSession,
-  asrOpenSessionCount,
-  asrPushAudio,
-  asrStatus,
-  asrWarmUp,
-} from './ipcHandlers';
+import type { ServiceRegistry } from '../services/registry';
+import { AsrIpcHandlerContext, asrOpenSessionCount } from './ipcHandlers';
+import { createAsrServiceHost } from './serviceHost';
 import { catalogEntryForPath } from './modelCatalog';
 import { ModelDownloader } from './modelDownloader';
 import {
@@ -55,6 +44,8 @@ import { SessionRegistry } from './sessionRegistry';
 export type AsrSidecarLogStream = 'stdout' | 'stderr';
 
 export interface AsrWireUpConfig {
+  /** The registry the `asr` host is registered on. */
+  services: ServiceRegistry;
   /** Absolute path to the resources/bins directory. */
   binariesDir: string;
   /**
@@ -111,7 +102,9 @@ export function registerAsrIpc(config: AsrWireUpConfig): void {
     modelsDir: config.modelsDir,
     configDir: config.configDir,
     bundledModelsDir: config.resourcesPath ? path.join(config.resourcesPath, 'models') : undefined,
-    spikeModelsDir: config.repoRoot ? path.join(config.repoRoot, 'spikes/asr-m0/models') : undefined,
+    spikeModelsDir: config.repoRoot
+      ? path.join(config.repoRoot, 'spikes/asr-m0/models')
+      : undefined,
   });
   const modelPath = store.resolveActiveModelPath();
   const modelEntry = modelPath ? catalogEntryForPath(modelPath) : undefined;
@@ -153,53 +146,30 @@ export function registerAsrIpc(config: AsrWireUpConfig): void {
     // helpful error message, instead of crashing app startup.
     getBroker: () => getAsrBroker(),
     registry,
-    emitEvent: (ownerId, event) => {
-      const wc = webContents.fromId(ownerId);
-      if (wc && !wc.isDestroyed()) wc.send('asr-event', event);
-    },
+    // Session events are delivered by the service host, not by owner.
+    emitEvent: () => undefined,
     getCapabilities: () => getAsrCapabilities(),
-    // A session whose renderer is gone cannot receive events; lets the
-    // handlers treat such owners as closed rather than emitting into
-    // the void.
-    isOwnerAlive: (ownerId) => {
-      const wc = webContents.fromId(ownerId);
-      return !!wc && !wc.isDestroyed();
-    },
   };
+  config.services.register(
+    createAsrServiceHost({
+      handlers: ctx,
+      emitToSession: (sessionId, event) => config.services.emitToSession('asr', sessionId, event),
+    }),
+  );
 
-  ipcMain.handle('asr-capabilities', () => asrGetCapabilities(ctx));
-  ipcMain.handle('asr-warm-up', () => asrWarmUp(ctx));
-  ipcMain.handle('asr-status', () => asrStatus(ctx));
-  ipcMain.handle('asr-open-session', (e, req: AsrOpenSessionRequest) =>
-    asrOpenSession(ctx, e.sender.id, req),
-  );
-  ipcMain.handle('asr-push-audio', (e, req: AsrPushAudioRequest) =>
-    asrPushAudio(ctx, e.sender.id, req),
-  );
-  ipcMain.handle('asr-close-session', (e, req: AsrCloseSessionRequest) =>
-    asrCloseSession(ctx, e.sender.id, req),
-  );
   ipcMain.handle('asr-open-session-count', () => asrOpenSessionCount(ctx));
 
   ipcMain.handle('asr-models-list', () => asrModelsList(modelCtx));
   ipcMain.handle('asr-model-download', (_e, req: { id: string }) =>
-    asrModelDownloadAnnounced(modelCtx, req, (ended) => broadcast('asr-model-download-ended', ended)),
+    asrModelDownloadAnnounced(modelCtx, req, (ended) =>
+      broadcast('asr-model-download-ended', ended),
+    ),
   );
   ipcMain.handle('asr-model-cancel-download', (_e, req: { id: string }) =>
     asrModelCancelDownload(modelCtx, req),
   );
   ipcMain.handle('asr-model-delete', (_e, req: { id: string }) => asrModelDelete(modelCtx, req));
   ipcMain.handle('asr-model-select', (_e, req: { id: string }) => asrModelSelect(modelCtx, req));
-
-  // Renderer cleanup: when a webContents goes away (window closed,
-  // page navigated) drop all of its sessions. Applet iframes share the
-  // main window's webContents, so a tool closing its view is handled
-  // by the renderer-side gates, not here.
-  app.on('web-contents-created', (_event, wc) => {
-    wc.once('destroyed', () => {
-      void asrCloseAllForOwner(ctx, wc.id);
-    });
-  });
 
   // Sidecar cleanup. Use the existing 'quit' hook (moss already has
   // one — Electron supports multiple listeners). Fire-and-forget; the

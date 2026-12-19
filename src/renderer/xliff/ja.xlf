@@ -2826,10 +2826,6 @@ starts now</source>
   <source>Languages:</source>
   <target>言語:</target>
 </trans-unit>
-<trans-unit id="s6f87b8dc56fff501">
-  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
-  <target>まだどのツールにもローカル文字起こしへのアクセスは許可されていません。ツールが最初に要求したときに確認されます。</target>
-</trans-unit>
 <trans-unit id="s3be7f9e932f476a3">
   <source>Allowed</source>
   <target>許可</target>
@@ -2841,18 +2837,6 @@ starts now</source>
 <trans-unit id="s0e871352ba4b17d3">
   <source>Revoke</source>
   <target>取り消す</target>
-</trans-unit>
-<trans-unit id="s71a069951bcde0c0">
-  <source>Speech recognition</source>
-  <target>音声認識</target>
-</trans-unit>
-<trans-unit id="sa32eea12a8fcb38b">
-  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
-  <target>Moss はこのデバイス上で音声をテキストに変換します。ツールは最初に必要になったときにアクセスを要求します。その判断は下で確認・取り消しできます。</target>
-</trans-unit>
-<trans-unit id="sd0bce80972cf3be3">
-  <source>Tool permissions</source>
-  <target>ツールの権限</target>
 </trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
@@ -2879,10 +2863,6 @@ starts now</source>
                 <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
   <target>Moss は whisper.cpp を通じて動作するオープンな音声認識モデル <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/> を使用します。</target>
 </trans-unit>
-<trans-unit id="s55b7e7ecf7286f55">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
-  <target>ツールは最初に要求したときにあなたが許可して初めてアクセスできます。ツールの権限からいつでも取り消せますし、スイッチをオフにすればすべてのツールを一度に停止できます。</target>
-</trans-unit>
 <trans-unit id="sadf9ac04abb2c03e">
   <source>Technical details</source>
   <target>技術的な詳細</target>
@@ -2898,10 +2878,6 @@ starts now</source>
 <trans-unit id="s0f1c76735eee1f15">
   <source>Excludes Moss playback:</source>
   <target>Moss の再生音を除外:</target>
-</trans-unit>
-<trans-unit id="sf49b5528bbd4ff20">
-  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
-  <target>現在、音声をキャプチャしているツールはありません。ツールが要求するたびに、キャプチャできるソースをあなたが選びます。</target>
 </trans-unit>
 <trans-unit id="s4851f8219fef1d32">
   <source>Capturing</source>
@@ -2919,21 +2895,9 @@ starts now</source>
   <source>stalls</source>
   <target>停止</target>
 </trans-unit>
-<trans-unit id="s4d088d8ab006d443">
-  <source>Audio capture</source>
-  <target>音声キャプチャ</target>
-</trans-unit>
 <trans-unit id="s421dbeafa6c159ce">
   <source>About audio capture</source>
   <target>音声キャプチャについて</target>
-</trans-unit>
-<trans-unit id="s493a0e3177112cbd">
-  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
-  <target>ツールはこのコンピューターで再生されている音声のキャプチャを要求できます。ソースは要求のたびにあなたが選び、実行中のキャプチャは下で停止できます。</target>
-</trans-unit>
-<trans-unit id="s0300a7b778a3485b">
-  <source>Active permissions</source>
-  <target>有効な権限</target>
 </trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
@@ -2942,10 +2906,6 @@ starts now</source>
 <trans-unit id="s74b7cab081fc7b15">
   <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
   <target>要求のたびにピッカーが開き、そのツールがキャプチャしてよいソースを正確に選べます。Moss 自体が音声をどこかへ送ることはありません。受け取った音声をツールがどう扱うかは、そのツール次第です。</target>
-</trans-unit>
-<trans-unit id="s2840dee6319616ff">
-  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
-  <target>スイッチをオフにすると、ツールは要求すらできなくなります。すでに実行中のキャプチャは「有効な権限」から停止できます。</target>
 </trans-unit>
 <trans-unit id="s3e58e7d8979a34db">
   <source>All system audio (except Moss)</source>
@@ -3091,37 +3051,9 @@ starts now</source>
   <source>All group data received</source>
   <target>すべてのグループデータを受信しました</target>
 </trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>ローカル検出は Moss の再起動時にオンになります。</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>ローカル検出は Moss の再起動時にオフになります。</target>
-</trans-unit>
 <trans-unit id="sa69cb99f88779c1b">
   <source>Relaunch now</source>
   <target>今すぐ再起動</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの状態にかかわらず、今回の起動ではローカル検出はオフです。</target>
-</trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>ローカルネットワーク検出</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>ローカル検出について</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>同じ Wi-Fi やローカルネットワーク上にいるグループのメンバーを見つけて直接接続し、インターネットや Moss のサーバーに接続できないときも共同作業を続けられるようにします。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>通常、Moss はブートストラップサーバーを通じてグループの他のメンバーを見つけ、インターネット上のリレーサーバーを経由して接続します。ローカル検出はもう一つの方法を加えます。同じローカルネットワーク上のデバイスが、プリンターやスピーカーをネットワーク上に表示するのと同じ仕組みである mDNS を使って、互いを直接見つけます。</target>
 </trans-unit>
 <trans-unit id="s0c064cfd548dfd33">
   <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
@@ -3151,10 +3083,6 @@ starts now</source>
   <source>Started with --disable-mdns:</source>
   <target>--disable-mdns 付きで起動:</target>
 </trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>ローカル検出</target>
-</trans-unit>
 <trans-unit id="s57adf424d57c8a0f">
   <source>Send</source>
   <target>送信</target>
@@ -3182,10 +3110,6 @@ starts now</source>
 <trans-unit id="s8e0cfad6a9a8f63c">
   <source>Multilingual</source>
   <target>多言語</target>
-</trans-unit>
-<trans-unit id="s5da52af9b083c29a">
-  <source>Model</source>
-  <target>モデル</target>
 </trans-unit>
 <trans-unit id="sfe1bb68c9a596303">
   <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
@@ -4562,6 +4486,251 @@ starts now</source>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> 日</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target><x id="0" equiv-text="${g.callerName}"/> を取り消す</target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>まだどのツールも要求していません。</target>
+</trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>設定を変更できませんでした。</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>メンブレン</target>
+</trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>サービス: ツールが音声をキャプチャ中</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>現在、音声をキャプチャしているツールはありません。</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>ツールはこのコンピューターで再生中の音声のキャプチャを求めることができます。ソースは要求のたびにあなたが選びます。Moss 自体が音声をどこかへ送ることはありません。</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>ツールに継続的なアクセスは与えられません。要求のたびに、そのツールがキャプチャできるソースをあなたが選びます。</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>オーディオソースをオフにすると、ツールは要求できなくなります。実行中のキャプチャは「アクティビティ」で停止できます。</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>このサービスは Moss だけが使います。ツールからは呼び出せません。</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>ゲートウェイが設定されていません。</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>グループのツールは、そのグループ用に設定したウェブゲートウェイに公開し、一般の人がそこへ送った内容を読むことができます。Moss は「セットアップ」に表示されたゲートウェイにだけ、許可したツールのためにだけ接続します。</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>セットアップ</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>ツールのアクセス</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>アクティビティ</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>オン</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>このサービスにはまだページがありません。</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss はこのコンピューター上で音声をテキストに変換します。音声がこのデバイスの外に出ることはありません。ツールは初めて必要になったときにアクセスを求めます。</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>ツールは、初めて求めたときにあなたが許可して初めてアクセスできます。「ツールのアクセス」で取り消すことができ、文字起こしをオフにするとすべてのツールが一度に停止します。</target>
+</trans-unit>
+<trans-unit id="s6ece56f47078f85e">
+  <source>You joined over the local network. To keep working with the members of this group on this network when the internet or the Moss servers are unreachable, turn on Local Network.</source>
+  <target>ローカルネットワーク経由で参加しました。インターネットや Moss サーバーに接続できないときも、このネットワークでこのグループのメンバーと作業を続けるには、ローカルネットワークをオンにしてください。</target>
+</trans-unit>
+<trans-unit id="s45c78b98771d4be8">
+  <source>While it is on, this device announces itself on the local network.</source>
+  <target>オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>後で</target>
+</trans-unit>
+<trans-unit id="s3d0c0f48de38ec7e">
+  <source>Turn on Local Network</source>
+  <target>ローカルネットワークをオンにする</target>
+</trans-unit>
+<trans-unit id="sb5e4020e459a50f1">
+  <source>Local Network turns on the next time Moss starts. You can relaunch now from Services → Local Network.</source>
+  <target>ローカルネットワークは次回 Moss の起動時にオンになります。今すぐ再起動するには「サービス → ローカルネットワーク」から行えます。</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>OK</target>
+</trans-unit>
+<trans-unit id="s660106cabf6a340c">
+  <source>Keep working without servers?</source>
+  <target>サーバーなしで作業を続けますか？</target>
+</trans-unit>
+<trans-unit id="s53e7cbb5788b9685">
+  <source>Local Network turns on when Moss relaunches.</source>
+  <target>Moss の再起動時にローカルネットワークがオンになります。</target>
+</trans-unit>
+<trans-unit id="s70ca20bde03f4f31">
+  <source>Local Network turns off when Moss relaunches.</source>
+  <target>Moss の再起動時にローカルネットワークがオフになります。</target>
+</trans-unit>
+<trans-unit id="s5376d25a2d295f81">
+  <source>Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.</source>
+  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの表示にかかわらず、この起動ではローカルネットワークはオフです。</target>
+</trans-unit>
+<trans-unit id="s774a762f1c83982b">
+  <source>About Local Network</source>
+  <target>ローカルネットワークについて</target>
+</trans-unit>
+<trans-unit id="sa232be837290d556">
+  <source>Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Moss サーバーを使わずに、このネットワーク上のグループのメンバーを見つけます。インターネットやサーバーに接続できないときも一緒に作業を続けられます。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
+</trans-unit>
+<trans-unit id="sa6f4dace1b7c8a55">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>通常、Moss はブートストラップサーバーでグループの他のメンバーを見つけ、インターネット上のリレーサーバーを通じて接続します。ローカルネットワークは、どちらのサーバーも必要としない二つ目の方法を加えます。同じネットワーク上のデバイスが、プリンターやスピーカーがネットワークに表示されるのと同じ仕組みである mDNS を使って直接見つけ合います。</target>
+</trans-unit>
+<trans-unit id="sd80216cef2d330b2">
+  <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
+  <target>ローカルネットワークの招待でグループに参加するのに、このスイッチは必要ありません。Moss がネットワーク上で招待を待ち受けるのは、招待または参加のダイアログが開いている間だけです。このスイッチは参加後のためのもので、グループのメンバーがこのネットワーク上で互いを見つけ続けられるようにします。</target>
+</trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>リレーを保存できませんでした。</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>リレーなし</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>リレー</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>リレーを使うツールはまだありません。</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>アクセストークンを入力してください。</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>リレーを削除</target>
+</trans-unit>
+<trans-unit id="sf4dfc5346c3514a6">
+  <source>TURN broker at <x id="0" equiv-text="${host}"/></source>
+  <target><x id="0" equiv-text="${host}"/> の TURN ブローカー</target>
+</trans-unit>
+<trans-unit id="s2712969d455feaf0">
+  <source>About the relay</source>
+  <target>リレーについて</target>
+</trans-unit>
+<trans-unit id="sb925b2d28bf34186">
+  <source>When a direct connection fails, Tools that use WebRTC can connect through a relay. A steward sets up the relay for a group. Moss contacts it only for Tools that you allow.</source>
+  <target>直接接続できないとき、WebRTC を使う Tool はリレーを通して接続できます。スチュワードがグループのリレーを設定します。Moss は、あなたが許可した Tool のためにだけリレーに接続します。</target>
+</trans-unit>
+<trans-unit id="s4e218eb516ac85ca">
+  <source>Tools that use WebRTC, for example for calls or screen sharing, connect people directly. When a network blocks a direct connection, a TURN server forwards the traffic instead.</source>
+  <target>WebRTC を使う Tool は、通話や画面共有などのために人どうしを直接つなぎます。ネットワークが直接接続をブロックすると、TURN サーバーが代わりに通信を転送します。</target>
+</trans-unit>
+<trans-unit id="sa2c97cf7cdd77db3">
+  <source>A steward does not enter TURN server addresses or credentials here. The steward connects the group to a TURN broker: a small service that checks that a request comes from a member of the group, then gives out TURN credentials that expire after a short time. The broker can be run by the group itself, using its own Cloudflare account or TURN server, or by a paid provider.</source>
+  <target>スチュワードはここに TURN サーバーのアドレスや認証情報を入力しません。スチュワードはグループを TURN ブローカーにつなぎます。これは、リクエストがグループのメンバーから来たことを確認し、短時間で期限切れになる TURN 認証情報を発行する小さなサービスです。ブローカーは、グループ自身が自分の Cloudflare アカウントや TURN サーバーで運用することも、有料の提供者が運用することもできます。</target>
+</trans-unit>
+<trans-unit id="sce575f6be4a43ae7">
+  <source>The broker operator sees your IP address and when you ask for access. The TURN server sees who you connect to and how much you send, but not the content.</source>
+  <target>ブローカーの運用者には、あなたの IP アドレスとアクセスを求めた時刻が見えます。TURN サーバーには、誰と接続し、どれだけ送信したかが見えますが、内容は見えません。</target>
+</trans-unit>
+<trans-unit id="s4cab4e13bfe7ccde">
+  <source>Setup for stewards</source>
+  <target>スチュワード向けの設定</target>
+</trans-unit>
+<trans-unit id="scef9e5c8a2a75110">
+  <source>TURN broker URL:</source>
+  <target>TURN ブローカーの URL：</target>
+</trans-unit>
+<trans-unit id="s511d9bbfd7801e6a">
+  <source>the address of the broker, not of a TURN server.</source>
+  <target>TURN サーバーではなく、ブローカーのアドレス。</target>
+</trans-unit>
+<trans-unit id="s8b035465425a8dc4">
+  <source>Group ID at the broker:</source>
+  <target>ブローカーでのグループ ID：</target>
+</trans-unit>
+<trans-unit id="s2cf2236606ac257a">
+  <source>leave it empty to use the ID of this group. Give that ID to the broker operator.</source>
+  <target>空のままにすると、このグループの ID を使います。その ID をブローカーの運用者に伝えてください。</target>
+</trans-unit>
+<trans-unit id="sadecc2aa12930ed7">
+  <source>Broker access token:</source>
+  <target>ブローカーのアクセストークン：</target>
+</trans-unit>
+<trans-unit id="s1b91225b7da07b7b">
+  <source>the broker operator creates the group and gives you this token.</source>
+  <target>ブローカーの運用者がグループを作成し、このトークンを渡します。</target>
+</trans-unit>
+<trans-unit id="se7fcacda68c16afc">
+  <source>Enter a TURN broker URL that starts with https://.</source>
+  <target>https:// で始まる TURN ブローカーの URL を入力してください。</target>
+</trans-unit>
+<trans-unit id="sca5d67b35df2428a">
+  <source>TURN broker URL</source>
+  <target>TURN ブローカーの URL</target>
+</trans-unit>
+<trans-unit id="s6212b6dda7e3b2ca">
+  <source>The address of the broker, not of a TURN server.</source>
+  <target>TURN サーバーではなく、ブローカーのアドレスです。</target>
+</trans-unit>
+<trans-unit id="sae4d93cecc5d3116">
+  <source>Group ID at the broker</source>
+  <target>ブローカーでのグループ ID</target>
+</trans-unit>
+<trans-unit id="sd95922d7ceeac3c5">
+  <source>Leave empty to use the ID of this group: <x id="0" equiv-text="${this.dnaHash}"/></source>
+  <target>空のままにすると、このグループの ID を使います：<x id="0" equiv-text="${this.dnaHash}"/></target>
+</trans-unit>
+<trans-unit id="sa8c6200cbfe54477">
+  <source>Broker access token</source>
+  <target>ブローカーのアクセストークン</target>
+</trans-unit>
+<trans-unit id="sf5e79b86d9871137">
+  <source>The broker operator gives you this token.</source>
+  <target>ブローカーの運用者がこのトークンを渡します。</target>
+</trans-unit>
+<trans-unit id="s44daaf65c0862ae4">
+  <source>Optional. Members see this name.</source>
+  <target>任意。メンバーにこの名前が表示されます。</target>
+</trans-unit>
+<trans-unit id="hf990849d124bbbd2">
+  <source>To run your own broker, read the
+                    <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
+  <target>自分でブローカーを運用するには、<x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker の README<x id="1" equiv-text="&lt;/a&gt;"/> を読んでください。</target>
 </trans-unit>
 </body>
 </file>

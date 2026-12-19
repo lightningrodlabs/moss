@@ -3,6 +3,8 @@ import type { Event, WebContents, WebContentsDidStartNavigationEventParams } fro
 import type { AudioCapabilities } from '@theweave/moss-types';
 import { AudioSourceGrants } from './audioSourceGrants';
 import { InWindowAudioSourcePicker, type PickerWindow } from './audioSourcePicker';
+import { createAudioSourcesServiceHost } from './audioSourcesService';
+import type { ServiceRegistry } from './services/registry';
 
 /**
  * A renderer window as the picker needs it. Its page counts as gone when it is
@@ -39,7 +41,9 @@ export function pickerWindowFor(targetId: number): PickerWindow | undefined {
 }
 
 /**
- * The renderer↔main surface of the audio-source feature. Channel names are
+ * The renderer↔main surface of the audio-source feature. A Tool's request
+ * arrives as the `audio-sources` host service; the rest is settings and the
+ * picker. Channel names are
  * string literals here and in the preloads so `ipc-contract-drift.test.ts` can
  * pair them. A window that ever requested a grant has its grants ended when
  * its owning page is gone in any of the ways a page can be gone: the window
@@ -51,6 +55,7 @@ export function registerAudioSourceIpc(
   grants: AudioSourceGrants,
   picker: InWindowAudioSourcePicker,
   capabilities: () => Promise<AudioCapabilities>,
+  services: ServiceRegistry,
 ): void {
   const watched = new Set<number>();
 
@@ -82,17 +87,14 @@ export function registerAudioSourceIpc(
     sender.once('destroyed', onDestroyed);
   }
 
-  ipcMain.handle(
-    'request-audio-sources',
-    async (event, req: { requestId: string; toolName: string }) => {
-      const sender = event.sender;
-      watchSenderForGrantTeardown(sender, grants);
-      return grants.request({
-        requestId: req.requestId,
-        toolName: req.toolName,
-        targetId: sender.id,
-      });
-    },
+  services.register(
+    createAudioSourcesServiceHost({
+      request: (req) => grants.request(req),
+      watchSender: (senderId) => {
+        const sender = webContents.fromId(senderId);
+        if (sender && !sender.isDestroyed()) watchSenderForGrantTeardown(sender, grants);
+      },
+    }),
   );
   ipcMain.handle(
     'stop-audio-sources',

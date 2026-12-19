@@ -89,6 +89,7 @@ import {
   shouldAttemptGrant,
 } from './ping-schedule.js';
 import { reloadableStore } from './reloadable-store.js';
+import { syncGroupClientRelay } from './relay-sync.js';
 import {
   appIdFromAppletHash,
   deriveToolCompatibilityId,
@@ -266,6 +267,11 @@ export class GroupStore {
 
     // Load persisted foyer notification settings
     this.loadFoyerNotificationSettings();
+
+    // Main needs the group's relay record before a tool asks for relay credentials.
+    syncGroupClientRelay(encodeHashToBase64(groupDnaHash), this.groupClient).catch((e) =>
+      console.warn('Failed to pass the group relay record to main:', e),
+    );
 
     this._peerStatuses = writable(undefined);
 

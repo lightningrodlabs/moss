@@ -122,7 +122,10 @@ export class IframeStore {
   /** The registered id of the iframe whose window is `source`, across applet and cross-group iframes. */
   findIframeIdBySource(source: MessageEventSource | null | 'wal-window'): string | undefined {
     if (!source) return undefined;
-    for (const iframes of [...Object.values(this.appletIframes), ...Object.values(this.crossGroupIframes)]) {
+    for (const iframes of [
+      ...Object.values(this.appletIframes),
+      ...Object.values(this.crossGroupIframes),
+    ]) {
       const hit = iframes.find((i) => i.source === source);
       if (hit) return hit.id;
     }
@@ -195,5 +198,17 @@ export class IframeStore {
         await iframe.postMessage(message, { targetOrigin: '*' });
       }),
     );
+  }
+
+  /** Posts to the one iframe registered under `id`, applet or cross-group. */
+  postMessageToIframe(id: string, message: ParentToAppletMessage): void {
+    const all = [...Object.values(this.appletIframes), ...Object.values(this.crossGroupIframes)];
+    for (const iframes of all) {
+      const match = iframes?.find((info) => info.id === id);
+      if (match && match.source && match.source !== 'wal-window') {
+        match.source.postMessage(message, { targetOrigin: '*' });
+        return;
+      }
+    }
   }
 }

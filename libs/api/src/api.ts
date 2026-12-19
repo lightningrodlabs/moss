@@ -33,6 +33,9 @@ import {
 } from './types';
 import { postMessage } from './utils.js';
 import type { LocalModelsApi } from './asr.js';
+import type { ServicesApi } from './services.js';
+import type { MembraneApi } from './membrane.js';
+import type { RelayApi } from './relay.js';
 import type { ExportDataFn, ImportDataFn } from './data-migration.js';
 import type { SearchAssetsFn } from './search.js';
 import { decode, encode } from '@msgpack/msgpack';
@@ -356,6 +359,22 @@ export interface WeaveServices {
    */
   localModels?: LocalModelsApi;
   /**
+   * Discovery of the host services (Transcription, Audio Sources, ...) and
+   * the person's switch for each. Undefined on hosts without services.
+   */
+  services?: ServicesApi;
+  /**
+   * @experimental A group's membrane to the web: publish public pages and pull
+   * messages the public sent. Every call except `targets()` needs the person's
+   * grant for that target. Undefined on hosts without it.
+   */
+  membrane?: MembraneApi;
+  /**
+   * @experimental TURN/STUN servers from the group's relay, for tools that use
+   * WebRTC. Needs the person's grant. Undefined on hosts without it.
+   */
+  relay?: RelayApi;
+  /**
    *
    * @returns Version of Moss within which this method is being called in
    */
@@ -671,6 +690,21 @@ export class WeaveClient implements WeaveServices {
    */
   get localModels(): LocalModelsApi | undefined {
     return window.__WEAVE_API__.localModels;
+  }
+
+  /** @experimental A group's membrane to the web. Undefined on hosts without it. */
+  get membrane(): MembraneApi | undefined {
+    return window.__WEAVE_API__.membrane;
+  }
+
+  /** @experimental The group's relay for WebRTC. Undefined on hosts without it. */
+  get relay(): RelayApi | undefined {
+    return window.__WEAVE_API__.relay;
+  }
+
+  /** Host service discovery. Undefined on hosts without services. */
+  get services(): ServicesApi | undefined {
+    return window.__WEAVE_API__.services;
   }
 
   bootstrapUrls = (groupHash?: DnaHash) => window.__WEAVE_API__.bootstrapUrls(groupHash);

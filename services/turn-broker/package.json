@@ -1,0 +1,11 @@
+{
+  "name": "@theweave/turn-broker",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Mints short-lived TURN credentials for groups. A Worker-shaped fetch handler that holds the provider secret.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit"
+  }
+}

@@ -15,7 +15,7 @@ import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements
 import { localized, msg, str } from '@lit/localize';
 import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
-import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog } from '@mdi/js';
+import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog, mdiPuzzle } from '@mdi/js';
 import {
   AppletHash,
   AppletId,
@@ -61,6 +61,9 @@ import './debugging-panel/debugging-panel.js';
 
 import '../ui/moss-dialog.js';
 import '../self/settings/moss-settings.js';
+import '../self/services/services-panel.js';
+import type { MossServicesPanel } from '../self/services/services-panel.js';
+import { audioSourceGrants } from '../audio-sources/grants-store.js';
 import './design-feedback/design-feedback-controller.js';
 import '../theme/elements/theme-editor.js';
 import './dialogs/tool-info-dialog.js';
@@ -83,7 +86,7 @@ import '../assets/creatables/creatable-palette.js';
 import { MossPocket } from '../assets/pocket/pocket.js';
 import { CreatablePalette } from '../assets/creatables/creatable-palette.js';
 import { appletMessageHandler, handleAppletIframeMessage } from '../applets/applet-host.js';
-import { initAsrRendererBridge } from '../applets/asr-bridge.js';
+import { installServiceBridge, migrateLegacyServiceState } from '../services/singletons.js';
 import { openViewsContext } from '../layout/context.js';
 import { AppOpenViews } from '../layout/types.js';
 import { progenitorFromProperties } from '../utils.js';
@@ -171,6 +174,20 @@ export class MainDashboard extends LitElement {
   @query('#settings-dialog')
   settingsDialog!: MossDialog;
 
+  @query('#services-dialog')
+  servicesDialog!: MossDialog;
+
+  @query('moss-services-panel')
+  servicesPanel: MossServicesPanel | undefined;
+
+  /**
+   * The Services panel calls the service bridge as soon as it connects, and
+   * the bridge is installed after the first render, so the panel is created
+   * only when the dialog first opens.
+   */
+  @state()
+  _servicesOpened = false;
+
   @query('moss-settings')
   _mossSettings!: MossSettings;
 
@@ -239,6 +256,13 @@ export class MainDashboard extends LitElement {
 
   @state()
   slowReloadTimeout: number | undefined;
+
+  /** Audio captures running now; the Services button shows a dot while there are any. */
+  _liveCaptures = new StoreSubscriber(
+    this,
+    () => audioSourceGrants,
+    () => [],
+  );
 
   _dashboardState = new StoreSubscriber(
     this,
@@ -666,10 +690,12 @@ export class MainDashboard extends LitElement {
     this._appletMessageListener = appletMessageHandler(this._mossStore, this.openViews);
     window.addEventListener('message', this._appletMessageListener);
 
-    // Wire window.electronAPI.onAsrEvent → AsrRendererBridge so that
-    // 'asr-event' IPC pushes from main reach every iframe hosting the
-    // session's applet (main-window iframes and WAL windows).
-    initAsrRendererBridge(this._mossStore);
+    // Route host service events from main to this window's frames, and move
+    // service switches and consents stored by older versions into main.
+    installServiceBridge(this._mossStore.iframeStore);
+    void migrateLegacyServiceState().catch((e) =>
+      console.warn('[services] moving stored switches and consents to main failed', e),
+    );
     // The speech model's cold start can take several seconds and is
     // otherwise invisible; say so while it happens.
     window.electronAPI.onAsrStatus((_e, status) => {
@@ -691,7 +717,6 @@ export class MainDashboard extends LitElement {
           payload.message.source,
           payload.message.request,
           'wal-window',
-          payload.senderWebContentsId,
         );
         const response: AppletHostResponse = { type: 'success', result };
         await window.electronAPI.appletMessageToParentResponse(response, payload.id);
@@ -1498,6 +1523,13 @@ export class MainDashboard extends LitElement {
       </moss-dialog>
     `;
   }
+  /** Shows the Services dialog with what main reports now. */
+  openServices(): void {
+    if (this._servicesOpened) void this.servicesPanel?.reload();
+    this._servicesOpened = true;
+    void this.servicesDialog.show();
+  }
+
   isLibrarySelected(): boolean {
     return (
       this._dashboardState.value.viewType === 'personal' &&
@@ -1515,6 +1547,12 @@ export class MainDashboard extends LitElement {
         <span slot="header">${msg('Settings')}</span>
         <div slot="content">
           <moss-settings></moss-settings>
+        </div>
+      </moss-dialog>
+      <moss-dialog id="services-dialog" width="900px" contentPadding="40px 60px">
+        <span slot="header">${msg('Services')}</span>
+        <div slot="content">
+          ${this._servicesOpened ? html`<moss-services-panel></moss-services-panel>` : html``}
         </div>
       </moss-dialog>
       <design-feedback-controller></design-feedback-controller>
@@ -1763,6 +1801,26 @@ export class MainDashboard extends LitElement {
             </button>
           </sl-tooltip>
           ${this.isLibrarySelected() ? html`<div class="indicator"></div>` : ''}
+          <sl-tooltip
+            .content="${this._liveCaptures.value.length > 0
+              ? msg('Services: a tool is capturing audio')
+              : msg('Services')}"
+            placement="right"
+            hoist
+          >
+            <button
+              class="moss-sidebar-button"
+              aria-label=${msg('Services')}
+              @click=${() => this.openServices()}
+            >
+              <div class="column center-content" style="position: relative;">
+                <sl-icon .src=${wrapPathInSvg(mdiPuzzle)} style="font-size: 24px;"></sl-icon>
+                ${this._liveCaptures.value.length > 0
+                  ? html`<div class="capture-live-dot"></div>`
+                  : html``}
+              </div>
+            </button>
+          </sl-tooltip>
           <sl-tooltip .content="${msg('Settings')}" placement="right" hoist>
             <button
               class="moss-sidebar-button"
@@ -1977,6 +2035,17 @@ export class MainDashboard extends LitElement {
           color: var(--moss-color-text-on-accent);
           font-size: 12px;
           z-index: 1;
+        }
+
+        /* A capture is running: shown like a recording light on the Services button. */
+        .capture-live-dot {
+          position: absolute;
+          top: -2px;
+          right: -4px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--moss-color-danger);
         }
 
         .feedback-unread-dot.padded {

@@ -8,9 +8,9 @@ const RELAY_TIMEOUT_MS = 60_000;
  * request, or null for no deadline. A request whose handler blocks on a
  * modal native dialog cannot be given a deadline: the dialog always
  * resolves, and rejecting the caller first leaves the eventual answer
- * acting on behalf of nobody (an ASR session opened for a caller that
+ * acting on behalf of nobody (a service session opened for a caller that
  * already gave up).
  */
 export function relayTimeoutMs(requestType: string): number | null {
-  return requestType === 'asr-open-session' ? null : RELAY_TIMEOUT_MS;
+  return requestType === 'service-call' ? null : RELAY_TIMEOUT_MS;
 }

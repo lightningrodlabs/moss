@@ -2,19 +2,38 @@ import { describe, it, expect } from 'vitest';
 import { Value } from '@sinclair/typebox/value';
 import { AppletToParentRequest } from './validationSchemas';
 
-describe('AppletToParentRequest schema: request-audio-sources', () => {
-  it('accepts the bare request', () => {
-    expect(Value.Check(AppletToParentRequest, { type: 'request-audio-sources' })).toBe(true);
+describe('AppletToParentRequest schema: service-call', () => {
+  it('accepts a call with and without arguments', () => {
+    expect(
+      Value.Check(AppletToParentRequest, {
+        type: 'service-call',
+        service: 'audio-sources',
+        op: 'request',
+      }),
+    ).toBe(true);
+    expect(
+      Value.Check(AppletToParentRequest, {
+        type: 'service-call',
+        service: 'asr',
+        op: 'open-session',
+        args: { language: 'en' },
+      }),
+    ).toBe(true);
   });
 
-  it('rejects extra properties (the request carries nothing; identity comes from the iframe origin)', () => {
-    expect(Value.Check(AppletToParentRequest, { type: 'request-audio-sources', pid: 5 })).toBe(
-      false,
-    );
+  it('rejects extra properties, so a frame cannot claim a caller identity', () => {
+    expect(
+      Value.Check(AppletToParentRequest, {
+        type: 'service-call',
+        service: 'asr',
+        op: 'status',
+        caller: { kind: 'moss' },
+      }),
+    ).toBe(false);
   });
 
-  it('still accepts a neighbouring variant', () => {
-    expect(Value.Check(AppletToParentRequest, { type: 'user-select-screen' })).toBe(true);
+  it('rejects the removed request-audio-sources request', () => {
+    expect(Value.Check(AppletToParentRequest, { type: 'request-audio-sources' })).toBe(false);
   });
 });
 
