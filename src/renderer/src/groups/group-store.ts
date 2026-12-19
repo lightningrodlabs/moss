@@ -68,7 +68,6 @@ import {
 import {
   dedupStringArray,
   lazyReloadableStore,
-  reloadableLazyLoadAndPoll,
   reloadableLazyLoadAndPollUntil,
   safeSetInterval,
   SafeIntervalHandle,
@@ -1016,11 +1015,8 @@ export class GroupStore {
     ),
   );
 
-  /** Per-Tool settings that stewards set for the group, polled so that peers' changes show up. */
-  groupAppletsMetaData = reloadableLazyLoadAndPoll(
-    () => this.groupClient.getGroupAppletsMetaData(),
-    NEW_APPLETS_POLLING_FREQUENCY,
-    'Failed to poll group applets metadata',
+  groupAppletsMetaData = lazyReloadableStore(async () =>
+    this.groupClient.getGroupAppletsMetaData(),
   );
 
   /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
