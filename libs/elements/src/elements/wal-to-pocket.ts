@@ -35,11 +35,25 @@ const addToPocketIcon = svg`<svg
   <path d="M470 430V630M370 530H570" stroke-width="44" stroke-linecap="round" />
 </svg>`;
 
+/**
+ * A button that puts a WAL into the Moss pocket.
+ *
+ * `size` matches the height of a Shoelace button of the same size: `small`, `medium` or `large`.
+ * Without it the button keeps its own size. The part `button` and the custom property
+ * `--wal-to-pocket-shadow` let a Tool restyle it, for example `--wal-to-pocket-shadow: none`.
+ */
 @localized()
 @customElement('wal-to-pocket')
 export class WalToPocket extends LitElement {
   @property()
   wal!: WAL;
+
+  @property({ reflect: true })
+  size: 'small' | 'medium' | 'large' | undefined;
+
+  /** The accessible name and the tooltip. */
+  @property()
+  label: string | undefined;
 
   @consume({ context: weaveClientContext, subscribe: true })
   weaveClient!: WeaveClient | WeaveServices;
@@ -49,20 +63,18 @@ export class WalToPocket extends LitElement {
   }
 
   render() {
+    const label = this.label ?? msg('Add to Pocket');
     return html`
-      <sl-tooltip content=${msg('Add to Pocket')}>
-        <div
+      <sl-tooltip content=${label}>
+        <button
+          type="button"
+          part="button"
           class="row btn"
-          tabindex="0"
+          aria-label=${label}
           @click=${() => this.walToPocket()}
-          @keypress=${(e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              this.walToPocket();
-            }
-          }}
         >
           ${addToPocketIcon}
-        </div>
+        </button>
       </sl-tooltip>
     `;
   }
@@ -74,16 +86,48 @@ export class WalToPocket extends LitElement {
         --bg-color: var(--bg-color);
         --bg-color-hover: var(--bg-color-hover);
       } */
+      :host {
+        display: inline-block;
+      }
+
       .btn {
         align-items: center;
         justify-content: center;
+        box-sizing: border-box;
+        margin: 0;
+        font: inherit;
         background: var(--bg-color, var(--weave-color-surface, white));
         color: var(--icon-color, var(--weave-color-text, inherit));
         padding: 7px;
         border: 1px solid var(--weave-color-border-strong, transparent);
         border-radius: 50%;
-        box-shadow: 1px 1px 3px #6b6b6b; /* color-check-ignore: shadow */
+        box-shadow: var(--wal-to-pocket-shadow, 1px 1px 3px #6b6b6b); /* color-check-ignore: shadow */
         cursor: pointer;
+      }
+
+      .btn:focus-visible {
+        outline: var(--sl-focus-ring, 2px solid var(--weave-color-accent, currentColor));
+        outline-offset: var(--sl-focus-ring-offset, 1px);
+      }
+
+      /* A sized button is as tall as a Shoelace button of that size, and its icon fills about half. */
+      :host([size]) .btn {
+        width: var(--size);
+        height: var(--size);
+        padding: 0;
+      }
+      :host([size]) .icon {
+        width: calc(var(--size) * 0.6);
+        height: calc(var(--size) * 0.6);
+      }
+      :host([size='small']) {
+        --size: var(--sl-input-height-small, 1.875rem);
+      }
+      :host([size='medium']) {
+        --size: var(--sl-input-height-medium, 2.5rem);
+      }
+      :host([size='large']) {
+        --size: var(--sl-input-height-large, 3.125rem);
       }
 
       .icon {
