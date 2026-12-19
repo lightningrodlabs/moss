@@ -9,9 +9,9 @@ import {
   WeaveDevConfigInput,
   normalizeDevConfig,
 } from '@theweave/moss-types';
-import tsNode from 'ts-node';
 import { defaultAppNetworkSeed } from '../utils';
 import { WeAppletDevInfo } from '@theweave/moss-types';
+import { loadDevConfigModule } from './loadDevConfigModule';
 
 const SUPPORTED_APPLET_SOURCE_TYPES = ['localhost', 'filesystem', 'https'];
 // The first one will be picked by default. But all production bootstrap servers should be listed
@@ -229,8 +229,7 @@ function readAndValidateDevConfig(
 
   let configInput: WeaveDevConfigInput | undefined;
   if (configPath.endsWith('.ts')) {
-    tsNode.register();
-    configInput = require(path.join(process.cwd(), configPath)).default;
+    configInput = loadDevConfigModule(configPath) as WeaveDevConfigInput | undefined;
   } else {
     const configString = fs.readFileSync(path.join(configPath), 'utf-8');
     try {
