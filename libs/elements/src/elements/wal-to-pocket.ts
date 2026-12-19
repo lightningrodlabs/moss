@@ -125,7 +125,7 @@ export class WalToPocket extends LitElement {
       }
       :host([size='medium']) {
         --size: var(--sl-input-height-medium, 2.5rem);
-        /* 26px of 40px: at 0.6 the icon looked small at this size. */
+        /* A larger icon share keeps the icon in proportion at this size. */
         --icon-scale: 0.65;
       }
       :host([size='large']) {

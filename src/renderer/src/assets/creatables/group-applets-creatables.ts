@@ -54,7 +54,7 @@ export class GroupAppletsCreatables extends LitElement {
   );
 
   renderCreatables(applets: ReadonlyMap<EntryHash, AppletStore>) {
-    // The key of a creatable is its name: the applet looks it up by that name, not by its label.
+    // The key of a creatable is its name, which the applet uses to look it up.
     const creatables: [CreatableName, CreatableType, AppletStore][] = [];
     applets.forEach((appletStore, appletHash) => {
       const creatableTypesRecord = this._allCreatableTypes.value[encodeHashToBase64(appletHash)];
