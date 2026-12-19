@@ -1,4 +1,4 @@
-import { toPromise } from '@holochain-open-dev/stores';
+import { get, toPromise } from '@holochain-open-dev/stores';
 import { encodeHashToBase64 } from '@holochain/client';
 import type { AppletHash } from '@theweave/api';
 
@@ -16,7 +16,8 @@ export async function resolveAppletName(
 ): Promise<string> {
   try {
     const appletStore = await toPromise(mossStore.appletStores.get(appletHash)!);
-    if (appletStore?.applet?.custom_name) return appletStore.applet.custom_name;
+    const name = appletStore ? get(appletStore.name) : undefined;
+    if (name) return name;
   } catch {
     // unknown applet: use the hash prefix below
   }

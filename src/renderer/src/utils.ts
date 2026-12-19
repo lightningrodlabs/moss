@@ -956,6 +956,55 @@ export function lazyReloadableStore<T>(
   };
 }
 
+/**
+ * Loads on first subscription, then polls for as long as there are
+ * subscribers. Subscribers hear only of values that differ from the last
+ * one, so a poll that finds no change causes no re-render.
+ */
+export function reloadableLazyLoadAndPoll<T>(
+  load: () => Promise<T>,
+  pollIntervalMs: number,
+  errDescription: string,
+): AsyncReadable<T> & { reload: () => Promise<void> } {
+  let current: AsyncStatus<T> = { status: 'pending' };
+  const store = writable<AsyncStatus<T>>({ status: 'pending' }, (set) => {
+    const setIfChanged = (next: AsyncStatus<T>) => {
+      if (isEqual(next, current)) return;
+      current = next;
+      set(next);
+    };
+    const loadInner = () =>
+      load().then(
+        (value) => setIfChanged({ status: 'complete', value }),
+        (error) => {
+          if (current.status === 'complete') console.warn(errDescription, error);
+          else setIfChanged({ status: 'error', error });
+        },
+      );
+    loadInner();
+    const interval = setInterval(loadInner, pollIntervalMs);
+    return () => {
+      clearInterval(interval);
+      current = { status: 'pending' };
+      set(current);
+    };
+  });
+
+  const reload = async () => {
+    try {
+      current = { status: 'complete', value: await load() };
+    } catch (error) {
+      current = { status: 'error', error };
+    }
+    store.set(current);
+  };
+
+  return {
+    subscribe: store.subscribe,
+    reload,
+  };
+}
+
 export function reloadableLazyLoadAndPollUntil<T>(
   load: () => Promise<T>,
   untilNot: any,

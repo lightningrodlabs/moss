@@ -1358,10 +1358,6 @@
   <source>by</source>
   <target>作成者:</target>
 </trans-unit>
-<trans-unit id="s8763e7dbdf84093d">
-  <source>Installation successful</source>
-  <target>インストール完了</target>
-</trans-unit>
 <trans-unit id="s08a95f07b55050a7">
   <source>me</source>
   <target>自分</target>
@@ -4562,6 +4558,50 @@ starts now</source>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> 日</target>
+</trans-unit>
+<trans-unit id="sff649141a0db529e">
+  <source>Rename this Tool for everyone in the group</source>
+  <target>グループ全員に対してこのツールの名前を変更</target>
+</trans-unit>
+<trans-unit id="s6c13a38ff0264861">
+  <source>Tool renamed.</source>
+  <target>ツールの名前を変更しました。</target>
+</trans-unit>
+<trans-unit id="sc074afb148e74588">
+  <source>Failed to rename the Tool (See console for details).</source>
+  <target>ツールの名前を変更できませんでした（詳細はコンソールを参照）。</target>
+</trans-unit>
+<trans-unit id="s50e593028ff8de1b">
+  <source>Rename Tool</source>
+  <target>ツールの名前を変更</target>
+</trans-unit>
+<trans-unit id="s01610c5c8e20c10e">
+  <source>The new name shows for everyone in the group.</source>
+  <target>新しい名前はグループ全員に表示されます。</target>
+</trans-unit>
+<trans-unit id="s864a61c01554b877">
+  <source>Leave empty to use the name it was installed with.</source>
+  <target>インストール時の名前を使うには空欄のままにします。</target>
+</trans-unit>
+<trans-unit id="s1014cd045ced4216">
+  <source>Renaming…</source>
+  <target>名前を変更中…</target>
+</trans-unit>
+<trans-unit id="s60320a18282b2b33">
+  <source>Rename</source>
+  <target>名前を変更</target>
+</trans-unit>
+<trans-unit id="s2753b1ff64edfcfd">
+  <source>Checking the name...</source>
+  <target>名前を確認中...</target>
+</trans-unit>
+<trans-unit id="sb19c59fc3a7f5896">
+  <source>Another Tool in this group has that name.</source>
+  <target>このグループの別のツールがその名前を使っています。</target>
+</trans-unit>
+<trans-unit id="sec62a57478d33f7f">
+  <source>Tool installed and activated.</source>
+  <target>ツールをインストールして有効化しました。</target>
 </trans-unit>
 </body>
 </file>

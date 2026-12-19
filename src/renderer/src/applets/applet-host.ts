@@ -355,7 +355,7 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
 
       return {
         appletBundleId: toolCompatibilityIdFromDistInfoString(appletStore.applet.distribution_info),
-        appletName: appletStore.applet.custom_name,
+        appletName: get(appletStore.name),
         appletIcon: icon!,
         groupsHashes: Array.from(groupsForApplet.keys()),
       };
@@ -436,7 +436,7 @@ export async function handleAppletIframeMessage(
         if (!isInstalled) {
           const iframeConfig: IframeConfig = {
             type: 'not-installed',
-            appletName: appletStore.applet.custom_name,
+            appletName: get(appletStore.name),
           };
           return iframeConfig;
         }
@@ -628,7 +628,7 @@ export async function handleAppletIframeMessage(
       let toolName: string;
       if (source.type === 'applet') {
         const appletStore = await toPromise(mossStore.appletStores.get(source.appletHash)!);
-        toolName = appletStore?.applet.custom_name ?? encodeHashToBase64(source.appletHash);
+        toolName = appletStore ? get(appletStore.name) : encodeHashToBase64(source.appletHash);
       } else {
         toolName = source.toolCompatibilityId;
       }
@@ -681,7 +681,7 @@ export async function handleAppletIframeMessage(
         updateUnreadCount: !ignoreNotification,
         sendOSNotification: !mainWindowFocused,
         playSound: !ignoreNotification,
-        sourceName: appletStore?.applet.custom_name,
+        sourceName: appletStore ? get(appletStore.name) : undefined,
       });
       return;
     }
@@ -693,7 +693,7 @@ export async function handleAppletIframeMessage(
           let callerName = encodeHashToBase64(source.appletHash);
           try {
             const callerStore = await toPromise(mossStore.appletStores.get(source.appletHash)!);
-            callerName = `"${callerStore.applet.custom_name}" (${callerName})`;
+            callerName = `"${get(callerStore.name)}" (${callerName})`;
           } catch (_) {
             /* use hash only */
           }

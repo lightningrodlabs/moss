@@ -7,7 +7,7 @@ import { customElement, query, state } from 'lit/decorators.js';
 import * as vis from 'vis-network/standalone';
 import { mossStoreContext } from '../../context';
 import { MossStore } from '../../moss-store';
-import { toPromise } from '@holochain-open-dev/stores';
+import { get, toPromise } from '@holochain-open-dev/stores';
 import { AppInfo, DnaHashB64, encodeHashToBase64 } from '@holochain/client';
 import { AppletId, AssetInfo, deStringifyWal, stringifyWal } from '@theweave/api';
 import { appIdFromAppletHash, getCellId, isCellNotRunningError } from '@theweave/utils';
@@ -100,7 +100,7 @@ export class AssetsGraph extends LitElement {
             // console.log('GOT APPLET ICON: ', appletIcon);
             nodes.push({
               id: `applet#${appletId}`,
-              label: appletStore.applet.custom_name,
+              label: get(appletStore.name),
               image: appletIcon ? appletIcon : undefined,
               shape: appletIcon ? 'image' : undefined,
               shapeProperties: {

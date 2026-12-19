@@ -73,7 +73,7 @@ export class NotificationAsset extends LitElement {
       if (!this.appletHash) return completed(undefined as string | undefined);
       return pipe(this._mossStore.appletStores.get(this.appletHash)!, (appletStore) => {
         if (appletStore) {
-          return appletStore.applet.custom_name;
+          return appletStore.name;
         }
         return undefined;
       });

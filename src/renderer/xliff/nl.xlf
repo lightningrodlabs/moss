@@ -202,10 +202,6 @@
   <source>No Tools available yet...</source>
   <target>Nog geen Tools beschikbaar...</target>
 </trans-unit>
-<trans-unit id="s8763e7dbdf84093d">
-  <source>Installation successful</source>
-  <target>Installatie geslaagd</target>
-</trans-unit>
 <trans-unit id="s384efdec2b99d471">
   <source>Custom Name</source>
   <target>Aangepaste naam</target>
@@ -4562,6 +4558,50 @@ begint nu</target>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> dagen</target>
+</trans-unit>
+<trans-unit id="sff649141a0db529e">
+  <source>Rename this Tool for everyone in the group</source>
+  <target>Deze tool voor iedereen in de groep hernoemen</target>
+</trans-unit>
+<trans-unit id="s6c13a38ff0264861">
+  <source>Tool renamed.</source>
+  <target>Tool hernoemd.</target>
+</trans-unit>
+<trans-unit id="sc074afb148e74588">
+  <source>Failed to rename the Tool (See console for details).</source>
+  <target>Kan de tool niet hernoemen (zie de console voor details).</target>
+</trans-unit>
+<trans-unit id="s50e593028ff8de1b">
+  <source>Rename Tool</source>
+  <target>Tool hernoemen</target>
+</trans-unit>
+<trans-unit id="s01610c5c8e20c10e">
+  <source>The new name shows for everyone in the group.</source>
+  <target>De nieuwe naam is zichtbaar voor iedereen in de groep.</target>
+</trans-unit>
+<trans-unit id="s864a61c01554b877">
+  <source>Leave empty to use the name it was installed with.</source>
+  <target>Laat leeg om de naam van de installatie te gebruiken.</target>
+</trans-unit>
+<trans-unit id="s1014cd045ced4216">
+  <source>Renaming…</source>
+  <target>Bezig met hernoemen…</target>
+</trans-unit>
+<trans-unit id="s60320a18282b2b33">
+  <source>Rename</source>
+  <target>Hernoemen</target>
+</trans-unit>
+<trans-unit id="s2753b1ff64edfcfd">
+  <source>Checking the name...</source>
+  <target>Naam wordt gecontroleerd...</target>
+</trans-unit>
+<trans-unit id="sb19c59fc3a7f5896">
+  <source>Another Tool in this group has that name.</source>
+  <target>Een andere tool in deze groep heeft die naam.</target>
+</trans-unit>
+<trans-unit id="sec62a57478d33f7f">
+  <source>Tool installed and activated.</source>
+  <target>Tool geïnstalleerd en geactiveerd.</target>
 </trans-unit>
 </body>
 </file>

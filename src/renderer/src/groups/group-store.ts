@@ -60,8 +60,15 @@ import { CustomViewsStore } from '../custom-views/custom-views-store.js';
 import { CustomViewsClient } from '../custom-views/custom-views-client.js';
 import { MossStore } from '../moss-store.js';
 import {
+  isToolNameTaken,
+  toolDisplayName,
+  ToolNameTakenError,
+  withToolName,
+} from '../applets/tool-name.js';
+import {
   dedupStringArray,
   lazyReloadableStore,
+  reloadableLazyLoadAndPoll,
   reloadableLazyLoadAndPollUntil,
   safeSetInterval,
   SafeIntervalHandle,
@@ -1009,8 +1016,11 @@ export class GroupStore {
     ),
   );
 
-  groupAppletsMetaData = lazyReloadableStore(async () =>
-    this.groupClient.getGroupAppletsMetaData(),
+  /** Per-Tool settings that stewards set for the group, polled so that peers' changes show up. */
+  groupAppletsMetaData = reloadableLazyLoadAndPoll(
+    () => this.groupClient.getGroupAppletsMetaData(),
+    NEW_APPLETS_POLLING_FREQUENCY,
+    'Failed to poll group applets metadata',
   );
 
   /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
@@ -1664,6 +1674,69 @@ export class GroupStore {
   applets: LazyHoloHashMap<AppletHash, AsyncReadable<Applet | undefined>> = new LazyHoloHashMap(
     (appletHash: EntryHash) => lazyLoad(async () => this.groupClient.getApplet(appletHash)),
   );
+
+  /** The name to show for each Tool, following renames by the group's stewards. */
+  toolNames: LazyHoloHashMap<AppletHash, AsyncReadable<string | undefined>> = new LazyHoloHashMap(
+    (appletHash: EntryHash) =>
+      asyncDerived(
+        joinAsync([this.applets.get(appletHash)!, this.groupAppletsMetaData]),
+        ([applet, metaData]) =>
+          applet ? toolDisplayName(applet, metaData?.[encodeHashToBase64(appletHash)]) : undefined,
+      ),
+  );
+
+  /**
+   * The display names of every Tool added to the group, read from the
+   * network so that Tools that peers added recently are included. Falls
+   * back to the local copy of the DHT when the network cannot be reached.
+   */
+  async fetchToolNames(): Promise<Array<[AppletHash, string]>> {
+    const fetchAll = async (local: boolean) => {
+      const [hashes, metaData] = await Promise.all([
+        this.groupClient.getGroupApplets(local),
+        this.groupClient.getGroupAppletsMetaData(local),
+      ]);
+      const named = await Promise.all(
+        hashes.map(async (hash) => {
+          const applet = await this.groupClient.getApplet(hash, local);
+          return applet
+            ? ([hash, toolDisplayName(applet, metaData?.[encodeHashToBase64(hash)])] as [
+                AppletHash,
+                string,
+              ])
+            : undefined;
+        }),
+      );
+      return named.filter((entry): entry is [AppletHash, string] => entry !== undefined);
+    };
+    try {
+      return await fetchAll(false);
+    } catch (e) {
+      console.warn('Failed to fetch Tool names from the network, using the local copy:', e);
+      return fetchAll(true);
+    }
+  }
+
+  /**
+   * Gives a Tool a new name for the whole group. Rejects a name that another
+   * Tool in the group already has. A blank name restores the install name.
+   */
+  async renameTool(
+    appletHash: AppletHash,
+    name: string,
+    permissionHash: ActionHash | undefined,
+  ): Promise<void> {
+    const appletId = encodeHashToBase64(appletHash);
+    const others = (await this.fetchToolNames())
+      .filter(([hash]) => encodeHashToBase64(hash) !== appletId)
+      .map(([, toolName]) => toolName);
+    if (name.trim() && isToolNameTaken(name, others)) throw new ToolNameTakenError(name);
+
+    const allMetaData = (await this.groupClient.getGroupAppletsMetaData(false)) ?? {};
+    allMetaData[appletId] = withToolName(allMetaData[appletId], name);
+    await this.groupClient.setGroupAppletsMetaData(permissionHash, allMetaData);
+    await this.groupAppletsMetaData.reload();
+  }
 
   // Shared polling store for joined applet agents, keyed by applet hash.
   // All UI components subscribe to this instead of creating their own polls.

@@ -17,6 +17,8 @@ export type ReenableToolInput = {
   groupDnaHash: DnaHash;
   appletHash: EntryHash;
   applet: Applet;
+  /** The Tool's name in the group, when it differs from the install name. */
+  toolName?: string;
 };
 
 /**
@@ -74,7 +76,7 @@ export class ReenableToolDialog extends LitElement {
   }
 
   render() {
-    const toolName = this._input?.applet.custom_name ?? msg('this tool');
+    const toolName = this._input?.toolName ?? this._input?.applet.custom_name ?? msg('this tool');
     return html`
       <moss-dialog id="dialog" width="480px" headerAlign="left">
         <span slot="header">${msg(str`Re-enable ${toolName}?`)}</span>

@@ -29,6 +29,7 @@ import { groupStoreContext } from '../../groups/context.js';
 import { GroupStore } from '../../groups/group-store.js';
 import { amIPrivileged } from '../../groups/accountability-utils.js';
 import { AppletStore } from '../../applets/applet-store.js';
+import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { mossStyles } from '../../shared-styles.js';
 import { PersistedStore } from '../../persisted-store.js';
 
@@ -193,6 +194,16 @@ export class GroupAppletsSidebar extends LitElement {
     () => [this._groupStore],
   );
 
+  private _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
+
+  private toolName(appletHash: AppletHash, applet: Applet): string {
+    return toolNameFromStatus(this._toolMetaData.value, encodeHashToBase64(appletHash), applet);
+  }
+
   // All the Applets that are running and part of this Group
   private _groupApplets = new StoreSubscriber(
     this,
@@ -299,7 +310,9 @@ export class GroupAppletsSidebar extends LitElement {
     let customAppletOrder = this._mossStore.persistedStore.groupAppletOrder.value(groupId);
     if (!customAppletOrder) {
       customAppletOrder = Array.from(applets.entries())
-        .sort(([_, a], [__, b]) => a.applet.custom_name.localeCompare(b.applet.custom_name))
+        .sort(([aHash, a], [bHash, b]) =>
+          this.toolName(aHash, a.applet).localeCompare(this.toolName(bHash, b.applet)),
+        )
         .map(([hash, _profile]) => encodeHashToBase64(hash));
       this._mossStore.persistedStore.groupAppletOrder.set(customAppletOrder, groupId);
     }
@@ -344,7 +357,7 @@ export class GroupAppletsSidebar extends LitElement {
           ([appletHash, appletStore]) => html`
             <div style="position: relative;">
               <sl-tooltip
-                content="${appletStore.applet.custom_name}"
+                content="${this.toolName(appletHash, appletStore.applet)}"
                 placement="right"
                 hoist
                 id="${`groupAppletIcon#${encodeHashToBase64(appletHash)}`}"
@@ -366,6 +379,7 @@ export class GroupAppletsSidebar extends LitElement {
                           kind: 'activated-applet',
                           appletHash: appletStore.appletHash,
                           applet: appletStore.applet,
+                          toolName: this.toolName(appletStore.appletHash, appletStore.applet),
                         },
                         bubbles: true,
                         composed: true,
@@ -797,8 +811,8 @@ export class GroupAppletsSidebar extends LitElement {
     if (entries.length === 0) return html``;
     return html`${entries.map(([appletHash, applet, iconSrc]) =>
       this.renderDimmedTool({
-        logo: this.renderDimmedLogo(iconSrc, applet!.custom_name),
-        name: applet!.custom_name,
+        logo: this.renderDimmedLogo(iconSrc, this.toolName(appletHash, applet!)),
+        name: this.toolName(appletHash, applet!),
         badge: activateToolIcon(13),
         tooltip: msg('Activate this tool'),
         onClick: () => {
@@ -809,6 +823,7 @@ export class GroupAppletsSidebar extends LitElement {
                 groupDnaHash: this._groupStore.groupDnaHash,
                 appletHash,
                 applet: applet!,
+                toolName: this.toolName(appletHash, applet!),
               },
               bubbles: true,
               composed: true,
@@ -829,7 +844,7 @@ export class GroupAppletsSidebar extends LitElement {
           .toolIdentifier=${{ type: 'instance', appletHash }}
           style="--size: ${this.collapsed ? '35px' : '28px'}; --border-radius: 8px;"
         ></applet-logo-raw>`,
-        name: appletStore.applet.custom_name,
+        name: this.toolName(appletHash, appletStore.applet),
         badge: rebootIcon(12),
         tooltip: msg('Disabled — click to re-enable'),
         onClick: () => {
@@ -839,6 +854,7 @@ export class GroupAppletsSidebar extends LitElement {
                 groupDnaHash: this._groupStore.groupDnaHash,
                 appletHash,
                 applet: appletStore.applet,
+                toolName: this.toolName(appletHash, appletStore.applet),
               },
               bubbles: true,
               composed: true,

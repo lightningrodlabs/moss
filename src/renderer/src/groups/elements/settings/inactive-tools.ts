@@ -10,7 +10,8 @@ import { mossStoreContext } from '../../../context';
 import { MossStore } from '../../../moss-store';
 import { groupStoreContext } from '../../context';
 import { GroupStore } from '../../group-store';
-import { AgentPubKey, encodeHashToBase64 } from '@holochain/client';
+import { AgentPubKey, encodeHashToBase64, EntryHash } from '@holochain/client';
+import { toolNameFromStatus } from '../../../applets/tool-name.js';
 import { notify, notifyError } from '@holochain-open-dev/elements';
 import { mossStyles } from '../../../shared-styles';
 import { getLocalizedTimeAgo } from '../../../locales/localization.js';
@@ -60,6 +61,16 @@ export class InactiveTools extends LitElement {
       throw e; // Re-throw to let activateAllTools handle it
     }
     this._joiningNewApplet = undefined;
+  }
+
+  _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
+
+  toolName(appletHash: EntryHash, applet: { custom_name: string }): string {
+    return toolNameFromStatus(this._toolMetaData.value, encodeHashToBase64(appletHash), applet);
   }
 
   _unjoinedApplets = new StoreSubscriber(
@@ -266,7 +277,9 @@ export class InactiveTools extends LitElement {
                           </sl-tooltip>
                           <div class="column">
                             <span class="tool-name"
-                              >${info.appletEntry ? info.appletEntry.custom_name : 'unknown'}</span
+                              >${info.appletEntry
+                                ? this.toolName(info.appletHash, info.appletEntry)
+                                : 'unknown'}</span
                             >
                             <span class="tool-short-description"
                               >${info.toolInfoAndVersions?.subtitle}</span

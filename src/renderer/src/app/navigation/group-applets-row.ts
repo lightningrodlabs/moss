@@ -18,6 +18,7 @@ import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
 import { AppletStore } from '../../applets/applet-store.js';
+import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { GroupStore } from '../../groups/group-store.js';
 import { groupStoreContext } from '../../groups/context.js';
 import { AppletId } from '@theweave/api';
@@ -37,6 +38,20 @@ export class GroupAppletsRow extends LitElement {
   activeApplets: AppletId[] | undefined;
 
   // All the Applets that are running and part of this Group
+  _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
+
+  toolName(appletStore: AppletStore): string {
+    return toolNameFromStatus(
+      this._toolMetaData.value,
+      encodeHashToBase64(appletStore.appletHash),
+      appletStore.applet,
+    );
+  }
+
   _groupApplets = new StoreSubscriber(
     this,
     () =>
@@ -64,10 +79,10 @@ export class GroupAppletsRow extends LitElement {
         style="align-items: flex-start; padding-left: 10px; flex: 1; width: 500px; flex-wrap: wrap;"
       >
         ${Array.from(applets.entries())
-          .sort((a1, a2) => a1[1].applet.custom_name.localeCompare(a2[1].applet.custom_name))
+          .sort((a1, a2) => this.toolName(a1[1]).localeCompare(this.toolName(a2[1])))
           .map(
             ([_appletBundleHash, appletStore]) => html`
-              <sl-tooltip content="${appletStore.applet.custom_name}">
+              <sl-tooltip content="${this.toolName(appletStore)}">
                 <applet-logo-raw
                   .toolIdentifier=${{
                     type: 'instance',

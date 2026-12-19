@@ -1358,10 +1358,6 @@
   <source>by</source>
   <target>von</target>
 </trans-unit>
-<trans-unit id="s8763e7dbdf84093d">
-  <source>Installation successful</source>
-  <target>Installation erfolgreich</target>
-</trans-unit>
 <trans-unit id="s08a95f07b55050a7">
   <source>me</source>
   <target>ich</target>
@@ -4562,6 +4558,50 @@ beginnt jetzt</target>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> Tage</target>
+</trans-unit>
+<trans-unit id="sff649141a0db529e">
+  <source>Rename this Tool for everyone in the group</source>
+  <target>Dieses Tool für alle in der Gruppe umbenennen</target>
+</trans-unit>
+<trans-unit id="s6c13a38ff0264861">
+  <source>Tool renamed.</source>
+  <target>Tool umbenannt.</target>
+</trans-unit>
+<trans-unit id="sc074afb148e74588">
+  <source>Failed to rename the Tool (See console for details).</source>
+  <target>Das Tool konnte nicht umbenannt werden (Details in der Konsole).</target>
+</trans-unit>
+<trans-unit id="s50e593028ff8de1b">
+  <source>Rename Tool</source>
+  <target>Tool umbenennen</target>
+</trans-unit>
+<trans-unit id="s01610c5c8e20c10e">
+  <source>The new name shows for everyone in the group.</source>
+  <target>Der neue Name wird allen in der Gruppe angezeigt.</target>
+</trans-unit>
+<trans-unit id="s864a61c01554b877">
+  <source>Leave empty to use the name it was installed with.</source>
+  <target>Leer lassen, um den Namen bei der Installation zu verwenden.</target>
+</trans-unit>
+<trans-unit id="s1014cd045ced4216">
+  <source>Renaming…</source>
+  <target>Wird umbenannt…</target>
+</trans-unit>
+<trans-unit id="s60320a18282b2b33">
+  <source>Rename</source>
+  <target>Umbenennen</target>
+</trans-unit>
+<trans-unit id="s2753b1ff64edfcfd">
+  <source>Checking the name...</source>
+  <target>Name wird geprüft...</target>
+</trans-unit>
+<trans-unit id="sb19c59fc3a7f5896">
+  <source>Another Tool in this group has that name.</source>
+  <target>Ein anderes Tool in dieser Gruppe hat diesen Namen.</target>
+</trans-unit>
+<trans-unit id="sec62a57478d33f7f">
+  <source>Tool installed and activated.</source>
+  <target>Tool installiert und aktiviert.</target>
 </trans-unit>
 </body>
 </file>

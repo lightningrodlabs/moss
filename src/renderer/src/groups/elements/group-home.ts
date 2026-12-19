@@ -51,6 +51,7 @@ import { GroupStore } from '../group-store.js';
 import { amIPrivileged } from '../accountability-utils.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStoreContext } from '../../context.js';
+import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { mossStyles } from '../../shared-styles.js';
 import { DistributionInfo, TDistributionInfo, ToolInfoAndVersions } from '@theweave/moss-types';
 import { Applet, AppletAgent } from '../../../../../shared/group-client/dist/index.js';
@@ -76,6 +77,12 @@ export class GroupHome extends LitElement {
 
   @consume({ context: groupStoreContext, subscribe: true })
   private _groupStore!: GroupStore;
+
+  private _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
 
   myAccountabilities = new StoreSubscriber(
     this,
@@ -529,7 +536,11 @@ export class GroupHome extends LitElement {
     const applet = await toPromise(this._groupStore.applets.get(appletHash)!);
     if (!applet) return;
 
-    let appletName = applet.custom_name;
+    let appletName = toolNameFromStatus(
+      this._toolMetaData.value,
+      encodeHashToBase64(appletHash),
+      applet,
+    );
     let appletVersion = '';
 
     // Try to extract version from distribution info
@@ -619,7 +630,7 @@ export class GroupHome extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool installed.'));
+      notify(msg('Tool activated.'));
       this._recentlyJoined.push(encodeHashToBase64(appletHash));
       this._showIgnoredApplets = false;
     } catch (e) {
@@ -786,7 +797,13 @@ export class GroupHome extends LitElement {
                                 : html``}
                             </sl-tooltip>
                             <span style="font-weight: bold; font-size: 24px;"
-                              >${info.appletEntry ? info.appletEntry.custom_name : 'unknown'}</span
+                              >${info.appletEntry
+                                ? toolNameFromStatus(
+                                    this._toolMetaData.value,
+                                    encodeHashToBase64(info.appletHash),
+                                    info.appletEntry,
+                                  )
+                                : 'unknown'}</span
                             >
                           </div>
                           <div class="card-footer" style="align-items: center; margin-top: 20px;">

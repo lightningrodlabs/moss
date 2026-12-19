@@ -1,9 +1,9 @@
 import { ActionHash, AppInfo, encodeHashToBase64 } from '@holochain/client';
 import { notify, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, query, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
-import { mdiTrashCanOutline, mdiTune } from '@mdi/js';
+import { mdiPencilOutline, mdiTrashCanOutline, mdiTune } from '@mdi/js';
 
 import '@holochain-open-dev/profiles/dist/elements/agent-avatar.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -16,6 +16,8 @@ import '@shoelace-style/shoelace/dist/components/card/card.js';
 
 import '../../ui/copy-hash';
 import './applet-logo';
+import './rename-tool-dialog.js';
+import { RenameToolDialog } from './rename-tool-dialog.js';
 
 import { ALWAYS_ONLINE_TAG } from '@theweave/group-client';
 
@@ -50,6 +52,9 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
 
   @state()
   _devOverrideLoading = false;
+
+  @query('rename-tool-dialog')
+  _renameDialog!: RenameToolDialog;
 
   protected async onAfterFirstUpdated(): Promise<void> {
     const appId = appIdFromAppletHash(this.appletHash);
@@ -294,7 +299,13 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
 
   render() {
     if (!this.appInfo) return html``;
-    return super.render();
+    return html`${super.render()}
+      <rename-tool-dialog
+        .appletHash=${this.appletHash}
+        .currentName=${this.toolName()}
+        .installName=${this.applet.custom_name}
+        .permissionHash=${this.getMyPermissionHash()}
+      ></rename-tool-dialog>`;
   }
 
   protected getInnerContainerStyle(): string {
@@ -309,7 +320,7 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
       ></applet-logo>
       <div class="column">
         <div class="tool-name">
-          ${this.applet.custom_name} <span class="tool-version"> v${this.toolVersion()}</span>
+          ${this.toolName()} <span class="tool-version"> v${this.toolVersion()}</span>
         </div>
         <div class="tool-short-description">${this.applet.subtitle}</div>
       </div>
@@ -365,6 +376,28 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
         ${this.renderAdvancedSettingsToggle()}
 
         <div style="flex-grow: 1"></div>
+
+        ${this.amIPrivileged()
+          ? html`<sl-tooltip content=${msg('Rename this Tool for everyone in the group')}>
+              <moss-mini-button
+                variant="secondary"
+                color="var(--moss-color-text-muted)"
+                style=" margin-right:8px;"
+                @click=${() => this._renameDialog.show()}
+                @keypress=${(e: KeyboardEvent) => {
+                  if (e.key === 'Enter') this._renameDialog.show();
+                }}
+              >
+                <div class="row center-content">
+                  <sl-icon
+                    style="height: 20px; width: 20px;"
+                    .src=${wrapPathInSvg(mdiPencilOutline)}
+                  ></sl-icon
+                  ><span style="margin-left: 5px;">${msg('Rename')}</span>
+                </div>
+              </moss-mini-button>
+            </sl-tooltip>`
+          : html``}
 
         <sl-tooltip content=${msg('Uninstall this Tool for yourself (irreversible)')}>
           <moss-mini-button

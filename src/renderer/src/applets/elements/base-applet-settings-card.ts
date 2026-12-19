@@ -29,6 +29,7 @@ import { groupStoreContext } from '../../groups/context.js';
 import { GroupStore } from '../../groups/group-store.js';
 import { amIPrivileged, canArchive } from '../../groups/accountability-utils.js';
 import { mossStyles } from '../../shared-styles.js';
+import { toolNameFromStatus } from '../tool-name.js';
 import { toolSettingsStyles } from '../../groups/elements/settings/tool-settings-styles.js';
 
 /**
@@ -107,6 +108,15 @@ export abstract class BaseAppletSettingsCard extends LitElement {
    */
   protected async onAfterFirstUpdated(): Promise<void> {
     // Override in subclasses if needed
+  }
+
+  /** The name to show for this Tool, following renames by the group's stewards. */
+  toolName(): string {
+    return toolNameFromStatus(
+      this.groupAppletsMetaData.value,
+      encodeHashToBase64(this.appletHash),
+      this.applet,
+    );
   }
 
   amIPrivileged(): boolean {
