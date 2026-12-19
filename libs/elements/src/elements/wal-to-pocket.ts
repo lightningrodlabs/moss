@@ -117,14 +117,16 @@ export class WalToPocket extends LitElement {
         padding: 0;
       }
       :host([size]) .icon {
-        width: calc(var(--size) * 0.6);
-        height: calc(var(--size) * 0.6);
+        width: calc(var(--size) * var(--icon-scale, 0.6));
+        height: calc(var(--size) * var(--icon-scale, 0.6));
       }
       :host([size='small']) {
         --size: var(--sl-input-height-small, 1.875rem);
       }
       :host([size='medium']) {
         --size: var(--sl-input-height-medium, 2.5rem);
+        /* 26px of 40px: at 0.6 the icon looked small at this size. */
+        --icon-scale: 0.65;
       }
       :host([size='large']) {
         --size: var(--sl-input-height-large, 3.125rem);
