@@ -19,7 +19,10 @@ import { infoAboutStyles } from '../../ui/info-about-styles.js';
 export const serviceStyles = css`
   ${infoAboutStyles}
 
+  /* Fills the page and can shrink below its content, so long rows truncate instead of scrolling. */
   .service-pane {
+    flex: 1;
+    min-width: 0;
     padding: 0 20px;
     gap: 24px;
   }
@@ -98,6 +101,9 @@ export const serviceStyles = css`
   .service-line-name {
     font-weight: 500;
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .service-line-meta {

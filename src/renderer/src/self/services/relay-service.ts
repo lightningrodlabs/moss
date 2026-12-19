@@ -6,8 +6,8 @@
 // Opening the page and saving both pass each group's record to main.
 
 import { css, html, LitElement } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { localized, msg, str } from '@lit/localize';
 import { consume } from '@lit/context';
 import { toPromise } from '@holochain-open-dev/stores';
 import { notifyError } from '@holochain-open-dev/elements';
@@ -24,6 +24,9 @@ import { isDevModeEnabled } from '../../electron-api.js';
 import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
 import { registrySwitch, renderServicePage } from './service-page.js';
+import '@shoelace-style/shoelace/dist/components/details/details.js';
+import '../../ui/moss-dialog.js';
+import type { MossDialog } from '../../ui/moss-dialog.js';
 import './relay-steward-form.js';
 import './service-access.js';
 
@@ -53,6 +56,9 @@ export class MossRelayService extends LitElement {
 
   @consume({ context: mossStoreContext })
   mossStore!: MossStore;
+
+  @query('#about-dialog')
+  private _aboutDialog!: MossDialog;
 
   @state() private rows: GroupRow[] = [];
   @state() private hosts = new Map<string, string>();
@@ -125,7 +131,9 @@ export class MossRelayService extends LitElement {
     return html`
       <div class="service-line">
         <span class="service-line-name">${row.name}</span>
-        <span class="service-line-meta">${host ?? msg('No relay')}</span>
+        <span class="service-line-meta"
+          >${host ? msg(str`TURN broker at ${host}`) : msg('No relay')}</span
+        >
         ${row.steward && !editing
           ? html`<button class="moss-button" @click=${() => (this.editing = row.mossGroupId)}>
               ${msg('Edit')}
@@ -135,6 +143,7 @@ export class MossRelayService extends LitElement {
       ${editing
         ? html`<moss-relay-steward-form
             .config=${row.config}
+            dnaHash=${row.mossGroupId}
             ?allowLocalHttp=${this.allowLocalHttp}
             ?busy=${this.busy}
             @relay-save=${(e: CustomEvent<RelayConfig | null>) => void this.save(row, e.detail)}
@@ -153,18 +162,77 @@ export class MossRelayService extends LitElement {
   }
 
   render() {
-    return renderServicePage({
+    return html`${renderServicePage({
       title: msg('Relay'),
+      about: { label: msg('About the relay'), open: () => this._aboutDialog.show() },
       switch: registrySwitch(this.description),
       note: msg(
-        'A relay carries a call when two people cannot connect directly. A steward sets up the relay for a group. Moss contacts it only for tools that you allow.',
+        'When a direct connection fails, Tools that use WebRTC can connect through a relay. A steward sets up the relay for a group. Moss contacts it only for Tools that you allow.',
       ),
       setup: this.renderSetup(),
       access: html`<moss-service-access
         serviceId="relay"
         emptyText=${msg('No tool uses a relay yet.')}
+        .scopeLabel=${(scope: string) =>
+          this.rows.find((r) => r.mossGroupId === scope)?.name ?? scope.slice(0, 8)}
       ></moss-service-access>`,
-    });
+    })}
+    ${this.renderAboutDialog()}`;
+  }
+
+  private renderAboutDialog() {
+    return html`
+      <moss-dialog id="about-dialog" width="780px" headerAlign="left">
+        <span slot="header">${msg('About the relay')}</span>
+        <div slot="content" class="column service-about" style="gap: 16px;">
+          <p>
+            ${msg(
+              'Tools that use WebRTC, for example for calls or screen sharing, connect people directly. When a network blocks a direct connection, a TURN server forwards the traffic instead.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'A steward does not enter TURN server addresses or credentials here. The steward connects the group to a TURN broker: a small service that checks that a request comes from a member of the group, then gives out TURN credentials that expire after a short time. The broker can be run by the group itself, using its own Cloudflare account or TURN server, or by a paid provider.',
+            )}
+          </p>
+          <p>
+            ${msg(
+              'The broker operator sees your IP address and when you ask for access. The TURN server sees who you connect to and how much you send, but not the content.',
+            )}
+          </p>
+          <sl-details summary=${msg('Setup for stewards')}>
+            <div class="service-details column" style="gap: 8px;">
+              <div>
+                <b>${msg('TURN broker URL:')}</b>
+                ${msg('the address of the broker, not of a TURN server.')}
+              </div>
+              <div>
+                <b>${msg('Group ID at the broker:')}</b>
+                ${msg(
+                  'leave it empty to use the ID of this group. Give that ID to the broker operator.',
+                )}
+              </div>
+              <div>
+                <b>${msg('Broker access token:')}</b>
+                ${msg('the broker operator creates the group and gives you this token.')}
+              </div>
+              <div>
+                <!-- TODO: link to the turn broker page of the Weave dev docs once it is written. -->
+                ${msg(
+                  html`To run your own broker, read the
+                    <a
+                      href="https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >turn-broker README</a
+                    >.`,
+                )}
+              </div>
+            </div>
+          </sl-details>
+        </div>
+      </moss-dialog>
+    `;
   }
 
   static styles = [

@@ -19,6 +19,8 @@ export class MossServiceAccess extends LitElement {
   @property() serviceId = '';
   /** What the list says when no tool has a stored decision. */
   @property() emptyText = '';
+  /** Names a grant's scope for people, e.g. a group's name for its id. */
+  @property({ attribute: false }) scopeLabel: (scope: string) => string = (scope) => scope;
 
   @state() private grants: ServiceGrantView[] = [];
 
@@ -38,7 +40,7 @@ export class MossServiceAccess extends LitElement {
   }
 
   private renderGrant(g: ServiceGrantView) {
-    const scope = g.scope ? html` · ${g.scope}` : '';
+    const scope = g.scope ? html` · ${this.scopeLabel(g.scope)}` : '';
     const hosts = g.destinations.length > 0 ? html` · ${g.destinations.join(', ')}` : '';
     return html`
       <div class="service-line">

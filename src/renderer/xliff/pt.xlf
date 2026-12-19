@@ -4763,37 +4763,106 @@ começa agora</target>
   <source>Relay</source>
   <target>Relay</target>
 </trans-unit>
-<trans-unit id="s1a6da2fddcc4dd22">
-  <source>A relay carries a call when two people cannot connect directly. A steward sets up the relay for a group. Moss contacts it only for tools that you allow.</source>
-  <target>Um relay transporta uma chamada quando duas pessoas não conseguem se conectar diretamente. Um Referente configura o relay de um grupo. O Moss só o contata para as ferramentas que você permitir.</target>
-</trans-unit>
 <trans-unit id="sebb16bd0619de7a2">
   <source>No tool uses a relay yet.</source>
   <target>Nenhuma ferramenta usa um relay ainda.</target>
-</trans-unit>
-<trans-unit id="sbfcb7ee9d5fcc754">
-  <source>Enter a broker address that starts with https://.</source>
-  <target>Digite um endereço de broker que comece com https://.</target>
-</trans-unit>
-<trans-unit id="s5c61462d35109098">
-  <source>Enter the group ID.</source>
-  <target>Digite o ID do grupo.</target>
 </trans-unit>
 <trans-unit id="sbfa23e219033e0d1">
   <source>Enter the access token.</source>
   <target>Digite o token de acesso.</target>
 </trans-unit>
-<trans-unit id="s5a51e9499012622c">
-  <source>Broker address</source>
-  <target>Endereço do broker</target>
-</trans-unit>
-<trans-unit id="s92a42b627ac792a6">
-  <source>Access token</source>
-  <target>Token de acesso</target>
-</trans-unit>
 <trans-unit id="s9bad74380ca1f364">
   <source>Remove relay</source>
   <target>Remover relay</target>
+</trans-unit>
+<trans-unit id="sf4dfc5346c3514a6">
+  <source>TURN broker at <x id="0" equiv-text="${host}"/></source>
+  <target>Broker TURN em <x id="0" equiv-text="${host}"/></target>
+</trans-unit>
+<trans-unit id="s2712969d455feaf0">
+  <source>About the relay</source>
+  <target>Sobre o relay</target>
+</trans-unit>
+<trans-unit id="sb925b2d28bf34186">
+  <source>When a direct connection fails, Tools that use WebRTC can connect through a relay. A steward sets up the relay for a group. Moss contacts it only for Tools that you allow.</source>
+  <target>Quando uma conexão direta falha, as Tools que usam WebRTC podem se conectar por um relay. Um steward configura o relay para um grupo. O Moss o contacta apenas para as Tools que você permitir.</target>
+</trans-unit>
+<trans-unit id="s4e218eb516ac85ca">
+  <source>Tools that use WebRTC, for example for calls or screen sharing, connect people directly. When a network blocks a direct connection, a TURN server forwards the traffic instead.</source>
+  <target>As Tools que usam WebRTC, por exemplo para chamadas ou compartilhamento de tela, conectam as pessoas diretamente. Quando uma rede bloqueia uma conexão direta, um servidor TURN encaminha o tráfego em vez disso.</target>
+</trans-unit>
+<trans-unit id="sa2c97cf7cdd77db3">
+  <source>A steward does not enter TURN server addresses or credentials here. The steward connects the group to a TURN broker: a small service that checks that a request comes from a member of the group, then gives out TURN credentials that expire after a short time. The broker can be run by the group itself, using its own Cloudflare account or TURN server, or by a paid provider.</source>
+  <target>Um steward não insere aqui endereços de servidores TURN nem credenciais. O steward conecta o grupo a um broker TURN: um pequeno serviço que verifica se um pedido vem de um membro do grupo e depois fornece credenciais TURN que expiram após pouco tempo. O broker pode ser operado pelo próprio grupo, com sua própria conta Cloudflare ou servidor TURN, ou por um provedor pago.</target>
+</trans-unit>
+<trans-unit id="sce575f6be4a43ae7">
+  <source>The broker operator sees your IP address and when you ask for access. The TURN server sees who you connect to and how much you send, but not the content.</source>
+  <target>O operador do broker vê seu endereço IP e quando você pede acesso. O servidor TURN vê com quem você se conecta e quanto envia, mas não o conteúdo.</target>
+</trans-unit>
+<trans-unit id="s4cab4e13bfe7ccde">
+  <source>Setup for stewards</source>
+  <target>Configuração para stewards</target>
+</trans-unit>
+<trans-unit id="scef9e5c8a2a75110">
+  <source>TURN broker URL:</source>
+  <target>URL do broker TURN:</target>
+</trans-unit>
+<trans-unit id="s511d9bbfd7801e6a">
+  <source>the address of the broker, not of a TURN server.</source>
+  <target>o endereço do broker, não de um servidor TURN.</target>
+</trans-unit>
+<trans-unit id="s8b035465425a8dc4">
+  <source>Group ID at the broker:</source>
+  <target>ID do grupo no broker:</target>
+</trans-unit>
+<trans-unit id="s2cf2236606ac257a">
+  <source>leave it empty to use the ID of this group. Give that ID to the broker operator.</source>
+  <target>deixe vazio para usar o ID deste grupo. Passe esse ID ao operador do broker.</target>
+</trans-unit>
+<trans-unit id="sadecc2aa12930ed7">
+  <source>Broker access token:</source>
+  <target>Token de acesso do broker:</target>
+</trans-unit>
+<trans-unit id="s1b91225b7da07b7b">
+  <source>the broker operator creates the group and gives you this token.</source>
+  <target>o operador do broker cria o grupo e lhe dá este token.</target>
+</trans-unit>
+<trans-unit id="se7fcacda68c16afc">
+  <source>Enter a TURN broker URL that starts with https://.</source>
+  <target>Insira uma URL de broker TURN que comece com https://.</target>
+</trans-unit>
+<trans-unit id="sca5d67b35df2428a">
+  <source>TURN broker URL</source>
+  <target>URL do broker TURN</target>
+</trans-unit>
+<trans-unit id="s6212b6dda7e3b2ca">
+  <source>The address of the broker, not of a TURN server.</source>
+  <target>O endereço do broker, não de um servidor TURN.</target>
+</trans-unit>
+<trans-unit id="sae4d93cecc5d3116">
+  <source>Group ID at the broker</source>
+  <target>ID do grupo no broker</target>
+</trans-unit>
+<trans-unit id="sd95922d7ceeac3c5">
+  <source>Leave empty to use the ID of this group: <x id="0" equiv-text="${this.dnaHash}"/></source>
+  <target>Deixe vazio para usar o ID deste grupo: <x id="0" equiv-text="${this.dnaHash}"/></target>
+</trans-unit>
+<trans-unit id="sa8c6200cbfe54477">
+  <source>Broker access token</source>
+  <target>Token de acesso do broker</target>
+</trans-unit>
+<trans-unit id="sf5e79b86d9871137">
+  <source>The broker operator gives you this token.</source>
+  <target>O operador do broker lhe dá este token.</target>
+</trans-unit>
+<trans-unit id="s44daaf65c0862ae4">
+  <source>Optional. Members see this name.</source>
+  <target>Opcional. Os membros veem este nome.</target>
+</trans-unit>
+<trans-unit id="hf990849d124bbbd2">
+  <source>To run your own broker, read the
+                    <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
+  <target>Para operar seu próprio broker, leia o <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>README do turn-broker<x id="1" equiv-text="&lt;/a&gt;"/>.</target>
 </trans-unit>
 </body>
 </file>
