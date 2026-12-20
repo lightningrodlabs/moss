@@ -2822,10 +2822,6 @@ starts now</source>
   <source>Languages:</source>
   <target>Diller:</target>
 </trans-unit>
-<trans-unit id="s6f87b8dc56fff501">
-  <source>No tools have been granted local transcription access yet. The first time a tool asks, you will be prompted.</source>
-  <target>Henüz hiçbir araca yerel transkripsiyon erişimi verilmedi. Bir araç ilk kez istediğinde size sorulacak.</target>
-</trans-unit>
 <trans-unit id="s3be7f9e932f476a3">
   <source>Allowed</source>
   <target>İzin verildi</target>
@@ -2837,18 +2833,6 @@ starts now</source>
 <trans-unit id="s0e871352ba4b17d3">
   <source>Revoke</source>
   <target>Geri al</target>
-</trans-unit>
-<trans-unit id="s71a069951bcde0c0">
-  <source>Speech recognition</source>
-  <target>Konuşma tanıma</target>
-</trans-unit>
-<trans-unit id="sa32eea12a8fcb38b">
-  <source>Moss runs speech-to-text on this device. Tools request access the first time they need it; you can review and revoke those decisions below.</source>
-  <target>Moss konuşmayı bu cihazda metne dönüştürür. Araçlar ilk ihtiyaç duyduklarında erişim ister; bu kararları aşağıda inceleyip geri alabilirsiniz.</target>
-</trans-unit>
-<trans-unit id="sd0bce80972cf3be3">
-  <source>Tool permissions</source>
-  <target>Araç izinleri</target>
 </trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
@@ -2875,10 +2859,6 @@ starts now</source>
                 <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/>, an open speech recognition model, running through whisper.cpp.</source>
   <target>Moss, whisper.cpp üzerinden çalışan açık bir konuşma tanıma modeli olan <x id="0" equiv-text="&lt;a href=&quot;https://en.wikipedia.org/wiki/Whisper_(speech_recognition_system)&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>Whisper<x id="1" equiv-text="&lt;/a&gt;"/> kullanır.</target>
 </trans-unit>
-<trans-unit id="s55b7e7ecf7286f55">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool permissions, and turning the switch off stops every tool at once.</source>
-  <target>Bir araç yalnızca ilk kez istediğinde siz izin verirseniz erişim alır. Bunu Araç izinleri altından geri alabilirsiniz; anahtarı kapatmak tüm araçları aynı anda durdurur.</target>
-</trans-unit>
 <trans-unit id="sadf9ac04abb2c03e">
   <source>Technical details</source>
   <target>Teknik ayrıntılar</target>
@@ -2894,10 +2874,6 @@ starts now</source>
 <trans-unit id="s0f1c76735eee1f15">
   <source>Excludes Moss playback:</source>
   <target>Moss sesini hariç tutar:</target>
-</trans-unit>
-<trans-unit id="sf49b5528bbd4ff20">
-  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
-  <target>Şu anda hiçbir araç ses yakalamıyor. Bir araç her istediğinde, yakalayabileceği kaynağı siz seçersiniz.</target>
 </trans-unit>
 <trans-unit id="s4851f8219fef1d32">
   <source>Capturing</source>
@@ -2915,21 +2891,9 @@ starts now</source>
   <source>stalls</source>
   <target>duraklama</target>
 </trans-unit>
-<trans-unit id="s4d088d8ab006d443">
-  <source>Audio capture</source>
-  <target>Ses yakalama</target>
-</trans-unit>
 <trans-unit id="s421dbeafa6c159ce">
   <source>About audio capture</source>
   <target>Ses yakalama hakkında</target>
-</trans-unit>
-<trans-unit id="s493a0e3177112cbd">
-  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
-  <target>Araçlar bu bilgisayarda çalan sesi yakalamak isteyebilir. Kaynağı her istekte siz seçersiniz ve süren bir yakalamayı aşağıdan durdurabilirsiniz.</target>
-</trans-unit>
-<trans-unit id="s0300a7b778a3485b">
-  <source>Active permissions</source>
-  <target>Etkin izinler</target>
 </trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
@@ -2938,10 +2902,6 @@ starts now</source>
 <trans-unit id="s74b7cab081fc7b15">
   <source>Every request opens a picker where you choose exactly which source that tool may capture. Moss does not send the audio anywhere itself; what a tool does with the audio it receives is up to that tool.</source>
   <target>Her istek, aracın hangi kaynağı yakalayabileceğini tam olarak seçtiğiniz bir seçici açar. Moss sesi kendisi hiçbir yere göndermez; aracın aldığı sesle ne yapacağı o araca bağlıdır.</target>
-</trans-unit>
-<trans-unit id="s2840dee6319616ff">
-  <source>Turning the switch off stops tools from asking at all, and a capture that is already running can be stopped under Active permissions.</source>
-  <target>Anahtarı kapatmak araçların hiç sormasını engeller ve halihazırda süren bir yakalama „Etkin izinler“ altından durdurulabilir.</target>
 </trans-unit>
 <trans-unit id="s3e58e7d8979a34db">
   <source>All system audio (except Moss)</source>
@@ -3087,37 +3047,9 @@ starts now</source>
   <source>All group data received</source>
   <target>Tüm grup verileri alındı</target>
 </trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>Yerel keşif, Moss yeniden başlatıldığında açılır.</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>Yerel keşif, Moss yeniden başlatıldığında kapanır.</target>
-</trans-unit>
 <trans-unit id="sa69cb99f88779c1b">
   <source>Relaunch now</source>
   <target>Şimdi yeniden başlat</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss --disable-mdns ile başlatıldı; bu nedenle anahtar ne gösterirse göstersin yerel keşif bu çalıştırmada kapalıdır.</target>
-</trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>Yerel ağda keşif</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>Yerel keşif hakkında</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>Gruplarınızın aynı Wi-Fi veya yerel ağdaki üyelerini bulun ve onlara doğrudan bağlanın; böylece internet veya Moss sunucularına ulaşılamadığında da birlikte çalışmaya devam edebilirsiniz. Bu açıkken bu cihaz kendini yerel ağda duyurur.</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>Moss normalde bir grubun diğer üyelerini bir önyükleme (bootstrap) sunucusu aracılığıyla bulur ve internetteki bir aktarma (relay) sunucusu üzerinden onlara bağlanır. Yerel keşif ikinci bir yol ekler: aynı yerel ağdaki cihazlar, yazıcıların ve hoparlörlerin ağınızda görünmesini sağlayan mekanizma olan mDNS ile birbirlerini doğrudan bulur.</target>
 </trans-unit>
 <trans-unit id="s0c064cfd548dfd33">
   <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
@@ -3147,10 +3079,6 @@ starts now</source>
   <source>Started with --disable-mdns:</source>
   <target>--disable-mdns ile başlatıldı:</target>
 </trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>Yerel Keşif</target>
-</trans-unit>
 <trans-unit id="s57adf424d57c8a0f">
   <source>Send</source>
   <target>Gönder</target>
@@ -3178,10 +3106,6 @@ starts now</source>
 <trans-unit id="s8e0cfad6a9a8f63c">
   <source>Multilingual</source>
   <target>Çok dilli</target>
-</trans-unit>
-<trans-unit id="s5da52af9b083c29a">
-  <source>Model</source>
-  <target>Model</target>
 </trans-unit>
 <trans-unit id="sfe1bb68c9a596303">
   <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
@@ -4602,6 +4526,251 @@ starts now</source>
 <trans-unit id="sec62a57478d33f7f">
   <source>Tool installed and activated.</source>
   <target>Araç kuruldu ve etkinleştirildi.</target>
+</trans-unit>
+<trans-unit id="s73cdc8069c2966b5">
+  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
+  <target><x id="0" equiv-text="${g.callerName}"/> iznini geri al</target>
+</trans-unit>
+<trans-unit id="sa583b32dc05f6b74">
+  <source>No tool has asked yet.</source>
+  <target>Henüz hiçbir araç istekte bulunmadı.</target>
+</trans-unit>
+<trans-unit id="s5eeb138692132636">
+  <source>Failed to change the setting.</source>
+  <target>Ayar değiştirilemedi.</target>
+</trans-unit>
+<trans-unit id="s47fdd66e1d4e28e0">
+  <source>Membrane</source>
+  <target>Zar</target>
+</trans-unit>
+<trans-unit id="s5a3f88b88c009ae3">
+  <source>Services: a tool is capturing audio</source>
+  <target>Hizmetler: bir araç ses yakalıyor</target>
+</trans-unit>
+<trans-unit id="see257deb37b83ef1">
+  <source>No tool is capturing audio right now.</source>
+  <target>Şu anda hiçbir araç ses yakalamıyor.</target>
+</trans-unit>
+<trans-unit id="sfec1f0f977d91d5c">
+  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks. Moss does not send the audio anywhere itself.</source>
+  <target>Araçlar bu bilgisayarda çalan sesi yakalamak isteyebilir. Her istekte kaynağı siz seçersiniz. Moss sesi kendisi hiçbir yere göndermez.</target>
+</trans-unit>
+<trans-unit id="sf762eeda668a17ca">
+  <source>Tools get no lasting access. Each time a tool asks, you pick the source it may capture.</source>
+  <target>Araçlar kalıcı erişim almaz. Bir araç her istediğinde, yakalayabileceği kaynağı siz seçersiniz.</target>
+</trans-unit>
+<trans-unit id="sdcb08e98c8308f24">
+  <source>Turning Audio Sources off stops tools from asking at all. A capture that is already running can be stopped under Activity.</source>
+  <target>Ses Kaynaklarını kapatmak araçların istekte bulunmasını tamamen engeller. Çalışan bir yakalama Etkinlik altında durdurulabilir.</target>
+</trans-unit>
+<trans-unit id="sdaf9e3ade2fabfa9">
+  <source>Only Moss uses this service. Tools cannot call it.</source>
+  <target>Bu hizmeti yalnızca Moss kullanır. Araçlar onu çağıramaz.</target>
+</trans-unit>
+<trans-unit id="sb178e7bfe04ed521">
+  <source>No gateway is set up.</source>
+  <target>Kurulu bir ağ geçidi yok.</target>
+</trans-unit>
+<trans-unit id="sb605fde5d18d683e">
+  <source>Tools in a group can publish to a web gateway that you set up for that group, and read what the public sends to it. Moss contacts only the gateways listed under Setup, and only for tools you allow.</source>
+  <target>Bir gruptaki araçlar, o grup için kurduğunuz bir web ağ geçidinde yayın yapabilir ve halkın oraya gönderdiklerini okuyabilir. Moss yalnızca Kurulum altında listelenen ağ geçitlerine ve yalnızca izin verdiğiniz araçlar için bağlanır.</target>
+</trans-unit>
+<trans-unit id="saeff3596e1ac31b6">
+  <source>Setup</source>
+  <target>Kurulum</target>
+</trans-unit>
+<trans-unit id="s48a49b7f1ee1846b">
+  <source>Tool access</source>
+  <target>Araç erişimi</target>
+</trans-unit>
+<trans-unit id="s6c76b294d740446c">
+  <source>Activity</source>
+  <target>Etkinlik</target>
+</trans-unit>
+<trans-unit id="s091d5807b5b33550">
+  <source>On</source>
+  <target>Açık</target>
+</trans-unit>
+<trans-unit id="s5772144d6daf2bc8">
+  <source>This service has no page yet.</source>
+  <target>Bu hizmetin henüz bir sayfası yok.</target>
+</trans-unit>
+<trans-unit id="s9298a8fc014c4cd7">
+  <source>Moss runs speech-to-text on this computer. Your audio does not leave this device. Tools ask for access the first time they need it.</source>
+  <target>Moss konuşmayı bu bilgisayarda metne çevirir. Sesiniz bu cihazdan çıkmaz. Araçlar ilk ihtiyaç duyduklarında erişim ister.</target>
+</trans-unit>
+<trans-unit id="s86227346a6153aea">
+  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Tool access, and turning Transcription off stops every tool at once.</source>
+  <target>Bir araç, ilk istediğinde siz izin verdikten sonra erişim alır. Bunu Araç erişimi altında geri alabilirsiniz; Transkripsiyonu kapatmak tüm araçları bir anda durdurur.</target>
+</trans-unit>
+<trans-unit id="s6ece56f47078f85e">
+  <source>You joined over the local network. To keep working with the members of this group on this network when the internet or the Moss servers are unreachable, turn on Local Network.</source>
+  <target>Yerel ağ üzerinden katıldınız. İnternet veya Moss sunucuları erişilemez olduğunda bu ağda grubun üyeleriyle çalışmaya devam etmek için Yerel Ağ'ı açın.</target>
+</trans-unit>
+<trans-unit id="s45c78b98771d4be8">
+  <source>While it is on, this device announces itself on the local network.</source>
+  <target>Açık olduğu sürece bu cihaz kendini yerel ağda duyurur.</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>Şimdi değil</target>
+</trans-unit>
+<trans-unit id="s3d0c0f48de38ec7e">
+  <source>Turn on Local Network</source>
+  <target>Yerel Ağ'ı aç</target>
+</trans-unit>
+<trans-unit id="sb5e4020e459a50f1">
+  <source>Local Network turns on the next time Moss starts. You can relaunch now from Services → Local Network.</source>
+  <target>Yerel Ağ, Moss bir sonraki başlatıldığında açılır. Şimdi Hizmetler → Yerel Ağ bölümünden yeniden başlatabilirsiniz.</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>Tamam</target>
+</trans-unit>
+<trans-unit id="s660106cabf6a340c">
+  <source>Keep working without servers?</source>
+  <target>Sunucular olmadan çalışmaya devam edilsin mi?</target>
+</trans-unit>
+<trans-unit id="s53e7cbb5788b9685">
+  <source>Local Network turns on when Moss relaunches.</source>
+  <target>Yerel Ağ, Moss yeniden başlatıldığında açılır.</target>
+</trans-unit>
+<trans-unit id="s70ca20bde03f4f31">
+  <source>Local Network turns off when Moss relaunches.</source>
+  <target>Yerel Ağ, Moss yeniden başlatıldığında kapanır.</target>
+</trans-unit>
+<trans-unit id="s5376d25a2d295f81">
+  <source>Moss was started with --disable-mdns, so Local Network is off for this launch whatever the switch says.</source>
+  <target>Moss --disable-mdns ile başlatıldı, bu yüzden anahtar ne gösterirse göstersin Yerel Ağ bu çalıştırmada kapalıdır.</target>
+</trans-unit>
+<trans-unit id="s774a762f1c83982b">
+  <source>About Local Network</source>
+  <target>Yerel Ağ hakkında</target>
+</trans-unit>
+<trans-unit id="sa232be837290d556">
+  <source>Find members of your groups on this network without the Moss servers, so you can keep working together when the internet or the servers are unreachable. While this is on, this device announces itself on the local network.</source>
+  <target>Moss sunucuları olmadan bu ağdaki grup üyelerinizi bulun; böylece internet veya sunucular erişilemez olduğunda birlikte çalışmaya devam edebilirsiniz. Bu açıkken cihaz kendini yerel ağda duyurur.</target>
+</trans-unit>
+<trans-unit id="sa6f4dace1b7c8a55">
+  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local Network adds a second way that needs neither server: devices on the same network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
+  <target>Normalde Moss bir grubun diğer üyelerini bir önyükleme sunucusu aracılığıyla bulur ve internetteki bir aktarma sunucusu üzerinden onlara bağlanır. Yerel Ağ, ikisine de ihtiyaç duymayan ikinci bir yol ekler: aynı ağdaki cihazlar, yazıcıların ve hoparlörlerin ağınızda görünmesini sağlayan mDNS ile birbirini doğrudan bulur.</target>
+</trans-unit>
+<trans-unit id="sd80216cef2d330b2">
+  <source>Joining a group with a local network invite does not need this switch. Moss listens for invites on the network only while the invite or join dialog is open. This switch is for afterwards: it lets the members of your groups keep finding each other on this network.</source>
+  <target>Yerel ağ davetiyle bir gruba katılmak için bu anahtar gerekmez. Moss ağda davetleri yalnızca davet veya katılma penceresi açıkken dinler. Bu anahtar sonrası içindir: gruplarınızın üyelerinin bu ağda birbirini bulmaya devam etmesini sağlar.</target>
+</trans-unit>
+<trans-unit id="s345225942629a6d6">
+  <source>Failed to save the relay.</source>
+  <target>Aktarıcı kaydedilemedi.</target>
+</trans-unit>
+<trans-unit id="s73e5968d0d742d37">
+  <source>No relay</source>
+  <target>Aktarıcı yok</target>
+</trans-unit>
+<trans-unit id="sfdde6954c53f3842">
+  <source>Relay</source>
+  <target>Aktarıcı</target>
+</trans-unit>
+<trans-unit id="sebb16bd0619de7a2">
+  <source>No tool uses a relay yet.</source>
+  <target>Henüz hiçbir araç aktarıcı kullanmıyor.</target>
+</trans-unit>
+<trans-unit id="sbfa23e219033e0d1">
+  <source>Enter the access token.</source>
+  <target>Lütfen erişim belirtecini girin.</target>
+</trans-unit>
+<trans-unit id="s9bad74380ca1f364">
+  <source>Remove relay</source>
+  <target>Aktarıcıyı kaldır</target>
+</trans-unit>
+<trans-unit id="sf4dfc5346c3514a6">
+  <source>TURN broker at <x id="0" equiv-text="${host}"/></source>
+  <target><x id="0" equiv-text="${host}"/> adresindeki TURN aracısı</target>
+</trans-unit>
+<trans-unit id="s2712969d455feaf0">
+  <source>About the relay</source>
+  <target>Röle hakkında</target>
+</trans-unit>
+<trans-unit id="sb925b2d28bf34186">
+  <source>When a direct connection fails, Tools that use WebRTC can connect through a relay. A steward sets up the relay for a group. Moss contacts it only for Tools that you allow.</source>
+  <target>Doğrudan bağlantı başarısız olduğunda, WebRTC kullanan Tool'lar bir röle üzerinden bağlanabilir. Bir steward bir grup için röleyi kurar. Moss, röleyle yalnızca izin verdiğin Tool'lar için iletişime geçer.</target>
+</trans-unit>
+<trans-unit id="s4e218eb516ac85ca">
+  <source>Tools that use WebRTC, for example for calls or screen sharing, connect people directly. When a network blocks a direct connection, a TURN server forwards the traffic instead.</source>
+  <target>WebRTC kullanan Tool'lar, örneğin aramalar veya ekran paylaşımı için, kişileri doğrudan bağlar. Bir ağ doğrudan bağlantıyı engellediğinde, bir TURN sunucusu trafiği bunun yerine iletir.</target>
+</trans-unit>
+<trans-unit id="sa2c97cf7cdd77db3">
+  <source>A steward does not enter TURN server addresses or credentials here. The steward connects the group to a TURN broker: a small service that checks that a request comes from a member of the group, then gives out TURN credentials that expire after a short time. The broker can be run by the group itself, using its own Cloudflare account or TURN server, or by a paid provider.</source>
+  <target>Steward burada TURN sunucu adresleri veya kimlik bilgileri girmez. Steward grubu bir TURN aracısına bağlar: bir isteğin grubun bir üyesinden geldiğini kontrol eden, sonra kısa sürede geçerliliğini yitiren TURN kimlik bilgileri veren küçük bir hizmet. Aracıyı grubun kendisi, kendi Cloudflare hesabı veya TURN sunucusu ile, ya da ücretli bir sağlayıcı işletebilir.</target>
+</trans-unit>
+<trans-unit id="sce575f6be4a43ae7">
+  <source>The broker operator sees your IP address and when you ask for access. The TURN server sees who you connect to and how much you send, but not the content.</source>
+  <target>Aracının işletmecisi IP adresini ve ne zaman erişim istediğini görür. TURN sunucusu kiminle bağlandığını ve ne kadar veri gönderdiğini görür, ama içeriği görmez.</target>
+</trans-unit>
+<trans-unit id="s4cab4e13bfe7ccde">
+  <source>Setup for stewards</source>
+  <target>Steward'lar için kurulum</target>
+</trans-unit>
+<trans-unit id="scef9e5c8a2a75110">
+  <source>TURN broker URL:</source>
+  <target>TURN aracısı URL'si:</target>
+</trans-unit>
+<trans-unit id="s511d9bbfd7801e6a">
+  <source>the address of the broker, not of a TURN server.</source>
+  <target>aracının adresi, bir TURN sunucusunun değil.</target>
+</trans-unit>
+<trans-unit id="s8b035465425a8dc4">
+  <source>Group ID at the broker:</source>
+  <target>Aracıdaki grup kimliği:</target>
+</trans-unit>
+<trans-unit id="s2cf2236606ac257a">
+  <source>leave it empty to use the ID of this group. Give that ID to the broker operator.</source>
+  <target>bu grubun kimliğini kullanmak için boş bırak. Bu kimliği aracının işletmecisine ver.</target>
+</trans-unit>
+<trans-unit id="sadecc2aa12930ed7">
+  <source>Broker access token:</source>
+  <target>Aracı erişim belirteci:</target>
+</trans-unit>
+<trans-unit id="s1b91225b7da07b7b">
+  <source>the broker operator creates the group and gives you this token.</source>
+  <target>aracının işletmecisi grubu oluşturur ve sana bu belirteci verir.</target>
+</trans-unit>
+<trans-unit id="se7fcacda68c16afc">
+  <source>Enter a TURN broker URL that starts with https://.</source>
+  <target>https:// ile başlayan bir TURN aracısı URL'si gir.</target>
+</trans-unit>
+<trans-unit id="sca5d67b35df2428a">
+  <source>TURN broker URL</source>
+  <target>TURN aracısı URL'si</target>
+</trans-unit>
+<trans-unit id="s6212b6dda7e3b2ca">
+  <source>The address of the broker, not of a TURN server.</source>
+  <target>Aracının adresi, bir TURN sunucusunun değil.</target>
+</trans-unit>
+<trans-unit id="sae4d93cecc5d3116">
+  <source>Group ID at the broker</source>
+  <target>Aracıdaki grup kimliği</target>
+</trans-unit>
+<trans-unit id="sd95922d7ceeac3c5">
+  <source>Leave empty to use the ID of this group: <x id="0" equiv-text="${this.dnaHash}"/></source>
+  <target>Bu grubun kimliğini kullanmak için boş bırak: <x id="0" equiv-text="${this.dnaHash}"/></target>
+</trans-unit>
+<trans-unit id="sa8c6200cbfe54477">
+  <source>Broker access token</source>
+  <target>Aracı erişim belirteci</target>
+</trans-unit>
+<trans-unit id="sf5e79b86d9871137">
+  <source>The broker operator gives you this token.</source>
+  <target>Aracının işletmecisi sana bu belirteci verir.</target>
+</trans-unit>
+<trans-unit id="s44daaf65c0862ae4">
+  <source>Optional. Members see this name.</source>
+  <target>İsteğe bağlı. Üyeler bu adı görür.</target>
+</trans-unit>
+<trans-unit id="hf990849d124bbbd2">
+  <source>To run your own broker, read the
+                    <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
+  <target>Kendi aracını işletmek için <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/> dosyasını oku.</target>
 </trans-unit>
 </body>
 </file>

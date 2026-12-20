@@ -23,6 +23,8 @@ import { inviteErrorMessage } from '../../invite-error.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
 import './local-network-join.js';
+import './local-network-offer.js';
+import type { MossLocalNetworkOffer } from './local-network-offer.js';
 
 /**
  * @element join-group-dialog
@@ -128,7 +130,8 @@ export class JoinGroupDialog extends LitElement {
     }
   }
 
-  private async joinGroup(fields: any) {
+  /** A join with a local network invite; afterwards Moss may offer to turn on Local Network. */
+  private async joinGroup(fields: any, viaLocalNetwork = false) {
     if (this.joining) return;
 
     let modifiers;
@@ -179,6 +182,9 @@ export class JoinGroupDialog extends LitElement {
         }),
       );
       this._dialog.hide();
+      void this.shadowRoot
+        ?.querySelector<MossLocalNetworkOffer>('moss-local-network-offer')
+        ?.offerAfterJoin(viaLocalNetwork);
       this.modifiers = undefined;
       if (this._inviteLinkField) {
         this._inviteLinkField.value = '';
@@ -251,7 +257,7 @@ export class JoinGroupDialog extends LitElement {
                   ?hidden=${this._mode !== 'network'}
                   .joinedGroupNames=${this._joinedGroupNames}
                   @local-invite-received=${(e: CustomEvent<{ code: string; groupName: string }>) =>
-                    this.joinGroup({ link: e.detail.code })}
+                    this.joinGroup({ link: e.detail.code }, true)}
                 ></local-network-join>`
               : html``
           }
@@ -292,6 +298,7 @@ export class JoinGroupDialog extends LitElement {
           <div>
         </form>
       </moss-dialog>
+      <moss-local-network-offer></moss-local-network-offer>
     `;
   }
 

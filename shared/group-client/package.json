@@ -1,6 +1,6 @@
 {
   "name": "@theweave/group-client",
-  "version": "0.7.0-rc.4",
+  "version": "0.7.0-rc.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lightningrodlabs/moss.git",
@@ -27,6 +27,7 @@
     "@holochain-open-dev/utils": "^0.701.0",
     "@theweave/api": "^0.7.0-rc.1",
     "@theweave/moss-types": "^0.7.0-rc.1",
+    "@theweave/turn-broker-client": "0.1.0",
     "@msgpack/msgpack": "^2.7.2"
   },
   "devDependencies": {

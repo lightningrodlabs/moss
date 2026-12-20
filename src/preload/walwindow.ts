@@ -5,6 +5,7 @@ import { CallZomeRequest } from '@holochain/client';
 import { contextBridge, ipcRenderer } from 'electron';
 import { AppletId, AppletToParentMessage, ParentToAppletMessage } from '@theweave/api';
 import { AudioSourcePickerRequest, AudioSourcePortDelivery } from '@theweave/moss-types';
+import type { ServiceCallIpcRequest } from '../main/services/wireUp';
 
 contextBridge.exposeInMainWorld('electronAPI', {
   appletMessageToParent: (message: AppletToParentMessage) =>
@@ -31,8 +32,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   removeWillNavigateListeners: () => ipcRenderer.removeAllListeners('will-navigate-external'),
   selectScreenOrWindow: () => ipcRenderer.invoke('select-screen-or-window'),
   selectScreenArea: () => ipcRenderer.invoke('select-screen-area'),
-  requestAudioSources: (req: { requestId: string; toolName: string }) =>
-    ipcRenderer.invoke('request-audio-sources', req),
+  serviceCall: (req: ServiceCallIpcRequest) => ipcRenderer.invoke('service-call', req),
+  serviceReleaseFrame: (frameKey: string) => ipcRenderer.invoke('service-release-frame', frameKey),
+  onServiceEvent: (
+    callback: (
+      e: Electron.IpcRendererEvent,
+      m: { frameKey: string; service: string; sessionId?: string; event: unknown },
+    ) => void,
+  ) => ipcRenderer.on('service-event', callback),
   stopAudioSources: (grantId: string, reason: 'user-stopped' | 'iframe-unloaded') =>
     ipcRenderer.invoke('stop-audio-sources', grantId, reason),
   onShowAudioSourcePicker: (

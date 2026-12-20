@@ -6,6 +6,7 @@ import { notifyError, sharedStyles } from '@holochain-open-dev/elements';
 
 import './elements/all-posts.js';
 import './elements/asr-test.js';
+import './elements/relay-test.js';
 import './elements/create-post.js';
 import {
   type WAL,
@@ -395,6 +396,9 @@ export class AppletMain extends LitElement {
 
             <h2>Local ASR (whisper.cpp via Moss)</h2>
             <asr-test .weaveClient=${this.weaveClient}></asr-test>
+
+            <h2>Relay (group TURN servers)</h2>
+            <relay-test .weaveClient=${this.weaveClient}></relay-test>
 
             <h2>on-before-unload behavior</h2>
 

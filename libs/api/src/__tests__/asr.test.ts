@@ -1,61 +1,53 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  AsrIncomingEvent,
-  AsrSessionRequest,
-  AsrTransport,
-  fetchAsrCapabilities,
-  openAsrSession,
-  fetchAsrStatus,
-  warmUpAsr,
-} from '../asr';
+import { fetchAsrCapabilities, openAsrSession, fetchAsrStatus, createLocalModelsApi } from '../asr';
+import { fakeServiceTransport, type ServiceCall, type ServiceTransport } from '../services';
 
-interface FakeTransport extends AsrTransport {
-  sent: AsrSessionRequest[];
-  emit: (event: AsrIncomingEvent) => void;
+/** A legacy-shaped event, translated to the `asr` service event envelope by `emit`. */
+type TestEvent =
+  | { sessionId: string; eventType: 'final'; text: string; tStart: number; tEnd: number }
+  | { sessionId: string; eventType: 'error'; error: string };
+
+interface FakeTransport extends ServiceTransport {
+  sent: ServiceCall[];
+  emit: (event: TestEvent) => void;
 }
 
 function makeTransport(
   opts: {
     openSessionId?: string;
-    sendImpl?: (req: AsrSessionRequest) => Promise<unknown>;
+    sendImpl?: (req: ServiceCall) => Promise<unknown>;
   } = {},
 ): FakeTransport {
-  const sent: AsrSessionRequest[] = [];
-  const subscribers = new Set<(ev: AsrIncomingEvent) => void>();
-  const transport: FakeTransport = {
-    sent,
-    emit: (ev) => subscribers.forEach((cb) => cb(ev)),
-    send: async (request) => {
-      sent.push(request);
-      if (opts.sendImpl) return opts.sendImpl(request);
-      if (request.type === 'asr-open-session') {
-        return { sessionId: opts.openSessionId ?? 'sid-1' };
-      }
+  const inner = fakeServiceTransport({
+    reply: async (call) => {
+      if (opts.sendImpl) return opts.sendImpl(call);
+      if (call.op === 'open-session') return { sessionId: opts.openSessionId ?? 'sid-1' };
       return undefined;
     },
-    subscribe: (cb) => {
-      subscribers.add(cb);
-      return () => subscribers.delete(cb);
-    },
+  });
+  return {
+    sent: inner.calls,
+    call: inner.call,
+    subscribe: inner.subscribe,
+    emit: ({ sessionId, eventType, ...rest }) =>
+      inner.emit({ service: 'asr', sessionId, event: { kind: eventType, ...rest } }),
   };
-  return transport;
 }
+
+const warmUpAsr = (t: ServiceTransport) => createLocalModelsApi(t).asr.warmUp();
 
 describe('openAsrSession', () => {
   it('returns a session with the id supplied by the parent reply', async () => {
     const t = makeTransport({ openSessionId: 'abc-123' });
     const session = await openAsrSession(t, { language: 'en' });
     expect(session.sessionId).toBe('abc-123');
-    expect(t.sent[0]).toEqual({
-      type: 'asr-open-session',
-      opts: { language: 'en' },
-    });
+    expect(t.sent[0]).toEqual({ service: 'asr', op: 'open-session', args: { language: 'en' } });
   });
 
   it('throws when the parent returns a malformed reply', async () => {
     const t = makeTransport({ sendImpl: async () => ({ wrong: true }) });
-    await expect(openAsrSession(t)).rejects.toThrow(/Bad asr-open-session reply/);
+    await expect(openAsrSession(t)).rejects.toThrow(/Bad asr open-session reply/);
   });
 });
 
@@ -66,12 +58,13 @@ describe('AsrSession.pushAudio', () => {
     const pcm = new Int16Array([1, 2, 3, 4]);
     await session.pushAudio(pcm, true);
     const last = t.sent.at(-1)!;
-    expect(last.type).toBe('asr-push-audio');
-    if (last.type === 'asr-push-audio') {
-      expect(last.sessionId).toBe('sid-1');
-      expect(last.endOfUtterance).toBe(true);
+    expect(last.op).toBe('push-audio');
+    const args = last.args as { sessionId: string; endOfUtterance: boolean; pcm: Uint8Array };
+    {
+      expect(args.sessionId).toBe('sid-1');
+      expect(args.endOfUtterance).toBe(true);
       // bytes should be the underlying buffer of the Int16Array
-      expect(Array.from(last.pcm)).toEqual(
+      expect(Array.from(args.pcm)).toEqual(
         Array.from(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength)),
       );
     }
@@ -155,12 +148,12 @@ describe('AsrSession event delivery', () => {
 });
 
 describe('AsrSession.close', () => {
-  it('sends asr-close-session to the parent', async () => {
+  it('sends close-session to the parent', async () => {
     const t = makeTransport();
     const session = await openAsrSession(t);
     await session.close();
     const last = t.sent.at(-1)!;
-    expect(last).toEqual({ type: 'asr-close-session', sessionId: 'sid-1' });
+    expect(last).toEqual({ service: 'asr', op: 'close-session', args: { sessionId: 'sid-1' } });
   });
 
   it('is idempotent', async () => {
@@ -175,7 +168,7 @@ describe('AsrSession.close', () => {
   it('swallows transport errors during close()', async () => {
     const t = makeTransport({
       sendImpl: async (req) => {
-        if (req.type === 'asr-open-session') return { sessionId: 'sid-1' };
+        if (req.op === 'open-session') return { sessionId: 'sid-1' };
         throw new Error('parent gone');
       },
     });
@@ -189,8 +182,8 @@ describe('AsrSession.close', () => {
     let transport!: FakeTransport;
     transport = makeTransport({
       sendImpl: async (req) => {
-        if (req.type === 'asr-open-session') return { sessionId: 'sid-1' };
-        if (req.type === 'asr-close-session') {
+        if (req.op === 'open-session') return { sessionId: 'sid-1' };
+        if (req.op === 'close-session') {
           transport.emit({
             sessionId: 'sid-1',
             eventType: 'final',
@@ -221,10 +214,10 @@ describe('AsrSession.close', () => {
 });
 
 describe('fetchAsrCapabilities', () => {
-  it('sends asr-capabilities and returns the parent-supplied shape', async () => {
+  it('sends capabilities and returns the parent-supplied shape', async () => {
     const t = makeTransport({
       sendImpl: async (req) => {
-        if (req.type === 'asr-capabilities') {
+        if (req.op === 'capabilities') {
           return {
             asr: {
               available: true,
@@ -239,7 +232,7 @@ describe('fetchAsrCapabilities', () => {
       },
     });
     const caps = await fetchAsrCapabilities(t);
-    expect(t.sent).toEqual([{ type: 'asr-capabilities' }]);
+    expect(t.sent).toEqual([{ service: 'asr', op: 'capabilities', args: undefined }]);
     expect(caps.asr.available).toBe(true);
     expect(caps.asr.model).toBe('base.en');
   });
@@ -248,7 +241,7 @@ describe('fetchAsrCapabilities', () => {
     const t = makeTransport({
       sendImpl: async () => ({ asr: { available: 'yes' } }),
     });
-    await expect(fetchAsrCapabilities(t)).rejects.toThrow(/Bad asr-capabilities reply/);
+    await expect(fetchAsrCapabilities(t)).rejects.toThrow(/Bad asr capabilities reply/);
   });
 
   it('rejects an unknown latencyTier value', async () => {
@@ -263,7 +256,7 @@ describe('fetchAsrCapabilities', () => {
         },
       }),
     });
-    await expect(fetchAsrCapabilities(t)).rejects.toThrow(/Bad asr-capabilities reply/);
+    await expect(fetchAsrCapabilities(t)).rejects.toThrow(/Bad asr capabilities reply/);
   });
 });
 
@@ -272,7 +265,7 @@ describe('AsrSession id isolation', () => {
     let n = 0;
     const t = makeTransport({
       sendImpl: async (req) => {
-        if (req.type === 'asr-open-session') return { sessionId: `sid-${++n}` };
+        if (req.op === 'open-session') return { sessionId: `sid-${++n}` };
         return undefined;
       },
     });
@@ -301,22 +294,22 @@ describe('AsrSession id isolation', () => {
 });
 
 describe('warmUpAsr / fetchAsrStatus', () => {
-  it('sends asr-warm-up and resolves on any reply', async () => {
+  it('sends warm-up and resolves on any reply', async () => {
     const t = makeTransport();
     await warmUpAsr(t);
-    expect(t.sent.at(-1)).toEqual({ type: 'asr-warm-up' });
+    expect(t.sent.at(-1)).toEqual({ service: 'asr', op: 'warm-up', args: undefined });
   });
 
-  it('sends asr-status and returns a validated status', async () => {
+  it('sends status and returns a validated status', async () => {
     const t = makeTransport({
-      sendImpl: async (req) => (req.type === 'asr-status' ? { status: 'starting' } : undefined),
+      sendImpl: async (req) => (req.op === 'status' ? { status: 'starting' } : undefined),
     });
     expect(await fetchAsrStatus(t)).toBe('starting');
-    expect(t.sent.at(-1)).toEqual({ type: 'asr-status' });
+    expect(t.sent.at(-1)).toEqual({ service: 'asr', op: 'status', args: undefined });
   });
 
   it('rejects a malformed status reply', async () => {
     const t = makeTransport({ sendImpl: async () => ({ status: 'warm' }) });
-    await expect(fetchAsrStatus(t)).rejects.toThrow(/asr-status/);
+    await expect(fetchAsrStatus(t)).rejects.toThrow(/asr status/);
   });
 });

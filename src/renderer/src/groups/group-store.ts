@@ -96,6 +96,7 @@ import {
   shouldAttemptGrant,
 } from './ping-schedule.js';
 import { reloadableStore } from './reloadable-store.js';
+import { syncGroupClientRelay } from './relay-sync.js';
 import {
   appIdFromAppletHash,
   deriveToolCompatibilityId,
@@ -285,6 +286,11 @@ export class GroupStore {
 
     // Load persisted foyer notification settings
     this.loadFoyerNotificationSettings();
+
+    // Main needs the group's relay record before a tool asks for relay credentials.
+    syncGroupClientRelay(encodeHashToBase64(groupDnaHash), this.groupClient).catch((e) =>
+      console.warn('Failed to pass the group relay record to main:', e),
+    );
 
     this._peerStatuses = writable(undefined);
 
@@ -1066,6 +1072,8 @@ export class GroupStore {
         ),
       ),
       this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(true)),
+      // A steward's new relay record (token or broker) must reach main while Moss runs.
+      syncGroupClientRelay(encodeHashToBase64(this.groupDnaHash), client),
     ]).then((results) => {
       this._metaVersion.refreshFinished();
       onlineDebugLog(

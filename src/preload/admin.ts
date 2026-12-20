@@ -12,12 +12,17 @@ import {
   WAL,
   WeaveLocation,
 } from '@theweave/api';
-import type {
-  AsrIncomingEvent,
-  AsrSessionOptions,
-  LocalModelCapabilities,
-  AsrHostStatus,
-} from '@theweave/api';
+import type { AsrHostStatus } from '@theweave/api';
+import type { RelayConfig } from '@theweave/turn-broker-client';
+import type { ServiceCallIpcRequest } from '../main/services/wireUp';
+import type { ServiceGrant, ServicesState } from '../main/services/types';
+
+interface ServiceEventIpcMessage {
+  frameKey: string;
+  service: string;
+  sessionId?: string;
+  event: unknown;
+}
 import type { AppletHostResponse } from '../main/sharedTypes';
 import type {
   FeedbackActionResult,
@@ -192,8 +197,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ),
   selectScreenOrWindow: () => ipcRenderer.invoke('select-screen-or-window'),
   selectScreenArea: () => ipcRenderer.invoke('select-screen-area'),
-  requestAudioSources: (req: { requestId: string; toolName: string }) =>
-    ipcRenderer.invoke('request-audio-sources', req),
   stopAudioSources: (grantId: string, reason: 'user-stopped' | 'iframe-unloaded') =>
     ipcRenderer.invoke('stop-audio-sources', grantId, reason),
   onShowAudioSourcePicker: (
@@ -301,23 +304,45 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ) => unknown,
   ) => ipcRenderer.on('lan-beacon-datagram', callback),
 
-  // ── Local ASR (whisper.cpp sidecar) ──────────────────────────
-  // The renderer-side bridge in applet-host.ts is the only intended
-  // caller; applets reach this via WeaveClient.localModels.asr.
-  // Channel contract is defined in src/main/asr/ipcHandlers.ts.
-  asrRequestConsent: (req: { appletName: string; senderWebContentsId?: number }) =>
-    ipcRenderer.invoke('asr-request-consent', req) as Promise<'granted' | 'denied'>,
-  asrWarmUp: () => ipcRenderer.invoke('asr-warm-up') as Promise<void>,
-  asrStatus: () => ipcRenderer.invoke('asr-status') as Promise<AsrHostStatus>,
+  // ── Host services (src/main/services) ──
+  serviceCall: (req: ServiceCallIpcRequest) => ipcRenderer.invoke('service-call', req),
+  serviceReleaseFrame: (frameKey: string) =>
+    ipcRenderer.invoke('service-release-frame', frameKey) as Promise<void>,
+  onServiceEvent: (callback: (e: Electron.IpcRendererEvent, m: ServiceEventIpcMessage) => void) =>
+    ipcRenderer.on('service-event', callback),
+  servicesState: () => ipcRenderer.invoke('services-state') as Promise<ServicesState>,
+  servicesStateSync: () => ipcRenderer.sendSync('services-state-sync') as ServicesState,
+  onServicesStateChanged: (callback: (e: Electron.IpcRendererEvent, s: ServicesState) => void) =>
+    ipcRenderer.on('services-state-changed', callback),
+  servicesSetEnabled: (service: string, enabled: boolean) =>
+    ipcRenderer.invoke('services-set-enabled', service, enabled) as Promise<void>,
+  servicesRevoke: (service: string, callerKey: string, scope?: string) =>
+    ipcRenderer.invoke('services-revoke', service, callerKey, scope) as Promise<void>,
+  membraneTargetsList: () => ipcRenderer.invoke('membrane-targets-list'),
+  membraneTargetsPut: (target: {
+    id: string;
+    name: string;
+    mossGroupId: string;
+    gatewayUrl: string;
+    groupId: string;
+    publishKey: string;
+  }) => ipcRenderer.invoke('membrane-targets-put', target) as Promise<void>,
+  membraneTargetsRemove: (id: string) =>
+    ipcRenderer.invoke('membrane-targets-remove', id) as Promise<void>,
+  relayConfigSet: (
+    mossGroupId: string,
+    relay: { config: RelayConfig; agentPubKey: Uint8Array; groupName?: string } | undefined,
+  ) => ipcRenderer.invoke('relay-config-set', mossGroupId, relay) as Promise<void>,
+  relayConfigList: () =>
+    ipcRenderer.invoke('relay-config-list') as Promise<
+      Array<{ mossGroupId: string; brokerOrigin: string; label?: string }>
+    >,
+  servicesImportLegacy: (legacy: { enabled: Record<string, boolean>; grants: ServiceGrant[] }) =>
+    ipcRenderer.invoke('services-import-legacy', legacy) as Promise<void>,
+
+  // ── Local ASR settings (model management; tool calls go through serviceCall) ──
   onAsrStatus: (callback: (e: Electron.IpcRendererEvent, status: AsrHostStatus) => void) =>
     ipcRenderer.on('asr-status', callback),
-  asrCapabilities: () => ipcRenderer.invoke('asr-capabilities') as Promise<LocalModelCapabilities>,
-  asrOpenSession: (opts: AsrSessionOptions) =>
-    ipcRenderer.invoke('asr-open-session', opts) as Promise<{ sessionId: string }>,
-  asrPushAudio: (req: { sessionId: string; pcm: Uint8Array; endOfUtterance?: boolean }) =>
-    ipcRenderer.invoke('asr-push-audio', req) as Promise<void>,
-  asrCloseSession: (req: { sessionId: string }) =>
-    ipcRenderer.invoke('asr-close-session', req) as Promise<void>,
   asrModelsList: () => ipcRenderer.invoke('asr-models-list') as Promise<AsrModelListEntry[]>,
   asrModelDownload: (req: { id: string }) =>
     ipcRenderer.invoke('asr-model-download', req) as Promise<'complete' | 'cancelled'>,
@@ -343,8 +368,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onWalWindowClosed: (
     callback: (e: Electron.IpcRendererEvent, info: { webContentsId: number }) => void,
   ) => ipcRenderer.on('wal-window-closed', callback),
-  onAsrEvent: (callback: (e: Electron.IpcRendererEvent, event: AsrIncomingEvent) => void) =>
-    ipcRenderer.on('asr-event', callback),
 });
 
 declare global {

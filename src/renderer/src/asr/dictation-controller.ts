@@ -8,7 +8,7 @@ import type { LitElement, ReactiveController } from 'lit';
 import { msg, str } from '@lit/localize';
 import { notifyError } from '@holochain-open-dev/elements';
 
-import { LOCAL_AI_ENABLED_CHANGED_EVENT } from '../persisted-store.js';
+import { SERVICES_STATE_CHANGED } from '../services/services-state.js';
 import { Dictation, type DictationState } from './dictation.js';
 import { mossDictationAvailable, mossDictationHost } from './moss-dictation-host.js';
 
@@ -47,13 +47,13 @@ export class DictationController implements ReactiveController {
   }
 
   hostConnected(): void {
-    window.addEventListener(LOCAL_AI_ENABLED_CHANGED_EVENT, this.onSwitchChanged);
+    window.addEventListener(SERVICES_STATE_CHANGED, this.onSwitchChanged);
     this.visibility.observe(this.host);
     void this.refreshAvailability();
   }
 
   hostDisconnected(): void {
-    window.removeEventListener(LOCAL_AI_ENABLED_CHANGED_EVENT, this.onSwitchChanged);
+    window.removeEventListener(SERVICES_STATE_CHANGED, this.onSwitchChanged);
     this.visibility.disconnect();
     void this.dictation.stop();
   }

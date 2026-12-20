@@ -22,6 +22,7 @@ import { Type } from '@sinclair/typebox';
 import type { DataMigrationMessage } from './data-migration.js';
 import type { SearchAssetsMessage } from './search.js';
 import type { UiHints } from './ui-hints.js';
+import type { ServiceCall, ServiceEventEnvelope } from './services.js';
 
 export type AppletHash = EntryHash;
 export type AppletId = EntryHashB64;
@@ -334,13 +335,8 @@ export type ParentToAppletMessage =
        */
       hints: Partial<UiHints>;
     }
-  // ── Local ASR (sessionId-routed events from main → applet iframe) ──
-  | {
-      type: 'asr-event';
-      event:
-        | (AsrFinalEvent & { sessionId: string; eventType: 'final' })
-        | { sessionId: string; eventType: 'error'; error: string };
-    };
+  // ── Host services (see services.ts) ──
+  | ({ type: 'service-event' } & ServiceEventEnvelope);
 
 export type IframeKind =
   | {
@@ -437,14 +433,6 @@ export type AppletToParentRequest =
   | {
       /** Reply: a `ScreenSelection`. Rejects when the user cancels. */
       type: 'user-select-screen-area';
-    }
-  | {
-      /**
-       * Ask the host for audio playing on the user's machine. The host shows its
-       * own picker. Reply: an `AudioSourceRequestReply`; a grant has a
-       * MessagePort of 20 ms mono 48 kHz Int16 frames transferred alongside.
-       */
-      type: 'request-audio-sources';
     }
   | {
       type: 'toggle-pocket';
@@ -554,31 +542,8 @@ export type AppletToParentRequest =
       type: 'unsubscribe-from-asset-store';
       wal: WAL;
     }
-  // ── Local ASR (whisper.cpp sidecar via WeaveClient.localModels.asr) ──
-  | {
-      type: 'asr-capabilities';
-    }
-  | {
-      type: 'asr-warm-up';
-    }
-  | {
-      type: 'asr-status';
-    }
-  | {
-      type: 'asr-open-session';
-      opts?: AsrSessionOptions;
-    }
-  | {
-      type: 'asr-push-audio';
-      sessionId: string;
-      /** PCM16 mono bytes (Int16Array.buffer view), little-endian. */
-      pcm: Uint8Array;
-      endOfUtterance?: boolean;
-    }
-  | {
-      type: 'asr-close-session';
-      sessionId: string;
-    };
+  // ── Host services (see services.ts). The reply may transfer ports. ──
+  | ({ type: 'service-call' } & ServiceCall);
 
 export interface AsrSessionOptions {
   /** ISO 639-1 code, or omit for auto-detect. */

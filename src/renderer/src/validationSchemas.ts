@@ -323,12 +323,6 @@ export const AppletToParentRequest = Type.Union([
   ),
   Type.Object(
     {
-      type: Type.Literal('request-audio-sources'),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
       type: Type.Literal('toggle-pocket'),
     },
     { additionalProperties: false },
@@ -510,48 +504,14 @@ export const AppletToParentRequest = Type.Union([
     },
     { additionalProperties: false },
   ),
-  // ── Local ASR (whisper.cpp via Moss main) ──
+  // ── Host services: the envelope is checked here; main checks each
+  // operation's arguments, because main enforces the service.
   Type.Object(
     {
-      type: Type.Literal('asr-capabilities'),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object({ type: Type.Literal('asr-warm-up') }, { additionalProperties: false }),
-  Type.Object({ type: Type.Literal('asr-status') }, { additionalProperties: false }),
-  Type.Object(
-    {
-      type: Type.Literal('asr-open-session'),
-      opts: Type.Optional(
-        Type.Object(
-          {
-            language: Type.Optional(Type.String()),
-            sampleRate: Type.Optional(Type.Number()),
-            channels: Type.Optional(Type.Union([Type.Literal(1), Type.Literal(2)])),
-            maxBufferMs: Type.Optional(Type.Number()),
-            vad: Type.Optional(Type.Boolean()),
-            vadSilenceRms: Type.Optional(Type.Number()),
-            vadSilenceMs: Type.Optional(Type.Number()),
-          },
-          { additionalProperties: false },
-        ),
-      ),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
-      type: Type.Literal('asr-push-audio'),
-      sessionId: Type.String(),
-      pcm: Type.Uint8Array(),
-      endOfUtterance: Type.Optional(Type.Boolean()),
-    },
-    { additionalProperties: false },
-  ),
-  Type.Object(
-    {
-      type: Type.Literal('asr-close-session'),
-      sessionId: Type.String(),
+      type: Type.Literal('service-call'),
+      service: Type.String({ maxLength: 64 }),
+      op: Type.String({ maxLength: 64 }),
+      args: Type.Optional(Type.Unknown()),
     },
     { additionalProperties: false },
   ),
