@@ -2834,10 +2834,6 @@ starts now</source>
   <source>Revoke</source>
   <target>取り消す</target>
 </trans-unit>
-<trans-unit id="s71a069951bcde0c0">
-  <source>Speech recognition</source>
-  <target>音声認識</target>
-</trans-unit>
 <trans-unit id="s8214d12128c7fa3f">
   <source>Transcription</source>
   <target>文字起こし</target>
@@ -2879,10 +2875,6 @@ starts now</source>
   <source>Excludes Moss playback:</source>
   <target>Moss の再生音を除外:</target>
 </trans-unit>
-<trans-unit id="sf49b5528bbd4ff20">
-  <source>No tool is capturing audio right now. Each time a tool asks, you pick the source it may capture.</source>
-  <target>現在、音声をキャプチャしているツールはありません。ツールが要求するたびに、キャプチャできるソースをあなたが選びます。</target>
-</trans-unit>
 <trans-unit id="s4851f8219fef1d32">
   <source>Capturing</source>
   <target>キャプチャ時間</target>
@@ -2899,17 +2891,9 @@ starts now</source>
   <source>stalls</source>
   <target>停止</target>
 </trans-unit>
-<trans-unit id="s4d088d8ab006d443">
-  <source>Audio capture</source>
-  <target>音声キャプチャ</target>
-</trans-unit>
 <trans-unit id="s421dbeafa6c159ce">
   <source>About audio capture</source>
   <target>音声キャプチャについて</target>
-</trans-unit>
-<trans-unit id="s493a0e3177112cbd">
-  <source>Tools can ask to capture audio playing on this computer. You choose the source each time a tool asks, and you can stop a capture below while it runs.</source>
-  <target>ツールはこのコンピューターで再生されている音声のキャプチャを要求できます。ソースは要求のたびにあなたが選び、実行中のキャプチャは下で停止できます。</target>
 </trans-unit>
 <trans-unit id="s77f0fa1e262cd813">
   <source>Moss can pass audio that is playing on this computer to a tool — the sound of a meeting app, for example, or everything coming out of your speakers.</source>
@@ -3063,37 +3047,9 @@ starts now</source>
   <source>All group data received</source>
   <target>すべてのグループデータを受信しました</target>
 </trans-unit>
-<trans-unit id="s2ed21785ecf02d99">
-  <source>Local discovery turns on when Moss relaunches.</source>
-  <target>ローカル検出は Moss の再起動時にオンになります。</target>
-</trans-unit>
-<trans-unit id="s4e37aca78eff9375">
-  <source>Local discovery turns off when Moss relaunches.</source>
-  <target>ローカル検出は Moss の再起動時にオフになります。</target>
-</trans-unit>
 <trans-unit id="sa69cb99f88779c1b">
   <source>Relaunch now</source>
   <target>今すぐ再起動</target>
-</trans-unit>
-<trans-unit id="sd5238eba4cd437a1">
-  <source>Moss was started with --disable-mdns, so local discovery is off for this launch whatever the switch says.</source>
-  <target>Moss は --disable-mdns 付きで起動されたため、スイッチの状態にかかわらず、今回の起動ではローカル検出はオフです。</target>
-</trans-unit>
-<trans-unit id="scbdeb13c101bd37c">
-  <source>Local network discovery</source>
-  <target>ローカルネットワーク検出</target>
-</trans-unit>
-<trans-unit id="s68593adda10b572b">
-  <source>About local discovery</source>
-  <target>ローカル検出について</target>
-</trans-unit>
-<trans-unit id="s8ec70c2c8fe82214">
-  <source>Find members of your groups on the same Wi-Fi or local network and connect to them directly, so you can keep working together when the internet or the Moss servers are unreachable. While this is on, this device announces itself on the local network.</source>
-  <target>同じ Wi-Fi やローカルネットワーク上にいるグループのメンバーを見つけて直接接続し、インターネットや Moss のサーバーに接続できないときも共同作業を続けられるようにします。オンの間、このデバイスはローカルネットワーク上で自身を告知します。</target>
-</trans-unit>
-<trans-unit id="s278bf148b2638c82">
-  <source>Normally Moss finds the other members of a group through a bootstrap server and connects to them through a relay server on the internet. Local discovery adds a second way: devices on the same local network find each other directly, using mDNS, the same mechanism printers and speakers use to show up on your network.</source>
-  <target>通常、Moss はブートストラップサーバーを通じてグループの他のメンバーを見つけ、インターネット上のリレーサーバーを経由して接続します。ローカル検出はもう一つの方法を加えます。同じローカルネットワーク上のデバイスが、プリンターやスピーカーをネットワーク上に表示するのと同じ仕組みである mDNS を使って、互いを直接見つけます。</target>
 </trans-unit>
 <trans-unit id="s0c064cfd548dfd33">
   <source>Each group is announced by a fingerprint, not by its name. Only a device that already knows the group’s network identity can tell which group a fingerprint belongs to, and it must still prove that knowledge before any group data is exchanged.</source>
@@ -3123,10 +3079,6 @@ starts now</source>
   <source>Started with --disable-mdns:</source>
   <target>--disable-mdns 付きで起動:</target>
 </trans-unit>
-<trans-unit id="s3b48790ff4652b3a">
-  <source>Local Discovery</source>
-  <target>ローカル検出</target>
-</trans-unit>
 <trans-unit id="s57adf424d57c8a0f">
   <source>Send</source>
   <target>送信</target>
@@ -3154,10 +3106,6 @@ starts now</source>
 <trans-unit id="s8e0cfad6a9a8f63c">
   <source>Multilingual</source>
   <target>多言語</target>
-</trans-unit>
-<trans-unit id="s5da52af9b083c29a">
-  <source>Model</source>
-  <target>モデル</target>
 </trans-unit>
 <trans-unit id="sfe1bb68c9a596303">
   <source>Choose which speech model Moss runs. Larger models are more accurate but slower and use more memory.</source>
@@ -4579,18 +4527,6 @@ starts now</source>
   <source>Tool installed and activated.</source>
   <target>ツールをインストールして有効化しました。</target>
 </trans-unit>
-<trans-unit id="s8763e7dbdf84093d">
-  <source>Installation successful</source>
-  <target>インストール完了</target>
-</trans-unit>
-<trans-unit id="s64ec2e94eb7c12ce">
-  <source>Sends data to the web hosts that you allow</source>
-  <target>許可したウェブホストにデータを送信します</target>
-</trans-unit>
-<trans-unit id="s8e835a77acdd741a">
-  <source>Works on this device only</source>
-  <target>このデバイスでのみ動作します</target>
-</trans-unit>
 <trans-unit id="s73cdc8069c2966b5">
   <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
   <target><x id="0" equiv-text="${g.callerName}"/> を取り消す</target>
@@ -4599,10 +4535,6 @@ starts now</source>
   <source>No tool has asked yet.</source>
   <target>まだどのツールも要求していません。</target>
 </trans-unit>
-<trans-unit id="se8dca0132c66ae03">
-  <source>Permissions</source>
-  <target>権限</target>
-</trans-unit>
 <trans-unit id="s5eeb138692132636">
   <source>Failed to change the setting.</source>
   <target>設定を変更できませんでした。</target>
@@ -4610,30 +4542,6 @@ starts now</source>
 <trans-unit id="s47fdd66e1d4e28e0">
   <source>Membrane</source>
   <target>メンブレン</target>
-</trans-unit>
-<trans-unit id="s9cb47de59e39300e">
-  <source>Active captures</source>
-  <target>実行中のキャプチャ</target>
-</trans-unit>
-<trans-unit id="se70b328117b87468">
-  <source>Turning Audio Sources off under Permissions stops tools from asking at all. A capture that is already running can be stopped under Active captures.</source>
-  <target>権限で音声ソースをオフにすると、ツールは要求できなくなります。実行中のキャプチャは「実行中のキャプチャ」で停止できます。</target>
-</trans-unit>
-<trans-unit id="scc43d286ea3209c7">
-  <source>Turn each service on or off, and see and change what each tool may use.</source>
-  <target>各サービスのオンとオフを切り替え、各ツールが使えるものを確認・変更します。</target>
-</trans-unit>
-<trans-unit id="s3f3c8eafec1db021">
-  <source>Manage in Permissions</source>
-  <target>権限で管理</target>
-</trans-unit>
-<trans-unit id="seb3d76dd2d2ff7f8">
-  <source>Moss runs speech-to-text on this device. Tools ask for access the first time they need it. You review and revoke those decisions under Permissions.</source>
-  <target>Moss はこのデバイスで音声認識を実行します。ツールは初めて必要になったときにアクセスを求めます。それらの決定は権限で確認・取り消しできます。</target>
-</trans-unit>
-<trans-unit id="s9de6339cb0b96b84">
-  <source>A tool only gets access after you allow it, the first time it asks. You can withdraw that under Permissions, and turning Transcription off there stops every tool at once.</source>
-  <target>ツールはあなたが許可した後、初めて要求したときにだけアクセスできます。権限で取り消せます。そこで文字起こしをオフにすると、すべてのツールが一度に止まります。</target>
 </trans-unit>
 <trans-unit id="s5a3f88b88c009ae3">
   <source>Services: a tool is capturing audio</source>

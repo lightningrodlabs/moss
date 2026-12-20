@@ -425,7 +425,7 @@ export async function handleAppletIframeMessage(
           audioCaptureAvailable: servicesState().isEnabled('audio-sources'),
         };
         // A view that loads anew has not reported what it shows yet.
-        if (message.subType === 'main' && senderWebContentsId === undefined) {
+        if (message.subType === 'main' && eventSource !== 'wal-window') {
           mossStore.setCrossGroupShownApplets(source.toolCompatibilityId, undefined);
         }
         mossStore.iframeStore.registerCrossGroupIframe(source.toolCompatibilityId, {
@@ -797,7 +797,7 @@ export async function handleAppletIframeMessage(
       return;
     case 'set-shown-applets':
       if (source.type !== 'cross-group' || source.subType !== 'main') return;
-      if (senderWebContentsId !== undefined) return;
+      if (eventSource === 'wal-window') return;
       mossStore.setCrossGroupShownApplets(
         source.toolCompatibilityId,
         message.appletHashes?.map((hash) => encodeHashToBase64(hash)),
