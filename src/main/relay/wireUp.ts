@@ -12,7 +12,10 @@ export interface RelayConfigIpc {
   config: RelayConfig;
   /** 39-byte AgentPubKey of this person in the group. */
   agentPubKey: Uint8Array;
+  groupName?: string;
 }
+
+const MAX_GROUP_NAME_LENGTH = 200;
 
 const AGENT_PUB_KEY_LENGTH = 39;
 
@@ -64,9 +67,14 @@ export function wireUpRelay(
       ) {
         throw new Error('The relay record needs a 39-byte AgentPubKey');
       }
+      const groupName =
+        typeof relay.groupName === 'string' && relay.groupName.trim() !== ''
+          ? relay.groupName.trim().slice(0, MAX_GROUP_NAME_LENGTH)
+          : undefined;
       return setGroupRelay(configs, services, mossGroupId, {
         config,
         agentPubKey: new Uint8Array(relay.agentPubKey),
+        ...(groupName ? { groupName } : {}),
       });
     },
   );

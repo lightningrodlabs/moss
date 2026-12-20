@@ -166,6 +166,10 @@ export class ServiceRegistry {
       }
     }
     const result = await host.handle(req.op, args, ctx);
+    if (spec.session !== 'opens' && spec.consent !== 'none') {
+      // A switch-off or a revoke while the host ran wins: the caller does not get the result.
+      this.assertUnchanged(host, key, origin, epoch);
+    }
     if (spec.session === 'opens') {
       const sessionId = (result as { sessionId?: unknown } | undefined)?.sessionId;
       if (typeof sessionId !== 'string') {

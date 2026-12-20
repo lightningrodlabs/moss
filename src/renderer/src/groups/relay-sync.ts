@@ -5,9 +5,10 @@ import { isDevModeEnabled } from '../electron-api.js';
 
 export interface RelaySyncDeps {
   getGroupRelay(): Promise<RelayConfig | undefined>;
+  getGroupName(): Promise<string | undefined>;
   push(
     mossGroupId: string,
-    relay: { config: RelayConfig; agentPubKey: Uint8Array } | undefined,
+    relay: { config: RelayConfig; agentPubKey: Uint8Array; groupName?: string } | undefined,
   ): Promise<void>;
 }
 
@@ -24,7 +25,13 @@ export async function syncGroupRelay(
     console.warn(`Could not read the relay record of group ${mossGroupId}:`, e);
     return;
   }
-  await deps.push(mossGroupId, config ? { config, agentPubKey } : undefined);
+  if (!config) {
+    await deps.push(mossGroupId, undefined);
+    return;
+  }
+  // The name only labels the consent prompt, so the record goes to main without it.
+  const groupName = await deps.getGroupName().catch(() => undefined);
+  await deps.push(mossGroupId, { config, agentPubKey, ...(groupName ? { groupName } : {}) });
 }
 
 /**
@@ -33,7 +40,7 @@ export async function syncGroupRelay(
  */
 export async function syncGroupClientRelay(
   mossGroupId: string,
-  groupClient: Pick<GroupClient, 'getGroupRelay' | 'myPubKey'>,
+  groupClient: Pick<GroupClient, 'getGroupRelay' | 'getGroupProfile' | 'myPubKey'>,
   local = true,
 ): Promise<RelayConfig | undefined> {
   let read: RelayConfig | undefined;
@@ -42,6 +49,7 @@ export async function syncGroupClientRelay(
       read = await groupClient.getGroupRelay(local, { allowLocalHttp: await isDevModeEnabled() });
       return read;
     },
+    getGroupName: async () => (await groupClient.getGroupProfile(true))?.entry.name,
     push: (id, relay) => window.electronAPI.relayConfigSet(id, relay),
   });
   return read;

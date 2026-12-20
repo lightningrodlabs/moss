@@ -462,7 +462,7 @@ declare global {
       membraneTargetsRemove: (id: string) => Promise<void>;
       relayConfigSet: (
         mossGroupId: string,
-        relay: { config: RelayConfig; agentPubKey: Uint8Array } | undefined,
+        relay: { config: RelayConfig; agentPubKey: Uint8Array; groupName?: string } | undefined,
       ) => Promise<void>;
       relayConfigList: () => Promise<
         Array<{ mossGroupId: string; brokerOrigin: string; label?: string }>

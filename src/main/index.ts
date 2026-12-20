@@ -1182,9 +1182,11 @@ if (!RUNNING_WITH_COMMAND) {
 
     // Host services for tools (Transcription, Audio Sources, ...). Created
     // before any handler that registers a host on it.
+    // Dev builds and `--dev` runs may reach services on plain HTTP at localhost.
+    const allowLocalHttp = !app.isPackaged || !!RUN_OPTIONS.dev;
     SERVICE_REGISTRY = wireUpServiceRegistry({
       configDir: WE_FILE_SYSTEM.profileConfigDir,
-      allowLocalHttp: !app.isPackaged,
+      allowLocalHttp,
       fallbackWindow: () => MAIN_WINDOW ?? undefined,
     });
 
@@ -1198,7 +1200,7 @@ if (!RUNNING_WITH_COMMAND) {
 
     wireUpRelay(SERVICE_REGISTRY, {
       rustHandler: () => WE_RUST_HANDLER,
-      allowLocalHttp: !app.isPackaged || RUN_OPTIONS.dev,
+      allowLocalHttp,
     });
 
     registerIPCHandlers(notificationIcon);

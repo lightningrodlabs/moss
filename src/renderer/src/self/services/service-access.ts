@@ -1,6 +1,8 @@
 import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg, str } from '@lit/localize';
+import { consume } from '@lit/context';
+import { decodeHashFromBase64 } from '@holochain/client';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
 
 import {
@@ -10,7 +12,10 @@ import {
 } from '../../services/services-state.js';
 import { mossStyles } from '../../shared-styles.js';
 import { serviceStyles } from './service-styles.js';
-import { accessRows } from './access-rows.js';
+import { accessRows, appletIdOfCallerKey } from './access-rows.js';
+import { mossStoreContext } from '../../context.js';
+import type { MossStore } from '../../moss-store.js';
+import { resolveAppletName } from '../../applets/applet-name.js';
 
 /** A service page's Tool access list: each decision the person stored for a tool, with revoke. */
 @localized()
@@ -22,11 +27,35 @@ export class MossServiceAccess extends LitElement {
   /** Names a grant's scope for people, e.g. a group's name for its id. */
   @property({ attribute: false }) scopeLabel: (scope: string) => string = (scope) => scope;
 
+  @consume({ context: mossStoreContext })
+  private mossStore: MossStore | undefined;
+
   @state() private grants: ServiceGrantView[] = [];
+  /** Tool names looked up now, so a renamed tool shows its current name. */
+  @state() private names = new Map<string, string>();
 
   private onStateChanged = () => {
     this.grants = servicesState().current().grants;
+    void this.resolveNames();
   };
+
+  private async resolveNames(): Promise<void> {
+    const store = this.mossStore;
+    if (!store) return;
+    const keys = [...new Set(this.grants.map((g) => g.callerKey))];
+    const resolved = await Promise.all(
+      keys.map(async (key) => {
+        const appletId = appletIdOfCallerKey(key);
+        if (!appletId) return undefined;
+        try {
+          return [key, await resolveAppletName(store, decodeHashFromBase64(appletId))] as const;
+        } catch {
+          return undefined;
+        }
+      }),
+    );
+    this.names = new Map(resolved.filter((r): r is readonly [string, string] => !!r));
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -40,18 +69,19 @@ export class MossServiceAccess extends LitElement {
   }
 
   private renderGrant(g: ServiceGrantView) {
+    const name = this.names.get(g.callerKey) ?? g.callerName;
     const scope = g.scope ? html` · ${this.scopeLabel(g.scope)}` : '';
     const hosts = g.destinations.length > 0 ? html` · ${g.destinations.join(', ')}` : '';
     return html`
       <div class="service-line">
-        <span class="service-line-name">${g.callerName}${scope}</span>
+        <span class="service-line-name">${name}${scope}</span>
         <span class="service-line-meta"
           >${g.decision === 'granted' ? msg('Allowed') : msg('Denied')}${hosts}</span
         >
         <sl-button
           size="small"
           variant="default"
-          aria-label=${msg(str`Revoke ${g.callerName}`)}
+          aria-label=${msg(str`Revoke ${name}`)}
           @click=${() => void servicesState().revoke(g.service, g.callerKey, g.scope)}
         >
           ${msg('Revoke')}

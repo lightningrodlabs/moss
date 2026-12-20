@@ -65,7 +65,8 @@ export function wireUpServiceRegistry(config: ServicesWireUpConfig): ServiceRegi
         message: prompt.message,
         detail: prompt.detail,
         buttons: ['Deny', 'Allow'],
-        defaultId: 1,
+        // A tool chooses when this dialog opens, so a key press must not grant it.
+        defaultId: 0,
         cancelId: 0,
         noLink: true,
       };

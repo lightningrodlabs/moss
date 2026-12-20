@@ -5,6 +5,8 @@ export interface GroupRecord {
   blocked: string[];
   /** Credentials one agent may mint per UTC day. */
   dailyQuotaPerAgent: number;
+  /** Credentials the whole group may mint per UTC day. Undefined means the broker default. */
+  dailyQuotaPerGroup?: number;
   /** Epoch ms. Undefined means the group needs no payment. */
   paidUntil?: number;
 }

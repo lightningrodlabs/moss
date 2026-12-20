@@ -1072,6 +1072,8 @@ export class GroupStore {
         ),
       ),
       this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(true)),
+      // A steward's new relay record (token or broker) must reach main while Moss runs.
+      syncGroupClientRelay(encodeHashToBase64(this.groupDnaHash), client),
     ]).then((results) => {
       this._metaVersion.refreshFinished();
       onlineDebugLog(

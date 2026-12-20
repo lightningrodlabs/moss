@@ -5,6 +5,8 @@ export interface GroupRelay {
   config: RelayConfig;
   /** 39-byte AgentPubKey of this person in the group. */
   agentPubKey: Uint8Array;
+  /** The group's name, for the consent prompt. */
+  groupName?: string;
 }
 
 /**
@@ -23,7 +25,11 @@ export class RelayConfigStore {
       this.relays.delete(mossGroupId);
       return previous !== undefined;
     }
-    if (previous && sameRelay(previous, relay)) return false;
+    if (previous && sameRelay(previous, relay)) {
+      // A new name changes no access, so it keeps the cached credentials.
+      previous.groupName = relay.groupName;
+      return false;
+    }
     this.relays.set(mossGroupId, { mossGroupId, ...relay });
     return previous !== undefined && brokerOrigin(previous) !== brokerOrigin(relay);
   }

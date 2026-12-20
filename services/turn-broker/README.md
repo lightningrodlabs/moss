@@ -41,7 +41,9 @@ curl -X PUT https://broker.example.org/v1/admin/groups/my-group \
   -d '{"dailyQuotaPerAgent": 20}'
 ```
 
-The reply holds the generated `token`. Send the same request again to change `dailyQuotaPerAgent`, `blocked` (agent keys), `paidUntil` (epoch ms, or `null` to clear) or `token`. Read a day's usage with `GET /v1/admin/groups/my-group/usage?day=2026-12-18`.
+The reply holds the generated `token`. Send the same request again to change `dailyQuotaPerAgent`, `dailyQuotaPerGroup` (default 200), `blocked` (agent keys), `paidUntil` (epoch ms, or `null` to clear) or `token`.
+
+The broker cannot tell which keys belong to members. Anyone who has the group token can sign with a new key, and each new key gets its own `dailyQuotaPerAgent`. So `dailyQuotaPerGroup` is the limit on what a group costs you, and `blocked` stops only one key. To shut out a person who has the token, change the token. Read a day's usage with `GET /v1/admin/groups/my-group/usage?day=2026-12-18`.
 
 ## What to paste into Moss
 

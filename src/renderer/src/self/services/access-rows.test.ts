@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AudioSourceGrantInfo } from '@theweave/moss-types';
 
-import { accessRows, activeCaptures } from './access-rows';
+import { accessRows, activeCaptures, appletIdOfCallerKey } from './access-rows';
 import type { ServiceGrantView } from '../../services/services-state';
 
 const grant = (service: string, callerName: string, decision: 'granted' | 'denied' = 'granted') =>
@@ -45,5 +45,15 @@ describe('activeCaptures', () => {
     const input = [capture('Presence', 20), capture('Notes', 10)];
     expect(activeCaptures(input).map((c) => c.toolName)).toEqual(['Notes', 'Presence']);
     expect(input.map((c) => c.toolName)).toEqual(['Presence', 'Notes']);
+  });
+});
+
+describe('appletIdOfCallerKey', () => {
+  it('gives the applet id of an applet caller', () => {
+    expect(appletIdOfCallerKey('applet:uhCkkAbc')).toBe('uhCkkAbc');
+  });
+
+  it('gives undefined for a cross-group caller', () => {
+    expect(appletIdOfCallerKey('cross-group:tool-1')).toBeUndefined();
   });
 });

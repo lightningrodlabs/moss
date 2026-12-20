@@ -305,6 +305,21 @@ describe('ServiceRegistry changes while a call is in flight', () => {
     expect(closed).toEqual([['s1', CLOSE_REASONS.revoked]]);
   });
 
+  it('refuses the result of a one-shot call whose grant was revoked while it ran', async () => {
+    const gate = deferred<void>();
+    let blocking = false;
+    const { registry } = setup({
+      handleGate: () => (blocking ? gate.promise : Promise.resolve()),
+    });
+    await registry.call(call('use'), applet());
+    blocking = true;
+    const pending = registry.call(call('use'), applet());
+    await new Promise((r) => setTimeout(r, 0));
+    await registry.revoke('svc', 'applet:A1');
+    gate.resolve();
+    await expect(pending).rejects.toThrow(/revoked/);
+  });
+
   it('closes a session opened by a page that navigated away while it opened', async () => {
     const gate = deferred<void>();
     let blocking = false;

@@ -26,6 +26,12 @@ export interface BrokerEnv {
 
 export const CLOCK_WINDOW_MS = 120_000;
 export const DEFAULT_DAILY_QUOTA = 20;
+/**
+ * The group's own daily cap. Anyone with the group token can sign with a new key,
+ * so the per-agent quota alone does not bound what a group costs the operator.
+ */
+export const DEFAULT_DAILY_GROUP_QUOTA = 200;
+const MAX_NONCE_LENGTH = 128;
 
 const DAY_MS = 86_400_000;
 const MIN_ADMIN_KEY_LENGTH = 16;
@@ -86,6 +92,9 @@ async function verifySignature(
     const raw = fromBase64Url(agent);
     const sig = signature ? fromBase64Url(signature) : undefined;
     if (!raw || raw.length !== 32 || !sig || sig.length !== 64) return false;
+    // One key has several base64url spellings; only the canonical one may name an agent,
+    // so the block list and the quota cannot be dodged by respelling it.
+    if (toBase64Url(raw) !== agent) return false;
     const key = await crypto.subtle.importKey('raw', raw, 'Ed25519', false, ['verify']);
     const digest = await crypto.subtle.digest('SHA-512', body);
     return await crypto.subtle.verify('Ed25519', key, sig, digest);
@@ -113,9 +122,11 @@ function parseMintRequest(text: string): MintRequest {
     typeof v.timestamp !== 'number' ||
     !Number.isFinite(v.timestamp) ||
     typeof v.nonce !== 'string' ||
+    v.nonce.length === 0 ||
+    v.nonce.length > MAX_NONCE_LENGTH ||
     typeof v.token !== 'string' ||
     typeof v.ttl !== 'number' ||
-    !Number.isFinite(v.ttl) ||
+    !Number.isInteger(v.ttl) ||
     v.ttl <= 0
   ) {
     throw reject(400, 'bad-request');
@@ -148,6 +159,11 @@ function parseGroupUpdate(v: unknown): GroupUpdate {
     if (typeof v.dailyQuotaPerAgent !== 'number' || !(v.dailyQuotaPerAgent >= 0))
       throw reject(400, 'bad-request');
     out.dailyQuotaPerAgent = v.dailyQuotaPerAgent;
+  }
+  if (v.dailyQuotaPerGroup !== undefined) {
+    if (typeof v.dailyQuotaPerGroup !== 'number' || !(v.dailyQuotaPerGroup >= 0))
+      throw reject(400, 'bad-request');
+    out.dailyQuotaPerGroup = v.dailyQuotaPerGroup;
   }
   if (v.paidUntil !== undefined) {
     if (v.paidUntil !== null && typeof v.paidUntil !== 'number') throw reject(400, 'bad-request');
@@ -195,7 +211,14 @@ export function createBroker(env: BrokerEnv): (request: Request) => Promise<Resp
     const day = utcDay(now);
     // Reserve the slot first so concurrent requests cannot overshoot the quota.
     const count = await env.storage.countMint(group.id, req.agent, day);
-    if (count > group.dailyQuotaPerAgent) {
+    const groupCount = Object.values(await env.storage.usage(group.id, day)).reduce(
+      (sum, n) => sum + n,
+      0,
+    );
+    if (
+      count > group.dailyQuotaPerAgent ||
+      groupCount > (group.dailyQuotaPerGroup ?? DEFAULT_DAILY_GROUP_QUOTA)
+    ) {
       await env.storage.releaseMint(group.id, req.agent, day);
       const nextMidnight = (Math.floor(now / DAY_MS) + 1) * DAY_MS;
       throw reject(429, 'quota', { retryAfter: Math.ceil((nextMidnight - now) / 1000) });

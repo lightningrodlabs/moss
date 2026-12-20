@@ -122,20 +122,28 @@ export function createRelayServiceHost(deps: RelayHostDeps): ServiceHost {
       const relay = configs.get(scope);
       return relay ? [brokerOrigin(relay)] : [];
     },
-    consentPrompt: (caller, _scope, destinations) => ({
-      title: "Use the group's relay?",
-      message: `${callerName(caller)} wants to use the relay of this group`,
-      detail:
-        'When a network blocks a direct WebRTC connection, a relay (a TURN server) forwards the ' +
-        `traffic instead. To get access, Moss contacts ${destinations.join(', ')}. The operator ` +
-        'of that server sees your IP address and when you ask. The relay sees who you connect ' +
-        'to and how much you send, but not the content. You can revoke this permission later ' +
-        'in Services → Relay.',
-    }),
+    consentPrompt: (caller, scope, destinations) => {
+      const groupName = configs.get(scope)?.groupName;
+      return {
+        title: groupName ? `Use the relay of ${groupName}?` : "Use the group's relay?",
+        message: groupName
+          ? `${callerName(caller)} wants to use the relay of the group ${groupName}`
+          : `${callerName(caller)} wants to use the relay of this group`,
+        detail:
+          'When a network blocks a direct WebRTC connection, a relay (a TURN server) forwards ' +
+          `the traffic instead. To get access, Moss contacts ${destinations.join(', ')} and ` +
+          'sends it your key in this group, with a signature, and the ID of the group. The ' +
+          'operator of that server sees your IP address and when you ask. The relay sees who ' +
+          'you connect to and how much you send, but not the content. You can revoke this ' +
+          'permission later in Services → Relay.',
+      };
+    },
     handle: async (op, _args, ctx) => {
       const caller = ctx.origin.caller;
       switch (op) {
         case 'status':
+          // While the service is off, a tool learns nothing about the group's broker.
+          if (!ctx.enabled && caller.kind !== 'moss') return { groups: [] };
           return { groups: configs.list().filter((r) => visibleTo(caller, r.mossGroupId)) };
         case 'ice-servers': {
           const relay = configs.get(ctx.scope);

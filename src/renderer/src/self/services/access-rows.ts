@@ -25,3 +25,8 @@ export function accessRows(serviceId: string, grants: ServiceGrantView[]): Servi
 export function activeCaptures(captures: AudioSourceGrantInfo[]): AudioSourceGrantInfo[] {
   return [...captures].sort((a, b) => a.startedAt - b.startedAt);
 }
+
+/** The applet id in a grant's caller key, or undefined when the caller is not an applet. */
+export function appletIdOfCallerKey(callerKey: string): string | undefined {
+  return callerKey.startsWith('applet:') ? callerKey.slice('applet:'.length) : undefined;
+}

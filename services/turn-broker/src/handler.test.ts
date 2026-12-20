@@ -257,6 +257,41 @@ describe('turn broker: client route', () => {
     expect(await h.storage.usage('g1', '2026-12-18')).toEqual({ [h.agent.id]: 2 });
   });
 
+  it('caps the group across agents with dailyQuotaPerGroup', async () => {
+    const h = await harness();
+    await h.storage.putGroup({
+      id: 'g1',
+      token: 'tok',
+      blocked: [],
+      dailyQuotaPerAgent: 20,
+      dailyQuotaPerGroup: 2,
+    });
+    expect((await h.broker(await h.signedRequest())).status).toBe(200);
+    expect((await h.broker(await h.signedRequest({ agent: await newAgent() }))).status).toBe(200);
+    const res = await h.broker(await h.signedRequest({ agent: await newAgent() }));
+    expect(res.status).toBe(429);
+    expect((await json(res)).reason).toBe('quota');
+    expect(Object.values(await h.storage.usage('g1', '2026-12-18'))).toEqual([1, 1]);
+  });
+
+  it('rejects an agent key that is not in its canonical spelling', async () => {
+    const h = await harness();
+    // The last of 43 characters carries 2 unused bits; setting one keeps the same key bytes.
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const last = alphabet.indexOf(h.agent.id.slice(-1));
+    const respelled = { ...h.agent, id: h.agent.id.slice(0, -1) + alphabet[last | 1] };
+    expect(Buffer.from(respelled.id, 'base64url')).toEqual(Buffer.from(h.agent.id, 'base64url'));
+    const res = await h.broker(await h.signedRequest({ agent: respelled }));
+    expect(res.status).toBe(401);
+  });
+
+  it('rejects a fractional ttl and a nonce that is empty or too long', async () => {
+    const h = await harness();
+    for (const body of [{ ttl: 1.5 }, { nonce: '' }, { nonce: 'n'.repeat(129) }]) {
+      expect((await h.broker(await h.signedRequest({ body }))).status).toBe(400);
+    }
+  });
+
   it('caps ttl at maxTtl and rejects bad ttl', async () => {
     const h = await harness();
     await h.broker(await h.signedRequest({ body: { ttl: 999999 } }));

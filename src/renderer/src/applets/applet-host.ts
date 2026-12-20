@@ -37,6 +37,7 @@ import { releaseGrantsFor } from '../audio-sources/singletons.js';
 import { TransferableReply } from '../transferable-reply.js';
 import type { ToolServiceCaller } from '../audio-sources/grants-client.js';
 import { handleFrameServiceCall } from '../services/frame-call.js';
+import { isGroupScopedService } from '../services/group-scoped.js';
 import { serviceBridge } from '../services/singletons.js';
 import { servicesState } from '../services/services-state.js';
 import { MossStore } from '../moss-store.js';
@@ -44,8 +45,6 @@ import { MossStore } from '../moss-store.js';
 import {
   AppletHash,
   AppletId,
-  MEMBRANE_SERVICE,
-  RELAY_SERVICE,
   stringifyWal,
   type DataMigrationSupport,
   type ToolDataExport,
@@ -514,7 +513,7 @@ export async function handleAppletIframeMessage(
               name: await resolveAppletName(mossStore, source.appletHash),
               // A membrane target and a relay belong to a group; main shows a
               // tool only those of its own groups.
-              ...(message.service === MEMBRANE_SERVICE || message.service === RELAY_SERVICE
+              ...(isGroupScopedService(message.service)
                 ? {
                     groupIds: (await mossStore.getGroupsForApplet(source.appletHash)).map(
                       encodeHashToBase64,

@@ -35,6 +35,7 @@ import { releaseGrantsFor } from './audio-sources/singletons.js';
 import type { ToolServiceCaller } from './audio-sources/grants-client.js';
 import { TransferableReply } from './transferable-reply.js';
 import { handleFrameServiceCall } from './services/frame-call.js';
+import { isGroupScopedService } from './services/group-scoped.js';
 import { installServiceBridge, serviceBridge } from './services/singletons.js';
 
 // import { ipcRenderer } from 'electron';
@@ -244,6 +245,11 @@ export class WalWindow extends LitElement {
                       kind: 'applet',
                       appletId: encodeHashToBase64(iframeKind.appletHash),
                       name: this.appletName ?? encodeHashToBase64(iframeKind.appletHash),
+                      // A relay and a membrane target belong to a group: this
+                      // window shows the tool in the context of its group.
+                      ...(isGroupScopedService(request.request.service) && this.groupHash
+                        ? { groupIds: [encodeHashToBase64(this.groupHash)] }
+                        : {}),
                     }
                   : {
                       kind: 'cross-group',

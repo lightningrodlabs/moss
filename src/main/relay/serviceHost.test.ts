@@ -81,7 +81,7 @@ async function setup(
     token: 'tok',
     label: 'Our relay',
   };
-  configs.set(GROUP, { config, agentPubKey });
+  configs.set(GROUP, { config, agentPubKey, groupName: 'Tennis Club' });
 
   let grants: string | undefined;
   const askConsent = vi.fn(async () => opts.consent ?? true);
@@ -122,14 +122,14 @@ describe('relay service against a broker', () => {
     const [prompt] = askConsent.mock.calls[0] as unknown as [
       { title: string; message: string; detail: string },
     ];
-    expect(prompt.title).toBe("Use the group's relay?");
-    expect(prompt.message).toBe('Calls wants to use the relay of this group');
+    expect(prompt.title).toBe('Use the relay of Tennis Club?');
+    expect(prompt.message).toBe('Calls wants to use the relay of the group Tennis Club');
     expect(prompt.detail).toBe(
       'When a network blocks a direct WebRTC connection, a relay (a TURN server) forwards the ' +
-        `traffic instead. To get access, Moss contacts ${BROKER}. The operator of that server ` +
-        'sees your IP address and when you ask. The relay sees who you connect to and how much ' +
-        'you send, but not the content. You can revoke ' +
-        'this permission later in Services → Relay.',
+        `traffic instead. To get access, Moss contacts ${BROKER} and sends it your key in this ` +
+        'group, with a signature, and the ID of the group. The operator of that server sees ' +
+        'your IP address and when you ask. The relay sees who you connect to and how much you ' +
+        'send, but not the content. You can revoke this permission later in Services → Relay.',
     );
   });
 
@@ -174,6 +174,11 @@ describe('relay service against a broker', () => {
       await call('status', undefined, { caller: { kind: 'moss' }, senderId: 1, frameKey: 'm' }),
     ).toEqual(expected);
     expect(askConsent).not.toHaveBeenCalled();
+  });
+
+  it('lists no relay to a tool while the service is off', async () => {
+    const { call } = await setup({ enabled: false });
+    expect(await call('status')).toEqual({ groups: [] });
   });
 
   it('asks a second tool for its own grant, then serves it the cached credentials', async () => {

@@ -331,7 +331,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('membrane-targets-remove', id) as Promise<void>,
   relayConfigSet: (
     mossGroupId: string,
-    relay: { config: RelayConfig; agentPubKey: Uint8Array } | undefined,
+    relay: { config: RelayConfig; agentPubKey: Uint8Array; groupName?: string } | undefined,
   ) => ipcRenderer.invoke('relay-config-set', mossGroupId, relay) as Promise<void>,
   relayConfigList: () =>
     ipcRenderer.invoke('relay-config-list') as Promise<
