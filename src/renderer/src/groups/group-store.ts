@@ -1723,36 +1723,24 @@ export class GroupStore {
       ),
   );
 
-  /**
-   * The display names of every Tool added to the group, read from the
-   * network so that Tools that peers added recently are included. Falls
-   * back to the local copy of the DHT when the network cannot be reached.
-   */
+  /** The display names of every Tool added to the group, read from the local DHT copy. */
   async fetchToolNames(): Promise<Array<[AppletHash, string]>> {
-    const fetchAll = async (local: boolean) => {
-      const [hashes, metaData] = await Promise.all([
-        this.groupClient.getGroupApplets(local),
-        this.groupClient.getGroupAppletsMetaData(local),
-      ]);
-      const named = await Promise.all(
-        hashes.map(async (hash) => {
-          const applet = await this.groupClient.getApplet(hash, local);
-          return applet
-            ? ([hash, toolDisplayName(applet, metaData?.[encodeHashToBase64(hash)])] as [
-                AppletHash,
-                string,
-              ])
-            : undefined;
-        }),
-      );
-      return named.filter((entry): entry is [AppletHash, string] => entry !== undefined);
-    };
-    try {
-      return await fetchAll(false);
-    } catch (e) {
-      console.warn('Failed to fetch Tool names from the network, using the local copy:', e);
-      return fetchAll(true);
-    }
+    const [hashes, metaData] = await Promise.all([
+      this.groupClient.getGroupApplets(true),
+      this.groupClient.getGroupAppletsMetaData(true),
+    ]);
+    const named = await Promise.all(
+      hashes.map(async (hash) => {
+        const applet = await this.groupClient.getApplet(hash, true);
+        return applet
+          ? ([hash, toolDisplayName(applet, metaData?.[encodeHashToBase64(hash)])] as [
+              AppletHash,
+              string,
+            ])
+          : undefined;
+      }),
+    );
+    return named.filter((entry): entry is [AppletHash, string] => entry !== undefined);
   }
 
   /**
@@ -1770,7 +1758,7 @@ export class GroupStore {
       .map(([, toolName]) => toolName);
     if (name.trim() && isToolNameTaken(name, others)) throw new ToolNameTakenError(name);
 
-    const allMetaData = (await this.groupClient.getGroupAppletsMetaData(false)) ?? {};
+    const allMetaData = (await this.groupClient.getGroupAppletsMetaData(true)) ?? {};
     allMetaData[appletId] = withToolName(allMetaData[appletId], name);
     await this.groupClient.setGroupAppletsMetaData(permissionHash, allMetaData);
     await this.groupAppletsMetaData.reload();

@@ -66,7 +66,7 @@ export class InstallToolDialog extends LitElement {
   @consume({ context: groupStoreContext, subscribe: true })
   groupStore!: GroupStore;
 
-  /** Display names of the group's Tools, fetched from the network when the dialog opens. */
+  /** Display names of the group's Tools, read when the dialog opens. */
   @state()
   _takenNames: AsyncStatus<string[]> = { status: 'pending' };
 
