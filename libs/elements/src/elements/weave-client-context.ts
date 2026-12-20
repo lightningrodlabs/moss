@@ -2,7 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { provide } from '@lit/context';
 import { customElement, property } from 'lit/decorators.js';
 
-import { weaveClientContext } from '../context';
+import { weaveClientContext } from '../context.js';
 import { WeaveClient, WeaveServices } from '@theweave/api';
 
 @customElement('weave-client-context')

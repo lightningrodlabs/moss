@@ -1,6 +1,6 @@
 {
   "name": "@theweave/elements",
-  "version": "0.7.0-rc.5",
+  "version": "0.7.0-rc.6",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lightningrodlabs/moss.git",
@@ -17,7 +17,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node ../../scripts/check-esm-imports.mjs dist",
     "build:watch": "tsc --watch --preserveWatchOutput",
     "prepublish": "yarn build",
     "prepublishOnly": "node ../../scripts/publish-staleness.mjs"

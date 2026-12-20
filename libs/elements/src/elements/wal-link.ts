@@ -13,10 +13,10 @@ import '@holochain-open-dev/elements/dist/elements/display-error.js';
 
 import { lazyLoad, StoreSubscriber } from '@holochain-open-dev/stores';
 
-import { weaveClientContext } from '../context';
+import { weaveClientContext } from '../context.js';
 import { WeaveUrl, weaveUrlToWAL } from '@theweave/api';
 import { WeaveClient, WeaveServices } from '@theweave/api';
-import { getAppletsInfosAndGroupsProfiles } from '../utils';
+import { getAppletsInfosAndGroupsProfiles } from '../utils.js';
 import { sharedStyles } from '@holochain-open-dev/elements';
 
 @localized()
