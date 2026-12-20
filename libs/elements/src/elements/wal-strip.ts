@@ -11,7 +11,7 @@ import {
   weaveUrlFromWal,
 } from '@theweave/api';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
-import { weaveClientContext } from '../context';
+import { weaveClientContext } from '../context.js';
 
 /** A cube for an asset, with the plus of the add-to-pocket icon, drawn in the button's text color. */
 const addAssetIcon = svg`<svg

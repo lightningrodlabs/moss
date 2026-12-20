@@ -11,7 +11,7 @@ import '@shoelace-style/shoelace/dist/components/tag/tag.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 
-import { weaveClientContext } from '../context';
+import { weaveClientContext } from '../context.js';
 import { WAL } from '@theweave/api';
 import { WeaveClient, WeaveServices } from '@theweave/api';
 import { sharedStyles } from '@holochain-open-dev/elements';

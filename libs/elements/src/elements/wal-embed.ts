@@ -14,12 +14,12 @@ import {
   IframeKind,
 } from '@theweave/api';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
-import { iframeOrigin } from '../utils';
+import { iframeOrigin } from '../utils.js';
 import { sharedStyles, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { DnaHash } from '@holochain/client';
 import { mdiArrowCollapse, mdiArrowExpand, mdiClose, mdiOpenInNew } from '@mdi/js';
 import { localized, msg } from '@lit/localize';
-import { getAppletInfoAndGroupsProfiles } from '../utils';
+import { getAppletInfoAndGroupsProfiles } from '../utils.js';
 import { fromUint8Array } from 'js-base64';
 import { encode } from '@msgpack/msgpack';
 
