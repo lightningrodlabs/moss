@@ -1,4 +1,4 @@
-import { Writable, derived, writable } from '@holochain-open-dev/stores';
+import { Readable, Writable, derived, readable, writable } from '@holochain-open-dev/stores';
 import { AppAuthenticationToken, encodeHashToBase64, EntryHash } from '@holochain/client';
 
 import { AppletHost } from './applet-host.js';
@@ -23,6 +23,9 @@ const IFRAME_READY_TIMEOUT_MS = 20000;
 export class AppletStore {
   isAppletDev: boolean;
 
+  /** The name to show for this Tool, following renames by the group's stewards. */
+  name: Readable<string>;
+
   constructor(
     public appletHash: EntryHash,
     public applet: Applet,
@@ -30,7 +33,9 @@ export class AppletStore {
     public authenticationToken: AppAuthenticationToken,
     isAppletDev: boolean,
     public iframeStore: IframeStore,
+    name?: Readable<string>,
   ) {
+    this.name = name ?? readable(applet.custom_name);
     this._unreadNotifications.set(loadAppletNotificationStatus(encodeHashToBase64(appletHash)));
     this.isAppletDev = isAppletDev;
   }

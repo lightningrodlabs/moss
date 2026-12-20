@@ -1,18 +1,11 @@
 import { css, html, LitElement, TemplateResult } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import { ActionHash, encodeHashToBase64, HoloHashMap, YamlProperties } from '@holochain/client';
+import { ActionHash, encodeHashToBase64, YamlProperties } from '@holochain/client';
 import { localized, msg } from '@lit/localize';
 import { ref } from 'lit/directives/ref.js';
-import {
-  completed,
-  joinAsyncMap,
-  pipe,
-  StoreSubscriber,
-  toPromise,
-} from '@holochain-open-dev/stores';
+import { AsyncStatus, StoreSubscriber, toPromise } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
 import { notify, notifyError, onSubmit } from '@holochain-open-dev/elements';
-import { GetonlyMap, slice } from '@holochain-open-dev/utils';
 
 import '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@shoelace-style/shoelace/dist/components/button/button.js';
@@ -31,7 +24,8 @@ import { MossStore } from '../../moss-store.js';
 import { ToolAndCurationInfo } from '../../types.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../ui/moss-dialog.js';
-import { Applet, AppletAgent } from '@theweave/group-client';
+import { AppletAgent } from '@theweave/group-client';
+import { isToolNameTaken } from '../../applets/tool-name.js';
 import { toolCompatibilityIdFromDistInfoString } from '@theweave/utils';
 import {
   DistributionInfo,
@@ -72,16 +66,9 @@ export class InstallToolDialog extends LitElement {
   @consume({ context: groupStoreContext, subscribe: true })
   groupStore!: GroupStore;
 
-  _registeredApplets = new StoreSubscriber(
-    this,
-    () =>
-      this.groupStore
-        ? pipe(this.groupStore.allAdvertisedApplets, (allAppletsHashes) =>
-            joinAsyncMap(slice(this.groupStore.applets as GetonlyMap<any, any>, allAppletsHashes)),
-          )
-        : completed(new HoloHashMap()),
-    () => [this.groupStore],
-  );
+  /** Display names of the group's Tools, read when the dialog opens. */
+  @state()
+  _takenNames: AsyncStatus<string[]> = { status: 'pending' };
 
   @query('#applet-dialog')
   _appletDialog!: MossDialog;
@@ -128,8 +115,11 @@ export class InstallToolDialog extends LitElement {
     () => [this.groupStore],
   );
   async open(tool: ToolAndCurationInfo) {
-    // reload all advertised applets
-    await this.groupStore.allAdvertisedApplets.reload();
+    this._takenNames = { status: 'pending' };
+    this.groupStore.fetchToolNames().then(
+      (named) => (this._takenNames = { status: 'complete', value: named.map(([, name]) => name) }),
+      (error) => (this._takenNames = { status: 'error', error }),
+    );
     this._tool = tool;
     this._dnaProperties = {};
     this._installOptions = undefined;
@@ -225,7 +215,9 @@ export class InstallToolDialog extends LitElement {
             }
             return {
               toolHash: appletHash,
-              toolName: appletEntry.custom_name,
+              toolName:
+                (await toPromise(this.groupStore.toolNames.get(appletHash)!)) ??
+                appletEntry.custom_name,
               installerKey: agentKey,
               timestamp,
               joinedMembers,
@@ -300,6 +292,15 @@ export class InstallToolDialog extends LitElement {
         this._installationProgress = undefined;
         return;
       }
+      this._installationProgress = msg('Checking the name...');
+      const takenNames = (await this.groupStore.fetchToolNames()).map(([, name]) => name);
+      if (isToolNameTaken(fields.custom_name, takenNames)) {
+        this._takenNames = { status: 'complete', value: takenNames };
+        notifyError(msg('Another Tool in this group has that name.'));
+        this._installing = false;
+        this._installationProgress = undefined;
+        return;
+      }
       this._installationProgress = msg('Downloading and installing Tool...');
       const appletEntryHash = await this.groupStore.installAndAdvertiseApplet(
         this._tool,
@@ -311,7 +312,7 @@ export class InstallToolDialog extends LitElement {
 
       // Add a timeout here to try to fix case where error "Applet not installed in any of the groups" occurs
       setTimeout(() => {
-        notify(msg('Installation successful'));
+        notify(msg('Tool installed and activated.'));
         this.close();
         this.dispatchEvent(
           new CustomEvent('applet-installed', {
@@ -385,15 +386,13 @@ export class InstallToolDialog extends LitElement {
   renderForm() {
     if (!this._tool) return html`${msg('Error.')}`;
 
-    switch (this._registeredApplets.value.status) {
+    switch (this._takenNames.status) {
       case 'pending':
         return html`<div class="row center-content">
           <sl-spinner></sl-spinner>
         </div>`;
       case 'complete':
-        const allAppletsNames = Array.from(this._registeredApplets.value.value.values()).map(
-          (applet) => (applet as Applet)?.custom_name,
-        );
+        const takenNames = this._takenNames.value;
         /** Generate UI for dna properties per role */
         //console.log("dnaProperties", this._dnaProperties);
         const dnaParams: TemplateResult<1>[] = [];
@@ -450,7 +449,10 @@ export class InstallToolDialog extends LitElement {
               ${ref((input) => {
                 if (!input) return;
                 setTimeout(() => {
-                  if (this._tool && allAppletsNames.includes((input as any).value)) {
+                  if (
+                    this._tool &&
+                    isToolNameTaken((input as HTMLInputElement).value, takenNames)
+                  ) {
                     (input as HTMLInputElement).setCustomValidity(msg('Name already exists'));
                   } else {
                     (input as HTMLInputElement).setCustomValidity('');
@@ -458,7 +460,7 @@ export class InstallToolDialog extends LitElement {
                 });
               })}
               @input=${(e) => {
-                if (allAppletsNames.includes(e.target.value)) {
+                if (isToolNameTaken(e.target.value, takenNames)) {
                   e.target.setCustomValidity(msg('Name already exists'));
                 } else if (e.target.value === '') {
                   e.target.setCustomValidity(
@@ -528,7 +530,7 @@ export class InstallToolDialog extends LitElement {
       case 'error':
         return html`<display-error
           .headline=${msg('Error fetching the registered Tools in this group')}
-          .error=${this._registeredApplets.value.error}
+          .error=${this._takenNames.error}
         ></display-error>`;
     }
   }

@@ -1358,10 +1358,6 @@
   <source>by</source>
   <target>tarafından</target>
 </trans-unit>
-<trans-unit id="s8763e7dbdf84093d">
-  <source>Installation successful</source>
-  <target>Kurulum başarılı</target>
-</trans-unit>
 <trans-unit id="s08a95f07b55050a7">
   <source>me</source>
   <target>ben</target>
@@ -4562,6 +4558,50 @@ starts now</source>
 <trans-unit id="s9976b5befb314c64">
   <source><x id="0" equiv-text="${days}"/> days</source>
   <target><x id="0" equiv-text="${days}"/> gün</target>
+</trans-unit>
+<trans-unit id="sff649141a0db529e">
+  <source>Rename this Tool for everyone in the group</source>
+  <target>Bu aracı gruptaki herkes için yeniden adlandır</target>
+</trans-unit>
+<trans-unit id="s6c13a38ff0264861">
+  <source>Tool renamed.</source>
+  <target>Araç yeniden adlandırıldı.</target>
+</trans-unit>
+<trans-unit id="sc074afb148e74588">
+  <source>Failed to rename the Tool (See console for details).</source>
+  <target>Araç yeniden adlandırılamadı (ayrıntılar için konsola bakın).</target>
+</trans-unit>
+<trans-unit id="s50e593028ff8de1b">
+  <source>Rename Tool</source>
+  <target>Aracı yeniden adlandır</target>
+</trans-unit>
+<trans-unit id="s01610c5c8e20c10e">
+  <source>The new name shows for everyone in the group.</source>
+  <target>Yeni ad gruptaki herkese gösterilir.</target>
+</trans-unit>
+<trans-unit id="s864a61c01554b877">
+  <source>Leave empty to use the name it was installed with.</source>
+  <target>Kurulumdaki adı kullanmak için boş bırakın.</target>
+</trans-unit>
+<trans-unit id="s1014cd045ced4216">
+  <source>Renaming…</source>
+  <target>Yeniden adlandırılıyor…</target>
+</trans-unit>
+<trans-unit id="s60320a18282b2b33">
+  <source>Rename</source>
+  <target>Yeniden adlandır</target>
+</trans-unit>
+<trans-unit id="s2753b1ff64edfcfd">
+  <source>Checking the name...</source>
+  <target>Ad kontrol ediliyor...</target>
+</trans-unit>
+<trans-unit id="sb19c59fc3a7f5896">
+  <source>Another Tool in this group has that name.</source>
+  <target>Bu gruptaki başka bir araç bu ada sahip.</target>
+</trans-unit>
+<trans-unit id="sec62a57478d33f7f">
+  <source>Tool installed and activated.</source>
+  <target>Araç kuruldu ve etkinleştirildi.</target>
 </trans-unit>
 </body>
 </file>

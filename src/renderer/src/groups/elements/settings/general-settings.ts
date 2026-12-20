@@ -127,7 +127,7 @@ export class GroupGeneralSettings extends LitElement {
       notifyError(msg('Failed to update group profile.'));
     }
     this.committing = false;
-    await this._mossStore.reloadManualStores();
+    await this._groupStore.groupProfile.reload();
     window.electronAPI
       .silentExportGroupsData()
       .catch((e) => console.warn('Auto-export after updateGroupProfile failed:', e));

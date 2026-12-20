@@ -3,6 +3,7 @@ import {
   AsyncReadable,
   joinAsync,
   joinAsyncMap,
+  pipe,
   StoreSubscriber,
 } from '@holochain-open-dev/stores';
 import { consume } from '@lit/context';
@@ -51,6 +52,15 @@ export class AppletTitle extends LitElement {
     () => [this.appletHash],
   );
 
+  _name = new StoreSubscriber(
+    this,
+    () =>
+      pipe(this._mossStore.appletStores.get(this.appletHash)!, (appletStore) =>
+        appletStore ? appletStore.name : undefined,
+      ),
+    () => [this.appletHash],
+  );
+
   _logo = new StoreSubscriber(
     this,
     () => this._mossStore.appletLogo.get(this.appletHash)!,
@@ -62,19 +72,23 @@ export class AppletTitle extends LitElement {
     ReadonlyMap<DnaHash, GroupProfile>,
   ]) {
     if (!appletStore) return html``;
+    const name =
+      this._name.value.status === 'complete' && this._name.value.value
+        ? this._name.value.value
+        : appletStore.applet.custom_name;
 
     return html`
-      <div class="row" style="align-items: center;" title=${appletStore.applet.custom_name}>
+      <div class="row" style="align-items: center;" title=${name}>
         ${this.invert
           ? html`<span style="font-size: var(--font-size, initial); margin-right: 4px;"
-              >${appletStore.applet.custom_name}</span
+              >${name}</span
             >`
           : html``}
         ${this._logo.value.status === 'complete'
           ? html`
               <img
                 .src=${this._logo.value.value}
-                alt="${appletStore.applet.custom_name}"
+                alt="${name}"
                 style="height: var(--size, 25px); width: var(--size, 25px); border-radius: var(--border-radius, 20%); display: flex;"
               />
             `
@@ -85,7 +99,7 @@ export class AppletTitle extends LitElement {
         ${this.invert
           ? html``
           : html`<span style="font-size: var(--font-size, initial); margin-left: 4px;"
-              >${appletStore.applet.custom_name}</span
+              >${name}</span
             >`}
       </div>
     `;

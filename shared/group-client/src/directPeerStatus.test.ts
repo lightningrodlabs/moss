@@ -53,6 +53,17 @@ describe('encode/decode', () => {
     expect(ping(841)).toBeUndefined();
     expect(ping(1.5)).toBeUndefined();
   });
+  it('round-trips the group metadata version', () => {
+    const p = { type: 'Pong', status: 'online', meta_version: 1766150000000000 } as const;
+    expect(decodePeerStatus(encodePeerStatus(p))).toEqual(p);
+  });
+  it('drops a malformed metadata version but keeps the status', () => {
+    const ping = (meta_version: unknown) =>
+      decodePeerStatus(encode({ type: 'Ping', status: 'online', meta_version }));
+    expect(ping('x')).toEqual({ type: 'Ping', status: 'online' });
+    expect(ping(-1)).toEqual({ type: 'Ping', status: 'online' });
+    expect(ping(1.5)).toEqual({ type: 'Ping', status: 'online' });
+  });
 });
 
 describe('hasPeerStatusGrant', () => {

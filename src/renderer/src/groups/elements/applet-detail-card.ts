@@ -1,4 +1,5 @@
 import { AgentPubKey, AppInfo, EntryHash, encodeHashToBase64, ActionHash } from '@holochain/client';
+import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { hashProperty, notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
@@ -468,7 +469,13 @@ export class AppletDetailCard extends LitElement {
         <div class="column" style="flex: 1;">
           <div class="row" style="flex: 1; align-items: center">
             <applet-logo .appletHash=${this.appletHash} style="margin-right: 16px"></applet-logo>
-            <span style="font-size: 23px; font-weight: 600;">${this.applet.custom_name}</span>
+            <span style="font-size: 23px; font-weight: 600;"
+              >${toolNameFromStatus(
+                this.groupAppletsMetaData.value,
+                encodeHashToBase64(this.appletHash),
+                this.applet,
+              )}</span
+            >
             <span style="font-size: 20px; opacity: 0.7; margin-left: 10px; margin-bottom: -2px;"
               >${this.toolVersion()}</span
             >

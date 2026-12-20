@@ -59,6 +59,13 @@ import { Value } from '@sinclair/typebox/value';
 import { CustomViewsStore } from '../custom-views/custom-views-store.js';
 import { CustomViewsClient } from '../custom-views/custom-views-client.js';
 import { MossStore } from '../moss-store.js';
+import { MetaVersionTracker } from './meta-version.js';
+import {
+  isToolNameTaken,
+  toolDisplayName,
+  ToolNameTakenError,
+  withToolName,
+} from '../applets/tool-name.js';
 import {
   dedupStringArray,
   lazyReloadableStore,
@@ -224,8 +231,11 @@ export class GroupStore {
       type: 'Ping',
       status,
       tz_utc_offset: this.mossStore.tzUtcOffset(),
+      meta_version: this.metaVersionToSend(),
     });
   }, new TimerBag());
+  /** The newest group metadata this node knows of, shared with peers in every ping and pong. */
+  private _metaVersion = new MetaVersionTracker();
   private _peerStatusGrantDone = false;
   private _peerStatusGrantInFlight: Promise<void> | undefined;
 
@@ -242,6 +252,15 @@ export class GroupStore {
     public assetsClient: AssetsClient,
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
+    this.groupClient.onMetaRecord = (timestamp) => {
+      const before = this._metaVersion.version;
+      this._metaVersion.observe(timestamp);
+      if (this._metaVersion.version !== before) {
+        onlineDebugLog(
+          `[MetaVersion] observed record ${timestamp}, version now ${this._metaVersion.version}`,
+        );
+      }
+    };
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
     this.files = mossStore.groupFiles(groupDnaHash, this.groupClient);
 
@@ -300,6 +319,7 @@ export class GroupStore {
         );
         _prevAgentStatus[agentB64] = payload.status;
         this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        this.refreshGroupMetaDataIfBehind(payload.meta_version);
       }
       if (payload.type == 'Ping') {
         const prev = _prevAgentStatus[agentB64];
@@ -311,10 +331,12 @@ export class GroupStore {
         const status =
           now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
         this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        this.refreshGroupMetaDataIfBehind(payload.meta_version);
         await this.directPeerStatus.send([from], {
           type: 'Pong',
           status,
           tz_utc_offset: this.mossStore.tzUtcOffset(),
+          meta_version: this.metaVersionToSend(),
         });
       }
     });
@@ -1013,6 +1035,56 @@ export class GroupStore {
     this.groupClient.getGroupAppletsMetaData(),
   );
 
+  private metaVersionToSend(): number | undefined {
+    return this._metaVersion.version > 0 ? this._metaVersion.version : undefined;
+  }
+
+  /**
+   * Reloads the group's profile and metadata from the local DHT copy when a
+   * peer reports a newer metadata version than this node knows of. The newer
+   * record arrives by gossip, so a read that comes too early is retried by
+   * the tracker.
+   */
+  private refreshGroupMetaDataIfBehind(peerVersion: number | undefined): void {
+    if (peerVersion !== undefined && peerVersion > this._metaVersion.version) {
+      onlineDebugLog(
+        `[MetaVersion] peer has ${peerVersion}, mine ${this._metaVersion.version}, refresh: ${this._metaVersion.shouldRefresh(peerVersion, Date.now())}`,
+      );
+    }
+    if (!this._metaVersion.shouldRefresh(peerVersion, Date.now())) return;
+    this._metaVersion.refreshStarted(peerVersion!, Date.now());
+    const client = this.groupClient;
+    Promise.allSettled([
+      this.groupProfile.refresh(async () => (await client.getGroupProfile(true))?.entry),
+      this.groupDescription.refresh(async () => (await client.getGroupDescription(true))?.entry),
+      this.groupDashboard.refresh(() => client.getGroupDashboard(true)),
+      this.groupTheme.refresh(async () => parseLibraryTheme(await client.getGroupTheme(true))),
+      this.groupThemeShelf.refresh(async () =>
+        parseThemeShelf(
+          await client.getGroupThemeShelf(true),
+          encodeHashToBase64(this.groupDnaHash),
+        ),
+      ),
+      this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(true)),
+    ]).then((results) => {
+      this._metaVersion.refreshFinished();
+      onlineDebugLog(
+        `[MetaVersion] refresh done, version now ${this._metaVersion.version}, results:`,
+        results.map((r) => r.status),
+        'applets metadata:',
+        results[5].status === 'fulfilled' ? get(this.groupAppletsMetaData) : undefined,
+        'dashboard updatedAt:',
+        (() => {
+          const d = get(this.groupDashboard);
+          return d.status === 'complete' ? d.value?.updatedAt : d.status;
+        })(),
+      );
+      results
+        .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+        .forEach((r) => console.warn('Failed to refresh group metadata:', r.reason));
+    });
+  }
+
   /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
   private buildMyProfileStore(): AsyncReadable<EntryRecord<Profile> | undefined> {
     const client = this.profilesStore.client;
@@ -1664,6 +1736,57 @@ export class GroupStore {
   applets: LazyHoloHashMap<AppletHash, AsyncReadable<Applet | undefined>> = new LazyHoloHashMap(
     (appletHash: EntryHash) => lazyLoad(async () => this.groupClient.getApplet(appletHash)),
   );
+
+  /** The name to show for each Tool, following renames by the group's stewards. */
+  toolNames: LazyHoloHashMap<AppletHash, AsyncReadable<string | undefined>> = new LazyHoloHashMap(
+    (appletHash: EntryHash) =>
+      asyncDerived(
+        joinAsync([this.applets.get(appletHash)!, this.groupAppletsMetaData]),
+        ([applet, metaData]) =>
+          applet ? toolDisplayName(applet, metaData?.[encodeHashToBase64(appletHash)]) : undefined,
+      ),
+  );
+
+  /** The display names of every Tool added to the group, read from the local DHT copy. */
+  async fetchToolNames(): Promise<Array<[AppletHash, string]>> {
+    const [hashes, metaData] = await Promise.all([
+      this.groupClient.getGroupApplets(true),
+      this.groupClient.getGroupAppletsMetaData(true),
+    ]);
+    const named = await Promise.all(
+      hashes.map(async (hash) => {
+        const applet = await this.groupClient.getApplet(hash, true);
+        return applet
+          ? ([hash, toolDisplayName(applet, metaData?.[encodeHashToBase64(hash)])] as [
+              AppletHash,
+              string,
+            ])
+          : undefined;
+      }),
+    );
+    return named.filter((entry): entry is [AppletHash, string] => entry !== undefined);
+  }
+
+  /**
+   * Gives a Tool a new name for the whole group. Rejects a name that another
+   * Tool in the group already has. A blank name restores the install name.
+   */
+  async renameTool(
+    appletHash: AppletHash,
+    name: string,
+    permissionHash: ActionHash | undefined,
+  ): Promise<void> {
+    const appletId = encodeHashToBase64(appletHash);
+    const others = (await this.fetchToolNames())
+      .filter(([hash]) => encodeHashToBase64(hash) !== appletId)
+      .map(([, toolName]) => toolName);
+    if (name.trim() && isToolNameTaken(name, others)) throw new ToolNameTakenError(name);
+
+    const allMetaData = (await this.groupClient.getGroupAppletsMetaData(true)) ?? {};
+    allMetaData[appletId] = withToolName(allMetaData[appletId], name);
+    await this.groupClient.setGroupAppletsMetaData(permissionHash, allMetaData);
+    await this.groupAppletsMetaData.reload();
+  }
 
   // Shared polling store for joined applet agents, keyed by applet hash.
   // All UI components subscribe to this instead of creating their own polls.

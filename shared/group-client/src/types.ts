@@ -189,6 +189,12 @@ export type GroupAppletsMetaData = Record<AppletId, AppletMetaData>;
 
 export type AppletMetaData = {
   tags: string[];
+  /**
+   * The name that the group's stewards gave the Tool. It replaces the
+   * `custom_name` of the Applet entry for display, because that entry is
+   * immutable and its hash is the Tool's identity.
+   */
+  name?: string;
 };
 
 // These tags are used and depended upon in different places. Only change if you know what

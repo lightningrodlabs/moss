@@ -58,6 +58,12 @@ export class AppletSidebarButton extends LitElement {
     () => [this.appletStore],
   );
 
+  toolName = new StoreSubscriber(
+    this,
+    () => this.appletStore.name,
+    () => [this.appletStore],
+  );
+
   appletNotificationStatus = new StoreSubscriber(
     this,
     () => this.appletStore.unreadNotifications(),
@@ -89,7 +95,7 @@ export class AppletSidebarButton extends LitElement {
             ? html`<img
                 class="icon ${this.collapsed ? 'large' : ''}"
                 .src=${this.appletLogo.value.value}
-                alt=${`${this.appletStore.applet.custom_name} Tool icon`}
+                alt=${`${this.toolName.value} Tool icon`}
               />`
             : html`<div
                 class="column center-content icon"
@@ -119,9 +125,7 @@ export class AppletSidebarButton extends LitElement {
             <div class="row items-center">${this.renderLogo()}</div>
             ${this.collapsed
               ? html``
-              : html` <div class="name" style="margin-left: 4px;">
-                  ${this.appletStore.applet.custom_name}
-                </div>`}
+              : html` <div class="name" style="margin-left: 4px;">${this.toolName.value}</div>`}
           </div>
         </button>
         ${this.notificationUrgency() === 'low' || !this.notificationUrgency()

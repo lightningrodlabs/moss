@@ -69,7 +69,7 @@ export class NotificationCard extends LitElement {
     () =>
       pipe(this._mossStore.appletStores.get(this.appletHash)!, (appletStore) => {
         if (appletStore) {
-          return appletStore.applet.custom_name;
+          return appletStore.name;
         }
         return undefined;
       }),

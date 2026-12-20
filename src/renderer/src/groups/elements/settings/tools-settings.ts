@@ -3,6 +3,7 @@ import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { localized, msg } from '@lit/localize';
 import { encodeHashToBase64, EntryHash, HoloHashMap } from '@holochain/client';
+import { toolNameFromStatus } from '../../../applets/tool-name.js';
 import { hashState } from '@holochain-open-dev/elements';
 import { AsyncStatus, pipe, sliceAndJoin, StoreSubscriber } from '@holochain-open-dev/stores';
 
@@ -36,6 +37,16 @@ export class ToolsSettings extends LitElement {
 
   @consume({ context: groupStoreContext, subscribe: true })
   _groupStore!: GroupStore;
+
+  _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
+
+  toolName(appletHash: EntryHash, applet: { custom_name: string }): string {
+    return toolNameFromStatus(this._toolMetaData.value, encodeHashToBase64(appletHash), applet);
+  }
 
   _groupApplets: StoreSubscriber<AsyncStatus<HoloHashMap<EntryHash, any>>> = new StoreSubscriber(
     this,
@@ -108,8 +119,8 @@ export class ToolsSettings extends LitElement {
         return html`
           <div class="column" style="flex: 1;">
             ${repeat(
-              Array.from(applets.entries()).sort(([_, a], [__, b]) =>
-                a.custom_name.localeCompare(b.custom_name),
+              Array.from(applets.entries()).sort(([aHash, a], [bHash, b]) =>
+                this.toolName(aHash, a).localeCompare(this.toolName(bHash, b)),
               ),
               ([appletHash, _applet]) => encodeHashToBase64(appletHash),
               ([appletHash, applet]) => html`
@@ -202,7 +213,9 @@ export class ToolsSettings extends LitElement {
       return html`
         <div class="column" style="flex: 1;">
           ${repeat(
-            abandonedApplets.sort(([_, a], [__, b]) => a.custom_name.localeCompare(b.custom_name)),
+            abandonedApplets.sort(([aHash, a], [bHash, b]) =>
+              this.toolName(aHash, a).localeCompare(this.toolName(bHash, b)),
+            ),
             ([appletHash, _applet]) => encodeHashToBase64(appletHash),
             ([appletHash, applet]) => html`
               <abandoned-applet-settings-card

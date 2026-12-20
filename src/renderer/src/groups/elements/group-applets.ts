@@ -10,6 +10,7 @@ import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { localized, msg } from '@lit/localize';
 import { ActionHash, EntryHash, encodeHashToBase64 } from '@holochain/client';
+import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { EntryRecord, GetonlyMap } from '@holochain-open-dev/utils';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import { mdiToyBrickPlus } from '@mdi/js';
@@ -38,6 +39,16 @@ export class GroupApplets extends LitElement {
 
   @consume({ context: groupStoreContext, subscribe: true })
   _groupStore!: GroupStore;
+
+  _toolMetaData = new StoreSubscriber(
+    this,
+    () => this._groupStore.groupAppletsMetaData,
+    () => [this._groupStore],
+  );
+
+  toolName(appletHash: EntryHash, applet: { custom_name: string }): string {
+    return toolNameFromStatus(this._toolMetaData.value, encodeHashToBase64(appletHash), applet);
+  }
 
   _groupApplets = new StoreSubscriber(
     this,
@@ -134,7 +145,9 @@ export class GroupApplets extends LitElement {
             `,
           )}
         ${Array.from(applets.entries())
-          .sort(([_, a], [__, b]) => a.applet.custom_name.localeCompare(b.applet.custom_name))
+          .sort(([aHash, a], [bHash, b]) =>
+            this.toolName(aHash, a.applet).localeCompare(this.toolName(bHash, b.applet)),
+          )
           .map(
             ([appletHash, applet]) => html`
               <div
@@ -161,7 +174,9 @@ export class GroupApplets extends LitElement {
                 ${this._devOverrides[encodeHashToBase64(appletHash)]
                   ? html`<span class="dev-badge">DEV</span>`
                   : ''}
-                <span style="margin-top: 8px; font-size: 16px;">${applet.applet.custom_name}</span>
+                <span style="margin-top: 8px; font-size: 16px;"
+                  >${this.toolName(appletHash, applet.applet)}</span
+                >
               </div>
             `,
           )}

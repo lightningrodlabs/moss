@@ -1,6 +1,7 @@
 import { LitElement, html, nothing, PropertyValues } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { consume } from '@lit/context';
 import { localized, msg } from '@lit/localize';
 import { StoreSubscriber, toPromise } from '@holochain-open-dev/stores';
@@ -119,6 +120,8 @@ export class GroupDashboardEl extends LitElement {
 
   private _grid: GridStack | undefined;
   private _staticGrid: GridStack | undefined;
+  /** The tiles that the read-mode grid was built from, to rebuild it when they change. */
+  private _staticGridTiles: string | undefined;
   /**
    * Observes the read-mode grid's height-constraining ancestor so the
    * fill-height pass re-runs once the dashboard actually has layout. On first
@@ -256,6 +259,12 @@ export class GroupDashboardEl extends LitElement {
       // the corner. Initialize gridstack in `staticGrid` mode for read-only
       // render too — it places + sizes the items but disables all drag/
       // resize, so the user just sees the saved layout.
+      // Gridstack keeps the positions it read when it was created, so a saved
+      // dashboard that changes (for example after a peer's save) needs a new grid.
+      const tilesNow = JSON.stringify(this._readTiles());
+      if (this._staticGrid && this._staticGridTiles !== tilesNow) {
+        this._destroyStaticGrid();
+      }
       if (this._staticGridEl && !this._staticGrid) this._initStaticGrid();
     }
   }
@@ -525,6 +534,7 @@ export class GroupDashboardEl extends LitElement {
       },
       this._staticGridEl,
     );
+    this._staticGridTiles = JSON.stringify(this._readTiles());
     this._observeContainerResize();
     this._observeStaticFillBox();
     this._applyAllFills();
@@ -1176,30 +1186,35 @@ export class GroupDashboardEl extends LitElement {
           : nothing}
       </div>`;
     }
-    return html`
-      <div class="grid-stack" id="grid-root-static">
-        ${repeat(
-          tiles,
-          (t) => t.id,
-          (t) => html`
-            <div
-              class="grid-stack-item"
-              gs-id=${t.id}
-              gs-x=${t.layout.x}
-              gs-y=${t.layout.y}
-              gs-w=${t.layout.w}
-              gs-h=${t.layout.h}
-              gs-no-resize="true"
-              gs-no-move="true"
-            >
-              <div class="grid-stack-item-content tile-content" style=${tileColorStyle(t.color)}>
-                ${this._renderTileBody(t.tile)}
+    // why: gridstack rewrites the gs-* attributes of the elements it manages,
+    // so a changed layout gets fresh elements instead of patched ones.
+    return keyed(
+      JSON.stringify(tiles),
+      html`
+        <div class="grid-stack" id="grid-root-static">
+          ${repeat(
+            tiles,
+            (t) => t.id,
+            (t) => html`
+              <div
+                class="grid-stack-item"
+                gs-id=${t.id}
+                gs-x=${t.layout.x}
+                gs-y=${t.layout.y}
+                gs-w=${t.layout.w}
+                gs-h=${t.layout.h}
+                gs-no-resize="true"
+                gs-no-move="true"
+              >
+                <div class="grid-stack-item-content tile-content" style=${tileColorStyle(t.color)}>
+                  ${this._renderTileBody(t.tile)}
+                </div>
               </div>
-            </div>
-          `,
-        )}
-      </div>
-    `;
+            `,
+          )}
+        </div>
+      `,
+    );
   }
 
   private _renderEditing() {

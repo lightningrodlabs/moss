@@ -21,7 +21,7 @@ export class AbandonedAppletSettingsCard extends BaseAppletSettingsCard {
         style="margin-right: 16px; --size: 64px;"
       ></applet-logo>
       <div class="column">
-        <div class="tool-name">${this.applet.custom_name}</div>
+        <div class="tool-name">${this.toolName()}</div>
       </div>
 
       <span class="flex-1"></span>

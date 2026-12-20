@@ -92,8 +92,10 @@ export class AudioSourcePickerDialog extends LitElement {
         width="480px"
         contentPadding="32px 36px"
         headerAlign="left"
-        @sl-after-hide=${() => {
-          // Closed with the X button, Escape, or a backdrop click.
+        @sl-after-hide=${(e: Event) => {
+          // Closed with the X button, Escape, or a backdrop click. Shoelace
+          // components inside the dialog emit this event too.
+          if (e.target !== e.currentTarget) return;
           if (this._answer) this._finish(null);
         }}
       >

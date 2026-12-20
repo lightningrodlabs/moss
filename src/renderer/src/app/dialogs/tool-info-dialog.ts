@@ -24,8 +24,15 @@ import { MossDialog } from '../../ui/moss-dialog.js';
 import '../../tool-library/elements/library-tool-details.js';
 
 export type ToolInfoInput =
-  | { kind: 'activated-applet'; appletHash: EntryHash; applet: Applet }
-  | { kind: 'activate-applet'; groupDnaHash: DnaHash; appletHash: EntryHash; applet: Applet }
+  | { kind: 'activated-applet'; appletHash: EntryHash; applet: Applet; toolName?: string }
+  | {
+      kind: 'activate-applet';
+      groupDnaHash: DnaHash;
+      appletHash: EntryHash;
+      applet: Applet;
+      /** The Tool's name in the group, when it differs from the install name. */
+      toolName?: string;
+    }
   | { kind: 'unified'; tool: UnifiedToolEntry; installedAs?: string }
   | { kind: 'available-tool'; groupDnaHash: DnaHash; toolCompatibilityId: string };
 
@@ -147,7 +154,8 @@ export class ToolInfoDialog extends LitElement {
         input.applet,
         input.kind === 'activated-applet',
       );
-      this._fallbackTitle = input.applet.custom_name;
+      const toolName = input.toolName ?? input.applet.custom_name;
+      this._fallbackTitle = toolName;
       this._fallbackSubtitle = input.applet.subtitle;
       // The Applet entry already carries everything the action needs, so the
       // dialog is usable at once; the tool library only refines title and icon
@@ -160,9 +168,7 @@ export class ToolInfoDialog extends LitElement {
           if (showToken !== this._showToken) return;
           this._resolvedTool = resolveUnifiedToolForApplet(input.applet.distribution_info, map);
           this._installedAs =
-            this._resolvedTool && this._resolvedTool.title !== input.applet.custom_name
-              ? input.applet.custom_name
-              : undefined;
+            this._resolvedTool && this._resolvedTool.title !== toolName ? toolName : undefined;
           this._detailsLookup = toolLibraryFetch.isOffline() ? 'unavailable' : 'done';
         })
         .catch((e) => {

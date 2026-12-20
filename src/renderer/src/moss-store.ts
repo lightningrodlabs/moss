@@ -580,7 +580,7 @@ export class MossStore {
       promises.push(
         (async () => {
           const appletId = encodeHashToBase64(appletHash);
-          report.start(appletId, appletStore.applet.custom_name);
+          report.start(appletId, get(appletStore.name));
           const cachedResults = this.mossCache.searchHits.value(appletHash, filter);
           // Update with cached results immediately if there are cached results
           if (cachedResults) {
@@ -1821,6 +1821,13 @@ export class MossStore {
 
       const token = await this.getAuthenticationToken(appIdFromAppletHash(appletHash));
 
+      const groupStore = Array.from(groups.values())[0];
+      const name = groupStore
+        ? derived(groupStore.toolNames.get(appletHash)!, (status) =>
+            status.status === 'complete' && status.value ? status.value : applet.custom_name,
+          )
+        : undefined;
+
       set(
         new AppletStore(
           appletHash,
@@ -1829,6 +1836,7 @@ export class MossStore {
           token,
           this.isAppletDev,
           this.iframeStore,
+          name,
         ),
       );
     }),
