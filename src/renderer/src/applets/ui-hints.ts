@@ -74,4 +74,12 @@ export async function broadcastThemeHints(mossStore: MossStore): Promise<void> {
       await mossStore.emitParentToAppletMessage(message, [appletId]);
     }),
   );
+  // A cross-group view belongs to no one group, so it draws in the user's theme.
+  const { colorScheme, theme } = currentUiHints();
+  if (hintsChanged(sentHints, 'cross-group', { colorScheme, theme })) {
+    await mossStore.iframeStore.postMessageToCrossGroupIframes({
+      type: 'ui-hints-change',
+      hints: { colorScheme, theme },
+    });
+  }
 }

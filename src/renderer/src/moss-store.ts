@@ -2306,6 +2306,7 @@ export class MossStore {
     const message: ParentToAppletMessage = { type: 'ui-hints-change', hints };
     // Send to all applet iframes in main window
     this.iframeStore.postMessageToAppletIframes({ type: 'all' }, message);
+    this.iframeStore.postMessageToCrossGroupIframes(message);
     // Also broadcast to WAL windows
     window.electronAPI.parentToAppletMessage(message, []);
   }
