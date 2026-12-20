@@ -434,7 +434,8 @@ export class FoyerStream extends LitElement {
         .noHeader=${true}
         contentPadding="24px"
         ?open=${!!this._openImage}
-        @sl-after-hide=${() => {
+        @sl-after-hide=${(e: Event) => {
+          if (e.target !== e.currentTarget) return;
           this._openImage = undefined;
         }}
       >

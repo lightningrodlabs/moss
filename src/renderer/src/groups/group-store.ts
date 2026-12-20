@@ -252,7 +252,15 @@ export class GroupStore {
     public assetsClient: AssetsClient,
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
-    this.groupClient.onMetaRecord = (timestamp) => this._metaVersion.observe(timestamp);
+    this.groupClient.onMetaRecord = (timestamp) => {
+      const before = this._metaVersion.version;
+      this._metaVersion.observe(timestamp);
+      if (this._metaVersion.version !== before) {
+        onlineDebugLog(
+          `[MetaVersion] observed record ${timestamp}, version now ${this._metaVersion.version}`,
+        );
+      }
+    };
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
     this.files = mossStore.groupFiles(groupDnaHash, this.groupClient);
 
@@ -1038,6 +1046,11 @@ export class GroupStore {
    * the tracker.
    */
   private refreshGroupMetaDataIfBehind(peerVersion: number | undefined): void {
+    if (peerVersion !== undefined && peerVersion > this._metaVersion.version) {
+      onlineDebugLog(
+        `[MetaVersion] peer has ${peerVersion}, mine ${this._metaVersion.version}, refresh: ${this._metaVersion.shouldRefresh(peerVersion, Date.now())}`,
+      );
+    }
     if (!this._metaVersion.shouldRefresh(peerVersion, Date.now())) return;
     this._metaVersion.refreshStarted(peerVersion!, Date.now());
     const client = this.groupClient;
@@ -1055,6 +1068,12 @@ export class GroupStore {
       this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(true)),
     ]).then((results) => {
       this._metaVersion.refreshFinished();
+      onlineDebugLog(
+        `[MetaVersion] refresh done, version now ${this._metaVersion.version}, results:`,
+        results.map((r) => r.status),
+        'applets metadata:',
+        results[5].status === 'fulfilled' ? get(this.groupAppletsMetaData) : undefined,
+      );
       results
         .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
         .forEach((r) => console.warn('Failed to refresh group metadata:', r.reason));

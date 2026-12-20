@@ -91,8 +91,9 @@ export class GroupClient {
     return record ? this.observedMetaRecord(new EntryRecord(record)) : undefined;
   }
 
-  async setGroupProfile(groupProfile: GroupProfile): Promise<void> {
-    await this.callZome('set_group_profile', groupProfile);
+  async setGroupProfile(groupProfile: GroupProfile): Promise<EntryRecord<GroupProfile>> {
+    const record = await this.callZome<Record>('set_group_profile', groupProfile);
+    return this.observedMetaRecord(new EntryRecord(record));
   }
 
   /**

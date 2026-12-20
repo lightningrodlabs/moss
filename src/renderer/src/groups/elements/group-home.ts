@@ -993,7 +993,10 @@ export class GroupHome extends LitElement {
 
       <moss-dialog
         id="group-settings-dialog"
-        @sl-after-hide=${() => {
+        @sl-after-hide=${(e: Event) => {
+          // Tooltips and other Shoelace components inside the settings emit
+          // this event too; only the dialog's own close counts.
+          if (e.target !== e.currentTarget) return;
           this._settingsDialogOpen = false;
           this._showingInactiveTools = false;
         }}
