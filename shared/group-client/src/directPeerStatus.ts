@@ -16,6 +16,12 @@ export type DirectPeerStatusPayload = {
   type: 'Ping' | 'Pong';
   status: string;
   tz_utc_offset?: number;
+  /**
+   * The newest timestamp, in microseconds, of any group metadata record that
+   * the sender knows of. A receiver that knows only older records refreshes
+   * its group metadata.
+   */
+  meta_version?: number;
 };
 
 export function encodePeerStatus(p: DirectPeerStatusPayload): Uint8Array {
@@ -43,6 +49,8 @@ export function decodePeerStatus(bytes: Uint8Array): DirectPeerStatusPayload | u
   if (tz !== undefined && !isValidUtcOffset(tz)) return undefined;
   const payload: DirectPeerStatusPayload = { type: v.type, status: v.status };
   if (tz !== undefined) payload.tz_utc_offset = tz;
+  const mv = v.meta_version;
+  if (typeof mv === 'number' && Number.isSafeInteger(mv) && mv >= 0) payload.meta_version = mv;
   return payload;
 }
 

@@ -59,6 +59,7 @@ import { Value } from '@sinclair/typebox/value';
 import { CustomViewsStore } from '../custom-views/custom-views-store.js';
 import { CustomViewsClient } from '../custom-views/custom-views-client.js';
 import { MossStore } from '../moss-store.js';
+import { MetaVersionTracker } from './meta-version.js';
 import {
   isToolNameTaken,
   toolDisplayName,
@@ -230,8 +231,11 @@ export class GroupStore {
       type: 'Ping',
       status,
       tz_utc_offset: this.mossStore.tzUtcOffset(),
+      meta_version: this.metaVersionToSend(),
     });
   }, new TimerBag());
+  /** The newest group metadata this node knows of, shared with peers in every ping and pong. */
+  private _metaVersion = new MetaVersionTracker();
   private _peerStatusGrantDone = false;
   private _peerStatusGrantInFlight: Promise<void> | undefined;
 
@@ -248,6 +252,7 @@ export class GroupStore {
     public assetsClient: AssetsClient,
   ) {
     this.groupClient = new GroupClient(appWebsocket, authenticationToken, 'group');
+    this.groupClient.onMetaRecord = (timestamp) => this._metaVersion.observe(timestamp);
     this.toolTransfer = new GroupToolTransferTransport(this.groupClient);
     this.files = mossStore.groupFiles(groupDnaHash, this.groupClient);
 
@@ -306,6 +311,7 @@ export class GroupStore {
         );
         _prevAgentStatus[agentB64] = payload.status;
         this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        this.refreshGroupMetaDataIfBehind(payload.meta_version);
       }
       if (payload.type == 'Ping') {
         const prev = _prevAgentStatus[agentB64];
@@ -317,10 +323,12 @@ export class GroupStore {
         const status =
           now - this.mossStore.myLatestActivity > IDLE_THRESHOLD ? 'inactive' : 'online';
         this.updatePeerStatus(from, payload.status, payload.tz_utc_offset);
+        this.refreshGroupMetaDataIfBehind(payload.meta_version);
         await this.directPeerStatus.send([from], {
           type: 'Pong',
           status,
           tz_utc_offset: this.mossStore.tzUtcOffset(),
+          meta_version: this.metaVersionToSend(),
         });
       }
     });
@@ -1018,6 +1026,38 @@ export class GroupStore {
   groupAppletsMetaData = lazyReloadableStore(async () =>
     this.groupClient.getGroupAppletsMetaData(),
   );
+
+  private metaVersionToSend(): number | undefined {
+    return this._metaVersion.version > 0 ? this._metaVersion.version : undefined;
+  }
+
+  /**
+   * Reloads the group's profile and metadata from the network when a peer
+   * reports a newer metadata version than this node knows of.
+   */
+  private refreshGroupMetaDataIfBehind(peerVersion: number | undefined): void {
+    if (!this._metaVersion.shouldRefresh(peerVersion, Date.now())) return;
+    this._metaVersion.refreshStarted(peerVersion!, Date.now());
+    const client = this.groupClient;
+    Promise.allSettled([
+      this.groupProfile.refresh(async () => (await client.getGroupProfile(false))?.entry),
+      this.groupDescription.refresh(async () => (await client.getGroupDescription(false))?.entry),
+      this.groupDashboard.refresh(() => client.getGroupDashboard(false)),
+      this.groupTheme.refresh(async () => parseLibraryTheme(await client.getGroupTheme(false))),
+      this.groupThemeShelf.refresh(async () =>
+        parseThemeShelf(
+          await client.getGroupThemeShelf(false),
+          encodeHashToBase64(this.groupDnaHash),
+        ),
+      ),
+      this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(false)),
+    ]).then((results) => {
+      this._metaVersion.refreshFinished();
+      results
+        .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+        .forEach((r) => console.warn('Failed to refresh group metadata:', r.reason));
+    });
+  }
 
   /** Reads my profile, falling back to a second lookup, then follows my own profile writes. */
   private buildMyProfileStore(): AsyncReadable<EntryRecord<Profile> | undefined> {

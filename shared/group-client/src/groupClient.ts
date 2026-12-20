@@ -39,6 +39,12 @@ import {
 } from './types.js';
 
 export class GroupClient {
+  /**
+   * Called with the action timestamp, in microseconds, of every group profile
+   * and group metadata record that this client reads or writes.
+   */
+  onMetaRecord: ((timestamp: number) => void) | undefined;
+
   constructor(
     public appClient: AppWebsocket,
     public authenticationToken: AppAuthenticationToken,
@@ -82,7 +88,7 @@ export class GroupClient {
       input: null,
       local,
     });
-    return record ? new EntryRecord(record) : undefined;
+    return record ? this.observedMetaRecord(new EntryRecord(record)) : undefined;
   }
 
   async setGroupProfile(groupProfile: GroupProfile): Promise<void> {
@@ -492,12 +498,17 @@ export class GroupClient {
       input: name,
       local,
     });
-    return record ? new EntryRecord(record) : undefined;
+    return record ? this.observedMetaRecord(new EntryRecord(record)) : undefined;
   }
 
   async setGroupMetaData(metaData: GroupMetaData): Promise<EntryRecord<GroupMetaData>> {
     const record = await this.callZome<Record>('set_group_meta_data', metaData);
-    return new EntryRecord(record);
+    return this.observedMetaRecord(new EntryRecord(record));
+  }
+
+  private observedMetaRecord<T>(record: EntryRecord<T>): EntryRecord<T> {
+    this.onMetaRecord?.(record.action.header.timestamp);
+    return record;
   }
 
   /**

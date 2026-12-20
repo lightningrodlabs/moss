@@ -923,9 +923,17 @@ export function markdownParseNoImages(input: string): string {
   });
 }
 
-export function lazyReloadableStore<T>(
-  load: () => Promise<T>,
-): AsyncReadable<T> & { reload: () => Promise<void> } {
+/**
+ * An async store that can load again. `reload` uses the store's own loader
+ * and shows a failure as the store's error. `refresh` uses the given loader
+ * and changes the value only when that loader succeeds.
+ */
+export type ReloadableStore<T> = AsyncReadable<T> & {
+  reload: () => Promise<void>;
+  refresh: (load: () => Promise<T>) => Promise<void>;
+};
+
+export function lazyReloadableStore<T>(load: () => Promise<T>): ReloadableStore<T> {
   const store = writable<AsyncStatus<T>>({ status: 'pending' }, (set) => {
     load()
       .then((v) => {
@@ -950,9 +958,15 @@ export function lazyReloadableStore<T>(
     }
   };
 
+  const refresh = async (refreshLoad: () => Promise<T>) => {
+    const value = await refreshLoad();
+    store.set({ status: 'complete', value });
+  };
+
   return {
     subscribe: store.subscribe,
     reload,
+    refresh,
   };
 }
 
@@ -962,7 +976,7 @@ export function reloadableLazyLoadAndPollUntil<T>(
   pollIntervalMs: number,
   errDescription: string,
   firstLoad?: () => Promise<T>,
-): AsyncReadable<T> & { reload: () => Promise<void> } {
+): ReloadableStore<T> {
   const store = writable<AsyncStatus<T>>({ status: 'pending' }, (set) => {
     let interval;
     let currentValue;
@@ -1020,9 +1034,15 @@ export function reloadableLazyLoadAndPollUntil<T>(
     }
   };
 
+  const refresh = async (refreshLoad: () => Promise<T>) => {
+    const value = await refreshLoad();
+    store.set({ status: 'complete', value });
+  };
+
   return {
     subscribe: store.subscribe,
     reload,
+    refresh,
   };
 }
 
