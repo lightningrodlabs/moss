@@ -1073,6 +1073,11 @@ export class GroupStore {
         results.map((r) => r.status),
         'applets metadata:',
         results[5].status === 'fulfilled' ? get(this.groupAppletsMetaData) : undefined,
+        'dashboard updatedAt:',
+        (() => {
+          const d = get(this.groupDashboard);
+          return d.status === 'complete' ? d.value?.updatedAt : d.status;
+        })(),
       );
       results
         .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
