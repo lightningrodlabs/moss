@@ -163,3 +163,8 @@ Commits: c135c01c.
 Choice: The broker reserves a quota slot before it mints and releases it on failure.
 Reason: Concurrent requests could otherwise pass the quota.
 Commits: 6ff05bc9.
+
+## Decision (2026-12-19): the membrane service is in dev builds only for 0.16
+
+Choice: packaged builds do not register the membrane service, so they show no Membrane page, and `weaveClient.membrane.available()` is false. Dev builds keep it.
+Reason: the membrane is a spike. Its gateway has no deploy and AP-1 to AP-20 are not reviewed yet. Leaving it out lets rc.15 and 0.16 ship. To turn it on in 0.16.x, remove the `app.isPackaged` check around `wireUpMembrane` in `src/main/index.ts`.

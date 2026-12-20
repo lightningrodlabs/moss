@@ -1188,9 +1188,13 @@ if (!RUNNING_WITH_COMMAND) {
       fallbackWindow: () => MAIN_WINDOW ?? undefined,
     });
 
-    wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir, {
-      devTargets: app.isPackaged ? undefined : process.env.MOSS_MEMBRANE_TARGETS,
-    });
+    // The membrane service is a spike: only dev builds offer it, so packaged
+    // builds show no Membrane page and tools see it as unavailable.
+    if (!app.isPackaged) {
+      wireUpMembrane(SERVICE_REGISTRY, WE_FILE_SYSTEM.profileConfigDir, {
+        devTargets: process.env.MOSS_MEMBRANE_TARGETS,
+      });
+    }
 
     wireUpRelay(SERVICE_REGISTRY, {
       rustHandler: () => WE_RUST_HANDLER,
