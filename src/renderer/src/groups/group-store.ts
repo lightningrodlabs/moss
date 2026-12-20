@@ -1032,25 +1032,27 @@ export class GroupStore {
   }
 
   /**
-   * Reloads the group's profile and metadata from the network when a peer
-   * reports a newer metadata version than this node knows of.
+   * Reloads the group's profile and metadata from the local DHT copy when a
+   * peer reports a newer metadata version than this node knows of. The newer
+   * record arrives by gossip, so a read that comes too early is retried by
+   * the tracker.
    */
   private refreshGroupMetaDataIfBehind(peerVersion: number | undefined): void {
     if (!this._metaVersion.shouldRefresh(peerVersion, Date.now())) return;
     this._metaVersion.refreshStarted(peerVersion!, Date.now());
     const client = this.groupClient;
     Promise.allSettled([
-      this.groupProfile.refresh(async () => (await client.getGroupProfile(false))?.entry),
-      this.groupDescription.refresh(async () => (await client.getGroupDescription(false))?.entry),
-      this.groupDashboard.refresh(() => client.getGroupDashboard(false)),
-      this.groupTheme.refresh(async () => parseLibraryTheme(await client.getGroupTheme(false))),
+      this.groupProfile.refresh(async () => (await client.getGroupProfile(true))?.entry),
+      this.groupDescription.refresh(async () => (await client.getGroupDescription(true))?.entry),
+      this.groupDashboard.refresh(() => client.getGroupDashboard(true)),
+      this.groupTheme.refresh(async () => parseLibraryTheme(await client.getGroupTheme(true))),
       this.groupThemeShelf.refresh(async () =>
         parseThemeShelf(
-          await client.getGroupThemeShelf(false),
+          await client.getGroupThemeShelf(true),
           encodeHashToBase64(this.groupDnaHash),
         ),
       ),
-      this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(false)),
+      this.groupAppletsMetaData.refresh(() => client.getGroupAppletsMetaData(true)),
     ]).then((results) => {
       this._metaVersion.refreshFinished();
       results

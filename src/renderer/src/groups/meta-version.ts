@@ -1,7 +1,7 @@
 /**
  * How long to wait before refreshing again for a version that the last
  * refresh did not reach, for example because the record had not yet
- * arrived through the network.
+ * arrived by gossip.
  */
 export const META_REFRESH_RETRY_MS = 30_000;
 
