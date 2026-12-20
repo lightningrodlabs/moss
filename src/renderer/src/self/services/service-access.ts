@@ -48,7 +48,10 @@ export class MossServiceAccess extends LitElement {
         const appletId = appletIdOfCallerKey(key);
         if (!appletId) return undefined;
         try {
-          return [key, await resolveAppletName(store, decodeHashFromBase64(appletId))] as const;
+          const name = await resolveAppletName(store, decodeHashFromBase64(appletId));
+          // The hash-prefix fallback means the tool is gone: its stored name says more.
+          if (name === appletId.slice(0, 12)) return undefined;
+          return [key, name] as const;
         } catch {
           return undefined;
         }

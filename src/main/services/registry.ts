@@ -166,8 +166,9 @@ export class ServiceRegistry {
       }
     }
     const result = await host.handle(req.op, args, ctx);
-    if (spec.session !== 'opens' && spec.consent !== 'none') {
+    if (spec.session !== 'opens' && spec.consent === 'grant') {
       // A switch-off or a revoke while the host ran wins: the caller does not get the result.
+      // `each` operations hand over live resources and stop them on their own path.
       this.assertUnchanged(host, key, origin, epoch);
     }
     if (spec.session === 'opens') {
