@@ -17,6 +17,7 @@ import {
   writable,
 } from '@holochain-open-dev/stores';
 import { GetonlyMap, pickBy, slice } from '@holochain-open-dev/utils';
+import { groupsShownInCrossGroupView } from './self/cross-group/shown-groups.js';
 import {
   ActionHash,
   AdminWebsocket,
@@ -1876,6 +1877,48 @@ export class MossStore {
     }),
   );
 
+  /** Per Tool, the instances that its cross-group main view reports as shown; absent means all. */
+  private _crossGroupShownApplets = writable<
+    Partial<Record<ToolCompatibilityId, EntryHashB64[] | undefined>>
+  >({});
+
+  setCrossGroupShownApplets(
+    toolCompatibilityId: ToolCompatibilityId,
+    appletHashes: EntryHashB64[] | undefined,
+  ) {
+    this._crossGroupShownApplets.update((shown) => ({
+      ...shown,
+      [toolCompatibilityId]: appletHashes,
+    }));
+  }
+
+  /** The groups whose content the cross-group main view of a Tool shows. */
+  crossGroupShownGroups = new LazyMap((toolCompatibilityId: ToolCompatibilityId) =>
+    pipe(
+      this.allRunningApplets,
+      () =>
+        pipe(this.groupStores, (allGroups) => mapAndJoin(allGroups, (store) => store.allMyApplets)),
+      () => derived(this._crossGroupShownApplets, (shown) => shown[toolCompatibilityId]),
+      (shownApplets, appletsByGroup, runningApplets): DnaHashB64[] => {
+        const toolApplets = Array.from(runningApplets.entries())
+          .filter(
+            ([_hash, appletStore]) =>
+              toolCompatibilityIdFromDistInfoString(appletStore.applet.distribution_info) ===
+              toolCompatibilityId,
+          )
+          .map(([hash]) => encodeHashToBase64(hash));
+        return groupsShownInCrossGroupView(
+          toolApplets,
+          shownApplets,
+          Array.from(appletsByGroup.entries()).map(([groupDnaHash, applets]) => [
+            encodeHashToBase64(groupDnaHash),
+            applets.map((hash) => encodeHashToBase64(hash)),
+          ]),
+        );
+      },
+    ),
+  );
+
   appletsForToolId = new LazyMap((toolCompatibilityId: ToolCompatibilityId) =>
     pipe(
       this.allRunningApplets,
@@ -2263,6 +2306,7 @@ export class MossStore {
     const message: ParentToAppletMessage = { type: 'ui-hints-change', hints };
     // Send to all applet iframes in main window
     this.iframeStore.postMessageToAppletIframes({ type: 'all' }, message);
+    this.iframeStore.postMessageToCrossGroupIframes(message);
     // Also broadcast to WAL windows
     window.electronAPI.parentToAppletMessage(message, []);
   }

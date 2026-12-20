@@ -122,7 +122,10 @@ export class IframeStore {
   /** The registered id of the iframe whose window is `source`, across applet and cross-group iframes. */
   findIframeIdBySource(source: MessageEventSource | null | 'wal-window'): string | undefined {
     if (!source) return undefined;
-    for (const iframes of [...Object.values(this.appletIframes), ...Object.values(this.crossGroupIframes)]) {
+    for (const iframes of [
+      ...Object.values(this.appletIframes),
+      ...Object.values(this.crossGroupIframes),
+    ]) {
       const hit = iframes.find((i) => i.source === source);
       if (hit) return hit.id;
     }
@@ -193,6 +196,19 @@ export class IframeStore {
     return Promise.allSettled(
       relevantIframes.map(async (iframe) => {
         await iframe.postMessage(message, { targetOrigin: '*' });
+      }),
+    );
+  }
+
+  /** Posts a message to every cross-group iframe of this window. */
+  async postMessageToCrossGroupIframes(message: ParentToAppletMessage) {
+    const sources = Object.values(this.crossGroupIframes)
+      .flat()
+      .map(({ source }) => source)
+      .filter((source): source is MessageEventSource => !!source && source !== 'wal-window');
+    return Promise.allSettled(
+      sources.map(async (source) => {
+        await source.postMessage(message, { targetOrigin: '*' });
       }),
     );
   }

@@ -138,3 +138,28 @@ describe('IframeStore.findIframeIdBySource', () => {
     expect(store.findIframeIdBySource(null)).toBeUndefined();
   });
 });
+
+describe('IframeStore.postMessageToCrossGroupIframes', () => {
+  const postingSource = () => {
+    const postMessage = vi.fn();
+    return { source: { postMessage } as unknown as MessageEventSource, postMessage };
+  };
+
+  it('posts to every cross-group iframe in this window and to no applet iframe', async () => {
+    const store = new IframeStore();
+    const toolA = postingSource();
+    const toolB = postingSource();
+    const applet = postingSource();
+    store.registerCrossGroupIframe('toolA', { id: 'a', subType: 'main', source: toolA.source });
+    store.registerCrossGroupIframe('toolB', { id: 'b', subType: 'main', source: toolB.source });
+    store.registerCrossGroupIframe('toolB', { id: 'w', subType: 'main', source: 'wal-window' });
+    store.registerAppletIframe('applet1', { id: 'x', subType: 'main', source: applet.source });
+    const message = { type: 'ui-hints-change', hints: { colorScheme: 'dark' } } as const;
+
+    await store.postMessageToCrossGroupIframes(message);
+
+    expect(toolA.postMessage).toHaveBeenCalledWith(message, { targetOrigin: '*' });
+    expect(toolB.postMessage).toHaveBeenCalledOnce();
+    expect(applet.postMessage).not.toHaveBeenCalled();
+  });
+});

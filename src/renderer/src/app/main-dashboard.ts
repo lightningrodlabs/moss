@@ -7,6 +7,7 @@ import { LitElement, html, css, TemplateResult } from 'lit';
 import {
   StoreSubscriber,
   asyncDeriveStore,
+  completed,
   joinAsyncMap,
   toPromise,
 } from '@holochain-open-dev/stores';
@@ -244,6 +245,25 @@ export class MainDashboard extends LitElement {
     this,
     () => this._mossStore.dashboardState(),
     () => [this._mossStore],
+  );
+
+  /** The Tool whose cross-group main view is open, if any. */
+  openCrossGroupTool(): ToolCompatibilityId | undefined {
+    const state = this._dashboardState.value;
+    return state.viewType === 'personal' && state.viewState.type === 'tool'
+      ? state.viewState.toolCompatibilityId
+      : undefined;
+  }
+
+  _crossGroupShownGroups = new StoreSubscriber(
+    this,
+    () => {
+      const toolCompatibilityId = this.openCrossGroupTool();
+      return toolCompatibilityId
+        ? this._mossStore.crossGroupShownGroups.get(toolCompatibilityId)
+        : completed<DnaHashB64[]>([]);
+    },
+    () => [this._mossStore, this.openCrossGroupTool()],
   );
 
   _assetViewerState = new StoreSubscriber(
@@ -1792,6 +1812,9 @@ export class MainDashboard extends LitElement {
           .selectedGroupDnaHash=${this._dashboardState.value.viewType === 'group'
             ? this._dashboardState.value.groupHash
             : undefined}
+          .connectedGroupDnaHashes=${this._crossGroupShownGroups.value.status === 'complete'
+            ? this._crossGroupShownGroups.value.value
+            : []}
           .indicatedGroupDnaHashes=${this._assetViewerState.value.visible &&
           this._selectedTab &&
           this._selectedTab.tab.type === 'wal'

@@ -427,6 +427,10 @@ export async function handleAppletIframeMessage(
           zomeCallLogging: window.__ZOME_CALL_LOGGING_ENABLED__,
           audioCaptureAvailable: mossStore.persistedStore.audioSourcesEnabled.value(),
         };
+        // A view that loads anew has not reported what it shows yet.
+        if (message.subType === 'main' && senderWebContentsId === undefined) {
+          mossStore.setCrossGroupShownApplets(source.toolCompatibilityId, undefined);
+        }
         mossStore.iframeStore.registerCrossGroupIframe(source.toolCompatibilityId, {
           id: message.id,
           subType: message.subType,
@@ -870,6 +874,14 @@ export async function handleAppletIframeMessage(
       return getAppletIframeScript();
     case 'request-close':
       // Only supported in external windows
+      return;
+    case 'set-shown-applets':
+      if (source.type !== 'cross-group' || source.subType !== 'main') return;
+      if (senderWebContentsId !== undefined) return;
+      mossStore.setCrossGroupShownApplets(
+        source.toolCompatibilityId,
+        message.appletHashes?.map((hash) => encodeHashToBase64(hash)),
+      );
       return;
     case 'send-remote-signal': {
       if (source.type === 'cross-group') {
