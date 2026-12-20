@@ -23,6 +23,17 @@ Example use in a lit-element based hApp:
 
 ## `wal-to-pocket`
 
+A button that puts a WAL into the Moss pocket.
+
+```html
+<wal-to-pocket .wal=${wal} size="small"></wal-to-pocket>
+```
+
+- `wal`: the WAL to put into the pocket.
+- `size`: `small`, `medium` or `large`. The button is then as tall as a Shoelace button of that size. Without `size`, the button keeps its own size.
+- `label`: the accessible name and the tooltip. The default is "Add to Pocket".
+- The part `button` and the custom property `--wal-to-pocket-shadow` restyle the button. For example, `--wal-to-pocket-shadow: none` removes the shadow.
+
 ## `share-wal`
 
 ## `weave-client-context`

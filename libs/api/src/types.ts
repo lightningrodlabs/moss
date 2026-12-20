@@ -156,6 +156,15 @@ export type AssetLocationAndInfo = {
 };
 
 export type AppletInfo = {
+  /**
+   * The id that groups instances of the same Tool across groups. Pass it to
+   * `openCrossGroupMain` to open the cross-group view of this Tool.
+   */
+  toolCompatibilityId: string;
+  /**
+   * @deprecated Holds the same value as `toolCompatibilityId`, despite its name. Kept for
+   * Tools that read it.
+   */
   appletBundleId: string;
   appletName: string;
   appletIcon: string;

@@ -353,8 +353,12 @@ export function buildHeadlessWeaveClient(mossStore: MossStore): WeaveServices {
       const groupsForApplet = await toPromise(mossStore.groupsForApplet.get(appletHash)!);
       const icon = await toPromise(mossStore.appletLogo.get(appletHash)!);
 
+      const toolCompatibilityId = toolCompatibilityIdFromDistInfoString(
+        appletStore.applet.distribution_info,
+      );
       return {
-        appletBundleId: toolCompatibilityIdFromDistInfoString(appletStore.applet.distribution_info),
+        toolCompatibilityId,
+        appletBundleId: toolCompatibilityId,
         appletName: appletStore.applet.custom_name,
         appletIcon: icon!,
         groupsHashes: Array.from(groupsForApplet.keys()),

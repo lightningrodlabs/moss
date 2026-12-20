@@ -21,7 +21,7 @@ import { mossStyles } from '../../shared-styles.js';
 import { AppletStore } from '../../applets/applet-store.js';
 import { GroupStore } from '../../groups/group-store.js';
 import { groupStoreContext } from '../../groups/context.js';
-import { AppletId, CreatableType } from '@theweave/api';
+import { AppletId, CreatableName, CreatableType } from '@theweave/api';
 import { GetonlyMap } from '@holochain-open-dev/utils';
 
 // Sidebar for the applet instances of a group
@@ -54,13 +54,14 @@ export class GroupAppletsCreatables extends LitElement {
   );
 
   renderCreatables(applets: ReadonlyMap<EntryHash, AppletStore>) {
-    const creatables: [CreatableType, AppletStore][] = [];
+    // The key of a creatable is its name, which the applet uses to look it up.
+    const creatables: [CreatableName, CreatableType, AppletStore][] = [];
     applets.forEach((appletStore, appletHash) => {
       const creatableTypesRecord = this._allCreatableTypes.value[encodeHashToBase64(appletHash)];
       if (creatableTypesRecord) {
-        const creatableTypes: [CreatableType, AppletStore][] = Object.values(
+        const creatableTypes: [CreatableName, CreatableType, AppletStore][] = Object.entries(
           creatableTypesRecord,
-        ).map((creatableType) => [creatableType, appletStore]);
+        ).map(([name, creatableType]) => [name, creatableType, appletStore]);
         creatables.push(...creatableTypes);
       }
     });
@@ -73,7 +74,7 @@ export class GroupAppletsCreatables extends LitElement {
     return html`
       <div class="row creatable-container justify-center" style="flex: 1;">
         ${creatables.map(
-          ([creatableType, appletStore]) =>
+          ([creatableName, creatableType, appletStore]) =>
             html` <div
               class="column creatable-item"
               style="cursor: pointer;"
@@ -83,7 +84,7 @@ export class GroupAppletsCreatables extends LitElement {
                   new CustomEvent('creatable-selected', {
                     detail: {
                       appletHash: appletStore.appletHash,
-                      creatableName: creatableType.label,
+                      creatableName,
                       creatable: creatableType,
                     },
                     bubbles: true,
@@ -97,7 +98,7 @@ export class GroupAppletsCreatables extends LitElement {
                     new CustomEvent('creatable-selected', {
                       detail: {
                         appletHash: appletStore.appletHash,
-                        creatableName: creatableType.label,
+                        creatableName,
                         creatable: creatableType,
                       },
                       bubbles: true,
