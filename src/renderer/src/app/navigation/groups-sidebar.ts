@@ -64,6 +64,18 @@ export class GroupsSidebar extends LitElement {
   @property()
   indicatedGroupDnaHashes: DnaHashB64[] = [];
 
+  /** Groups shown as connected to the open view, as the selected group is. */
+  @property()
+  connectedGroupDnaHashes: DnaHashB64[] = [];
+
+  isSelected(groupDnaHash: DnaHash): boolean {
+    const groupId = encodeHashToBase64(groupDnaHash);
+    return (
+      (!!this.selectedGroupDnaHash && groupId === encodeHashToBase64(this.selectedGroupDnaHash)) ||
+      this.connectedGroupDnaHashes.includes(groupId)
+    );
+  }
+
   @state()
   dragged: DnaHashB64 | null = null;
 
@@ -222,9 +234,7 @@ export class GroupsSidebar extends LitElement {
                     });
                     this.dragged = null;
                   }}
-                  .selected=${this.selectedGroupDnaHash &&
-                  encodeHashToBase64(groupDnaHash) ===
-                    encodeHashToBase64(this.selectedGroupDnaHash)}
+                  .selected=${this.isSelected(groupDnaHash)}
                   .indicated=${this.indicatedGroupDnaHashes.includes(
                     encodeHashToBase64(groupDnaHash),
                   )}
@@ -273,8 +283,7 @@ export class GroupsSidebar extends LitElement {
         ([groupDnaHash]) => html`
           <sidebar-button
             style="margin-bottom: -4px;"
-            .selected=${this.selectedGroupDnaHash &&
-            encodeHashToBase64(groupDnaHash) === encodeHashToBase64(this.selectedGroupDnaHash)}
+            .selected=${this.isSelected(groupDnaHash)}
             .indicated=${this.indicatedGroupDnaHashes.includes(encodeHashToBase64(groupDnaHash))}
             .logoSrc=${wrapPathInSvg(mdiTimerSand)}
             .slIcon=${true}
@@ -298,8 +307,7 @@ export class GroupsSidebar extends LitElement {
         ([groupDnaHash, groupProfile]) => html`
           <sidebar-button
             style="margin-bottom: -4px; opacity: 0.6;"
-            .selected=${this.selectedGroupDnaHash &&
-            encodeHashToBase64(groupDnaHash) === encodeHashToBase64(this.selectedGroupDnaHash)}
+            .selected=${this.isSelected(groupDnaHash)}
             .indicated=${this.indicatedGroupDnaHashes.includes(encodeHashToBase64(groupDnaHash))}
             .logoSrc=${groupProfile?.icon_src
               ? groupProfile.icon_src

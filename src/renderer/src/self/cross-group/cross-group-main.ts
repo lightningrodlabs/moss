@@ -66,6 +66,8 @@ export class CrossGroupMain extends LitElement {
       :host {
         display: flex;
         padding: 8px;
+        /* The frame around the view, which the group sidebar's indicators join. */
+        background: var(--moss-frame-bg);
         border-radius: 5px 0 0 0;
       }
 

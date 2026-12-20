@@ -459,6 +459,11 @@ export type AppletToParentRequest =
       type: 'request-close';
     }
   | {
+      /** From a cross-group main view: the Tool instances it shows, or all when undefined. */
+      type: 'set-shown-applets';
+      appletHashes: AppletHash[] | undefined;
+    }
+  | {
       type: 'send-remote-signal';
       payload: Uint8Array;
       toAgents?: AgentPubKey[];

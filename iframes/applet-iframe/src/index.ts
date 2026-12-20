@@ -380,6 +380,12 @@ const weaveApi: WeaveServices = {
       type: 'request-close',
     }),
 
+  setShownApplets: (appletHashes: AppletHash[] | undefined) =>
+    postMessage({
+      type: 'set-shown-applets',
+      appletHashes,
+    }),
+
   myAccountabilitiesPerGroup: () =>
     postMessage({
       type: 'my-accountabilities-per-group',

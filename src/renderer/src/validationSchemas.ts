@@ -362,6 +362,13 @@ export const AppletToParentRequest = Type.Union([
   ),
   Type.Object(
     {
+      type: Type.Literal('set-shown-applets'),
+      appletHashes: Type.Optional(Type.Array(AppletHash)),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
       type: Type.Literal('send-remote-signal'),
       payload: Type.Uint8Array(),
       toAgents: Type.Optional(Type.Array(Type.Uint8Array())),

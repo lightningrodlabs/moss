@@ -30,4 +30,20 @@ describe('WeaveClient optional host features', () => {
     await expect(client.userSelectScreenArea!()).resolves.toEqual(selection);
     expect(hostSelect).toHaveBeenCalledOnce();
   });
+
+  it('has no setShownApplets when the host does not offer it', async () => {
+    fakeWindow({});
+    const client = await WeaveClient.connect();
+    expect(client.setShownApplets).toBeUndefined();
+  });
+
+  it('forwards setShownApplets to the host when offered', async () => {
+    const hostSet = vi.fn(async (_hashes: Uint8Array[] | undefined) => {});
+    fakeWindow({ setShownApplets: hostSet });
+    const client = await WeaveClient.connect();
+    const shown = [new Uint8Array(39)];
+    await client.setShownApplets!(shown);
+    await client.setShownApplets!(undefined);
+    expect(hostSet.mock.calls).toEqual([[shown], [undefined]]);
+  });
 });

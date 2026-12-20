@@ -241,6 +241,9 @@ export class WalWindow extends LitElement {
             }
             case 'request-close':
               return walWindow.electronAPI.closeWindow();
+            // The group sidebar that this report marks belongs to the main window.
+            case 'set-shown-applets':
+              return;
             case 'user-select-asset': {
               await walWindow.electronAPI.focusMainWindow();
               let error;

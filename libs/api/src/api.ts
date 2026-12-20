@@ -496,6 +496,16 @@ export interface WeaveServices {
    */
   captureAudioSources?: (opts?: CaptureAudioSourcesOptions) => Promise<AudioSourceCapture | null>;
   /**
+   * Tells the host which Tool instances a cross-group main view shows, for
+   * example after the user filters some out. The host connects the groups of
+   * these instances to the view in its group sidebar. Pass `undefined` to
+   * mean all instances, which is also what the host assumes before the first
+   * call. Has no effect from an applet view.
+   *
+   * Absent on hosts without the feature: call it as `client.setShownApplets?.(...)`.
+   */
+  setShownApplets?: (appletHashes: AppletHash[] | undefined) => Promise<void>;
+  /**
    * Requests to close the containing window. Will only work if the applet is being run in its
    * own window
    */
@@ -557,8 +567,8 @@ export class WeaveClient implements WeaveServices {
   private constructor() {}
 
   /**
-   * A client carrying the optional features this host offers. `captureAudioSources`
-   * and `userSelectScreenArea` are only present when the host exposes them, so Tools feature-detect it on the
+   * A client carrying the optional features this host offers. `captureAudioSources`,
+   * `userSelectScreenArea` and `setShownApplets` are only present when the host exposes them, so Tools feature-detect it on the
    * client rather than on the host object.
    */
   private static fromHost(): WeaveClient {
@@ -567,6 +577,8 @@ export class WeaveClient implements WeaveServices {
     if (hostCapture) client.captureAudioSources = (opts) => hostCapture(opts);
     const hostSelectArea = window.__WEAVE_API__?.userSelectScreenArea;
     if (hostSelectArea) client.userSelectScreenArea = () => hostSelectArea();
+    const hostSetShown = window.__WEAVE_API__?.setShownApplets;
+    if (hostSetShown) client.setShownApplets = (appletHashes) => hostSetShown(appletHashes);
     return client;
   }
 
@@ -689,6 +701,9 @@ export class WeaveClient implements WeaveServices {
 
   /** Present only when the host offers audio-source capture; a refusal at request time is an `AudioSourceUnavailableError`. */
   captureAudioSources?: (opts?: CaptureAudioSourcesOptions) => Promise<AudioSourceCapture | null>;
+
+  /** Present only when the host offers reporting the instances a cross-group view shows. */
+  setShownApplets?: (appletHashes: AppletHash[] | undefined) => Promise<void>;
 
   requestClose = () => window.__WEAVE_API__.requestClose();
 
