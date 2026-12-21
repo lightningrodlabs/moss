@@ -99,6 +99,11 @@ export interface ToolConfig {
      */
     tags?: string[];
     /**
+     * Whether the Tool offers a view across all groups, shown on My Moss. Use the
+     * same value as `crossGroupView` in the Tool's weave.config.json.
+     */
+    crossGroupView?: boolean;
+    /**
      * Where to get the .happ/.webhapp file from to install in devmode
      */
     source: WebHappLocation;

@@ -1255,6 +1255,7 @@ export function devModeToolLibraryFromDevConfig(config: WeaveDevConfig): {
         subtitle: toolConfig.subtitle,
         description: toolConfig.description,
         tags: toolConfig.tags ? toolConfig.tags : [],
+        crossGroupView: toolConfig.crossGroupView,
         versionBranch: '###DEVCONFIG###',
         icon:
           toolConfig.icon.type === 'filesystem'

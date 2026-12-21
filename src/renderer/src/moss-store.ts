@@ -148,6 +148,7 @@ import { encode } from '@msgpack/msgpack';
 import { AssetViewerState, DashboardState } from './app/main-dashboard.js';
 import { PersistedStore, SectionReadStates } from './persisted-store.js';
 import { MossCache } from './cache.js';
+import { groupsByTool, type InstalledTool } from './tool-library/installed-groups.js';
 import { compareVersions } from 'compare-versions';
 import { IframeStore } from './iframe-store.js';
 import { notificationAudio } from './services/notification-audio.js';
@@ -1899,6 +1900,26 @@ export class MossStore {
       [toolCompatibilityId]: appletHashes,
     }));
   }
+
+  /** The groups each installed Tool belongs to, keyed by its Tool compatibility id. */
+  installedToolGroups = pipe(this.installedApplets, async (appletHashes) => {
+    const installs: InstalledTool[] = [];
+    for (const appletHash of appletHashes) {
+      try {
+        const appletStore = await toPromise(this.appletStores.get(appletHash)!);
+        const groups = await toPromise(this.groupsForApplet.get(appletHash)!);
+        installs.push({
+          toolCompatibilityId: toolCompatibilityIdFromDistInfoString(
+            appletStore.applet.distribution_info,
+          ),
+          groups: Array.from(groups.keys()).map((hash) => encodeHashToBase64(hash)),
+        });
+      } catch {
+        // An applet installed in the conductor but in no group has no applet store.
+      }
+    }
+    return groupsByTool(installs);
+  });
 
   /** The groups whose content the cross-group main view of a Tool shows. */
   crossGroupShownGroups = new LazyMap((toolCompatibilityId: ToolCompatibilityId) =>

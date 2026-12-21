@@ -55,6 +55,27 @@ weave hash-webhapp <version> <path or URL of the .webhapp>
 
 A `versionBranch` groups versions that can talk to each other: every version in a branch must keep the same `happSha256`. A build with a new DNA, such as a rebuild for a new Holochain version, goes under a new `versionBranch` in a new entry with the same `id`. See [Versions and Upgrading](./versions).
 
+### Optional fields for My Moss
+
+Two optional fields on a Tool entry tell Moss how the Tool relates to the My Moss page:
+
+- `crossGroupView`: set it to `true` if the Tool shows one view of all of a user's installs of it on My Moss. Use the same value as `crossGroupView` in the Tool's `weave.config.json`. Moss reads the list before a Tool is installed, so the list must carry this value too. The Library marks such a Tool with the tag "Unified view available".
+- `global`: set it for a Tool that has one public network for everyone, such as a public lobby. A user adds a global Tool to My Moss, not to a group. Give the public network seed as `global.networkSeed`.
+
+```typescript
+{
+  id: 'my-lobby',
+  versionBranch: '0.1',
+  crossGroupView: true,
+  global: { networkSeed: 'my-lobby-public-0.1' },
+  // title, subtitle, description, icon, tags, versions as above
+}
+```
+
+Every version in a `versionBranch` joins the network with the same `global.networkSeed`. If the DNA changes, put the new build in a new entry with a new `versionBranch`. That entry can have a new seed. Do not change the seed of a published entry, because users who installed it stay on the old network.
+
+Moss 0.16 accepts the `global` field but cannot add a Tool to My Moss yet.
+
 Once generated to JSON, host this file at a stable URL.
 
 ## The Curation List

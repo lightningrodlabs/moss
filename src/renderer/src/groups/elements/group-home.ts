@@ -1015,7 +1015,7 @@ export class GroupHome extends LitElement {
       <div class="row" style="flex: 1;">
         <div
           class="column"
-          style="flex: 1; padding: 16px 16px 0 0; overflow-y: auto; position: relative;"
+          style="flex: 1; padding: 0 1px 0 0; overflow-y: auto; position: relative;"
         >
           <!-- <div
             style=" background-image: url(${groupProfile.icon_src}); background-size: cover; filter: blur(10px); position: absolute; top: 0; bottom: 0; left: 0; right: 0; opacity: 0.2; z-index: -1;"

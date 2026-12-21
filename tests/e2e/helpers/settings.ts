@@ -6,12 +6,22 @@ import { Page, expect } from '@playwright/test';
  */
 
 /**
- * Open the settings dialog from main-dashboard. The gear button is icon-only
- * but we set aria-label="Settings" on it (see main-dashboard.ts) so role-based
- * lookup works.
+ * Go to the Moss home page with the sidebar "M" button, which carries
+ * aria-label starting with "My Moss" (see main-dashboard.ts).
+ */
+export async function goHome(page: Page) {
+  // The label gains a suffix while feedback replies are unread.
+  await page.getByRole('button', { name: /^My Moss/ }).click();
+}
+
+/**
+ * Open the settings dialog from the home page. The gear button in the top
+ * right corner (see home-actions.ts) is icon-only but carries
+ * aria-label="Settings", so role-based lookup works.
  */
 export async function openSettings(page: Page) {
-  await page.getByRole('button', { name: 'Settings' }).first().click();
+  await goHome(page);
+  await page.locator('home-actions').getByRole('button', { name: 'Settings' }).click();
 }
 
 /**

@@ -13,6 +13,12 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 
 import { mossStyles } from '../shared-styles.js';
 import { closeIcon } from './icons.js';
+import { setAnimation } from '@shoelace-style/shoelace/dist/utilities/animation-registry.js';
+import {
+  centeredAnimations,
+  originAnimations,
+  type DialogAnimation,
+} from './dialog-origin-animation.js';
 
 /** The part of sl-dialog that runs the close guards. Shoelace marks it private. */
 type CloseRequester = { requestClose(source: 'close-button'): void };
@@ -38,8 +44,26 @@ export class MossDialog extends LitElement {
 
   /** Resolves when the show animation ends. */
   async show() {
+    this.setAnimations(centeredAnimations);
     this.open = true;
     await this._dialog?.show();
+  }
+
+  /**
+   * Shows the dialog growing out of the element that opened it, and closing
+   * back into it. Resolves when the show animation ends.
+   */
+  async showFrom(origin: Element) {
+    const viewport = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    this.setAnimations(originAnimations(origin.getBoundingClientRect(), viewport));
+    this.open = true;
+    await this._dialog?.show();
+  }
+
+  private setAnimations(animations: { show: DialogAnimation; hide: DialogAnimation }) {
+    if (!this._dialog) return;
+    setAnimation(this._dialog, 'dialog.show', animations.show);
+    setAnimation(this._dialog, 'dialog.hide', animations.hide);
   }
   /** Resolves when the hide animation ends, so that the dialog is gone from the screen. */
   async hide() {

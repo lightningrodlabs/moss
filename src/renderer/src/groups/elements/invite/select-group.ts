@@ -50,7 +50,8 @@ export class SelectGroup extends LitElement {
   _selectedGroupDnaHash: DnaHashB64 | undefined;
 
   @property({ type: String })
-  buttonWidth: 'auto' | 'fixed' = 'fixed';
+  /** `fill` takes the width of this element, so a container can size the button. */
+  buttonWidth: 'auto' | 'fixed' | 'fill' = 'fixed';
 
   @property({ type: String })
   buttonText: string | undefined;
@@ -82,7 +83,9 @@ export class SelectGroup extends LitElement {
             name="groupDnaHash"
             style="margin-top: 16px; margin-bottom: 20px;${this.buttonWidth === 'fixed'
               ? 'width:263px'
-              : ''}"
+              : this.buttonWidth === 'fill'
+                ? 'display: block; width: 100%'
+                : ''}"
             @click=${(e) => e.stopPropagation()}
             @sl-select=${(e: CustomEvent) => {
               this._selectedGroupDnaHash = e.detail.item.value;
@@ -101,7 +104,10 @@ export class SelectGroup extends LitElement {
             <button
               slot="trigger"
               class="install-button moss-button"
-              style="width:${this.buttonWidth === 'auto' ? 'auto' : '100%'}"
+              style="width:${this.buttonWidth === 'auto' ? 'auto' : '100%'};${this.buttonWidth ===
+              'fill'
+                ? 'box-sizing: border-box'
+                : ''}"
             >
               <div class="row center-content">
                 ${installToolIcon(20)}

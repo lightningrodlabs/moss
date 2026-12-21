@@ -3,7 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { state, customElement, query, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { encodeHashToBase64, DnaHash, decodeHashFromBase64, DnaHashB64 } from '@holochain/client';
-import { LitElement, html, css, TemplateResult } from 'lit';
+import { LitElement, html, css, nothing, TemplateResult } from 'lit';
 import {
   StoreSubscriber,
   asyncDeriveStore,
@@ -14,9 +14,8 @@ import {
 import { Hrl, mapValues } from '@holochain-open-dev/utils';
 import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { localized, msg, str } from '@lit/localize';
-import { badgeText } from './design-feedback/thread-view.js';
 import type { MossSettings } from '../self/settings/moss-settings.js';
-import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiCog, mdiPuzzle } from '@mdi/js';
+import { mdiAccountLockOpen, mdiAccountMultiplePlus, mdiPuzzle } from '@mdi/js';
 import {
   AppletHash,
   AppletId,
@@ -44,6 +43,9 @@ import '@theweave/elements/dist/elements/weave-client-context.js';
 import '@theweave/elements/dist/elements/wal-to-pocket.js';
 
 import '../self/home/welcome-view/welcome-view.js';
+import './home-actions.js';
+import type { HomeActionDetail } from './home-actions.js';
+import { animateFromOrigin } from '../ui/dialog-origin-animation.js';
 import '../self/home/activity-view/activity-view.js';
 import '../assets/assets-graph/assets-graph.js';
 import '../groups/elements/entry-title.js';
@@ -96,7 +98,6 @@ import { UpdateFeedMessage } from '../types.js';
 import { ToolCompatibilityId } from '@theweave/moss-types';
 import { TagSelectionDialog } from '../assets/asset-tags/tag-selection-dialog.js';
 import {
-  appStoreIcon,
   chevronDoubleLeftIcon,
   chevronDoubleRightIcon,
   closeIcon,
@@ -215,6 +216,11 @@ export class MainDashboard extends LitElement {
 
   @state()
   _drawerWidth: number = 380;
+
+  /** Where the Library button was when the Library opened, for its open and close animations. */
+  private _libraryOrigin: DOMRect | undefined;
+  /** The view the Library was opened from, which its close button returns to. */
+  private _libraryReturnState: DashboardState | undefined;
 
   @state()
   _drawerResizing = false;
@@ -1135,7 +1141,17 @@ export class MainDashboard extends LitElement {
             viewState: e.detail,
           });
         }}
-      ></welcome-view>
+      >
+        <home-actions
+          slot="top-right"
+          .feedbackUnread=${this._feedbackUnread}
+          .captureLive=${this._liveCaptures.value.length > 0}
+          @open-library=${(e: CustomEvent<HomeActionDetail>) => this.openLibrary(e.detail.origin)}
+          @open-services=${(e: CustomEvent<HomeActionDetail>) => this.openServices(e.detail.origin)}
+          @open-settings=${(e: CustomEvent<HomeActionDetail>) =>
+            this.settingsDialog.showFrom(e.detail.origin)}
+        ></home-actions>
+      </welcome-view>
 
       <assets-graph
         id="assets-graph"
@@ -1169,6 +1185,7 @@ export class MainDashboard extends LitElement {
           : 'display: none;'}${this._drawerResizing
           ? 'pointer-events: none; user-select: none;'
           : ''} position: relative; overflow-x: auto;"
+        @close-library=${() => this.closeLibrary()}
         @applet-installed=${(e: {
           detail: {
             appletEntryHash: AppletHash;
@@ -1285,15 +1302,7 @@ export class MainDashboard extends LitElement {
                     });
                     this.openViews.openAppletMain(e.detail.appletHash);
                   }}
-                  @add-tool-requested=${() => {
-                    this._mossStore.setDashboardState({
-                      viewType: 'personal',
-                      viewState: {
-                        type: 'moss',
-                        name: 'tool-library',
-                      },
-                    });
-                  }}
+                  @add-tool-requested=${() => this.openLibrary()}
                   @custom-view-selected=${(_e) => {
                     throw new Error('Displaying custom views is currently not implemented.');
                   }}
@@ -1543,20 +1552,90 @@ export class MainDashboard extends LitElement {
       </moss-dialog>
     `;
   }
-  /** Shows the Services dialog with what main reports now. */
-  openServices(): void {
+  /** Opens the Services dialog, growing out of `origin` when one is given. */
+  openServices(origin?: Element): void {
     if (this._servicesOpened) void this.servicesPanel?.reload();
     this._servicesOpened = true;
-    void this.servicesDialog.show();
+    void (origin ? this.servicesDialog.showFrom(origin) : this.servicesDialog.show());
   }
 
-  isLibrarySelected(): boolean {
-    return (
-      this._dashboardState.value.viewType === 'personal' &&
-      this._dashboardState.value.viewState.type === 'moss' &&
-      this._dashboardState.value.viewState.name === 'tool-library'
+  /**
+   * The home button names unread feedback replies, so they are noticed from any
+   * group, not only on My Moss where the Settings button shows their count.
+   */
+  homeButtonLabel(): string {
+    return this._feedbackUnread > 0 ? msg('My Moss: new feedback replies') : msg('My Moss');
+  }
+
+  sideDrawerOpen(): boolean {
+    const { visible, position } = this._assetViewerState.value;
+    return visible && position === 'side';
+  }
+
+  sideDrawerWidth(): number {
+    return Math.max(this._drawerWidth, 200);
+  }
+
+  /** Distance from the window's right edge to the asset viewer handle. */
+  assetViewerHandleRight(): number {
+    const frame = 8;
+    return this.sideDrawerOpen() ? frame + this.sideDrawerWidth() : frame;
+  }
+
+  /** Opens the Library, growing out of `origin` when one is given. */
+  async openLibrary(origin?: Element): Promise<void> {
+    this._libraryOrigin = origin?.getBoundingClientRect();
+    if (!this.isLibraryShown()) this._libraryReturnState = this._dashboardState.value;
+    this._mossStore.setDashboardState({
+      viewType: 'personal',
+      viewState: { type: 'moss', name: 'tool-library' },
+    });
+    if (!this._libraryOrigin) return;
+    await this.updateComplete;
+    for (const el of this.libraryLayers()) animateFromOrigin(el, this._libraryOrigin, 'show');
+  }
+
+  /** The Library's frame and its content, which animate together. */
+  private libraryLayers(): Element[] {
+    const root = this.shadowRoot;
+    if (!root) return [];
+    return [root.querySelector('.library-viewer'), root.querySelector('tool-library')].filter(
+      (el): el is Element => el !== null,
     );
   }
+
+  private isLibraryShown(): boolean {
+    const state = this._dashboardState.value;
+    return (
+      state.viewType === 'personal' &&
+      state.viewState.type === 'moss' &&
+      state.viewState.name === 'tool-library'
+    );
+  }
+
+  /**
+   * Returns from the Library to the view it was opened from, shrinking back
+   * into the button that opened it.
+   */
+  async closeLibrary(): Promise<void> {
+    const origin = this._libraryOrigin;
+    const animations = origin
+      ? this.libraryLayers().map((el) => animateFromOrigin(el, origin, 'hide'))
+      : [];
+    await Promise.all(animations.map((a) => a.finished));
+    // The user may have gone somewhere else while the Library was closing.
+    if (this.isLibraryShown()) {
+      this._mossStore.setDashboardState(
+        this._libraryReturnState ?? {
+          viewType: 'personal',
+          viewState: { type: 'moss', name: 'welcome' },
+        },
+      );
+      await this.updateComplete;
+    }
+    animations.forEach((a) => a.cancel());
+  }
+
   render() {
     return html`
       <img
@@ -1674,16 +1753,7 @@ export class MainDashboard extends LitElement {
             ? 'top-80'
             : 'personal-view'}"
         ></div>
-        <div
-          class="row"
-          style="flex: 1; ${this._assetViewerState.value.visible &&
-          this._dashboardState.value.viewType === 'personal'
-            ? 'max-height: 100vh;'
-            : ''} ${this._assetViewerState.value.visible &&
-          this._dashboardState.value.viewType === 'group'
-            ? 'max-height: calc(100vh - 66px)'
-            : ''}"
-        >
+        <div class="row" style="flex: 1; min-height: 0;">
           <!-- PERSONAL VIEW -->
           ${this.renderToolCrossGroupViews()} ${this.renderMossViews()}
 
@@ -1712,17 +1782,13 @@ export class MainDashboard extends LitElement {
             id="asset-viewer"
             class="${classMap({
               'side-drawer': this._assetViewerState.value.position === 'side',
-              hidden:
-                !this._assetViewerState.value.visible &&
-                this._assetViewerState.value.position === 'side',
+              'drawer-closed': !this.sideDrawerOpen(),
+              'drawer-resizing': this._drawerResizing,
               'drawer-height-constrained': this._dashboardState.value.viewType === 'personal',
             })}"
-            style="${this._drawerResizing ? 'pointer-events: none; user-select: none;' : ''}${this
-              ._assetViewerState.value.visible && this._assetViewerState.value.position === 'side'
-              ? `width: ${
-                  this._drawerWidth > 200 ? this._drawerWidth : 200
-                }px; display: flex; flex-grow: 0; flex-shrink: 0; z-index: 1;`
-              : ''}"
+            style="${this._drawerResizing
+              ? 'pointer-events: none; user-select: none;'
+              : ''}--drawer-width: ${this.sideDrawerWidth()}px;"
             @click=${(e) => {
               // Prevent propagation such hat only clicks outside of this container bubble up and we
               // can close the asset-view-container on side-click
@@ -1735,8 +1801,10 @@ export class MainDashboard extends LitElement {
 
         <!-- BOTTOM BAR -->
         <div
-          class="asset-view-bar"
-          style="${this._assetViewerState.value.visible ? '' : 'display: none;'}"
+          class="asset-view-bar ${this._assetViewerState.value.visible &&
+          this._dashboardState.value.viewType === 'group'
+            ? ''
+            : 'bar-closed'}"
           @click=${(e) => {
             // Prevent propagation such hat only clicks outside of this container bubble up and we
             // can close the asset-view-container on side-click
@@ -1758,109 +1826,72 @@ export class MainDashboard extends LitElement {
         class="column left-sidebar items-center"
       >
         <div class="column items-center sidebar-items">
-          <button
-            class="home-button ${this._dashboardState.value.viewType === 'personal'
-              ? 'selected'
-              : ''}"
-            style="margin-top: 25px;"
-            .selected=${false}
-            .tooltipText=${msg('Home')}
-            placement="bottom"
-            @click=${() => {
-              this._mossStore.setDashboardState({
-                viewType: 'personal',
-                viewState: { type: 'moss', name: 'welcome' },
-              });
-            }}
-            @keypress=${(e: KeyboardEvent) => {
-              if (e.key === 'Enter') {
+          <sl-tooltip .content=${this.homeButtonLabel()} placement="right" hoist>
+            <button
+              class="home-button ${this._dashboardState.value.viewType === 'personal'
+                ? 'selected'
+                : ''}"
+              style="margin-top: 25px;"
+              aria-label=${this.homeButtonLabel()}
+              @click=${() => {
                 this._mossStore.setDashboardState({
                   viewType: 'personal',
                   viewState: { type: 'moss', name: 'welcome' },
                 });
-                this._mossStore.setAssetViewerState({
-                  position: this._assetViewerState.value.position,
-                  visible: false,
-                });
-              }
-            }}
-          >
-            <div class="column center-content">
-              <img src="moss-m-white.svg" style="width: 38px; height: 38px;" />
-            </div>
-          </button>
-
-          <button
-            class="moss-sidebar-button"
-            style="margin-top: 8px;"
-            @click=${() => this.openClipboard()}
-            @keypress=${(e: KeyboardEvent) => {
-              if (e.key === 'Enter') {
-                this.openClipboard();
-              }
-            }}
-          >
-            <div class="column center-content">${magnifyingGlassIcon(20)}</div>
-          </button>
-          <sl-tooltip .content="${msg('Library')}" placement="right" hoist>
-            <button
-              class="moss-sidebar-button ${this.isLibrarySelected() ? 'library-selected' : ''}"
-              aria-label=${msg('Library')}
-              style="position: relative;"
-              @click=${() => {
-                this._mossStore.setDashboardState({
-                  viewType: 'personal',
-                  viewState: {
-                    type: 'moss',
-                    name: 'tool-library',
-                  },
-                });
+              }}
+              @keypress=${(e: KeyboardEvent) => {
+                if (e.key === 'Enter') {
+                  this._mossStore.setDashboardState({
+                    viewType: 'personal',
+                    viewState: { type: 'moss', name: 'welcome' },
+                  });
+                  this._mossStore.setAssetViewerState({
+                    position: this._assetViewerState.value.position,
+                    visible: false,
+                  });
+                }
               }}
             >
-              <div class="column center-content">${appStoreIcon(30)}</div>
+              <div class="column center-content">
+                <img src="moss-m-white.svg" style="width: 38px; height: 38px;" />
+              </div>
+              ${this._feedbackUnread > 0 ? html`<div class="home-unread-dot"></div>` : nothing}
             </button>
           </sl-tooltip>
-          ${this.isLibrarySelected() ? html`<div class="indicator"></div>` : ''}
-          <sl-tooltip
-            .content="${this._liveCaptures.value.length > 0
-              ? msg('Services: a tool is capturing audio')
-              : msg('Services')}"
-            placement="right"
-            hoist
-          >
+
+          <sl-tooltip .content=${msg('Search & Pocket')} placement="right" hoist>
             <button
               class="moss-sidebar-button"
-              aria-label=${msg('Services')}
-              @click=${() => this.openServices()}
+              style="margin-top: 8px;"
+              aria-label=${msg('Search & Pocket')}
+              @click=${() => this.openClipboard()}
+              @keypress=${(e: KeyboardEvent) => {
+                if (e.key === 'Enter') {
+                  this.openClipboard();
+                }
+              }}
             >
-              <div class="column center-content" style="position: relative;">
-                <sl-icon .src=${wrapPathInSvg(mdiPuzzle)} style="font-size: 24px;"></sl-icon>
-                ${this._liveCaptures.value.length > 0
-                  ? html`<div class="capture-live-dot"></div>`
-                  : html``}
-              </div>
+              <div class="column center-content">${magnifyingGlassIcon(20)}</div>
             </button>
           </sl-tooltip>
-          <sl-tooltip .content="${msg('Settings')}" placement="right" hoist>
-            <button
-              class="moss-sidebar-button"
-              aria-label=${msg('Settings')}
-              @click=${() => this.settingsDialog.show()}
-            >
-              <div class="column center-content" style="position: relative;">
-                <sl-icon .src=${wrapPathInSvg(mdiCog)} style="font-size: 24px;"></sl-icon>
-                ${this._feedbackUnread > 0
-                  ? html`<div
-                      class="row center-content feedback-unread-dot ${this._feedbackUnread > 9
-                        ? 'padded'
-                        : ''}"
-                    >
-                      ${badgeText(this._feedbackUnread)}
-                    </div>`
-                  : html``}
-              </div>
-            </button>
-          </sl-tooltip>
+          ${this._liveCaptures.value.length > 0
+            ? html`<sl-tooltip
+                .content="${msg('Services: a tool is capturing audio')}"
+                placement="right"
+                hoist
+              >
+                <button
+                  class="moss-sidebar-button"
+                  aria-label=${msg('Services')}
+                  @click=${() => this.openServices()}
+                >
+                  <div class="column center-content" style="position: relative;">
+                    <sl-icon .src=${wrapPathInSvg(mdiPuzzle)} style="font-size: 24px;"></sl-icon>
+                    <div class="capture-live-dot"></div>
+                  </div>
+                </button>
+              </sl-tooltip>`
+            : html``}
         </div>
 
         <div class="sidebar-divider" style="margin-top: 8px;"></div>
@@ -1928,7 +1959,10 @@ export class MainDashboard extends LitElement {
 
       <!-- ASSET VIEWER TOGGLE -->
 
-      <div class="row" style="position: fixed; top: 0; right: 0;">
+      <div
+        class="row asset-viewer-handle ${this._drawerResizing ? 'drawer-resizing' : ''}"
+        style="right: ${this.assetViewerHandleRight()}px;"
+      >
         <sl-tooltip
           content="${this._assetViewerState.value.visible
             ? msg('Hide Asset Viewer')
@@ -1968,8 +2002,8 @@ export class MainDashboard extends LitElement {
           >
             <div class="column center-content">
               ${this._assetViewerState.value.visible
-                ? chevronDoubleRightIcon(18)
-                : chevronDoubleLeftIcon(18)}
+                ? chevronDoubleRightIcon(16)
+                : chevronDoubleLeftIcon(16)}
             </div>
           </button>
         </sl-tooltip>
@@ -2046,20 +2080,6 @@ export class MainDashboard extends LitElement {
           display: flex;
         }
 
-        .feedback-unread-dot {
-          position: absolute;
-          top: -4px;
-          right: -8px;
-          font-weight: bold;
-          background: var(--moss-color-accent);
-          border-radius: 4px;
-          height: 16px;
-          min-width: 18px;
-          color: var(--moss-color-text-on-accent);
-          font-size: 12px;
-          z-index: 1;
-        }
-
         /* A capture is running: shown like a recording light on the Services button. */
         .capture-live-dot {
           position: absolute;
@@ -2069,10 +2089,6 @@ export class MainDashboard extends LitElement {
           height: 8px;
           border-radius: 50%;
           background: var(--moss-color-danger);
-        }
-
-        .feedback-unread-dot.padded {
-          padding: 0 4px;
         }
 
         .overlay {
@@ -2127,7 +2143,18 @@ export class MainDashboard extends LitElement {
           width: 48px;
           height: 48px;
           cursor: pointer;
+          position: relative;
           color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
+        }
+
+        .home-unread-dot {
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: var(--moss-color-accent);
         }
 
         .home-button:hover {
@@ -2143,28 +2170,6 @@ export class MainDashboard extends LitElement {
           background: var(--moss-dark-button);
         }
 
-        .library-selected {
-          border: solid 4px var(--moss-color-app-bg);
-          color: var(--moss-color-text);
-          background: var(--moss-color-app-bg);
-        }
-
-        .library-selected:hover {
-          color: black; /* color-check-ignore: on the fixed light green of the hover */
-          background: var(--moss-main-green);
-        }
-
-        .indicator {
-          position: absolute;
-          right: 0px;
-          top: 146px;
-          height: 20px;
-          border-radius: 2px;
-          width: 12px;
-          /* The notch shape, filled with the frame color so that it joins the frame. */
-          background: var(--moss-color-app-bg);
-          mask-image: url(indicator.svg);
-        }
         .moss-sidebar-items {
           position: relative;
         }
@@ -2193,10 +2198,42 @@ export class MainDashboard extends LitElement {
           z-index: 1000;
         }
 
+        /* The side drawer slides by animating its width. Its content keeps the
+           full drawer width and is clipped, so it moves with the drawer's edge
+           instead of reflowing. Once closed it turns invisible, which takes its
+           content out of the tab order. Size containment keeps the drawer's
+           content from setting the height of the row, open or closed. */
         .side-drawer {
+          contain: size;
           position: relative;
+          display: flex;
+          flex: 0 0 auto;
+          z-index: 1;
+          width: var(--drawer-width);
+          overflow: hidden;
+          visibility: visible;
           background: var(--moss-color-surface);
           border-top: 4px solid var(--moss-color-surface);
+          transition:
+            width 0.25s ease,
+            visibility 0s;
+        }
+
+        .side-drawer > * {
+          min-width: var(--drawer-width);
+        }
+
+        .side-drawer.drawer-closed {
+          width: 0;
+          visibility: hidden;
+          transition:
+            width 0.25s ease,
+            visibility 0s linear 0.25s;
+        }
+
+        .side-drawer.drawer-resizing,
+        .asset-viewer-handle.drawer-resizing {
+          transition: none;
         }
 
         .drawer-height-constrained {
@@ -2290,11 +2327,20 @@ export class MainDashboard extends LitElement {
           color: var(--moss-color-text-on-accent);
         }
 
+        /* The tab row under the group view slides with the side drawer. The
+           row above it shrinks to make room, as it is a flex item with no
+           minimum height. */
         .asset-view-bar {
           display: flex;
+          flex: 0 0 auto;
           align-items: center;
           padding-left: 5px;
           height: 50px;
+          overflow: hidden;
+          visibility: visible;
+          transition:
+            height 0.25s ease,
+            visibility 0s;
           border-radius: 5px 0 5px 5px;
           color: var(--moss-color-text);
           background: var(--moss-color-panel);
@@ -2322,6 +2368,27 @@ export class MainDashboard extends LitElement {
           box-shadow: 0 0 3px #808080; /* color-check-ignore: shadow */
         }
 
+        /* A pull tab on the left edge of the side drawer, or of the window frame
+           when the drawer is closed, centered vertically. */
+        .asset-viewer-handle {
+          position: fixed;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 100;
+          transition: right 0.25s ease;
+        }
+
+        /* The drawer, its tab row and its pull tab move without sliding. */
+        @media (prefers-reduced-motion: reduce) {
+          .side-drawer,
+          .side-drawer.drawer-closed,
+          .asset-view-bar,
+          .asset-view-bar.bar-closed,
+          .asset-viewer-handle {
+            transition: none;
+          }
+        }
+
         .asset-viever-toggle-btn {
           all: unset;
           display: flex;
@@ -2329,11 +2396,11 @@ export class MainDashboard extends LitElement {
           justify-content: center;
           flex-direction: row;
           color: var(--moss-color-accent);
+          background: color-mix(in srgb, var(--moss-color-surface) 50%, transparent);
           cursor: pointer;
-          margin: 8px;
-          height: 25px;
-          width: 25px;
-          border-radius: 5px 0 0 5px;
+          height: 56px;
+          width: 16px;
+          border-radius: 8px 0 0 8px;
         }
 
         .asset-viever-toggle-btn:hover {
@@ -2355,6 +2422,18 @@ export class MainDashboard extends LitElement {
           /* margin: 0;
           border-radius: 5px 0 0 5px;
           height: 50px; */
+        }
+
+        .asset-viever-toggle-btn.btn-selected {
+          background: color-mix(in srgb, var(--moss-color-surface) 50%, transparent);
+        }
+
+        .asset-view-bar.bar-closed {
+          height: 0;
+          visibility: hidden;
+          transition:
+            height 0.25s ease,
+            visibility 0s linear 0.25s;
         }
 
         .btn-selected img {

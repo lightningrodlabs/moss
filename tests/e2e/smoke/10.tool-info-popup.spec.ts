@@ -43,6 +43,9 @@ test('right-click on group sidebar tool opens info dialog without install contro
     // back into the group so the group-area-sidebar (with the contextmenu
     // handler) is rendered before we right-click.
     await moss.mainWindow.locator('groups-sidebar group-sidebar-button').first().click();
+    // why: the group button's hover tooltip opens beside it, over the group's
+    // first tool button, until the pointer leaves the group button.
+    await moss.mainWindow.mouse.move(600, 400);
 
     const sidebarButton = moss.mainWindow
       .locator('group-area-sidebar applet-sidebar-button')

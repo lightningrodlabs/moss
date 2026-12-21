@@ -1130,7 +1130,8 @@ export class GroupAppletsSidebar extends LitElement {
         position: relative;
         overflow-y: auto;
         overflow-x: hidden;
-        height: calc(100vh - 32px);
+        /* Fills the sidebar, which is shorter than the window while the asset viewer footer shows. */
+        height: 100%;
       }
 
       .container-collapsed {

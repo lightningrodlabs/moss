@@ -36,7 +36,13 @@ import { DnaHashB64, decodeHashFromBase64 } from '@holochain/client';
 import { InstallToolDialog } from './elements/install-tool-dialog.js';
 import './elements/install-tool-dialog.js';
 import { ToolAndCurationInfo, ToolListUrl } from '../types';
-import { appStoreIcon, devIcon, experimentalToolIcon, stableToolIcon } from '../ui/icons.js';
+import {
+  appStoreIcon,
+  closeIcon,
+  devIcon,
+  experimentalToolIcon,
+  stableToolIcon,
+} from '../ui/icons.js';
 import '../ui/moss-dialog.js';
 import '../theme/elements/library-themes.js';
 import { MossDialog } from '../ui/moss-dialog';
@@ -212,7 +218,7 @@ export class ToolLibrary extends LitElement {
         : classificationFiltered.filter((entry) => entry.tags.includes(activeTag));
     return html`
       <div class="column" style="display: flex; margin: 16px; flex: 1;">
-        <div class="row items-center" style="gap: 12px; justify-content: center;">
+        <div class="row items-center library-controls">
           <label class="row items-center sort-control">
             <span style="margin-right: 6px; opacity: 0.6;">${msg('Sort by')}</span>
             <select
@@ -263,7 +269,7 @@ export class ToolLibrary extends LitElement {
                 : ''}"
               @click=${async () => (this.classification = 'all')}
             >
-              ${appStoreIcon(16)} <span style="margin-left:5px">${msg('all tools')}</span>
+              ${appStoreIcon(16)} <span class="all-tools-label">${msg('all tools')}</span>
             </button>
             <sl-tooltip .content=${msg('Tested and loved tools.')}>
               <button
@@ -290,7 +296,7 @@ export class ToolLibrary extends LitElement {
           </div>
         </div>
         <installable-tools
-          style="display: flex; flex: 1;"
+          style="display: flex; flex: 1; min-width: 0;"
           .devCollectives=${this.allDeveloperCollectives}
           .unifiedTools=${filteredUnifiedTools}
           .libraryReachable=${this.libraryReachable}
@@ -494,6 +500,16 @@ export class ToolLibrary extends LitElement {
       </group-context>
       <div class="column container" style="flex: 1;">
         <div class="header column center-content">
+          <button
+            class="moss-dialog-close-button close-library"
+            aria-label=${msg('Close')}
+            @click=${() =>
+              this.dispatchEvent(
+                new CustomEvent('close-library', { bubbles: true, composed: true }),
+              )}
+          >
+            ${closeIcon(24)}
+          </button>
           <div class="row" style="align-items: center; font-size: 34px;">
             <span style="flex: 1; margin-left: 10px; font-weight: bold;"> ${msg('Library')} </span>
           </div>
@@ -515,18 +531,21 @@ export class ToolLibrary extends LitElement {
               ${msg('Themes')}
             </button>
           </div>
-          <button
-            class="moss-button-secondary"
-            style="border-radius:8px; padding: 8px 10px;position: absolute; right: 20px;"
-            @click=${() => {
-              this._curationListDialog.show();
-            }}
-          >
-            <div class="row items-center">
-              ${devIcon(14)}
-              <span style="margin-left: 5px;font-size: 12px; ">${msg('Sources')}</span>
-            </div>
-          </button>
+          <sl-tooltip .content=${msg('Sources')}>
+            <button
+              class="moss-button-secondary sources-button"
+              style="padding: 8px 10px;"
+              aria-label=${msg('Sources')}
+              @click=${() => {
+                this._curationListDialog.show();
+              }}
+            >
+              <div class="row items-center">
+                ${devIcon(14)}
+                <span class="sources-label">${msg('Sources')}</span>
+              </div>
+            </button>
+          </sl-tooltip>
         </div>
         <div class="column flex-scrollable-parent" style="position:relative">
           <div class="flex-scrollable-container">
@@ -548,6 +567,40 @@ export class ToolLibrary extends LitElement {
         border-radius: 8px;
       }
 
+      /* Sources sits in the header's top left corner, across from the close
+         button, clear of the centered title and view switch. */
+      .moss-button-secondary.sources-button {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .sources-label {
+        margin-left: 5px;
+        font-size: 12px;
+      }
+      /* In a narrow window the icon alone leaves room for the title. */
+      @media (max-width: 480px) {
+        .sources-label {
+          display: none;
+        }
+      }
+
+      /* The sort, tag and classification controls wrap onto more lines in a
+         narrow window, instead of running off both sides. */
+      .library-controls {
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      /* Closes the Library and returns to My Moss. The host's 8px padding
+         places it 8px from the corner. */
+      .moss-dialog-close-button.close-library {
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+
       .container {
         /* background: var(--sl-color-tertiary-0); */
         border-radius: 8px;
@@ -555,6 +608,7 @@ export class ToolLibrary extends LitElement {
       }
 
       .header {
+        position: relative;
         height: 110px;
         /* background: var(--sl-color-tertiary-950); */
       }
@@ -634,7 +688,28 @@ export class ToolLibrary extends LitElement {
         align-items: center;
         gap: 10px;
         flex-shrink: 0;
+        /* Longer translations wrap instead of pushing past the window. */
+        flex-wrap: wrap;
+        max-width: 100%;
         padding: 3px 4px;
+      }
+      .all-tools-label {
+        margin-left: 5px;
+      }
+      @media (max-width: 480px) {
+        .tool-classification-selector {
+          gap: 2px;
+        }
+        .tool-classification-selector .classification-button {
+          padding: 8px 6px;
+        }
+        /* The labels alone say which list is shown, so the icons give way. */
+        .tool-classification-selector .classification-button svg {
+          display: none;
+        }
+        .tool-classification-selector .all-tools-label {
+          margin-left: 0;
+        }
       }
       .classification-button {
         height: 32px;

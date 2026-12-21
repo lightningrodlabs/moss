@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { CAPTURE_VIEWPORT, DIALOG_SETTLE_MS, themeShot } from '../helpers/screenshots';
 import { enterGroup, hideDialog, openGroupSettings } from '../helpers/tourSteps';
 import { loudTheme } from '../helpers/themeAuditReport';
+import { goHome } from '../helpers/settings';
 
 /**
  * Capture points that only the theme audit needs: screens and states that
@@ -557,6 +558,7 @@ async function captureGroupShelf(w: Page, themes: Locator, mine: Locator) {
  * back to the group.
  */
 export async function captureLibraryThemes(w: Page) {
+  await goHome(w);
   await w.getByRole('button', { name: 'Library', exact: true }).click();
   const library = w.locator('tool-library');
   await library.getByRole('button', { name: 'Themes', exact: true }).click();
