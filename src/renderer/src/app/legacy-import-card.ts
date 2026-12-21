@@ -121,7 +121,7 @@ export class LegacyImportCard extends LitElement {
           <li>${msg('Your groups, with their names, icons and your profile in each.')}</li>
           <li>
             ${msg(
-              'The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not install.',
+              'The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not join.',
             )}
           </li>
         </ul>

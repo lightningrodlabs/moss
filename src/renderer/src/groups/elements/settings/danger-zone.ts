@@ -148,7 +148,7 @@ export class DangerTone extends LitElement {
       const groupDescription = groupDescriptionRecord?.entry.data;
 
       // 2. Get list of applet hashes in this group
-      this.cloneStep = msg('Reading installed tools...');
+      this.cloneStep = msg('Reading the Tools you joined...');
       const appletHashes = await this._groupStore.groupClient.getMyJoinedAppletsHashes();
 
       // 3. Fetch the full Applet entry for each hash

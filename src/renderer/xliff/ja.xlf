@@ -10,10 +10,6 @@
   <source>Error fetching your groups</source>
   <target>グループの取得中にエラーが発生しました</target>
 </trans-unit>
-<trans-unit id="sac4ffb6126da9502">
-  <source>Select the Group to which to add an instance of this Tool:</source>
-  <target>このツールのインスタンスを追加するグループを選択してください:</target>
-</trans-unit>
 <trans-unit id="saf29d48ad1df5d19">
   <source>Error fetching the tool logo</source>
   <target>ツールロゴの取得中にエラーが発生しました</target>
@@ -193,14 +189,6 @@
 <trans-unit id="sf8bb1851d084043f">
   <source>Note: </source>
   <target>注: </target>
-</trans-unit>
-<trans-unit id="s3a5ee4be3d2b0782">
-  <source>Adding a new Tool to a group </source>
-  <target>グループに新しいツールを追加すると、</target>
-</trans-unit>
-<trans-unit id="sc7ad8e8ab04ac0c7">
-  <source>creates a new unique instance </source>
-  <target>そのツールの新しいユニークなインスタンスが作成され、</target>
 </trans-unit>
 <trans-unit id="sdf60b24054c98179">
   <source>of that Tool which other group members may join directly from the group's main page.</source>
@@ -717,10 +705,6 @@
 <trans-unit id="s6a5d4d5cd480dc6d">
   <source>Show ignored Tools</source>
   <target>無視されたツールを表示</target>
-</trans-unit>
-<trans-unit id="s31e38b72638e66d0">
-  <source>added an instance of </source>
-  <target>インスタンスを追加しました: </target>
 </trans-unit>
 <trans-unit id="s016f5be842987ba5">
   <source>Participants </source>
@@ -1544,14 +1528,6 @@ starts now</source>
   <source>experimental</source>
   <target>実験的</target>
 </trans-unit>
-<trans-unit id="s8df459c51892e843">
-  <source>That tool has already been added to the group.</source>
-  <target>そのツールは既にグループに追加されています。</target>
-</trans-unit>
-<trans-unit id="s740294f161364e7c">
-  <source>Are you sure you want to create another instance of that tool?</source>
-  <target>このツールの新しいインスタンスを作成しますか？</target>
-</trans-unit>
 <trans-unit id="saf5fa57a62fc35ed">
   <source>Tool already exists</source>
   <target>ツールは既に存在します</target>
@@ -1627,10 +1603,6 @@ starts now</source>
 <trans-unit id="sfbc572878dce8881">
   <source>Reading group profile...</source>
   <target>グループプロファイルを読み込み中…</target>
-</trans-unit>
-<trans-unit id="sd220e2806cdd933c">
-  <source>Reading installed tools...</source>
-  <target>インストール済みツールを読み込み中…</target>
 </trans-unit>
 <trans-unit id="s0fcbfe294394850d">
   <source>Creating new group "<x id="0" equiv-text="${newName}"/>"...</source>
@@ -1727,10 +1699,6 @@ starts now</source>
 <trans-unit id="sff553f4a093c366f">
   <source>Joined (profile not yet synced)</source>
   <target>参加済み (プロファイル未同期)</target>
-</trans-unit>
-<trans-unit id="s91fcb98e2aede8d1">
-  <source>Already installed</source>
-  <target>インストール済み</target>
 </trans-unit>
 <trans-unit id="s19e08e5eacff6b7f">
   <source>Network Configuration</source>
@@ -1899,10 +1867,6 @@ starts now</source>
 <trans-unit id="sb6bc98edf4790c72">
   <source>Name already exists</source>
   <target>名前は既に存在します</target>
-</trans-unit>
-<trans-unit id="s880048a4582bed09">
-  <source>You need to choose a name for the Tool instance.</source>
-  <target>ツールインスタンスの名前を選択する必要があります。</target>
 </trans-unit>
 <trans-unit id="s716a6024e3fe999c">
   <source>Show</source>
@@ -2175,10 +2139,6 @@ starts now</source>
 <trans-unit id="s727816ed3061a25d">
   <source>this tool</source>
   <target>このツール</target>
-</trans-unit>
-<trans-unit id="sadb2a74df6061e8d">
-  <source>Installed version</source>
-  <target>インストール済みバージョン</target>
 </trans-unit>
 <trans-unit id="sf4122b220926be97">
   <source>Version</source>
@@ -2925,10 +2885,6 @@ starts now</source>
   <source>Import</source>
   <target>インポート</target>
 </trans-unit>
-<trans-unit id="s0194f7d4395c9c88">
-  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not install.</source>
-  <target>各グループのツール（このバージョンの Moss で利用できる場合）。インポート後、Moss はインストールできなかったツールを一覧表示します。</target>
-</trans-unit>
 <trans-unit id="s91db1ebbf945daae">
   <source>The Tools of a stewarded group that you did not create. They appear when the person who created the group imports it into this version of Moss.</source>
   <target>自分が作成していないスチュワード付きグループのツール。グループを作成した人がこのバージョンの Moss にインポートすると表示されます。</target>
@@ -2940,10 +2896,6 @@ starts now</source>
 <trans-unit id="s4eb955e68015ab8f">
   <source>Not available for this version of Moss:</source>
   <target>このバージョンの Moss では利用できません:</target>
-</trans-unit>
-<trans-unit id="s57bc3d2af21d632e">
-  <source>You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.</source>
-  <target>このグループはあなたが作成したものではないため、Moss はツールをインストールしませんでした。グループを作成した人がこのバージョンの Moss にインポートすると表示されます。</target>
 </trans-unit>
 <trans-unit id="s931926d743ce9a0a">
   <source>Import finished</source>
@@ -3080,10 +3032,6 @@ starts now</source>
 <trans-unit id="s7f59f507e02a2f38">
   <source>View</source>
   <target>表示</target>
-</trans-unit>
-<trans-unit id="sebff61b46bb2a1be">
-  <source>These choices are written into the DNA properties of this Tool instance. DNA properties are part of its identity on the network, so everyone who joins the instance gets exactly the same values.</source>
-  <target>これらの選択は、このツールインスタンスのDNAプロパティに書き込まれます。DNAプロパティはネットワーク上での識別情報の一部なので、インスタンスに参加する全員がまったく同じ値を受け取ります。</target>
 </trans-unit>
 <trans-unit id="s5fe59e9e7e8ab433">
   <source>All group members will be able to see the DNA properties in the Tool’s Advanced settings, under DNA Properties.</source>
@@ -4757,13 +4705,61 @@ starts now</source>
   <source>You have not joined any Tools in this group. To add a Tool to this group, go to the Library.</source>
   <target>このグループではまだどのツールにも参加していません。このグループにツールを追加するには、ライブラリを開いてください。</target>
 </trans-unit>
-<trans-unit id="s0485a6093360298c">
-  <source>Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that instance of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent instances of the same Tool.</source>
-  <target>ツールライブラリからツールをグループに追加するたびに、そのツールのインスタンス専用の新しい P2P ネットワークが作成されます。他のグループメンバーが同じネットワークに参加するには、グループのメインページの「参加できるツール」セクションから参加する必要があります。2 人のメンバーがそれぞれ同じツールをライブラリから追加すると、独立した 2 つの P2P ネットワークができます。このように、1 つのグループに同じツールの独立したインスタンスを複数持つことができます。</target>
-</trans-unit>
 <trans-unit id="s5ae656b398db4339">
   <source>The tool library is unavailable, and no Tools are downloaded on this computer yet.</source>
   <target>ツールライブラリを利用できず、このコンピューターにはまだツールがダウンロードされていません。</target>
+</trans-unit>
+<trans-unit id="sce416e21d0829a3c">
+  <source>This Tool is already in the group. You can join it, or add a second, separate copy that does not share data with the first.</source>
+  <target>このツールはすでにグループにあります。参加するか、最初のものとデータを共有しない別のコピーを追加できます。</target>
+</trans-unit>
+<trans-unit id="se61c4737c2866f14">
+  <source>Add Another Copy</source>
+  <target>別のコピーを追加</target>
+</trans-unit>
+<trans-unit id="s5a12d63aa129f21e">
+  <source>Select the Group to add this Tool to:</source>
+  <target>このツールを追加するグループを選択してください:</target>
+</trans-unit>
+<trans-unit id="sd551ded7d8470ba2">
+  <source>Your version</source>
+  <target>使用中のバージョン</target>
+</trans-unit>
+<trans-unit id="sb19d0f560b496373">
+  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not join.</source>
+  <target>各グループのツール（このバージョンの Moss で利用できる場合）。インポート後、Moss は参加できなかったツールを一覧表示します。</target>
+</trans-unit>
+<trans-unit id="s673bc8ec6c4ccf35">
+  <source>You did not create this group, so Moss did not join its Tools for you. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>このグループはあなたが作成したものではないため、Moss はあなたの代わりにツールに参加しませんでした。グループを作成した人がこのバージョンの Moss にインポートすると表示されます。</target>
+</trans-unit>
+<trans-unit id="s6caa1a9575f4be9f">
+  <source>added </source>
+  <target>追加しました: </target>
+</trans-unit>
+<trans-unit id="s4593e87b61ad9f95">
+  <source>Reading the Tools you joined...</source>
+  <target>参加しているツールを読み込み中…</target>
+</trans-unit>
+<trans-unit id="s4fd80f4b6cf005e8">
+  <source>These choices are written into the DNA properties of this Tool. DNA properties are part of its identity on the network, so everyone who joins it gets exactly the same values.</source>
+  <target>これらの選択は、このツールのDNAプロパティに書き込まれます。DNAプロパティはネットワーク上での識別情報の一部なので、このツールに参加する全員がまったく同じ値を受け取ります。</target>
+</trans-unit>
+<trans-unit id="s6862cd568683c308">
+  <source>You need to choose a name for the Tool.</source>
+  <target>ツールの名前を選択する必要があります。</target>
+</trans-unit>
+<trans-unit id="s8e21e17da6bbcc64">
+  <source>Adding a Tool to a group </source>
+  <target>グループにツールを追加すると、</target>
+</trans-unit>
+<trans-unit id="s7a74e741577a854d">
+  <source>creates a new, separate copy </source>
+  <target>そのツールの新しい別のコピーが作成され、</target>
+</trans-unit>
+<trans-unit id="s5a2a6c97de667433">
+  <source>Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that copy of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent copies of the same Tool.</source>
+  <target>ツールライブラリからツールをグループに追加するたびに、そのツールのコピー専用の新しい P2P ネットワークが作成されます。他のグループメンバーが同じネットワークに参加するには、グループのメインページの「参加できるツール」セクションから参加する必要があります。2 人のメンバーがそれぞれ同じツールをライブラリから追加すると、独立した 2 つの P2P ネットワークができます。このように、1 つのグループに同じツールの独立したコピーを複数持つことができます。</target>
 </trans-unit>
 </body>
 </file>

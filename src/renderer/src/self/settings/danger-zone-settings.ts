@@ -160,7 +160,7 @@ export class MossDangerZoneSettings extends LitElement {
                               : r.status === 'imported-disabled'
                                 ? msg('Imported (left paused)')
                                 : r.status === 'already-installed'
-                                  ? msg('Already installed')
+                                  ? msg('Already in this profile.')
                                   : msg('Error')}
                         ${r.error
                           ? html` —

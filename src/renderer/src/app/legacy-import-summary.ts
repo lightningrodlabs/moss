@@ -77,7 +77,7 @@ export class LegacyImportSummary extends LitElement {
           ${r.toolsAwaitingProgenitor
             ? html`<li class="problem">
                 ${msg(
-                  'You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.',
+                  'You did not create this group, so Moss did not join its Tools for you. They appear when the person who created the group imports it into this version of Moss.',
                 )}
               </li>`
             : nothing}

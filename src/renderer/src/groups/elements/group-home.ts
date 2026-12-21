@@ -764,7 +764,7 @@ export class GroupHome extends LitElement {
                                 style="margin-right: 5px;"
                                 .agentPubKey=${info.agentKey}
                               ></agent-avatar>
-                              <span>${msg('added an instance of ')}</span>
+                              <span>${msg('added ')}</span>
                               <span
                                 style="margin-left: 5px; font-weight: bold; ${info
                                   .toolInfoAndVersions?.title

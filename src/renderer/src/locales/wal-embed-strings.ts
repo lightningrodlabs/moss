@@ -12,6 +12,7 @@ import { msg } from '@lit/localize';
 const _WAL_EMBED_STRINGS = [
   msg('It may not yet have been synchronized from other peers.'),
   msg('This asset cannot be loaded until you join the Tool that created it.'),
+  msg('Join'),
 ];
 
 void _WAL_EMBED_STRINGS;

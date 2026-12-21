@@ -37,7 +37,7 @@ export class InstallOptionsInfo extends LitElement {
         <div slot="content" class="column info-about" style="gap: 16px;">
           <p>
             ${msg(
-              'These choices are written into the DNA properties of this Tool instance. DNA properties are part of its identity on the network, so everyone who joins the instance gets exactly the same values.',
+              'These choices are written into the DNA properties of this Tool. DNA properties are part of its identity on the network, so everyone who joins it gets exactly the same values.',
             )}
           </p>
           <p>

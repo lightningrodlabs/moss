@@ -464,7 +464,7 @@ export class InstallToolDialog extends LitElement {
                   e.target.setCustomValidity(msg('Name already exists'));
                 } else if (e.target.value === '') {
                   e.target.setCustomValidity(
-                    msg('You need to choose a name for the Tool instance.'),
+                    msg('You need to choose a name for the Tool.'),
                   );
                 } else {
                   e.target.setCustomValidity('');
@@ -602,14 +602,14 @@ export class InstallToolDialog extends LitElement {
                   <div class="form-text" style="margin-top: -20px; margin-bottom: 30px;">
                     <span style="text-decoration: underline; font-weight: bold;"
                       >${msg('Note: ')}</span
-                    >${msg('Adding a new Tool to a group ')}<b>${msg(
-                      'creates a new unique instance ',
+                    >${msg('Adding a Tool to a group ')}<b>${msg(
+                      'creates a new, separate copy ',
                     )}</b>${msg(
                       "of that Tool which other group members may join directly from the group's main page.",
                     )}
                     <sl-tooltip
                       content=${msg(
-                        `Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that instance of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent instances of the same Tool.`,
+                        `Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that copy of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent copies of the same Tool.`,
                       )}
                     >
                       <span

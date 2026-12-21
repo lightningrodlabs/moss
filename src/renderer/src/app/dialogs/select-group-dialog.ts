@@ -118,7 +118,7 @@ export class SelectGroupDialog extends LitElement {
   render() {
     return html`<moss-dialog id="dialog" width="480px" contentPadding="32px 40px">
       <span slot="header">${msg('Select Group')}</span>
-      <div slot="content">${msg('Select the Group to which to add an instance of this Tool:')}</div>
+      <div slot="content">${msg('Select the Group to add this Tool to:')}</div>
       <div slot="content" class="column" style="margin-top: 10px;">
         ${this.renderDialogContent()}
         <sl-button

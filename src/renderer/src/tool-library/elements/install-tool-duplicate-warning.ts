@@ -48,8 +48,9 @@ export class InstallToolDuplicateWarning extends LitElement {
     return html`
       <div class="column" style="gap: 20px;">
         <div class="form-text" style="font-size: 16px; line-height: 1.5;">
-          ${msg('That tool has already been added to the group.')}
-          ${msg('Are you sure you want to create another instance of that tool?')}
+          ${msg(
+            'This Tool is already in the group. You can join it, or add a second, separate copy that does not share data with the first.',
+          )}
         </div>
 
         <div class="column tool" style="flex: 1;">
@@ -104,7 +105,7 @@ export class InstallToolDuplicateWarning extends LitElement {
             ?disabled=${this.activating}
             @click=${() => this.emit('create-new')}
           >
-            ${msg('Create New')}
+            ${msg('Add Another Copy')}
           </button>
           <button
             class="moss-button"
