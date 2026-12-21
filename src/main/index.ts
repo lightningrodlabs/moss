@@ -757,6 +757,9 @@ if (!RUNNING_WITH_COMMAND) {
     let mainWindow = new BrowserWindow({
       width: 1200,
       height: 800,
+      // Narrow enough for a portrait monitor or a squeezed window, the
+      // narrowest layout the renderer is made to fit.
+      minWidth: 360,
       icon,
       webPreferences: {
         preload: path.resolve(__dirname, '../preload/admin.js'),

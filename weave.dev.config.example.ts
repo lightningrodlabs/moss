@@ -55,6 +55,7 @@ export default defineConfig({
       name: 'Example Applet',
       subtitle: 'Just an Example',
       description: 'Just an example applet to show the various affordances of Moss',
+      crossGroupView: true,
       icon: {
         type: 'filesystem',
         path: './example/ui/icon.png',
@@ -68,6 +69,7 @@ export default defineConfig({
       name: 'Example Applet Hot Reload',
       subtitle: 'Just an Example',
       description: 'Just an example applet to show the various affordances of Moss',
+      crossGroupView: true,
       icon: {
         type: 'filesystem',
         path: './example/ui/icon.png',

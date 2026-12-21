@@ -441,6 +441,22 @@ export type ToolInfoAndVersions = {
    * If this Tool should be deprecated, add a deprecation reason here.
    */
   deprecation?: string;
+  /**
+   * True if the Tool offers a cross-group view: one view of all of a user's
+   * installs of the Tool, shown on the My Moss page. Set it to the same value
+   * as `crossGroupView` in the Tool's weave.config.json, so that Moss can show
+   * it before the Tool is installed.
+   */
+  crossGroupView?: boolean;
+  /**
+   * Set for a global Tool: a Tool with one public network for everyone, which
+   * a user adds to My Moss instead of to a group. Every version in this
+   * `versionBranch` joins the network with `networkSeed`. A new DNA needs a new
+   * `versionBranch`, and its entry can bring a new seed.
+   */
+  global?: {
+    networkSeed: string;
+  };
 };
 
 export type ToolVersionInfo = {

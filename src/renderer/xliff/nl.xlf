@@ -1934,7 +1934,7 @@ begint nu</target>
 </trans-unit>
 <trans-unit id="scde621ffddd995ac">
   <source>Save &amp; Relaunch</source>
-  <target>Opslaan &amp; opnieuw starten</target>
+  <target>Opslaan en opnieuw starten</target>
 </trans-unit>
 <trans-unit id="se32638c57d4ec6ba">
   <source>Importing groups...</source>
@@ -2258,7 +2258,7 @@ begint nu</target>
 </trans-unit>
 <trans-unit id="s961ac510ab936918">
   <source>Lock size &amp; position</source>
-  <target>Grootte &amp; positie vergrendelen</target>
+  <target>Grootte en positie vergrendelen</target>
 </trans-unit>
 <trans-unit id="s59f27fef322a1447">
   <source>Replace asset</source>
@@ -4528,8 +4528,8 @@ begint nu</target>
   <target>Tool geïnstalleerd en geactiveerd.</target>
 </trans-unit>
 <trans-unit id="s73cdc8069c2966b5">
-  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
-  <target><x id="0" equiv-text="${g.callerName}"/> intrekken</target>
+  <source>Revoke <x id="0" equiv-text="${name}"/></source>
+  <target><x id="0" equiv-text="${name}"/> intrekken</target>
 </trans-unit>
 <trans-unit id="sa583b32dc05f6b74">
   <source>No tool has asked yet.</source>
@@ -4771,6 +4771,46 @@ begint nu</target>
   <source>To run your own broker, read the
                     <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
   <target>Lees de <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>README van turn-broker<x id="1" equiv-text="&lt;/a&gt;"/> om je eigen broker te draaien.</target>
+</trans-unit>
+<trans-unit id="s1826d7b05df57657">
+  <source>My Moss</source>
+  <target>Mijn Moss</target>
+</trans-unit>
+<trans-unit id="s15ae93c9fa12c5c1">
+  <source><x id="0" equiv-text="${toolName}"/>: 1 install</source>
+  <target><x id="0" equiv-text="${toolName}"/>: 1 installatie</target>
+</trans-unit>
+<trans-unit id="s0fcb16143cd47799">
+  <source><x id="0" equiv-text="${toolName}"/>: <x id="1" equiv-text="${count}"/> installs</source>
+  <target><x id="0" equiv-text="${toolName}"/>: <x id="1" equiv-text="${count}"/> installaties</target>
+</trans-unit>
+<trans-unit id="s3ff42340a0d0a9f7">
+  <source>Search &amp; Pocket</source>
+  <target>Zoeken en Pocket</target>
+</trans-unit>
+<trans-unit id="sfc2bac666e4559b0">
+  <source>Installed in 1 group</source>
+  <target>Geïnstalleerd in 1 groep</target>
+</trans-unit>
+<trans-unit id="s29ad374ed43037f6">
+  <source>Installed in <x id="0" equiv-text="${count}"/> groups</source>
+  <target>Geïnstalleerd in <x id="0" equiv-text="${count}"/> groepen</target>
+</trans-unit>
+<trans-unit id="s16808acdc4aadf93">
+  <source>Unified views</source>
+  <target>Samengevoegde weergaven</target>
+</trans-unit>
+<trans-unit id="sb3fcbe0c2db94e11">
+  <source>Brings all your installs of this tool together in one view.</source>
+  <target>Brengt al je installaties van deze tool samen in één weergave.</target>
+</trans-unit>
+<trans-unit id="se96e53cac510154d">
+  <source>Unified view available</source>
+  <target>Samengevoegde weergave beschikbaar</target>
+</trans-unit>
+<trans-unit id="s8a82446de6cde4a8">
+  <source>My Moss: new feedback replies</source>
+  <target>Mijn Moss: nieuwe reacties op feedback</target>
 </trans-unit>
 </body>
 </file>

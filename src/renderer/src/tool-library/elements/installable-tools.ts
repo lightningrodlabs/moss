@@ -2,8 +2,8 @@ import { html, LitElement, css } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { consume } from '@lit/context';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import { localized, msg } from '@lit/localize';
-import { DnaHashB64 } from '@holochain/client';
+import { localized, msg, str } from '@lit/localize';
+import { DnaHashB64, decodeHashFromBase64 } from '@holochain/client';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@shoelace-style/shoelace/dist/components/card/card.js';
@@ -20,7 +20,8 @@ import { mossStoreContext } from '../../context.js';
 import { ToolAndCurationInfo, UnifiedToolEntry } from '../../types.js';
 import { getPrimaryVersionBranch, extractMajorVersion, markdownParseSafe } from '../../utils.js';
 import { experimentalToolIcon } from '../../ui/icons.js';
-import { mdiHarddisk } from '@mdi/js';
+import { mdiAccountGroup, mdiHarddisk, mdiLayersTriple } from '@mdi/js';
+import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
 import './library-tool-details.js';
 import { LibraryToolDetails } from './library-tool-details.js';
@@ -34,6 +35,18 @@ import '../../ui/moss-dialog.js';
 export class InstallableTools extends LitElement {
   @consume({ context: mossStoreContext, subscribe: true })
   mossStore!: MossStore;
+
+  _installedToolGroups = new StoreSubscriber(
+    this,
+    () => this.mossStore.installedToolGroups,
+    () => [this.mossStore],
+  );
+
+  _groupProfiles = new StoreSubscriber(
+    this,
+    () => this.mossStore.allGroupsProfiles,
+    () => [this.mossStore],
+  );
 
   @property()
   installableTools: ToolAndCurationInfo[] = []; // Keep for backward compatibility but prefer unifiedTools
@@ -78,6 +91,69 @@ export class InstallableTools extends LitElement {
         <div class="tool-developer">
           <span style="opacity:.4">${msg('by')}</span>
           <a href="${collective.contact.website}">${collective.name}</a>
+        </div>
+      </sl-tooltip>
+    `;
+  }
+
+  /**
+   * What the Tool list advertises about the Tool: its tags, and whether it
+   * offers a unified view. Facts about this computer go in renderStatusRow.
+   */
+  renderAdvertisedTags(tool: UnifiedToolEntry) {
+    const onMyMoss = !!getPrimaryVersionBranch(tool)?.toolInfoAndVersions.crossGroupView;
+    if (tool.tags.length === 0 && !onMyMoss) return '';
+    return html`
+      <div class="row tool-tag-list" style="margin-top:6px">
+        ${onMyMoss
+          ? html`<sl-tooltip
+              content=${msg('Brings all your installs of this tool together in one view.')}
+            >
+              <div class="tool-tag row items-center" style="gap: 4px;">
+                <sl-icon .src=${wrapPathInSvg(mdiLayersTriple)}></sl-icon>${msg(
+                  'Unified view available',
+                )}
+              </div>
+            </sl-tooltip>`
+          : ''}
+        ${tool.tags.map((tag) => html`<div class="tool-tag">${tag}</div>`)}
+      </div>
+    `;
+  }
+
+  /** Facts about this computer: whether the Tool is here, and in which of your groups. */
+  renderStatusRow(tool: UnifiedToolEntry) {
+    const source = this.renderSourceBadge(tool);
+    const installed = this.renderInstalledBadge(tool);
+    if (!source && !installed) return '';
+    return html`<div class="row tool-status-row">${source} ${installed}</div>`;
+  }
+
+  /** The groups this Tool is installed in, named in the badge's tooltip. */
+  renderInstalledBadge(tool: UnifiedToolEntry) {
+    if (this._installedToolGroups.value.status !== 'complete') return '';
+    const byTool = this._installedToolGroups.value.value;
+    const groups = new Set<DnaHashB64>();
+    for (const branch of tool.versionBranches.values()) {
+      for (const group of byTool[branch.toolCompatibilityId] ?? []) groups.add(group);
+    }
+    if (groups.size === 0) return '';
+    const profiles =
+      this._groupProfiles.value.status === 'complete' ? this._groupProfiles.value.value : undefined;
+    const names = Array.from(groups).map(
+      (group) => profiles?.get(decodeHashFromBase64(group))?.name ?? msg('Unknown group'),
+    );
+    const count = groups.size;
+    return html`
+      <sl-tooltip>
+        <div slot="content">${names.map((name) => html`<div>${name}</div>`)}</div>
+        <div class="local-badge">
+          <sl-icon .src=${wrapPathInSvg(mdiAccountGroup)}></sl-icon>
+          <span
+            >${count === 1
+              ? msg('Installed in 1 group')
+              : msg(str`Installed in ${count} groups`)}</span
+          >
         </div>
       </sl-tooltip>
     `;
@@ -177,18 +253,13 @@ export class InstallableTools extends LitElement {
               ${tool.title} v${primaryBranch.latestVersion.version}${versionBadge}
             </div>
             <div class="tool-description">${unsafeHTML(markdownParseSafe(tool.description))}</div>
-            ${tool.tags.length > 0
-              ? html`
-                  <div class="row tool-tag-list" style="margin-top:6px">
-                    ${tool.tags.map((tag) => html`<div class="tool-tag">${tag}</div>`)}
-                  </div>
-                `
-              : ''}
-            ${this.renderDeveloperLine(tool)} ${this.renderSourceBadge(tool)}
+            ${this.renderAdvertisedTags(tool)} ${this.renderDeveloperLine(tool)}
           </div>
+          ${this.renderStatusRow(tool)}
         </div>
         <select-group
           class="show-on-hover"
+          .buttonWidth=${'fill'}
           @group-selected=${async (e: CustomEvent) => {
             this.dispatchEvent(
               new CustomEvent('install-tool-to-group', {
@@ -202,7 +273,7 @@ export class InstallableTools extends LitElement {
             );
           }}
           class=""
-          style="margin:auto; width: 263px; min-height: 32px; margin-top: 20px; margin-bottom: 20px; position:absolute; bottom:30px;left: -22px; right: 0px; background: var(--moss-color-surface); border-radius: 8px;"
+          style="min-height: 32px; margin: 20px 0; position: absolute; bottom: 30px; left: 40px; right: 40px; background: var(--moss-color-surface); border-radius: 8px;"
           id="select-group"
         ></select-group>
       </div>
@@ -279,8 +350,7 @@ export class InstallableTools extends LitElement {
         <div slot="header">
           ${this.selectedTool
             ? html`
-                ${this.selectedTool.title} ${this.renderSourceBadge(this.selectedTool)}
-                ${this.renderDeveloperLine(this.selectedTool)}
+                ${this.selectedTool.title} ${this.renderDeveloperLine(this.selectedTool)}
                 ${this.selectedTool.curationInfos[0]
                   ? html`<div class="tool-developer" style="color: var(--moss-color-text-subtle)">
                       (curator:<a
@@ -290,6 +360,8 @@ export class InstallableTools extends LitElement {
                       >)
                     </div>`
                   : ''}
+                ${this.renderAdvertisedTags(this.selectedTool)}
+                ${this.renderStatusRow(this.selectedTool)}
               `
             : msg('Unknown Tool')}
         </div>
@@ -306,7 +378,7 @@ export class InstallableTools extends LitElement {
         ></library-tool-details>
       </moss-dialog>
       <div
-        style="display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; flex: 1;justify-content: center;"
+        style="display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; flex: 1; min-width: 0; justify-content: center;"
       >
         ${nonDeprecatedTools.length === 0
           ? html`
@@ -327,6 +399,15 @@ export class InstallableTools extends LitElement {
   static styles = [
     libraryStyles,
     css`
+      /* This computer's facts about a Tool, kept apart from what its list advertises. */
+      .tool-status-row {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--moss-color-border);
+      }
+
       .local-badge {
         /* Inline so the badge is only as wide as its text: it sits beside a
            title in the details dialog and beside the icon on a card, and a
@@ -348,12 +429,17 @@ export class InstallableTools extends LitElement {
       }
       .tool {
         width: 303px;
-        height: 360px;
-        margin-right: 20px;
-        margin-top: 20px;
+        /* In a narrow window the card, its 40px of padding and its 20px
+           margin fit in the list instead of making it scroll sideways. */
+        max-width: calc(100% - 60px);
+        /* The bottom padding keeps text clear of the install button, which
+           sits over the card on hover, when text wraps in a narrow window. */
+        min-height: 230px;
+        /* Even side margins keep a lone card centered in a narrow window. */
+        margin: 20px 10px 0 10px;
         color: var(--moss-color-text);
         border-radius: 20px;
-        padding: 20px;
+        padding: 20px 20px 150px 20px;
         border: none;
         background-color: color-mix(in srgb, var(--moss-color-surface) 70%, transparent);
         position: relative;
@@ -362,6 +448,12 @@ export class InstallableTools extends LitElement {
 
       .tool:hover {
         background-color: var(--moss-color-surface);
+      }
+      /* The install button wraps to three lines in the narrowest cards. */
+      @media (max-width: 400px) {
+        .tool {
+          padding-bottom: 180px;
+        }
       }
       .tool-info-area {
         margin-top: 19px;

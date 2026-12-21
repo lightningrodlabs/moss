@@ -6,6 +6,9 @@ export const welcomeViewStyles = css`
     display: flex;
     flex: 1;
     position: relative;
+    /* The narrow-layout rules below follow the width of the home page itself,
+       which the side drawer narrows as well as the window. */
+    container-type: inline-size;
     border-radius: 5px 0 0 0;
     /* opacity: 0.8; */
     background: url('/mosshome.jpg') no-repeat center center fixed;
@@ -620,12 +623,21 @@ export const welcomeViewStyles = css`
     white-space: pre-line;
   }
 
-  .quote-of-the-day-container:hover > .quote-of-the-day {
+  /* The reload button sits to the right of the quote, so the quote stays centered. */
+  .quote-row {
+    position: relative;
+  }
+
+  .quote-row:hover > .quote-of-the-day {
     background: var(--moss-color-surface);
   }
 
   .quote-buttons {
-    margin-top: 4px;
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 6px;
     display: flex;
     gap: 4px;
     justify-content: center;
@@ -653,7 +665,71 @@ export const welcomeViewStyles = css`
     color: var(--moss-color-text-on-accent);
   }
 
-  .quote-of-the-day-container:hover > .quote-buttons {
+  .cross-group-tools-block {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Says why only some tools appear here, while the icons are hovered or focused. */
+  .cross-group-tools-caption {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    font-size: 12px;
+    color: var(--moss-color-text);
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--moss-color-surface) 55%, transparent);
+  }
+
+  .cross-group-tools-block:hover > .cross-group-tools-caption,
+  .cross-group-tools-block:focus-within > .cross-group-tools-caption {
+    opacity: 1;
+  }
+
+  .cross-group-tools {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* A translucent tile with a soft glow lifts each icon off the photo. */
+  .cross-group-tool {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    padding: 6px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--moss-color-surface) 55%, transparent);
+    box-shadow: 0 0 14px 2px color-mix(in srgb, var(--moss-color-surface) 70%, transparent);
+    transition:
+      background 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .cross-group-tool:hover {
+    background: color-mix(in srgb, var(--moss-color-surface) 85%, transparent);
+    box-shadow: 0 0 18px 4px var(--moss-color-surface);
+    transform: scale(1.06);
+  }
+
+  .cross-group-tool:focus-visible {
+    outline: 2px solid var(--moss-color-accent);
+  }
+
+  .top-right-slot {
+    display: block;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 100;
+  }
+
+  .quote-row:hover > .quote-buttons {
     opacity: 1;
   }
 
@@ -704,6 +780,11 @@ export const welcomeViewStyles = css`
     z-index: 1;
   }
 
+  /* Keeps the greeting clear of the cross-group tool icons under the quote. */
+  .welcome-message.below-tools {
+    top: max(calc(25vh - 60px), 168px);
+  }
+
   .moss-icon {
     width: 160px;
     height: 160px;
@@ -731,6 +812,36 @@ export const welcomeViewStyles = css`
     cursor: pointer;
     text-align: center;
     transition: background 0.2s;
+  }
+  .feedback-label {
+    margin-left: 5px;
+  }
+  /* The quote moves below the corner buttons once it would run into them. */
+  @container (max-width: 780px) {
+    .quote-of-the-day-container {
+      margin-top: 56px;
+    }
+    .welcome-message {
+      top: max(calc(25vh - 60px), 148px);
+    }
+    .welcome-message.below-tools {
+      top: max(calc(25vh - 60px), 212px);
+    }
+  }
+  /* The quote fits the page, and Feedback leaves room for the corner buttons. */
+  @container (max-width: 480px) {
+    .quote-of-the-day {
+      width: calc(100cqw - 80px);
+    }
+    /* No room beside the quote, so the reload button sits on its edge. */
+    .quote-buttons {
+      left: auto;
+      right: -13px;
+      margin-left: 0;
+    }
+    .feedback-label {
+      display: none;
+    }
   }
   .feedback-btn:hover {
     background: color-mix(in srgb, var(--moss-color-button-bg) 80%, transparent);
@@ -1087,13 +1198,26 @@ export const welcomeViewStyles = css`
     width: 72px;
     height: 72px;
     border-radius: 16px;
-    background: var(--moss-color-text);
+    /* Translucent like the corner buttons in home-actions.ts, per scheme. */
+    background: color-mix(in srgb, var(--moss-color-button-bg) 35%, transparent);
     color: var(--moss-color-text-on-accent);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 2;
+  }
+
+  .experimental-button:hover {
+    background: color-mix(in srgb, var(--moss-color-button-bg) 60%, transparent);
+  }
+
+  :host-context(html[data-moss-color-scheme='dark']) .experimental-button {
+    background: color-mix(in srgb, var(--moss-color-button-bg) 60%, transparent);
+  }
+
+  :host-context(html[data-moss-color-scheme='dark']) .experimental-button:hover {
+    background: color-mix(in srgb, var(--moss-color-button-bg) 80%, transparent);
   }
 
   .experimental-button:focus-visible {

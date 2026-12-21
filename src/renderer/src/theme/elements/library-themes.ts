@@ -208,7 +208,7 @@ export class MossLibraryThemes extends LitElement {
   render() {
     const catalog = themeCatalog(this._myThemes, this._themes ?? [], this._groups);
     const empty = this._themes?.length === 0 && catalog.toAdd.length === 0;
-    return html`<div class="column">
+    return html`<div class="column themes-page">
       <div class="title">${msg('Available themes')}</div>
       <div class="hint">
         ${msg(
@@ -243,8 +243,19 @@ export class MossLibraryThemes extends LitElement {
         padding: 0 20px 20px 20px;
         color: var(--moss-color-text);
       }
+      /* Laid out like the Tools tab: centered heading, controls and cards. */
+      .themes-page {
+        align-items: center;
+        text-align: center;
+      }
+      .hint {
+        max-width: 640px;
+      }
+      .themes {
+        justify-content: center;
+        text-align: left;
+      }
       moss-theme-import {
-        align-self: flex-start;
         margin-bottom: 16px;
       }
     `,

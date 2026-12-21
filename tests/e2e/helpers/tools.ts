@@ -1,4 +1,5 @@
 import { Page, FrameLocator, expect } from '@playwright/test';
+import { goHome } from './settings';
 
 /**
  * Helpers for tool-library / applet flows. Skeletons — locators tighten on first
@@ -20,10 +21,11 @@ export type InstallToolOptions = {
 };
 
 /**
- * Open the in-app Library by clicking the sidebar button. Locator is the
- * sl-tooltip wrapping the moss-sidebar-button — see main-dashboard.ts:1596.
+ * Open the in-app Library with its button in the top right corner of the home
+ * page (see home-actions.ts).
  */
 export async function openToolLibrary(page: Page) {
+  await goHome(page);
   await page.getByRole('button', { name: 'Library', exact: true }).click();
   // why: tool-library fetches curation lists asynchronously in firstUpdated;
   // wait for at least one tool card before we try to click one.

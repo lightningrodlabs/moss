@@ -4528,8 +4528,8 @@ começa agora</target>
   <target>Ferramenta instalada e ativada.</target>
 </trans-unit>
 <trans-unit id="s73cdc8069c2966b5">
-  <source>Revoke <x id="0" equiv-text="${g.callerName}"/></source>
-  <target>Revogar <x id="0" equiv-text="${g.callerName}"/></target>
+  <source>Revoke <x id="0" equiv-text="${name}"/></source>
+  <target>Revogar <x id="0" equiv-text="${name}"/></target>
 </trans-unit>
 <trans-unit id="sa583b32dc05f6b74">
   <source>No tool has asked yet.</source>
@@ -4771,6 +4771,46 @@ começa agora</target>
   <source>To run your own broker, read the
                     <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>turn-broker README<x id="1" equiv-text="&lt;/a&gt;"/>.</source>
   <target>Para operar seu próprio broker, leia o <x id="0" equiv-text="&lt;a href=&quot;https://github.com/lightningrodlabs/moss/blob/main/services/turn-broker/README.md&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>README do turn-broker<x id="1" equiv-text="&lt;/a&gt;"/>.</target>
+</trans-unit>
+<trans-unit id="s1826d7b05df57657">
+  <source>My Moss</source>
+  <target>Meu Moss</target>
+</trans-unit>
+<trans-unit id="s15ae93c9fa12c5c1">
+  <source><x id="0" equiv-text="${toolName}"/>: 1 install</source>
+  <target><x id="0" equiv-text="${toolName}"/>: 1 instalação</target>
+</trans-unit>
+<trans-unit id="s0fcb16143cd47799">
+  <source><x id="0" equiv-text="${toolName}"/>: <x id="1" equiv-text="${count}"/> installs</source>
+  <target><x id="0" equiv-text="${toolName}"/>: <x id="1" equiv-text="${count}"/> instalações</target>
+</trans-unit>
+<trans-unit id="s3ff42340a0d0a9f7">
+  <source>Search &amp; Pocket</source>
+  <target>Busca e Pocket</target>
+</trans-unit>
+<trans-unit id="sfc2bac666e4559b0">
+  <source>Installed in 1 group</source>
+  <target>Instalado em 1 grupo</target>
+</trans-unit>
+<trans-unit id="s29ad374ed43037f6">
+  <source>Installed in <x id="0" equiv-text="${count}"/> groups</source>
+  <target>Instalado em <x id="0" equiv-text="${count}"/> grupos</target>
+</trans-unit>
+<trans-unit id="s16808acdc4aadf93">
+  <source>Unified views</source>
+  <target>Vistas unificadas</target>
+</trans-unit>
+<trans-unit id="sb3fcbe0c2db94e11">
+  <source>Brings all your installs of this tool together in one view.</source>
+  <target>Reúne todas as suas instalações desta ferramenta numa única vista.</target>
+</trans-unit>
+<trans-unit id="se96e53cac510154d">
+  <source>Unified view available</source>
+  <target>Vista unificada disponível</target>
+</trans-unit>
+<trans-unit id="s8a82446de6cde4a8">
+  <source>My Moss: new feedback replies</source>
+  <target>O meu Moss: novas respostas ao feedback</target>
 </trans-unit>
 </body>
 </file>

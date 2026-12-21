@@ -27,7 +27,6 @@ import { MossDialog } from '../../../ui/moss-dialog.js';
 import pluralize from 'pluralize';
 import quotesData from './SnapTalkFunnies.json';
 import { mdiGraph } from '@mdi/js';
-import { AppletId } from '@theweave/api';
 import { ToolCompatibilityId } from '@theweave/moss-types';
 
 import '../../../ui/moss-dialog.js';
@@ -897,40 +896,56 @@ export class WelcomeView extends LitElement {
     );
   }
 
-  renderToolMenuItems(
-    tools: Record<ToolCompatibilityId, { appletIds: AppletId[]; toolName: string }>,
-  ) {
-    return html`${Object.entries(tools).map(
-      ([toolCompatibilityId, info]) => html`
-        <button
-          class="home-menu-item"
-          @click=${() => {
-            this._selectExperimentalView({
-              type: 'tool',
-              toolCompatibilityId,
-            });
-          }}
-        >
-          <applet-logo-raw
-            .toolIdentifier=${{
-              type: 'class' as const,
-              toolCompatibilityId,
-            }}
-            style="--size: 32px; --border-radius: 6px;"
-          ></applet-logo-raw>
-          <span class="exp-menu-item-label">${info.toolName} cross-group</span>
-        </button>
-      `,
-    )}`;
+  private hasCrossGroupTools(): boolean {
+    return (
+      this._appletClasses.value.status === 'complete' &&
+      Object.keys(this._appletClasses.value.value).length > 0
+    );
+  }
+
+  /** The tool's name and how many installs of it the cross-group view gathers. */
+  private crossGroupToolLabel(info: { appletIds: string[]; toolName: string }): string {
+    const toolName = info.toolName;
+    const count = info.appletIds.length;
+    return count === 1
+      ? msg(str`${toolName}: 1 install`)
+      : msg(str`${toolName}: ${count} installs`);
+  }
+
+  /** Icons of the running tools that offer a cross-group view, each opening that view. */
+  renderCrossGroupTools() {
+    if (this._appletClasses.value.status !== 'complete') return nothing;
+    const tools = Object.entries(this._appletClasses.value.value);
+    if (tools.length === 0) return nothing;
+    return html`
+      <div class="cross-group-tools-block">
+        <div class="cross-group-tools">
+          ${tools.map(
+            ([toolCompatibilityId, info]) => html`
+              <sl-tooltip .content=${this.crossGroupToolLabel(info)} placement="bottom" hoist>
+                <button
+                  class="cross-group-tool"
+                  aria-label=${this.crossGroupToolLabel(info)}
+                  @click=${() => {
+                    this._selectExperimentalView({ type: 'tool', toolCompatibilityId });
+                  }}
+                >
+                  <applet-logo-raw
+                    .toolIdentifier=${{ type: 'class' as const, toolCompatibilityId }}
+                    style="--size: 40px; --border-radius: 10px;"
+                  ></applet-logo-raw>
+                </button>
+              </sl-tooltip>
+            `,
+          )}
+        </div>
+        <div class="cross-group-tools-caption">${msg('Unified views')}</div>
+      </div>
+    `;
   }
 
   renderExperimentalMenu() {
     if (!this._experimentalMenuOpen) return nothing;
-
-    const toolItems =
-      this._appletClasses.value.status === 'complete'
-        ? this.renderToolMenuItems(this._appletClasses.value.value)
-        : nothing;
 
     return html`
       <div class="experimental-dropdown">
@@ -953,8 +968,6 @@ export class WelcomeView extends LitElement {
           <sl-icon .src=${wrapPathInSvg(mdiGraph)} style="font-size: 32px;"></sl-icon>
           <span class="exp-menu-item-label">${msg('Artefacts graph')}</span>
         </button>
-
-        ${toolItems}
       </div>
     `;
   }
@@ -1222,13 +1235,14 @@ export class WelcomeView extends LitElement {
 
     return html`
       <div class="quote-of-the-day-container" style="opacity: var(--quote-opacity, 1)">
-        <div class="quote-of-the-day">
-          <p>"${currentQuote.text}"</p>
-          ${currentQuote.source != '' ? html`<div>(${currentQuote.source})</div>` : ''}
-        </div>
+        <div class="quote-row">
+          <div class="quote-of-the-day">
+            <p>"${currentQuote.text}"</p>
+            ${currentQuote.source != '' ? html`<div>(${currentQuote.source})</div>` : ''}
+          </div>
 
-        <div class="quote-buttons">
-          <!-- <sl-tooltip content="Collect to your pocket." placement="bottom">
+          <div class="quote-buttons">
+            <!-- <sl-tooltip content="Collect to your pocket." placement="bottom">
             <button variant="white" @click=${() => {}}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M3.79912 3.0098C3.8801 2.91388 4.00719 2.85742 4.14216 2.85742H11.8604C11.9954 2.85742 12.1226 2.91396 12.2036 3.00999L14.7558 6.0373C14.8833 6.17828 14.8894 6.38044 14.7648 6.52803L8.3443 14.1336C8.26332 14.2295 8.13623 14.286 8.00127 14.286C7.8663 14.286 7.73921 14.2295 7.65823 14.1336L1.22638 6.51456C1.11204 6.37911 1.11204 6.19287 1.22638 6.05742L3.79912 3.0098ZM13.5635 5.89393L12.0147 4.05683L11.3493 5.89598L13.5635 5.89393ZM10.4482 5.89682L11.2722 3.61933H4.73038L5.55599 5.90135L10.4482 5.89682ZM5.83155 6.663L8.00127 12.6601L10.1724 6.65898L5.83155 6.663ZM4.6555 5.90218L3.98767 4.05629L2.42767 5.90425L4.6555 5.90218ZM2.42632 6.66615L6.81108 11.8603L4.93106 6.66383L2.42632 6.66615ZM9.19145 11.8603L13.5849 6.65581L11.0735 6.65814L9.19145 11.8603Z" fill="currentColor"/>
@@ -1236,33 +1250,35 @@ export class WelcomeView extends LitElement {
               Collect
             </button>
           </sl-tooltip> -->
-          <sl-tooltip content=${msg('More life wisdom.')} placement="bottom">
-            <button variant="white" @click=${() => this.getRandomQuote()}>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M11.5317 7H15.4642C15.6762 7 15.792 7.24721 15.6563 7.41005L13.69 9.76953C13.5901 9.88947 13.4059 9.88947 13.3059 9.76953L11.3397 7.41005C11.204 7.24721 11.3198 7 11.5317 7Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M0.531728 9H4.46421C4.67617 9 4.79196 8.75279 4.65626 8.58995L2.69002 6.23047C2.59007 6.11053 2.40586 6.11053 2.30591 6.23047L0.339672 8.58995C0.203979 8.75279 0.319769 9 0.531728 9Z"
-                  fill="currentColor"
-                />
-                <path
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  d="M7.99797 3C6.44548 3 5.05853 3.70697 4.14065 4.81839C3.96481 5.03131 3.64966 5.06137 3.43674 4.88552C3.22382 4.70968 3.19376 4.39453 3.36961 4.18161C4.46931 2.85003 6.13459 2 7.99797 2C10.9397 2 13.386 4.1165 13.8991 6.90967C13.9046 6.9397 13.9099 6.96981 13.9149 7H12.898C12.435 4.71778 10.4166 3 7.99797 3ZM3.09789 9C3.5609 11.2822 5.57934 13 7.99797 13C9.55046 13 10.9374 12.293 11.8553 11.1816C12.0311 10.9687 12.3463 10.9386 12.5592 11.1145C12.7721 11.2903 12.8022 11.6055 12.6263 11.8184C11.5266 13.15 9.86135 14 7.99797 14C5.05626 14 2.60995 11.8835 2.09688 9.09033C2.09137 9.0603 2.08607 9.03019 2.08101 9H3.09789Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </button>
-          </sl-tooltip>
+            <sl-tooltip content=${msg('More life wisdom.')} placement="bottom">
+              <button variant="white" @click=${() => this.getRandomQuote()}>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M11.5317 7H15.4642C15.6762 7 15.792 7.24721 15.6563 7.41005L13.69 9.76953C13.5901 9.88947 13.4059 9.88947 13.3059 9.76953L11.3397 7.41005C11.204 7.24721 11.3198 7 11.5317 7Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M0.531728 9H4.46421C4.67617 9 4.79196 8.75279 4.65626 8.58995L2.69002 6.23047C2.59007 6.11053 2.40586 6.11053 2.30591 6.23047L0.339672 8.58995C0.203979 8.75279 0.319769 9 0.531728 9Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M7.99797 3C6.44548 3 5.05853 3.70697 4.14065 4.81839C3.96481 5.03131 3.64966 5.06137 3.43674 4.88552C3.22382 4.70968 3.19376 4.39453 3.36961 4.18161C4.46931 2.85003 6.13459 2 7.99797 2C10.9397 2 13.386 4.1165 13.8991 6.90967C13.9046 6.9397 13.9099 6.96981 13.9149 7H12.898C12.435 4.71778 10.4166 3 7.99797 3ZM3.09789 9C3.5609 11.2822 5.57934 13 7.99797 13C9.55046 13 10.9374 12.293 11.8553 11.1816C12.0311 10.9687 12.3463 10.9386 12.5592 11.1145C12.7721 11.2903 12.8022 11.6055 12.6263 11.8184C11.5266 13.15 9.86135 14 7.99797 14C5.05626 14 2.60995 11.8835 2.09688 9.09033C2.09137 9.0603 2.08607 9.03019 2.08101 9H3.09789Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+            </sl-tooltip>
+          </div>
         </div>
+        ${this.renderCrossGroupTools()}
       </div>
     `;
   }
@@ -1615,7 +1631,10 @@ export class WelcomeView extends LitElement {
                     class="welcome-message-highlight"
                     style="opacity: calc(var(--welcome-opacity, 1) * 0.5)"
                   ></div>
-                  <div class="welcome-message" style="opacity: var(--welcome-opacity, 1)">
+                  <div
+                    class="welcome-message ${this.hasCrossGroupTools() ? 'below-tools' : ''}"
+                    style="opacity: var(--welcome-opacity, 1)"
+                  >
                     <div style="white-space: pre-line">${this.getTimeOfDayGreeting()}</div>
                   </div>
                 </div>
@@ -1723,15 +1742,22 @@ export class WelcomeView extends LitElement {
               </div>
             </div>
           </div>
+          <slot name="top-right" class="top-right-slot"></slot>
           ${this.renderExperimentalButton()}
           ${!this._designFeedbackMode
             ? html`
-                <button class="feedback-btn" @click=${() => this._feedbackDialog.show()}>
-                  <div class="row items-center" style="font-size: 20px; justify-content: center;">
-                    <span style="margin-bottom: -2px;">${commentHeartIconFilled(20)}</span>
-                    <span style="margin-left: 5px;">${msg('Feedback')}</span>
-                  </div>
-                </button>
+                <sl-tooltip .content=${msg('Feedback')}>
+                  <button
+                    class="feedback-btn"
+                    aria-label=${msg('Feedback')}
+                    @click=${() => this._feedbackDialog.show()}
+                  >
+                    <div class="row items-center" style="font-size: 20px; justify-content: center;">
+                      <span style="margin-bottom: -2px;">${commentHeartIconFilled(20)}</span>
+                      <span class="feedback-label">${msg('Feedback')}</span>
+                    </div>
+                  </button>
+                </sl-tooltip>
               `
             : nothing}
           ${this.renderFeedbackDialog()}
