@@ -5,7 +5,7 @@ import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
-import { mdiArchiveArrowDownOutline, mdiArchiveArrowUpOutline, mdiTrashCanOutline } from '@mdi/js';
+import { mdiArchiveArrowDownOutline, mdiArchiveArrowUpOutline, mdiLogout } from '@mdi/js';
 
 import '@holochain-open-dev/profiles/dist/elements/agent-avatar.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -323,7 +323,7 @@ export class AppletDetailCard extends LitElement {
         if (this._abandonedMembers.value.value.length === 0) return html``;
         return html`
           <div class="row" style="align-items: center; margin-top: 4px;">
-            <span><b>${msg('abandoned by:')}&nbsp;</b></span>
+            <span><b>${msg('left:')}&nbsp;</b></span>
             ${this._abandonedMembers.value.value.map(
               (appletAgent) => html`
                 <agent-avatar
@@ -382,7 +382,7 @@ export class AppletDetailCard extends LitElement {
       <div class="column meta-settings">
         <div class="font-bold">${msg('Advanced Settings')}</div>
         <div class="row items-center">
-          <span>${msg('Always-online nodes should install this tool by default')}</span>
+          <span>${msg('Always-online nodes should join this Tool by default')}</span>
           <span class="flex flex-1"></span>
           <sl-switch
             style="--sl-color-primary-600: var(--moss-color-warning); margin-bottom: 5px;"
@@ -402,7 +402,9 @@ export class AppletDetailCard extends LitElement {
     switch (this.archiveState()) {
       case 'notArchived':
         return html`
-          <sl-tooltip content=${msg('Deprecating will hide tool for activation by new members')}>
+          <sl-tooltip
+            content=${msg('Deprecating hides this Tool from new members, so they cannot join it.')}
+          >
             <sl-button
               variant="warning"
               style="margin-right: 5px;"
@@ -481,12 +483,12 @@ export class AppletDetailCard extends LitElement {
             >
             <span style="flex: 1;"></span>
             <span style="margin-right: 5px; font-weight;">
-              ${this.appInfo && isAppRunning(this.appInfo) ? msg('enabled') : msg('disabled')}
+              ${this.appInfo && isAppRunning(this.appInfo) ? msg('running') : msg('paused')}
             </span>
             <sl-tooltip
               .content=${this.appInfo && isAppRunning(this.appInfo)
-                ? msg('Disable the app for yourself')
-                : msg('Enable')}
+                ? msg('Pause this Tool on this computer')
+                : msg('Resume')}
             >
               <sl-switch
                 style="--sl-color-primary-600: var(--moss-color-success); margin-bottom: 5px;"
@@ -503,10 +505,10 @@ export class AppletDetailCard extends LitElement {
                         composed: true,
                       }),
                     );
-                    notify(msg('Tool disabled.'));
+                    notify(msg('Paused.'));
                   } else if (this.appInfo && !isAppRunning(this.appInfo)) {
                     await this.mossStore.enableApplet(this.appletHash);
-                    notify(msg('Tool enabled.'));
+                    notify(msg('Resumed.'));
                   }
                   // Refresh local appInfo so the switch reflects the new state.
                   const [appletClient] = await this.mossStore.getAppClient(
@@ -534,7 +536,7 @@ export class AppletDetailCard extends LitElement {
             </div>
           </div>
           <div class="row" style="align-items: center; margin-top: 4px;">
-            <span><b>${msg('joined by:')}&nbsp;</b></span>
+            <span><b>${msg('joined:')}&nbsp;</b></span>
             ${this.renderJoinedMembers()}
           </div>
 
@@ -554,7 +556,9 @@ export class AppletDetailCard extends LitElement {
             <span class="flex flex-1"></span>
             ${this.renderArchiveButton()}
 
-            <sl-tooltip content=${msg('Uninstall this Tool for yourself (irreversible)')}>
+            <sl-tooltip
+              content=${msg('Leave this Tool and delete your copy of its data (irreversible)')}
+            >
               <sl-button
                 variant="danger"
                 @click=${() => this.uninstallApplet()}
@@ -567,9 +571,9 @@ export class AppletDetailCard extends LitElement {
                 <div class="row center-content">
                   <sl-icon
                     style="height: 20px; width: 20px;"
-                    .src=${wrapPathInSvg(mdiTrashCanOutline)}
+                    .src=${wrapPathInSvg(mdiLogout)}
                   ></sl-icon
-                  ><span style="margin-left: 5px;">${msg('Uninstall')}</span>
+                  ><span style="margin-left: 5px;">${msg('Leave')}</span>
                 </div>
               </sl-button>
             </sl-tooltip>

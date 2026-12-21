@@ -25,7 +25,7 @@ export class InstallOptionsInfo extends LitElement {
         class="info-icon"
         tabindex="0"
         role="button"
-        aria-label=${msg('About install options')}
+        aria-label=${msg('About setup options')}
         @click=${() => this._aboutDialog.show()}
         @keypress=${(e: KeyboardEvent) => {
           if (e.key === 'Enter') this._aboutDialog.show();
@@ -33,7 +33,7 @@ export class InstallOptionsInfo extends LitElement {
         >ⓘ</span
       >
       <moss-dialog id="about-dialog" width="780px" headerAlign="left">
-        <span slot="header">${msg('About install options')}</span>
+        <span slot="header">${msg('About setup options')}</span>
         <div slot="content" class="column info-about" style="gap: 16px;">
           <p>
             ${msg(
@@ -42,7 +42,7 @@ export class InstallOptionsInfo extends LitElement {
           </p>
           <p>
             ${msg(
-              'They are permanent. Once the Tool is installed, the values cannot be changed. To use different values, install a new instance of the Tool.',
+              'They are permanent. Once the Tool is added to the group, the values cannot be changed. To use different values, add the Tool to the group again under a new name.',
             )}
           </p>
           <p>

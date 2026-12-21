@@ -106,9 +106,7 @@ export class InstallableTools extends LitElement {
     return html`
       <div class="row tool-tag-list" style="margin-top:6px">
         ${onMyMoss
-          ? html`<sl-tooltip
-              content=${msg('Brings all your installs of this tool together in one view.')}
-            >
+          ? html`<sl-tooltip content=${msg('Shows this Tool from all your groups in one view.')}>
               <div class="tool-tag row items-center" style="gap: 4px;">
                 <sl-icon .src=${wrapPathInSvg(mdiLayersTriple)}></sl-icon>${msg(
                   'Unified view available',
@@ -151,8 +149,8 @@ export class InstallableTools extends LitElement {
           <sl-icon .src=${wrapPathInSvg(mdiAccountGroup)}></sl-icon>
           <span
             >${count === 1
-              ? msg('Installed in 1 group')
-              : msg(str`Installed in ${count} groups`)}</span
+              ? msg('In 1 of your groups')
+              : msg(str`In ${count} of your groups`)}</span
           >
         </div>
       </sl-tooltip>
@@ -174,9 +172,9 @@ export class InstallableTools extends LitElement {
     if (!branch) return '';
     if (branch.onlyOnThisComputer) {
       const why = this.libraryReachable
-        ? msg('Offered because it is installed on this computer. No curation list offers it.')
+        ? msg('Offered because it is downloaded on this computer. No curation list offers it.')
         : msg(
-            'Offered because it is installed on this computer. The tool library is unavailable, so it cannot be checked against a curation list.',
+            'Offered because it is downloaded on this computer. The tool library is unavailable, so it cannot be checked against a curation list.',
           );
       return html`
         <sl-tooltip content=${why}>
@@ -189,10 +187,10 @@ export class InstallableTools extends LitElement {
     }
     if (branch.installedOnThisComputer) {
       return html`
-        <sl-tooltip content=${msg('Already on this computer, so installing it needs no download.')}>
+        <sl-tooltip content=${msg('Already downloaded, so adding it to a group is quick.')}>
           <div class="local-badge">
             <sl-icon .src=${wrapPathInSvg(mdiHarddisk)}></sl-icon>
-            <span>${msg('On this computer')}</span>
+            <span>${msg('Downloaded')}</span>
           </div>
         </sl-tooltip>
       `;
@@ -387,7 +385,7 @@ export class InstallableTools extends LitElement {
                   ${this.libraryReachable
                     ? msg('No Tools available yet...')
                     : msg(
-                        'The tool library is unavailable, and no Tools are installed on this computer yet.',
+                        'The tool library is unavailable, and no Tools are downloaded on this computer yet.',
                       )}
                 </span>
               </div>

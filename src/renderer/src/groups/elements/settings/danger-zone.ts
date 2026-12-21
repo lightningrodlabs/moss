@@ -183,7 +183,7 @@ export class DangerTone extends LitElement {
       for (let i = 0; i < applets.length; i++) {
         const originalApplet = applets[i];
         this.cloneStep = msg(
-          str`Installing tool "${originalApplet.custom_name}" (${i + 1}/${applets.length})...`,
+          str`Adding Tool "${originalApplet.custom_name}" (${i + 1}/${applets.length})...`,
         );
 
         const newApplet: Applet = {

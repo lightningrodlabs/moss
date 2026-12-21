@@ -930,8 +930,7 @@ export class MossApp extends LitElement {
                         : this._importGroupsProgress.step === 'setting-profile'
                           ? msg('Setting group profile...')
                           : this._importGroupsProgress.step === 'installing-tool'
-                            ? html`${msg('Installing tool')}
-                              "${this._importGroupsProgress.toolName}"
+                            ? html`${msg('Joining Tool')} "${this._importGroupsProgress.toolName}"
                               (${this._importGroupsProgress.toolIndex}/${this._importGroupsProgress
                                 .toolTotal})`
                             : this._importGroupsProgress.step === 'done'

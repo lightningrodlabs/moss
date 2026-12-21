@@ -67,7 +67,7 @@ export class SelectGroupDialog extends LitElement {
 
         if (groups.length === 0) {
           return html`<div class="no-groups-note">
-            ${msg('You need to create or join a Group before you can install Tools.')}
+            ${msg('You need to create or join a Group before you can add Tools.')}
           </div>`;
         }
 

@@ -77,7 +77,7 @@ export class InstallToolDuplicateWarning extends LitElement {
                 style="margin-right: 5px;"
                 .agentPubKey=${info.installerKey}
               ></agent-avatar>
-              <span>${msg('installed this tool to the group space ')}</span>
+              <span>${msg('added this Tool to the group')}</span>
               <div style="margin-left:5px;">${timeAgo.format(new Date(info.timestamp / 1000))}</div>
             </div>
             ${info.joinedMembers.length > 0
@@ -114,7 +114,7 @@ export class InstallToolDuplicateWarning extends LitElement {
           >
             ${this.activating
               ? html`<sl-spinner style="font-size: 16px;"></sl-spinner>`
-              : msg('Activate Existing')}
+              : msg('Join Existing')}
           </button>
         </div>
       </div>

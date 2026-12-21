@@ -2,7 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { GroupStore } from '../../groups/group-store.js';
 import '../../groups/elements/applet-install-progress.js';
 import { customElement, query, state } from 'lit/decorators.js';
-import { localized, msg, str } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { consume } from '@lit/context';
 import { DnaHash, EntryHash } from '@holochain/client';
 import { notify, notifyError } from '@holochain-open-dev/elements';
@@ -209,10 +209,10 @@ export class ToolInfoDialog extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool activated.'));
+      notify(msg('Joined.'));
       await this.hide();
     } catch (e) {
-      notifyError(msg('Failed to activate tool (See console for details).'));
+      notifyError(msg('Failed to join (see console for details).'));
       console.error(e);
     }
     this._activating = false;
@@ -232,10 +232,10 @@ export class ToolInfoDialog extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool deactivated.'));
+      notify(msg('Paused.'));
       await this.hide();
     } catch (e) {
-      notifyError(msg('Failed to deactivate tool (See console for details).'));
+      notifyError(msg('Failed to pause (see console for details).'));
       console.error(e);
     }
     this._deactivating = false;
@@ -278,7 +278,7 @@ export class ToolInfoDialog extends LitElement {
         <span>${title}</span>
         ${this._installedAs
           ? html`<span class="installed-as">
-              ${msg(str`(installed as: ${this._installedAs})`)}
+              ${msg('Name in this group:')} ${this._installedAs}
             </span>`
           : ''}
       </span>
@@ -328,7 +328,7 @@ export class ToolInfoDialog extends LitElement {
             ?disabled=${this._activating}
             @click=${() => this._activate()}
           >
-            ${this._activating ? msg('Activating…') : msg('Activate')}
+            ${this._activating ? msg('Joining…') : msg('Join')}
           </button>
         </div>
         ${this._activating
@@ -348,7 +348,7 @@ export class ToolInfoDialog extends LitElement {
             ?disabled=${this._deactivating}
             @click=${() => this._deactivate()}
           >
-            ${this._deactivating ? msg('Deactivating…') : msg('Deactivate')}
+            ${this._deactivating ? msg('Pausing…') : msg('Pause')}
           </button>
         </div>
       `;

@@ -105,9 +105,9 @@ export class GroupApplets extends LitElement {
           <span
             class="placeholder"
             style="margin: 24px; max-width: 600px; text-align: center; font-size: 20px;"
-            >${msg("This group doesn't have any Tools installed yet. Go to the Library (the ")}
+            >${msg('This group has no Tools yet. Go to the Library (the ')}
             <sl-icon .src=${wrapPathInSvg(mdiToyBrickPlus)}></sl-icon>${msg(
-              ' icon above) to install Tools to this group.',
+              ' icon above) to add Tools to this group.',
             )}
           </span>
         </div>
@@ -203,7 +203,7 @@ export class GroupApplets extends LitElement {
         `;
       case 'error':
         return html`<display-error
-          .headline=${msg('Error fetching the Tools installed in this group')}
+          .headline=${msg('Error fetching the Tools in this group')}
           .error=${this._groupApplets.value.error}
         ></display-error>`;
       case 'complete':

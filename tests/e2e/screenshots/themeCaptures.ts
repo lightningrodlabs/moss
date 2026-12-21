@@ -135,7 +135,7 @@ export async function captureToolsToActivate(w: Page) {
   await w.locator('group-settings').getByRole('button', { name: 'Group Tools' }).click();
   await w
     .locator('tools-settings')
-    .getByRole('button', { name: /To Activate/ })
+    .getByRole('button', { name: /To Join/ })
     .click();
   const inactive = w.locator('inactive-tools');
   await expect(inactive.getByText('Vines').first()).toBeVisible({ timeout: 120_000 });

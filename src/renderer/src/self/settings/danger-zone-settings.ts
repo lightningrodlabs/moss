@@ -135,7 +135,7 @@ export class MossDangerZoneSettings extends LitElement {
                           ? html`${msg('Waiting for data to sync...')}
                             (${this.importProgress.secondsLeft}s)`
                           : this.importProgress.step === 'installing-tool'
-                            ? html`${msg('Installing tool')} "${this.importProgress.toolName}"
+                            ? html`${msg('Joining Tool')} "${this.importProgress.toolName}"
                               (${this.importProgress.toolIndex}/${this.importProgress.toolTotal})...`
                             : ''}
                   </div>
@@ -158,7 +158,7 @@ export class MossDangerZoneSettings extends LitElement {
                             : r.status === 'joined-no-profile'
                               ? msg('Joined (profile not yet synced)')
                               : r.status === 'imported-disabled'
-                                ? msg('Imported (left disabled)')
+                                ? msg('Imported (left paused)')
                                 : r.status === 'already-installed'
                                   ? msg('Already installed')
                                   : msg('Error')}
