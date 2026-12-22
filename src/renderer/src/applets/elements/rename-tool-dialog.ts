@@ -112,7 +112,7 @@ export class RenameToolDialog extends LitElement {
             .label=${msg('Name')}
             .value=${this._name}
             .placeholder=${this.installName}
-            .helpText=${problem ?? msg('Leave empty to use the name it was installed with.')}
+            .helpText=${problem ?? msg('Leave empty to use the name it was added with.')}
             @sl-input=${(e: Event) => {
               this._name = (e.target as HTMLInputElement).value;
             }}

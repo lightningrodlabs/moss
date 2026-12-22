@@ -3,7 +3,7 @@ import { notify, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { css, html } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
-import { mdiPencilOutline, mdiTrashCanOutline, mdiTune } from '@mdi/js';
+import { mdiLogout, mdiPencilOutline, mdiTune } from '@mdi/js';
 
 import '@holochain-open-dev/profiles/dist/elements/agent-avatar.js';
 import '@shoelace-style/shoelace/dist/components/icon/icon.js';
@@ -238,13 +238,13 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
                   @sl-change=${async () => this.toggleAlwaysOnlineNodesSetting()}
                 >
                 </sl-switch>
-                <span>${msg('Allways-online nodes should install this tool by default')}</span>
+                <span>${msg('Always-online nodes should join this Tool by default')}</span>
               `
             : html`
                 <span style="margin-right: 5px;"
                   >${alwaysOnlineEnabled ? msg('Enabled') : msg('Disabled')}:</span
                 >
-                <span>${msg('Allways-online nodes should install this tool by default')}</span>
+                <span>${msg('Always-online nodes should join this Tool by default')}</span>
               `}
         </div>
 
@@ -327,12 +327,12 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
 
       <span style="flex: 1;"></span>
       <span style="margin-right: 5px; font-size: 14px;">
-        ${this.appInfo && isAppRunning(this.appInfo) ? msg('enabled') : msg('disabled')}
+        ${this.appInfo && isAppRunning(this.appInfo) ? msg('running') : msg('paused')}
       </span>
       <sl-tooltip
         .content=${this.appInfo && isAppRunning(this.appInfo)
-          ? msg('Disable the app for yourself')
-          : msg('Enable')}
+          ? msg('Pause this Tool on this computer')
+          : msg('Resume')}
       >
         <sl-switch
           style="--sl-color-primary-600: var(--moss-color-success); margin-bottom: 5px;"
@@ -349,10 +349,10 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
                   composed: true,
                 }),
               );
-              notify(msg('Tool disabled.'));
+              notify(msg('Paused.'));
             } else if (this.appInfo && !isAppRunning(this.appInfo)) {
               await this.mossStore.enableApplet(this.appletHash);
-              notify(msg('Tool enabled.'));
+              notify(msg('Resumed.'));
             }
             // Refresh local appInfo so the switch reflects the new state.
             const [appletClient] = await this.mossStore.getAppClient(
@@ -399,7 +399,9 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
             </sl-tooltip>`
           : html``}
 
-        <sl-tooltip content=${msg('Uninstall this Tool for yourself (irreversible)')}>
+        <sl-tooltip
+          content=${msg('Leave this Tool and delete your copy of its data (irreversible)')}
+        >
           <moss-mini-button
             variant="secondary"
             color="var(--moss-color-text-muted)"
@@ -412,11 +414,8 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
             }}
           >
             <div class="row center-content">
-              <sl-icon
-                style="height: 20px; width: 20px;"
-                .src=${wrapPathInSvg(mdiTrashCanOutline)}
-              ></sl-icon
-              ><span style="margin-left: 5px;">${msg('Uninstall for me')}</span>
+              <sl-icon style="height: 20px; width: 20px;" .src=${wrapPathInSvg(mdiLogout)}></sl-icon
+              ><span style="margin-left: 5px;">${msg('Leave')}</span>
             </div>
           </moss-mini-button>
         </sl-tooltip>

@@ -51,12 +51,12 @@ export class InactiveTools extends LitElement {
 
       // Only show individual notification if not activating all
       if (!this._activatingAll) {
-        notify(msg('Tool activated.'));
+        notify(msg('Joined.'));
       }
       this._recentlyJoined.push(encodeHashToBase64(appletHash));
       //this._showIgnoredApplets = false;
     } catch (e) {
-      notifyError(msg(`Failed to activate tool (See console for details).`));
+      notifyError(msg('Failed to join (see console for details).'));
       console.error(e);
       throw e; // Re-throw to let activateAllTools handle it
     }
@@ -157,13 +157,13 @@ export class InactiveTools extends LitElement {
     this._activatingAll = false;
 
     if (failCount === 0) {
-      notify(msg(str`Successfully activated all ${successCount} tools.`));
+      notify(msg(str`Joined all ${successCount} tools.`));
     } else if (successCount > 0) {
       notify(
-        msg(str`Activated ${successCount} tools. ${failCount} failed (see console for details).`),
+        msg(str`Joined ${successCount} tools. ${failCount} failed (see console for details).`),
       );
     } else {
-      notifyError(msg(`Failed to activate all tools (see console for details).`));
+      notifyError(msg('Failed to join all tools (see console for details).'));
     }
   }
 
@@ -224,9 +224,7 @@ export class InactiveTools extends LitElement {
                 <span
                   class="placeholder"
                   style="margin: 24px; text-align: center; max-width: 600px; font-size: 16px;"
-                  >${this.showIgnoredOnly
-                    ? msg('No ignored tools.')
-                    : msg('No new tools to activate.')}
+                  >${this.showIgnoredOnly ? msg('No ignored tools.') : msg('No new Tools to join.')}
                 </span>
               </div>
             `
@@ -241,7 +239,7 @@ export class InactiveTools extends LitElement {
                           @click=${() => this.activateAllTools(filteredApplets)}
                         >
                           ${activateToolIcon(20)}<span style="margin-left: 5px;"
-                            >${msg('Activate All')}</span
+                            >${msg('Join All')}</span
                           >
                         </moss-mini-button>
                       </div>
@@ -298,7 +296,7 @@ export class InactiveTools extends LitElement {
                             }}
                           >
                             ${activateToolIcon(20)}<span style="margin-left: 5px;"
-                              >${msg('Activate')}</span
+                              >${msg('Join')}</span
                             >
                           </moss-mini-button>
                           ${info.isIgnored
@@ -335,7 +333,7 @@ export class InactiveTools extends LitElement {
                             style="margin-right: 5px;"
                             .agentPubKey=${info.agentKey}
                           ></agent-avatar>
-                          <span>${msg('installed this tool to the group space ')}</span>
+                          <span>${msg('added this Tool to the group')}</span>
                      
                           <div style="margin-left:5px;"
                           >

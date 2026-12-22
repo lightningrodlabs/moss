@@ -459,25 +459,23 @@ export class GroupHome extends LitElement {
         }}
       >
         <span slot="header"
-          >${msg('Uninstalling')} ${this._appletToUninstall.name}
+          >${this._appletToUninstall.name}
           ${this._appletToUninstall.version ? `v${this._appletToUninstall.version}` : ''}</span
         >
         <div slot="content" class="column" style="align-items: center; text-align: center;">
           <div style="font-size: 16px; margin-bottom: 20px;">
-            ${msg('Uninstalling affects only you.')}
+            ${msg('Leaving affects only you. Your copy of its data is deleted from this computer.')}
           </div>
 
           <div
             style="font-size: 14px; color: var(--moss-color-warning); margin-bottom: 15px; max-width: 400px;"
           >
             ${msg(
-              'You will not be able to use this app anymore, but your group will keep using it until a Steward deprecates it for everyone.',
+              'You will not be able to use this Tool anymore. The rest of your group can keep using it.',
             )}
           </div>
 
-          <div style="font-size: 16px; margin-bottom: 30px;">
-            ${msg('Do you want to uninstall it for yourself?')}
-          </div>
+          <div style="font-size: 16px; margin-bottom: 30px;">${msg('Do you want to leave?')}</div>
 
           <div class="column" style="gap: 12px; width: 100%;">
             <button
@@ -486,7 +484,7 @@ export class GroupHome extends LitElement {
               .disabled=${this._uninstalling}
               @click=${() => this.confirmUninstall()}
             >
-              ${this._uninstalling ? msg('Uninstalling...') : msg('Yes, uninstall it')}
+              ${this._uninstalling ? msg('Leaving…') : msg('Yes, leave')}
             </button>
             <button
               class="moss-button-secondary"
@@ -605,7 +603,7 @@ export class GroupHome extends LitElement {
       }
     } catch (e) {
       console.error(`Failed to uninstall tool instance: ${e}`);
-      notifyError(msg('Failed to uninstall tool instance.'));
+      notifyError(msg('Failed to leave (see console for details).'));
     } finally {
       this._uninstalling = false;
     }
@@ -630,11 +628,11 @@ export class GroupHome extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool activated.'));
+      notify(msg('Joined.'));
       this._recentlyJoined.push(encodeHashToBase64(appletHash));
       this._showIgnoredApplets = false;
     } catch (e) {
-      notifyError(msg(`Failed to activate Tool (See console for details).`));
+      notifyError(msg('Failed to join (see console for details).'));
       console.error(e);
     }
     this._joiningNewApplet = undefined;
@@ -747,7 +745,7 @@ export class GroupHome extends LitElement {
           ${filteredApplets.length === 0
             ? html`
                 <div class="column" style="flex: 1; align-items: center; margin-top: 50px;">
-                  ${msg('No new Tools to activate.')}
+                  ${msg('No new Tools to join.')}
                 </div>
               `
             : html`
@@ -766,7 +764,7 @@ export class GroupHome extends LitElement {
                                 style="margin-right: 5px;"
                                 .agentPubKey=${info.agentKey}
                               ></agent-avatar>
-                              <span>${msg('added an instance of ')}</span>
+                              <span>${msg('added ')}</span>
                               <span
                                 style="margin-left: 5px; font-weight: bold; ${info
                                   .toolInfoAndVersions?.title
@@ -824,7 +822,7 @@ export class GroupHome extends LitElement {
                               .disabled=${!!this._joiningNewApplet}
                               variant="success"
                               @click=${() => this.joinNewApplet(info.appletHash)}
-                              >${msg('Activate')}</sl-button
+                              >${msg('Join')}</sl-button
                             >
                             ${info.isIgnored
                               ? html``
@@ -1118,7 +1116,7 @@ export class GroupHome extends LitElement {
                     ${this.newAppletsAvailable()}
                   </div>`
                 : html``}
-              ${msg('Unactivated Tools')}
+              ${msg('Tools to Join')}
             </div>
           </div>
           <div class="column main-panel">${this.renderMainPanelContent()}</div>

@@ -394,13 +394,13 @@ export class WalEmbed extends LitElement {
         return html`
           <div class="centered-message">
             <div class="centered-message-text">
-              ${msg('This asset cannot be loaded until the Tool that created it is activated.')}
+              ${msg('This asset cannot be loaded until you join the Tool that created it.')}
             </div>
             <button
               class="activate-button"
               @click=${() => this.requestActivate(appletHash, groupDnaHash)}
             >
-              ${msg('Activate')}
+              ${msg('Join')}
             </button>
           </div>
         `;

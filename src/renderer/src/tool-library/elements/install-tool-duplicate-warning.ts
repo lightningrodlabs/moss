@@ -48,8 +48,9 @@ export class InstallToolDuplicateWarning extends LitElement {
     return html`
       <div class="column" style="gap: 20px;">
         <div class="form-text" style="font-size: 16px; line-height: 1.5;">
-          ${msg('That tool has already been added to the group.')}
-          ${msg('Are you sure you want to create another instance of that tool?')}
+          ${msg(
+            'This Tool is already in the group. You can join it, or add a second, separate copy that does not share data with the first.',
+          )}
         </div>
 
         <div class="column tool" style="flex: 1;">
@@ -77,7 +78,7 @@ export class InstallToolDuplicateWarning extends LitElement {
                 style="margin-right: 5px;"
                 .agentPubKey=${info.installerKey}
               ></agent-avatar>
-              <span>${msg('installed this tool to the group space ')}</span>
+              <span>${msg('added this Tool to the group')}</span>
               <div style="margin-left:5px;">${timeAgo.format(new Date(info.timestamp / 1000))}</div>
             </div>
             ${info.joinedMembers.length > 0
@@ -104,7 +105,7 @@ export class InstallToolDuplicateWarning extends LitElement {
             ?disabled=${this.activating}
             @click=${() => this.emit('create-new')}
           >
-            ${msg('Create New')}
+            ${msg('Add Another Copy')}
           </button>
           <button
             class="moss-button"
@@ -114,7 +115,7 @@ export class InstallToolDuplicateWarning extends LitElement {
           >
             ${this.activating
               ? html`<sl-spinner style="font-size: 16px;"></sl-spinner>`
-              : msg('Activate Existing')}
+              : msg('Join Existing')}
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
-import { localized, msg, str } from '@lit/localize';
+import { localized, msg } from '@lit/localize';
 import { consume } from '@lit/context';
 import { DnaHash, EntryHash } from '@holochain/client';
 import { notify, notifyError } from '@holochain-open-dev/elements';
@@ -66,10 +66,10 @@ export class ReenableToolDialog extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool re-enabled.'));
+      notify(msg('Resumed.'));
       await this.hide();
     } catch (e) {
-      notifyError(msg('Failed to re-enable tool (See console for details).'));
+      notifyError(msg('Failed to resume (see console for details).'));
       console.error(e);
     }
     this._enabling = false;
@@ -79,10 +79,12 @@ export class ReenableToolDialog extends LitElement {
     const toolName = this._input?.toolName ?? this._input?.applet.custom_name ?? msg('this tool');
     return html`
       <moss-dialog id="dialog" width="480px" headerAlign="left">
-        <span slot="header">${msg(str`Re-enable ${toolName}?`)}</span>
+        <span slot="header">${toolName}</span>
         <div slot="content">
           <div class="description">
-            ${msg('This tool is installed but disabled. Re-enable it to use it again.')}
+            ${msg(
+              'You paused this Tool. While it is paused, it does not sync, and group members cannot get its data from you. Resume it to use it again.',
+            )}
           </div>
           <div class="actions row">
             <button class="moss-button-secondary" @click=${() => this.hide()}>
@@ -93,7 +95,7 @@ export class ReenableToolDialog extends LitElement {
               ?disabled=${this._enabling}
               @click=${() => this._reenable()}
             >
-              ${this._enabling ? msg('Re-enabling…') : msg('Re-enable')}
+              ${this._enabling ? msg('Resuming…') : msg('Resume')}
             </button>
           </div>
         </div>

@@ -70,7 +70,7 @@ export class SelectGroup extends LitElement {
 
         if (groups.length === 0) {
           return html`<div class="no-groups-note">
-            ${msg('You need to create or join a Group before you can install Tools.')}
+            ${msg('You need to create or join a Group before you can add Tools.')}
           </div>`;
         }
 
@@ -111,9 +111,7 @@ export class SelectGroup extends LitElement {
             >
               <div class="row center-content">
                 ${installToolIcon(20)}
-                <div style="margin-left: 10px;">
-                  ${this.buttonText || msg('Install to a group space')}
-                </div>
+                <div style="margin-left: 10px;">${this.buttonText || msg('Add to Group')}</div>
               </div>
             </button>
             <sl-menu>

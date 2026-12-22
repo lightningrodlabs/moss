@@ -168,7 +168,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
               .agentPubKey=${this.addedBy}
             ></agent-avatar>`
           : html`${msg('unknown')}`}
-        <span>${msg('installed this tool to the group space ')}</span>
+        <span>${msg('added this Tool to the group')}</span>
       </div>
     `;
   }
@@ -188,7 +188,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           <div class="participants row">
             <span>${msg('In use by: ')}</span>
             ${this._joinedMembers.value.value.length === 0
-              ? html`<span>${msg('Nobody activated this Tool or everyone abandoned it.')}</span>`
+              ? html`<span>${msg('Nobody has joined, or everyone left.')}</span>`
               : this._joinedMembers.value.value.map(
                   (appletAgent) => html`
                     <agent-avatar
@@ -216,7 +216,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
         if (this._abandonedMembers.value.value.length === 0) return html``;
         return html`
           <div class="row items-center" style="margin-top: 4px;">
-            <span>${msg('Uninstalled by:')} </span>
+            <span>${msg('Left:')} </span>
             ${this._abandonedMembers.value.value.map(
               (appletAgent) => html`
                 <agent-avatar
@@ -237,7 +237,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
         return html`
           <sl-tooltip
             content=${msg(
-              'Deprecating will hide this tool from new members for activation; existing members will see it as deprecated.',
+              'Retiring hides this Tool from new members, so they cannot join it. Members who already joined can keep using it.',
             )}
           >
             <moss-mini-button
@@ -253,14 +253,14 @@ export abstract class BaseAppletSettingsCard extends LitElement {
             >
               <div class="row center-content">
                 ${deprecateIcon(18)}
-                <span style="margin-left: 5px;">${msg('Deprecate for Group')}</span>
+                <span style="margin-left: 5px;">${msg('Retire for Group')}</span>
               </div>
             </moss-mini-button>
           </sl-tooltip>
         `;
       case 'archived':
         return html`
-          <sl-tooltip content=${msg('Remove deprecation tag for this tool.')}>
+          <sl-tooltip content=${msg('Reinstate this Tool so that new members can join it again.')}>
             <moss-mini-button
               variant="secondary"
               style="margin-right: 5px;"
@@ -276,7 +276,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
                   style="height: 20px; width: 20px;"
                   .src=${wrapPathInSvg(mdiArchiveArrowUpOutline)}
                 ></sl-icon
-                ><span style="margin-left: 5px;">${msg('Undeprecate')}</span>
+                ><span style="margin-left: 5px;">${msg('Reinstate')}</span>
               </div>
             </moss-mini-button>
           </sl-tooltip>
@@ -320,7 +320,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
       >
         ${this.deprecateState() === 'archived'
           ? html`<span class="tool-deprecated" style="position: absolute; top: 2px; right: 2px;"
-              >${msg('Deprecated')}</span
+              >${msg('Retired')}</span
             > `
           : html``}
 

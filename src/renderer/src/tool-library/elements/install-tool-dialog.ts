@@ -240,7 +240,7 @@ export class InstallToolDialog extends LitElement {
     try {
       await this.groupStore.installApplet(this._matchingInactiveTool.toolHash);
       await this.mossStore.reloadManualStores();
-      notify(msg('Tool activated.'));
+      notify(msg('Joined.'));
       this.dispatchEvent(
         new CustomEvent('applet-installed', {
           detail: {
@@ -253,7 +253,7 @@ export class InstallToolDialog extends LitElement {
       );
       this.close();
     } catch (e) {
-      notifyError(msg('Failed to activate tool (See console for details).'));
+      notifyError(msg('Failed to join (see console for details).'));
       console.error(e);
     }
     this._activatingExisting = false;
@@ -301,7 +301,7 @@ export class InstallToolDialog extends LitElement {
         this._installationProgress = undefined;
         return;
       }
-      this._installationProgress = msg('Downloading and installing Tool...');
+      this._installationProgress = msg('Adding the Tool to the group…');
       const appletEntryHash = await this.groupStore.installAndAdvertiseApplet(
         this._tool,
         fields.custom_name,
@@ -312,7 +312,7 @@ export class InstallToolDialog extends LitElement {
 
       // Add a timeout here to try to fix case where error "Applet not installed in any of the groups" occurs
       setTimeout(() => {
-        notify(msg('Tool installed and activated.'));
+        notify(msg('Tool added to the group.'));
         this.close();
         this.dispatchEvent(
           new CustomEvent('applet-installed', {
@@ -330,7 +330,7 @@ export class InstallToolDialog extends LitElement {
       }, 200);
     } catch (e) {
       this._installationProgress = undefined;
-      notifyError(msg('Installation failed! (See console for details)'));
+      notifyError(msg('Could not add the Tool (see console for details).'));
       console.error(`Installation error: ${e}`);
       this._installing = false;
     }
@@ -371,7 +371,7 @@ export class InstallToolDialog extends LitElement {
     if (!Value.Check(TToolWeaveConfig, res.weaveConfig)) {
       return {
         roles,
-        problem: msg('This Tool declares install options in a format Moss does not understand.'),
+        problem: msg('This Tool declares setup options in a format Moss does not understand.'),
       };
     }
     const options = res.weaveConfig.installOptions ?? [];
@@ -464,7 +464,7 @@ export class InstallToolDialog extends LitElement {
                   e.target.setCustomValidity(msg('Name already exists'));
                 } else if (e.target.value === '') {
                   e.target.setCustomValidity(
-                    msg('You need to choose a name for the Tool instance.'),
+                    msg('You need to choose a name for the Tool.'),
                   );
                 } else {
                   e.target.setCustomValidity('');
@@ -481,7 +481,7 @@ export class InstallToolDialog extends LitElement {
             ${this._installOptions && this._installOptions.length > 0
               ? html`
                   <div class="row" style="align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-weight: 600;">${msg('Install options')}</span>
+                    <span style="font-weight: 600;">${msg('Setup options')}</span>
                     <install-options-info></install-options-info>
                   </div>
                   <install-options-form
@@ -576,7 +576,7 @@ export class InstallToolDialog extends LitElement {
 
       <div slot="header">
         <span style="display:flex;align-items:center;"
-          >${msg('Installing to:')} ${this.renderGroup()}</span
+          >${msg('Add to:')} ${this.renderGroup()}</span
         >
 
         ${
@@ -602,14 +602,14 @@ export class InstallToolDialog extends LitElement {
                   <div class="form-text" style="margin-top: -20px; margin-bottom: 30px;">
                     <span style="text-decoration: underline; font-weight: bold;"
                       >${msg('Note: ')}</span
-                    >${msg('Adding a new Tool to a group ')}<b>${msg(
-                      'creates a new unique instance ',
+                    >${msg('Adding a Tool to a group ')}<b>${msg(
+                      'creates a new, separate copy ',
                     )}</b>${msg(
                       "of that Tool which other group members may join directly from the group's main page.",
                     )}
                     <sl-tooltip
                       content=${msg(
-                        `Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that instance of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Joinable Tools" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent instances of the same Tool.`,
+                        `Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that copy of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent copies of the same Tool.`,
                       )}
                     >
                       <span

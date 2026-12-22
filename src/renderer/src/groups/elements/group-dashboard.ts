@@ -204,7 +204,7 @@ export class GroupDashboardEl extends LitElement {
       const groupDnaHashBytes = decodeHashFromBase64(detail.groupDnaHash);
       const applet = await this._groupStore.groupClient.getApplet(appletHashBytes);
       if (!applet) {
-        notifyError(msg('Could not find the Tool to activate.'));
+        notifyError(msg('Could not find the Tool to join.'));
         return;
       }
       this.dispatchEvent(
@@ -221,7 +221,7 @@ export class GroupDashboardEl extends LitElement {
       );
     } catch (err) {
       console.error('[group-dashboard] failed to handle request-tool-activation:', err);
-      notifyError(msg('Could not open the activate dialog.'));
+      notifyError(msg('Could not open the join dialog.'));
     }
   };
 

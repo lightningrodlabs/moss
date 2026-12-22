@@ -10,10 +10,6 @@
   <source>Error fetching your groups</source>
   <target>Erreur lors de la récuperation de vos groupes</target>
 </trans-unit>
-<trans-unit id="sac4ffb6126da9502">
-  <source>Select the Group to which to add an instance of this Tool:</source>
-  <target>Sélectionnez le groupe auquel ajouter une instance de cet outil :</target>
-</trans-unit>
 <trans-unit id="saf29d48ad1df5d19">
   <source>Error fetching the tool logo</source>
   <target>Erreur lors de la récuperation du logo de l'outil</target>
@@ -126,14 +122,6 @@
   <source>loading...</source>
   <target>chargement...</target>
 </trans-unit>
-<trans-unit id="s06971ea804e7d673">
-  <source>Install to a group space</source>
-  <target>Installer dans un groupe</target>
-</trans-unit>
-<trans-unit id="s25f1d9708501730f">
-  <source>Install v<x id="0" equiv-text="${version.version}"/> to a group space</source>
-  <target>Installer v<x id="0" equiv-text="${version.version}"/> dans un groupe</target>
-</trans-unit>
 <trans-unit id="s3d197283cb019b5a">
   <source>Overview</source>
   <target>Aperçu</target>
@@ -158,10 +146,6 @@
   <source>Add to Group</source>
   <target>Ajouter au groupe</target>
 </trans-unit>
-<trans-unit id="s76d62edab6068a11">
-  <source>Installing to:</source>
-  <target>Installation dans :</target>
-</trans-unit>
 <trans-unit id="sdcf12775cd424249">
   <source>Heads-up!</source>
   <target>Attention!</target>
@@ -174,21 +158,9 @@
   <source>Note: </source>
   <target>Note : </target>
 </trans-unit>
-<trans-unit id="s3a5ee4be3d2b0782">
-  <source>Adding a new Tool to a group </source>
-  <target>L'ajout d'un nouvel outil à un groupe </target>
-</trans-unit>
-<trans-unit id="sc7ad8e8ab04ac0c7">
-  <source>creates a new unique instance </source>
-  <target>crée une nouvelle instance unique </target>
-</trans-unit>
 <trans-unit id="sdf60b24054c98179">
   <source>of that Tool which other group members may join directly from the group's main page.</source>
   <target>de cet outil que les autres membres du groupe peuvent rejoindre directement depuis la page principale du groupe.</target>
-</trans-unit>
-<trans-unit id="s12c3249c3396ef2f">
-  <source>Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that instance of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Joinable Tools" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent instances of the same Tool.</source>
-  <target>À chaque fois que vous ajoutez un outil à un groupe via la bibliothèque d'outils, vous créez un nouveau réseau pair-à-pair unique spécifiquement pour cette instance de l'outil. Les autres membres du groupe ne peuvent rejoindre le même réseau que s'ils le font depuis la page principale du groupe où il apparaîtra dans la section "Outils disponibles". Si deux membres ajoutent chacun le même outil depuis la bibliothèque, ils créent deux réseaux pair-à-pair indépendants. Ainsi, un groupe peut avoir plusieurs instances indépendantes du même outil.</target>
 </trans-unit>
 <trans-unit id="s355b21b89ce5d9c5">
   <source>Details</source>
@@ -254,21 +226,9 @@
   <source>Error displaying the peers of the group</source>
   <target>Erreur lors de l'affichage des pairs du groupe</target>
 </trans-unit>
-<trans-unit id="s86af0278a12266f5">
-  <source>No new tools to activate.</source>
-  <target>Aucun nouvel outil à activer.</target>
-</trans-unit>
 <trans-unit id="s21866f14afd110fa">
   <source>Tool logo</source>
   <target>Logo de l'outil</target>
-</trans-unit>
-<trans-unit id="s27976e94b05c6970">
-  <source>Activate</source>
-  <target>Activer</target>
-</trans-unit>
-<trans-unit id="sbc42b2ee96abb572">
-  <source>installed this tool to the group space </source>
-  <target>a installé cet outil dans le groupe </target>
 </trans-unit>
 <trans-unit id="s3be52ccc6f018908">
   <source>In use by: </source>
@@ -293,10 +253,6 @@
 <trans-unit id="sb2238d95ff6d0fbc">
   <source>Check what your peers already use</source>
   <target>Vérifiez ce que vos pairs utilisent déjà</target>
-</trans-unit>
-<trans-unit id="s7390f8b75a4e40d4">
-  <source>They might have been already using a tool that you are looking for. No need to add it to your group space - just activate it for yourself and start collaborating!</source>
-  <target>Ils utilisent peut-être déjà un outil que vous recherchez. Pas besoin de l'ajouter à votre groupe - activez-le simplement pour vous et commencez à collaborer !</target>
 </trans-unit>
 <trans-unit id="s1d1484091c0237f3">
   <source>Invite People</source>
@@ -366,22 +322,6 @@
   <source>Fold sidebar</source>
   <target>Replier le panneau latérale</target>
 </trans-unit>
-<trans-unit id="s561c9423ea2fc327">
-  <source>Tool archived.</source>
-  <target>Outil archivé.</target>
-</trans-unit>
-<trans-unit id="s9302f706cfbb6665">
-  <source>Failed to archive Tool (see console for details)</source>
-  <target>Échec de l'archivage de l'outil (voir la console pour les détails)</target>
-</trans-unit>
-<trans-unit id="s2897e4baafaea906">
-  <source>Tool unarchived.</source>
-  <target>Outil désarchivé.</target>
-</trans-unit>
-<trans-unit id="s0a4fb0b83ddada0a">
-  <source>Failed to unarchive Tool (see console for details)</source>
-  <target>Échec du désarchivage de l'outil (voir la console pour les détails)</target>
-</trans-unit>
 <trans-unit id="s8b5e873468d50311">
   <source>Disabled.</source>
   <target>Désactivé.</target>
@@ -394,49 +334,9 @@
   <source>Advanced Settings</source>
   <target>Paramètres avancés</target>
 </trans-unit>
-<trans-unit id="s50e8f1afca10c29f">
-  <source>Always-online nodes should install this tool by default</source>
-  <target>Les noeuds toujours-en-ligne doivent installer cet outil par défaut</target>
-</trans-unit>
-<trans-unit id="s1d7f1ed11d4a839c">
-  <source>Deprecating will hide tool for activation by new members</source>
-  <target>L'obsolescence masquera l'outil pour l'activation par les nouveaux membres</target>
-</trans-unit>
-<trans-unit id="sa0ca791d0f13f0e5">
-  <source>Archive</source>
-  <target>Archiver</target>
-</trans-unit>
-<trans-unit id="sd72a018193e00fb6">
-  <source>Undeprecate this Tool for it to show up again for new members</source>
-  <target>Retirer l'obsolescence de cet outil pour qu'il apparaisse à nouveau pour les nouveaux membres</target>
-</trans-unit>
-<trans-unit id="sf71a90bc017f1e80">
-  <source>Unarchive</source>
-  <target>Désarchiver</target>
-</trans-unit>
-<trans-unit id="s89026d7ba87704d3">
-  <source>ARCHIVED</source>
-  <target>ARCHIVÉ</target>
-</trans-unit>
-<trans-unit id="s70d885806b56289e">
-  <source>enabled</source>
-  <target>activé</target>
-</trans-unit>
-<trans-unit id="s96ed4200ee683221">
-  <source>Disable the app for yourself</source>
-  <target>Désactiver l'application pour vous-même</target>
-</trans-unit>
 <trans-unit id="s9078ee819c18df6e">
   <source>Enable</source>
   <target>Activer</target>
-</trans-unit>
-<trans-unit id="se2bb78d39ad97b71">
-  <source>Tool disabled.</source>
-  <target>Outil désactivé.</target>
-</trans-unit>
-<trans-unit id="s0718ed2cbd2fdad0">
-  <source>Tool enabled.</source>
-  <target>Outil activé.</target>
 </trans-unit>
 <trans-unit id="sb9cdae3a069581f6">
   <source>Hide Advanced Settings</source>
@@ -445,22 +345,6 @@
 <trans-unit id="s6d7cf29525f2611f">
   <source>Show Advanced Settings</source>
   <target>Afficher les paramètres avancés</target>
-</trans-unit>
-<trans-unit id="s82e64a7930881094">
-  <source>Uninstall this Tool for yourself (irreversible)</source>
-  <target>Désinstaller cet outil pour vous-même (action irréversible)</target>
-</trans-unit>
-<trans-unit id="sbc5bb5bb74d141b9">
-  <source>Uninstall</source>
-  <target>Désinstaller</target>
-</trans-unit>
-<trans-unit id="s928362b2d36f34f7">
-  <source>Tool undeprecated.</source>
-  <target>L'outil n'est plus obsolète.</target>
-</trans-unit>
-<trans-unit id="sd13c458659b1b8e7">
-  <source>You don't have any Tools installed in this group. Go to the Tool Library to install Tools to this group.</source>
-  <target>Vous n'avez aucun outil installé dans ce groupe. Allez à la bibliothèque d'outils pour installer des outils dans ce groupe.</target>
 </trans-unit>
 <trans-unit id="s445ad48f4f733285">
   <source>Error leaving the group</source>
@@ -586,45 +470,9 @@
   <source>Save Changes</source>
   <target>Enregistrer les modifications</target>
 </trans-unit>
-<trans-unit id="s0760375151ab885e">
-  <source>Tool deprecated.</source>
-  <target>Outil obsolète.</target>
-</trans-unit>
-<trans-unit id="s3e8665467b867e72">
-  <source>Failed to deprecate tool (see console for details)</source>
-  <target>Échec de l'obsolescence de l'outil (voir la console pour les détails)</target>
-</trans-unit>
-<trans-unit id="s4eb1d65f04b7c16d">
-  <source>Failed to undeprecate tool (see console for details)</source>
-  <target>Échec du retrait de l'obsolescence de l'outil (voir la console pour les détails)</target>
-</trans-unit>
-<trans-unit id="s47b949de125f96c3">
-  <source>Deprecating will hide this tool from new members for activation; existing members will see it as deprecated.</source>
-  <target>L'obsolescence cachera cet outil pour les nouveaux membres ; les membres existants le verront comme obsolète.</target>
-</trans-unit>
-<trans-unit id="s5b3f628f0a5a62ac">
-  <source>Deprecate for Group</source>
-  <target>Rendre obsolète pour le groupe</target>
-</trans-unit>
-<trans-unit id="s0e53ef4364107018">
-  <source>Remove deprecation tag for this tool.</source>
-  <target>Retirer la marque d'obsolescence pour cet outil.</target>
-</trans-unit>
-<trans-unit id="s872b1ad125de32b5">
-  <source>Undeprecate</source>
-  <target>Retirer la marque d'obsolescence</target>
-</trans-unit>
-<trans-unit id="s195a1ab2540d51a4">
-  <source>Deprecated</source>
-  <target>Marqué comme obsolète</target>
-</trans-unit>
 <trans-unit id="s81850fd21bd71f71">
   <source>tool hash</source>
   <target>hash de l'outil</target>
-</trans-unit>
-<trans-unit id="s454fef8d9887fc7b">
-  <source>Allways-online nodes should install this tool by default</source>
-  <target>Les noeuds toujours-en-ligne doivent installer cet outil par défaut</target>
 </trans-unit>
 <trans-unit id="s965c503c3e42fdfe">
   <source>Enabled</source>
@@ -634,37 +482,17 @@
   <source>Disabled</source>
   <target>Desactive</target>
 </trans-unit>
-<trans-unit id="s5f6a6b76ddc59610">
-  <source>Uninstall for me</source>
-  <target>Désinstaller pour moi</target>
-</trans-unit>
 <trans-unit id="se53f0886d793813b">
   <source>No ignored tools.</source>
   <target>Aucun outil ignoré.</target>
-</trans-unit>
-<trans-unit id="s79ce03bd39ecb043">
-  <source>Activate All</source>
-  <target>Tout activer</target>
 </trans-unit>
 <trans-unit id="s917734d83f35efa3">
   <source>Ignore</source>
   <target>Ignorer</target>
 </trans-unit>
-<trans-unit id="sbf4310079743ede4">
-  <source>No uninstalled tools.</source>
-  <target>Aucun outil désinstallé.</target>
-</trans-unit>
-<trans-unit id="sdf2d511781a96bad">
-  <source>To Activate</source>
-  <target>À activer</target>
-</trans-unit>
 <trans-unit id="sa45a194b58837e4f">
   <source>Active</source>
   <target>Asset</target>
-</trans-unit>
-<trans-unit id="s0e1dc13dc6a16310">
-  <source>Uninstalled</source>
-  <target>Désinstallé</target>
 </trans-unit>
 <trans-unit id="s637e927368a66f25">
   <source>Ignored</source>
@@ -770,49 +598,13 @@
   <source>Danger Zone</source>
   <target>Zone de danger</target>
 </trans-unit>
-<trans-unit id="s3563f6f848d5f4c7">
-  <source>Uninstalling</source>
-  <target>Désinstallation</target>
-</trans-unit>
-<trans-unit id="s318c4eefa759ada0">
-  <source>Uninstalling affects only you.</source>
-  <target>La désinstallation n'affecte que vous.</target>
-</trans-unit>
-<trans-unit id="sfa6b141d95c6d21d">
-  <source>You will not be able to use this app anymore, but your group will keep using it until a Steward deprecates it for everyone.</source>
-  <target>Vous ne pourrez plus utiliser cet Outil, mais votre groupe continuera à l'utiliser jusqu'à ce qu'un Référent le marque obsolète pour tout le monde.</target>
-</trans-unit>
-<trans-unit id="s5e454aea488489d6">
-  <source>Do you want to uninstall it for yourself?</source>
-  <target>Voulez-vous la désinstaller pour vous-même ?</target>
-</trans-unit>
-<trans-unit id="s55f9020091babf63">
-  <source>Uninstalling...</source>
-  <target>Désinstallation en cours...</target>
-</trans-unit>
-<trans-unit id="s4c4589bab8bdda6f">
-  <source>Yes, uninstall it</source>
-  <target>Oui, désinstaller</target>
-</trans-unit>
 <trans-unit id="s8213840a0f7d2644">
   <source>No, keep it</source>
   <target>Non, gardez-le</target>
 </trans-unit>
-<trans-unit id="sbe99741971f28360">
-  <source>Failed to uninstall tool instance.</source>
-  <target>Échec de la désinstallation de l'instance de l'outil.</target>
-</trans-unit>
 <trans-unit id="s6a5d4d5cd480dc6d">
   <source>Show ignored Tools</source>
   <target>Afficher les outils ignorés</target>
-</trans-unit>
-<trans-unit id="sde11e4fb0760a7d5">
-  <source>No new Tools to activate.</source>
-  <target>Aucun nouvel outil à activer.</target>
-</trans-unit>
-<trans-unit id="s31e38b72638e66d0">
-  <source>added an instance of </source>
-  <target>à ajouté une instance de </target>
 </trans-unit>
 <trans-unit id="s016f5be842987ba5">
   <source>Participants </source>
@@ -825,10 +617,6 @@
 <trans-unit id="s9d8b8aa2b404c2c8">
   <source>Settings</source>
   <target>Paramètres</target>
-</trans-unit>
-<trans-unit id="sa86c0479a1e62db6">
-  <source>Unactivated Tools</source>
-  <target>Outils non activés</target>
 </trans-unit>
 <trans-unit id="s231e097343f22c21">
   <source>Error fetching the group information</source>
@@ -1262,10 +1050,6 @@
   <source>drop to add to pocket</source>
   <target>déposer pour ajouter à la Poche</target>
 </trans-unit>
-<trans-unit id="s2535b903f4f0e868">
-  <source>You need to create or join a Group before you can install Tools.</source>
-  <target>Vous devez créer ou rejoindre un groupe avant de pouvoir installer des outils.</target>
-</trans-unit>
 <trans-unit id="s16786404fd083e75">
   <source>Error fetching the registered Tools in this group</source>
   <target>Erreur lors de la récupération des outils enregistrés dans ce groupe</target>
@@ -1273,10 +1057,6 @@
 <trans-unit id="sce917469a53e53a1">
   <source>Error displaying the Tools</source>
   <target>Erreur lors de l'affichage des outils</target>
-</trans-unit>
-<trans-unit id="s60c0bc90449eacf3">
-  <source>Error fetching the Tools installed in this group</source>
-  <target>Erreur lors de la récupération des outils installés dans ce groupe</target>
 </trans-unit>
 <trans-unit id="sdf01b652401a2d8d">
   <source>Failed to get running Tools.</source>
@@ -1362,30 +1142,6 @@
   <source>me</source>
   <target>moi</target>
 </trans-unit>
-<trans-unit id="sf70accff890a3e36">
-  <source>Tool activated.</source>
-  <target>Outil activé.</target>
-</trans-unit>
-<trans-unit id="s3a41d065ac965e2a">
-  <source>abandoned by:</source>
-  <target>abandonné par :</target>
-</trans-unit>
-<trans-unit id="s3d0d58199047bee5">
-  <source>Uninstalled by:</source>
-  <target>Désinstallé par :</target>
-</trans-unit>
-<trans-unit id="sa60b341bc63f22e5">
-  <source>Successfully activated all <x id="0" equiv-text="${successCount}"/> tools.</source>
-  <target>Tous les <x id="0" equiv-text="${successCount}"/> outils ont été activés avec succès.</target>
-</trans-unit>
-<trans-unit id="sb6e3761a156a287c">
-  <source>Activated <x id="0" equiv-text="${successCount}"/> tools. <x id="1" equiv-text="${failCount}"/> failed (see console for details).</source>
-  <target><x id="0" equiv-text="${successCount}"/> outils activés. <x id="1" equiv-text="${failCount}"/> ont échoué (voir la console pour les détails).</target>
-</trans-unit>
-<trans-unit id="sef15c43dfc461396">
-  <source>Failed to activate all tools (see console for details).</source>
-  <target>Échec de l'activation de tous les outils (voir la console pour les détails).</target>
-</trans-unit>
 <trans-unit id="s4cbb78c19c17b7eb">
   <source>Steward role assigned.</source>
   <target>Rôle de Référent attribué.</target>
@@ -1393,10 +1149,6 @@
 <trans-unit id="s2a61c518d1e493d1">
   <source>Profile updated.</source>
   <target>Profil mis à jour.</target>
-</trans-unit>
-<trans-unit id="s365a7b194bc6e1dd">
-  <source>Tool installed.</source>
-  <target>Outil installé.</target>
 </trans-unit>
 <trans-unit id="sb5f4daa1bf12f954">
   <source>DhtOp logged to console.</source>
@@ -1712,18 +1464,6 @@ commence maintenant</target>
   <source>experimental</source>
   <target>expérimental</target>
 </trans-unit>
-<trans-unit id="s8df459c51892e843">
-  <source>That tool has already been added to the group.</source>
-  <target>Cet outil a déjà été ajouté au groupe.</target>
-</trans-unit>
-<trans-unit id="s740294f161364e7c">
-  <source>Are you sure you want to create another instance of that tool?</source>
-  <target>Voulez-vous vraiment créer une autre instance de cet outil ?</target>
-</trans-unit>
-<trans-unit id="s48b4b2ca38970735">
-  <source>Activate Existing</source>
-  <target>Activer l'existant</target>
-</trans-unit>
 <trans-unit id="saf5fa57a62fc35ed">
   <source>Tool already exists</source>
   <target>L'outil existe déjà</target>
@@ -1800,17 +1540,9 @@ commence maintenant</target>
   <source>Reading group profile...</source>
   <target>Lecture du profil du groupe…</target>
 </trans-unit>
-<trans-unit id="sd220e2806cdd933c">
-  <source>Reading installed tools...</source>
-  <target>Lecture des outils installés…</target>
-</trans-unit>
 <trans-unit id="s0fcbfe294394850d">
   <source>Creating new group "<x id="0" equiv-text="${newName}"/>"...</source>
   <target>Création du nouveau groupe « <x id="0" equiv-text="${newName}"/> »…</target>
-</trans-unit>
-<trans-unit id="s955468253ede6438">
-  <source>Installing tool "<x id="0" equiv-text="${originalApplet.custom_name}"/>" (<x id="1" equiv-text="${i + 1}"/>/<x id="2" equiv-text="${applets.length}"/>)...</source>
-  <target>Installation de l'outil « <x id="0" equiv-text="${originalApplet.custom_name}"/> » (<x id="1" equiv-text="${i + 1}"/>/<x id="2" equiv-text="${applets.length}"/>)…</target>
 </trans-unit>
 <trans-unit id="s75b94a11ab02da10">
   <source>Done. Reloading...</source>
@@ -1892,10 +1624,6 @@ commence maintenant</target>
   <source>Waiting for data to sync...</source>
   <target>En attente de la synchronisation des données…</target>
 </trans-unit>
-<trans-unit id="sf5961ca34e0cdd82">
-  <source>Installing tool</source>
-  <target>Installation de l'outil</target>
-</trans-unit>
 <trans-unit id="sb41b2cfbbc52565b">
   <source>Created</source>
   <target>Créé</target>
@@ -1907,10 +1635,6 @@ commence maintenant</target>
 <trans-unit id="sff553f4a093c366f">
   <source>Joined (profile not yet synced)</source>
   <target>Rejoint (profil non encore synchronisé)</target>
-</trans-unit>
-<trans-unit id="s91fcb98e2aede8d1">
-  <source>Already installed</source>
-  <target>Déjà installé</target>
 </trans-unit>
 <trans-unit id="s19e08e5eacff6b7f">
   <source>Network Configuration</source>
@@ -1984,10 +1708,6 @@ commence maintenant</target>
   <source>Unknown Tool</source>
   <target>Outil inconnu</target>
 </trans-unit>
-<trans-unit id="s0f7056666f4e5638">
-  <source>Failed to activate tool (See console for details).</source>
-  <target>Échec de l'activation de l'outil (voir la console pour plus de détails).</target>
-</trans-unit>
 <trans-unit id="sfe55542ae951e457">
   <source>Tool undefined.</source>
   <target>Outil non défini.</target>
@@ -1995,10 +1715,6 @@ commence maintenant</target>
 <trans-unit id="s399de38558f723d4">
   <source>No valid permission to add a Tool to this group.</source>
   <target>Aucune autorisation valide pour ajouter un outil à ce groupe.</target>
-</trans-unit>
-<trans-unit id="s03ea4011da9cf5af">
-  <source>Installation failed! (See console for details)</source>
-  <target>Échec de l'installation ! (Voir la console pour plus de détails)</target>
 </trans-unit>
 <trans-unit id="se2b056a31e2b1942">
   <source>Failed to jump to Tool (see console for details).</source>
@@ -2027,10 +1743,6 @@ commence maintenant</target>
 <trans-unit id="se6d4177fa61fc566">
   <source>Datepicker value undefined,</source>
   <target>Valeur du sélecteur de date non définie,</target>
-</trans-unit>
-<trans-unit id="s7a98e9c93e22afd8">
-  <source>Failed to activate Tool (See console for details).</source>
-  <target>Échec de l'activation de l'outil (voir la console pour plus de détails).</target>
 </trans-unit>
 <trans-unit id="s88674b8611547f51">
   <source>Failed to create new <x id="0" equiv-text="${this._showCreatableView?.creatable.label}"/>: <x id="1" equiv-text="${creatableResult.error}"/></source>
@@ -2084,10 +1796,6 @@ commence maintenant</target>
   <source>Checking permission type...</source>
   <target>Vérification du type d'autorisation...</target>
 </trans-unit>
-<trans-unit id="s0944d19ad37c29fb">
-  <source>Downloading and installing Tool...</source>
-  <target>Téléchargement et installation de l'outil...</target>
-</trans-unit>
 <trans-unit id="s19b2de5d76a5877f">
   <source>Invalid yaml</source>
   <target>YAML invalide</target>
@@ -2095,10 +1803,6 @@ commence maintenant</target>
 <trans-unit id="sb6bc98edf4790c72">
   <source>Name already exists</source>
   <target>Le nom existe déjà</target>
-</trans-unit>
-<trans-unit id="s880048a4582bed09">
-  <source>You need to choose a name for the Tool instance.</source>
-  <target>Vous devez choisir un nom pour l'instance de l'outil.</target>
 </trans-unit>
 <trans-unit id="s716a6024e3fe999c">
   <source>Show</source>
@@ -2135,10 +1839,6 @@ commence maintenant</target>
 <trans-unit id="s45ef262cb6badb45">
   <source>Tool info</source>
   <target>Infos de l'outil</target>
-</trans-unit>
-<trans-unit id="s880e209b0ca11e86">
-  <source>(installed as: <x id="0" equiv-text="${this._installedAs}"/>)</source>
-  <target>(installé en tant que : <x id="0" equiv-text="${this._installedAs}"/>)</target>
 </trans-unit>
 <trans-unit id="s6ebc9bd6feae62a3">
   <source>Loading…</source>
@@ -2372,57 +2072,9 @@ commence maintenant</target>
   <source>All tags</source>
   <target>Tous les tags</target>
 </trans-unit>
-<trans-unit id="scf0525c547ecb0d6">
-  <source>Activate this tool</source>
-  <target>Activer cet outil</target>
-</trans-unit>
-<trans-unit id="see027fb9ee2cb3d7">
-  <source>Activating…</source>
-  <target>Activation…</target>
-</trans-unit>
-<trans-unit id="s5a911d51793753d6">
-  <source>Tool re-enabled.</source>
-  <target>Outil réactivé.</target>
-</trans-unit>
-<trans-unit id="s24a8e2d5ebe3bce8">
-  <source>Failed to re-enable tool (See console for details).</source>
-  <target>Échec de la réactivation de l'outil (voir la console pour plus de détails).</target>
-</trans-unit>
 <trans-unit id="s727816ed3061a25d">
   <source>this tool</source>
   <target>cet outil</target>
-</trans-unit>
-<trans-unit id="s1870ab1840d9f54f">
-  <source>Re-enable <x id="0" equiv-text="${toolName}"/>?</source>
-  <target>Réactiver <x id="0" equiv-text="${toolName}"/> ?</target>
-</trans-unit>
-<trans-unit id="s77aea279f4ecbaf7">
-  <source>Re-enabling…</source>
-  <target>Réactivation…</target>
-</trans-unit>
-<trans-unit id="sa55bdb56107d1790">
-  <source>Re-enable</source>
-  <target>Réactiver</target>
-</trans-unit>
-<trans-unit id="s2e944fbec7997461">
-  <source>Tool deactivated.</source>
-  <target>Outil désactivé.</target>
-</trans-unit>
-<trans-unit id="s6053fb34ad079b5b">
-  <source>Failed to deactivate tool (See console for details).</source>
-  <target>Échec de la désactivation de l'outil (voir la console pour plus de détails).</target>
-</trans-unit>
-<trans-unit id="s3a6bad983dd40216">
-  <source>Deactivating…</source>
-  <target>Désactivation…</target>
-</trans-unit>
-<trans-unit id="sf56998949bdf6b33">
-  <source>Deactivate</source>
-  <target>Désactiver</target>
-</trans-unit>
-<trans-unit id="sadb2a74df6061e8d">
-  <source>Installed version</source>
-  <target>Version installée</target>
 </trans-unit>
 <trans-unit id="sf4122b220926be97">
   <source>Version</source>
@@ -2438,21 +2090,9 @@ commence maintenant</target>
               and how to create your own curation list.</source>
   <target>En savoir plus sur la <x id="0" equiv-text="&lt;a href=&quot;https://dev.theweave.social/build/publishing-a-tool.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;"/>publication d’un outil<x id="1" equiv-text="&lt;/a&gt;"/> et la création de votre propre liste de curation.</target>
 </trans-unit>
-<trans-unit id="s81eaaa52fa445197">
-  <source>Could not find the Tool to activate.</source>
-  <target>Impossible de trouver l’outil à activer.</target>
-</trans-unit>
-<trans-unit id="sa063e5108554c361">
-  <source>Could not open the activate dialog.</source>
-  <target>Impossible d’ouvrir la boîte de dialogue d’activation.</target>
-</trans-unit>
 <trans-unit id="s41d8d8662cbdae33">
   <source>It may not yet have been synchronized from other peers.</source>
         <target>Il n'a peut-être pas encore été synchronisé depuis les autres pairs.</target>
-      </trans-unit>
-<trans-unit id="s541c7757ea3f5450">
-  <source>This asset cannot be loaded until the Tool that created it is activated.</source>
-        <target>Cet asset ne peut pas être chargé tant que l'outil qui l'a créé n'est pas activé.</target>
       </trans-unit>
 <trans-unit id="sf483617ac11ebaeb">
   <source>Could not read that invite. Paste the full invite link or invite code you were given.</source>
@@ -2582,21 +2222,9 @@ commence maintenant</target>
   <source>Transfer from <x id="0" equiv-text="${name}"/> failed. Trying the next member…</source>
   <target>Échec du transfert depuis <x id="0" equiv-text="${name}"/>. Essai avec le membre suivant…</target>
 </trans-unit>
-<trans-unit id="s954986670870010a">
-  <source>Installing…</source>
-  <target>Installation…</target>
-</trans-unit>
-<trans-unit id="s5bef5fe0927d40c4">
-  <source>Installation failed.</source>
-  <target>Échec de l'installation.</target>
-</trans-unit>
 <trans-unit id="s81a2bbcbcbd48c75">
   <source>unknown Tool</source>
   <target>outil inconnu</target>
-</trans-unit>
-<trans-unit id="s806a286e5e7162db">
-  <source>Using the copy already on this computer…</source>
-  <target>Utilisation de la copie déjà présente sur cet ordinateur…</target>
 </trans-unit>
 <trans-unit id="s4d3f766e12322a7d">
   <source>Looking up Tool details…</source>
@@ -2606,33 +2234,9 @@ commence maintenant</target>
   <source>Tool library unavailable — showing the details this group has.</source>
   <target>Bibliothèque d'outils indisponible — affichage des informations dont dispose ce groupe.</target>
 </trans-unit>
-<trans-unit id="sb9b472448ad4baf5">
-  <source>On this computer</source>
-  <target>Sur cet ordinateur</target>
-</trans-unit>
-<trans-unit id="sf64f5ebf325b6b15">
-  <source>on this computer</source>
-  <target>sur cet ordinateur</target>
-</trans-unit>
-<trans-unit id="sb1f4c2480652efaf">
-  <source>Offered because it is installed on this computer. No curation list offers it.</source>
-  <target>Proposé car il est installé sur cet ordinateur. Aucune liste de curation ne le propose.</target>
-</trans-unit>
-<trans-unit id="s964e40feacd6905e">
-  <source>Offered because it is installed on this computer. The tool library is unavailable, so it cannot be checked against a curation list.</source>
-  <target>Proposé car il est installé sur cet ordinateur. La bibliothèque d'outils est indisponible, il ne peut donc pas être vérifié auprès d'une liste de curation.</target>
-</trans-unit>
 <trans-unit id="sc26825262c847fa5">
   <source>Only on this computer</source>
   <target>Seulement sur cet ordinateur</target>
-</trans-unit>
-<trans-unit id="sa60442ebb9f76461">
-  <source>Already on this computer, so installing it needs no download.</source>
-  <target>Déjà sur cet ordinateur, l'installation ne nécessite aucun téléchargement.</target>
-</trans-unit>
-<trans-unit id="s4f73472b397d6c4a">
-  <source>The tool library is unavailable, and no Tools are installed on this computer yet.</source>
-  <target>La bibliothèque d'outils est indisponible et aucun outil n'est encore installé sur cet ordinateur.</target>
 </trans-unit>
 <trans-unit id="s03ee935aee948c28">
   <source>Details unavailable because this Tool is not in any curation list.</source>
@@ -3147,9 +2751,6 @@ commence maintenant</target>
   <source>large-v3-turbo is nearly as accurate as large-v3 and several times faster. Try it before large-v3.</source>
   <target>large-v3-turbo est presque aussi précis que large-v3 et plusieurs fois plus rapide. Essayez-le avant large-v3.</target>
 </trans-unit>
-<trans-unit id="s6460533be9607473">
-  <source>Imported (left disabled)</source>
-<target>Importé (laissé désactivé)</target></trans-unit>
 <trans-unit id="sc5f399d737cf70aa">
   <source>Moss is still setting up this group. This can take a minute the first time. Use Retry if it does not finish on its own.</source>
 <target>Moss configure encore ce groupe. La première fois, cela peut prendre une minute. Utilisez Réessayer si cela ne se termine pas tout seul.</target></trans-unit>
@@ -3220,10 +2821,6 @@ commence maintenant</target>
   <source>Import</source>
   <target>Importer</target>
 </trans-unit>
-<trans-unit id="s0194f7d4395c9c88">
-  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not install.</source>
-  <target>Les Outils de chaque groupe, s’ils sont disponibles pour cette version de Moss. Après l’importation, Moss indique chaque Outil qu’il n’a pas pu installer.</target>
-</trans-unit>
 <trans-unit id="s91db1ebbf945daae">
   <source>The Tools of a stewarded group that you did not create. They appear when the person who created the group imports it into this version of Moss.</source>
   <target>Les Outils d’un groupe géré que vous n’avez pas créé. Ils apparaissent lorsque la personne qui a créé le groupe l’importe dans cette version de Moss.</target>
@@ -3235,14 +2832,6 @@ commence maintenant</target>
 <trans-unit id="s4eb955e68015ab8f">
   <source>Not available for this version of Moss:</source>
   <target>Non disponible pour cette version de Moss :</target>
-</trans-unit>
-<trans-unit id="scd97263b8982f6c8">
-  <source>Could not be installed:</source>
-  <target>Installation impossible :</target>
-</trans-unit>
-<trans-unit id="s57bc3d2af21d632e">
-  <source>You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.</source>
-  <target>Vous n’avez pas créé ce groupe, donc Moss n’a pas installé ses Outils. Ils apparaissent lorsque la personne qui a créé le groupe l’importe dans cette version de Moss.</target>
 </trans-unit>
 <trans-unit id="s931926d743ce9a0a">
   <source>Import finished</source>
@@ -3264,10 +2853,6 @@ commence maintenant</target>
   <source>Joined. The group name and icon appear when another member of the group is online.</source>
   <target>Rejoint. Le nom et l’icône du groupe apparaissent lorsqu’un autre membre du groupe est en ligne.</target>
 </trans-unit>
-<trans-unit id="s9174c32813cf7143">
-  <source>Imported and left disabled, as it was in the earlier version.</source>
-  <target>Importé et laissé désactivé, comme dans la version antérieure.</target>
-</trans-unit>
 <trans-unit id="s0ed2a085eca651c7">
   <source>Already in this profile.</source>
   <target>Déjà dans ce profil.</target>
@@ -3275,10 +2860,6 @@ commence maintenant</target>
 <trans-unit id="seb593f30f1694650">
   <source>Could not be imported: <x id="0" equiv-text="${r.error ?? ''}"/></source>
   <target>Importation impossible : <x id="0" equiv-text="${r.error ?? ''}"/></target>
-</trans-unit>
-<trans-unit id="s874e5e148905c5fc">
-  <source>Tools installed:</source>
-  <target>Outils installés :</target>
 </trans-unit>
 <trans-unit id="s7fe1ba13973f115d">
   <source>This group had no Tools.</source>
@@ -3376,10 +2957,6 @@ commence maintenant</target>
   <source>Select members</source>
   <target>Sélectionner des membres</target>
 </trans-unit>
-<trans-unit id="s7b0910e0e6da4038">
-  <source>This Tool declares install options in a format Moss does not understand.</source>
-  <target>Cet outil déclare des options d'installation dans un format que Moss ne comprend pas.</target>
-</trans-unit>
 <trans-unit id="s1ade2b1463ead3f6">
   <source>yaml. Values chosen above override these keys.</source>
   <target>yaml. Les valeurs choisies ci-dessus remplacent ces clés.</target>
@@ -3388,25 +2965,9 @@ commence maintenant</target>
   <source>You can still set DNA properties under Advanced.</source>
   <target>Vous pouvez toujours définir les propriétés de la DNA sous « Avancé ».</target>
 </trans-unit>
-<trans-unit id="s34946a06ae82817e">
-  <source>Install options</source>
-  <target>Options d'installation</target>
-</trans-unit>
 <trans-unit id="s7f59f507e02a2f38">
   <source>View</source>
   <target>Afficher</target>
-</trans-unit>
-<trans-unit id="saa6d4980bd7d4f1f">
-  <source>About install options</source>
-  <target>À propos des options d’installation</target>
-</trans-unit>
-<trans-unit id="sebff61b46bb2a1be">
-  <source>These choices are written into the DNA properties of this Tool instance. DNA properties are part of its identity on the network, so everyone who joins the instance gets exactly the same values.</source>
-  <target>Ces choix sont écrits dans les propriétés DNA de cette instance de l’outil. Les propriétés DNA font partie de son identité sur le réseau, donc toute personne qui rejoint l’instance obtient exactement les mêmes valeurs.</target>
-</trans-unit>
-<trans-unit id="sb58cbaf28e64cb82">
-  <source>They are permanent. Once the Tool is installed, the values cannot be changed. To use different values, install a new instance of the Tool.</source>
-  <target>Elles sont permanentes. Une fois l’outil installé, les valeurs ne peuvent plus être modifiées. Pour utiliser d’autres valeurs, installez une nouvelle instance de l’outil.</target>
 </trans-unit>
 <trans-unit id="s5fe59e9e7e8ab433">
   <source>All group members will be able to see the DNA properties in the Tool’s Advanced settings, under DNA Properties.</source>
@@ -3714,10 +3275,6 @@ commence maintenant</target>
   <source>Error: Failed to fetch unjoined Tools</source>
   <target>Erreur : impossible de récupérer les Outils non rejoints</target>
 </trans-unit>
-<trans-unit id="sc5d0d0801938afa3">
-  <source> icon above) to install Tools to this group.</source>
-  <target> ci-dessus) pour installer des Outils dans ce groupe.</target>
-</trans-unit>
 <trans-unit id="s751678adb0aa2b23">
   <source>Member</source>
   <target>Membre</target>
@@ -3726,10 +3283,6 @@ commence maintenant</target>
   <source>ERROR: See console for details.</source>
   <target>ERREUR : voir la console pour plus de détails.</target>
 </trans-unit>
-<trans-unit id="s8fa3d1001728c924">
-  <source>Nobody activated this Tool or everyone abandoned it.</source>
-  <target>Personne n'a activé cet Outil ou tout le monde l'a abandonné.</target>
-</trans-unit>
 <trans-unit id="s6fe35f2f6039e6d1">
   <source>Tool hash:</source>
   <target>Hash de l'Outil :</target>
@@ -3737,14 +3290,6 @@ commence maintenant</target>
 <trans-unit id="s330b3a716786717a">
   <source>added by</source>
   <target>ajouté par</target>
-</trans-unit>
-<trans-unit id="sbe5429bdef2df265">
-  <source>joined by:</source>
-  <target>rejoint par :</target>
-</trans-unit>
-<trans-unit id="s4635ac9f0bbc7927">
-  <source>Error: Failed to get information about abandoned Tools.</source>
-  <target>Erreur : impossible d'obtenir les informations sur les Outils abandonnés.</target>
 </trans-unit>
 <trans-unit id="s99aa547b867f55a0">
   <source>Failed to load the group profile.</source>
@@ -3859,22 +3404,6 @@ commence maintenant</target>
   <source>Open the Tool's group to see this item.</source>
   <target>Ouvrez le groupe de l'outil pour voir cet élément.</target>
 </trans-unit>
-<trans-unit id="s48f3b41ce5a481df">
-  <source>Tool is disabled</source>
-  <target>L'outil est désactivé</target>
-</trans-unit>
-<trans-unit id="s8597a218824fa224">
-  <source>Enable the Tool to see this item.</source>
-  <target>Activez l'outil pour voir cet élément.</target>
-</trans-unit>
-<trans-unit id="s4e7d013a43cdf2ef">
-  <source>This tool is installed but disabled. Re-enable it to use it again.</source>
-  <target>Cet outil est installé mais désactivé. Réactivez-le pour l'utiliser à nouveau.</target>
-</trans-unit>
-<trans-unit id="s230c68b6809c75e9">
-  <source>Disabled — click to re-enable</source>
-  <target>Désactivé — cliquez pour réactiver</target>
-</trans-unit>
 <trans-unit id="se70d78a0b6cb01fd">
   <source>+<x id="0" equiv-text="${more}"/> more</source>
   <target>+<x id="0" equiv-text="${more}"/> de plus</target>
@@ -3918,10 +3447,6 @@ commence maintenant</target>
 <trans-unit id="s4bed2bfc53f9ccc1">
   <source>Dark only</source>
   <target>Sombre uniquement</target>
-</trans-unit>
-<trans-unit id="se8026f1f188de555">
-  <source>This group doesn't have any Tools installed yet. Go to the Library (the </source>
-  <target>Ce groupe n'a encore aucun Outil installé. Allez dans la Bibliothèque (l'icône </target>
 </trans-unit>
 <trans-unit id="s59759c25cee3f326">
   <source>Light and dark</source>
@@ -4503,10 +4028,6 @@ commence maintenant</target>
   <source>The new name shows for everyone in the group.</source>
   <target>Le nouveau nom est visible par tout le groupe.</target>
 </trans-unit>
-<trans-unit id="s864a61c01554b877">
-  <source>Leave empty to use the name it was installed with.</source>
-  <target>Laissez vide pour utiliser le nom choisi à l'installation.</target>
-</trans-unit>
 <trans-unit id="s1014cd045ced4216">
   <source>Renaming…</source>
   <target>Renommage…</target>
@@ -4522,10 +4043,6 @@ commence maintenant</target>
 <trans-unit id="sb19c59fc3a7f5896">
   <source>Another Tool in this group has that name.</source>
   <target>Un autre outil de ce groupe porte ce nom.</target>
-</trans-unit>
-<trans-unit id="sec62a57478d33f7f">
-  <source>Tool installed and activated.</source>
-  <target>Outil installé et activé.</target>
 </trans-unit>
 <trans-unit id="s73cdc8069c2966b5">
   <source>Revoke <x id="0" equiv-text="${name}"/></source>
@@ -4776,33 +4293,13 @@ commence maintenant</target>
   <source>My Moss</source>
   <target>Mon Moss</target>
 </trans-unit>
-<trans-unit id="s15ae93c9fa12c5c1">
-  <source><x id="0" equiv-text="${toolName}"/>: 1 install</source>
-  <target><x id="0" equiv-text="${toolName}"/> : 1 installation</target>
-</trans-unit>
-<trans-unit id="s0fcb16143cd47799">
-  <source><x id="0" equiv-text="${toolName}"/>: <x id="1" equiv-text="${count}"/> installs</source>
-  <target><x id="0" equiv-text="${toolName}"/> : <x id="1" equiv-text="${count}"/> installations</target>
-</trans-unit>
 <trans-unit id="s3ff42340a0d0a9f7">
   <source>Search &amp; Pocket</source>
   <target>Recherche et Poche</target>
 </trans-unit>
-<trans-unit id="sfc2bac666e4559b0">
-  <source>Installed in 1 group</source>
-  <target>Installé dans 1 groupe</target>
-</trans-unit>
-<trans-unit id="s29ad374ed43037f6">
-  <source>Installed in <x id="0" equiv-text="${count}"/> groups</source>
-  <target>Installé dans <x id="0" equiv-text="${count}"/> groupes</target>
-</trans-unit>
 <trans-unit id="s16808acdc4aadf93">
   <source>Unified views</source>
   <target>Vues unifiées</target>
-</trans-unit>
-<trans-unit id="sb3fcbe0c2db94e11">
-  <source>Brings all your installs of this tool together in one view.</source>
-  <target>Réunit toutes vos installations de cet outil dans une seule vue.</target>
 </trans-unit>
 <trans-unit id="se96e53cac510154d">
   <source>Unified view available</source>
@@ -4811,6 +4308,430 @@ commence maintenant</target>
 <trans-unit id="s8a82446de6cde4a8">
   <source>My Moss: new feedback replies</source>
   <target>Mon Moss : nouvelles réponses aux retours</target>
+</trans-unit>
+<trans-unit id="scb3b4609cba7e2fc">
+  <source>Failed to resume (see console for details).</source>
+  <target>Échec de la reprise (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s56e5b0bce96beb48">
+  <source>You paused this Tool. While it is paused, it does not sync, and group members cannot get its data from you. Resume it to use it again.</source>
+  <target>Vous avez mis cet outil en pause. Pendant la pause, il ne se synchronise pas et les membres du groupe ne peuvent pas obtenir ses données auprès de vous. Reprenez-le pour l’utiliser à nouveau.</target>
+</trans-unit>
+<trans-unit id="s199cc91c7c1d61d1">
+  <source>Resuming…</source>
+  <target>Reprise…</target>
+</trans-unit>
+<trans-unit id="sd93cdc65cb13bfb0">
+  <source>You need to create or join a Group before you can add Tools.</source>
+  <target>Vous devez créer ou rejoindre un groupe avant de pouvoir ajouter des outils.</target>
+</trans-unit>
+<trans-unit id="s5614f0f1c1df78e1">
+  <source>Failed to pause (see console for details).</source>
+  <target>Échec de la mise en pause (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s66a44309f2d54fa2">
+  <source>Name in this group:</source>
+  <target>Nom dans ce groupe :</target>
+</trans-unit>
+<trans-unit id="sf7579f21a946ed33">
+  <source>Joining…</source>
+  <target>Connexion…</target>
+</trans-unit>
+<trans-unit id="s23ba7d44471577a0">
+  <source>Pausing…</source>
+  <target>Mise en pause…</target>
+</trans-unit>
+<trans-unit id="s061cc20e3432dead">
+  <source>Pause</source>
+  <target>Pause</target>
+</trans-unit>
+<trans-unit id="s4cb3dfb83232db59">
+  <source>Imported and left paused, as it was in the earlier version.</source>
+  <target>Importé et laissé en pause, comme dans la version précédente.</target>
+</trans-unit>
+<trans-unit id="sd808c79acdf1c5ad">
+  <source>Tools joined:</source>
+  <target>Outils rejoints :</target>
+</trans-unit>
+<trans-unit id="s48dba12065ab9411">
+  <source>Could not be joined:</source>
+  <target>Impossible à rejoindre :</target>
+</trans-unit>
+<trans-unit id="s5220619a28f246c8">
+  <source>Not joined yet. Click to join.</source>
+  <target>Pas encore rejoint. Cliquez pour rejoindre.</target>
+</trans-unit>
+<trans-unit id="sfe8c1ac277510183">
+  <source>Paused. Click to resume.</source>
+  <target>En pause. Cliquez pour reprendre.</target>
+</trans-unit>
+<trans-unit id="saba8289f23b2f16a">
+  <source>Always-online nodes should join this Tool by default</source>
+  <target>Les nœuds toujours en ligne devraient rejoindre cet outil par défaut</target>
+</trans-unit>
+<trans-unit id="s60147fb4fa4a8e0c">
+  <source>running</source>
+  <target>en cours</target>
+</trans-unit>
+<trans-unit id="s5a34b413c316fdab">
+  <source>paused</source>
+  <target>en pause</target>
+</trans-unit>
+<trans-unit id="sa807bccec89029a5">
+  <source>Pause this Tool on this computer</source>
+  <target>Mettre cet outil en pause sur cet ordinateur</target>
+</trans-unit>
+<trans-unit id="sdfe944f53544155f">
+  <source>Paused.</source>
+  <target>En pause.</target>
+</trans-unit>
+<trans-unit id="s8d6ea00dd580154c">
+  <source>Resumed.</source>
+  <target>Repris.</target>
+</trans-unit>
+<trans-unit id="scc0243c4a1be689e">
+  <source>Leave this Tool and delete your copy of its data (irreversible)</source>
+  <target>Quitter cet outil et supprimer votre copie de ses données (irréversible)</target>
+</trans-unit>
+<trans-unit id="s433e3cd1a0623fae">
+  <source>Nobody has joined, or everyone left.</source>
+  <target>Personne n’a rejoint, ou tout le monde est parti.</target>
+</trans-unit>
+<trans-unit id="s20ffe01a89553fde">
+  <source>Left:</source>
+  <target>Partis :</target>
+</trans-unit>
+<trans-unit id="s89b1c3b5b9f4d233">
+  <source>Leave empty to use the name it was added with.</source>
+  <target>Laissez vide pour utiliser le nom donné lors de l’ajout.</target>
+</trans-unit>
+<trans-unit id="s4600829ca4028c11">
+  <source>Tool is paused</source>
+  <target>L’outil est en pause</target>
+</trans-unit>
+<trans-unit id="s8d78edf5a556bbf0">
+  <source>Resume the Tool to see this item.</source>
+  <target>Reprenez l’outil pour voir cet élément.</target>
+</trans-unit>
+<trans-unit id="s5bec010a4cfc7e7e">
+  <source>left:</source>
+  <target>partis :</target>
+</trans-unit>
+<trans-unit id="sb89a8bf007581ade">
+  <source>joined:</source>
+  <target>ont rejoint :</target>
+</trans-unit>
+<trans-unit id="s1595187c44c813f4">
+  <source>Already downloaded, no download needed…</source>
+  <target>Déjà téléchargé, aucun téléchargement nécessaire…</target>
+</trans-unit>
+<trans-unit id="sa1720948f070e156">
+  <source>Setting up…</source>
+  <target>Configuration…</target>
+</trans-unit>
+<trans-unit id="s5a9d0fabd64c228e">
+  <source>Ready.</source>
+  <target>Prêt.</target>
+</trans-unit>
+<trans-unit id="se45bf4a92b5145c7">
+  <source>Setup failed.</source>
+  <target>Échec de la configuration.</target>
+</trans-unit>
+<trans-unit id="se3d658d3a22c22f5">
+  <source>Error fetching the Tools in this group</source>
+  <target>Erreur lors de la récupération des outils de ce groupe</target>
+</trans-unit>
+<trans-unit id="s4443712bc7e07170">
+  <source>Could not find the Tool to join.</source>
+  <target>Impossible de trouver l’outil à rejoindre.</target>
+</trans-unit>
+<trans-unit id="sf96b1fd7ffd7a0a4">
+  <source>Could not open the join dialog.</source>
+  <target>Impossible d’ouvrir la fenêtre pour rejoindre.</target>
+</trans-unit>
+<trans-unit id="s0e5588b80f31c733">
+  <source>Leaving affects only you. Your copy of its data is deleted from this computer.</source>
+  <target>Quitter ne concerne que vous. Votre copie de ses données est supprimée de cet ordinateur.</target>
+</trans-unit>
+<trans-unit id="s7b46da6a6426dbe4">
+  <source>Do you want to leave?</source>
+  <target>Voulez-vous quitter ?</target>
+</trans-unit>
+<trans-unit id="s936fc0d142fbfd27">
+  <source>Leaving…</source>
+  <target>Départ…</target>
+</trans-unit>
+<trans-unit id="s973b1acfb417ba83">
+  <source>Yes, leave</source>
+  <target>Oui, quitter</target>
+</trans-unit>
+<trans-unit id="sc10e4adb0e7272e2">
+  <source>Failed to leave (see console for details).</source>
+  <target>Impossible de quitter (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s0f4155cccafd8e87">
+  <source>Tools to Join</source>
+  <target>Outils à rejoindre</target>
+</trans-unit>
+<trans-unit id="sdbc611c1ec33d182">
+  <source>No new Tools to join.</source>
+  <target>Aucun nouvel outil à rejoindre.</target>
+</trans-unit>
+<trans-unit id="s7548f26cb5e99b10">
+  <source>Joined all <x id="0" equiv-text="${successCount}"/> tools.</source>
+  <target>Les <x id="0" equiv-text="${successCount}"/> outils ont été rejoints.</target>
+</trans-unit>
+<trans-unit id="s3cb3ee9466944860">
+  <source>Joined <x id="0" equiv-text="${successCount}"/> tools. <x id="1" equiv-text="${failCount}"/> failed (see console for details).</source>
+  <target><x id="0" equiv-text="${successCount}"/> outils rejoints. <x id="1" equiv-text="${failCount}"/> en échec (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="sf065fe21fd1a2a99">
+  <source>Failed to join all tools (see console for details).</source>
+  <target>Impossible de rejoindre tous les outils (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s01e5e4563d7b413e">
+  <source>Join All</source>
+  <target>Tout rejoindre</target>
+</trans-unit>
+<trans-unit id="s0d22d95c5b537982">
+  <source>Error: Failed to get information about the Tools you left.</source>
+  <target>Erreur : impossible d’obtenir des informations sur les outils que vous avez quittés.</target>
+</trans-unit>
+<trans-unit id="s79080dc07837d1f1">
+  <source>You have not left any Tools.</source>
+  <target>Vous n’avez quitté aucun outil.</target>
+</trans-unit>
+<trans-unit id="sa4fc0c3b6517a66c">
+  <source>To Join</source>
+  <target>À rejoindre</target>
+</trans-unit>
+<trans-unit id="sa5c371b4bb75e590">
+  <source>Left</source>
+  <target>Quittés</target>
+</trans-unit>
+<trans-unit id="s0f6481a9d5d7909e">
+  <source>This asset cannot be loaded until you join the Tool that created it.</source>
+  <target>Cet élément ne peut pas être chargé tant que vous n’avez pas rejoint l’outil qui l’a créé.</target>
+</trans-unit>
+<trans-unit id="se09cc6faba4e1d90">
+  <source><x id="0" equiv-text="${toolName}"/>: in 1 group</source>
+  <target><x id="0" equiv-text="${toolName}"/> : dans 1 groupe</target>
+</trans-unit>
+<trans-unit id="s9898d740dec76596">
+  <source><x id="0" equiv-text="${toolName}"/>: in <x id="1" equiv-text="${count}"/> groups</source>
+  <target><x id="0" equiv-text="${toolName}"/> : dans <x id="1" equiv-text="${count}"/> groupes</target>
+</trans-unit>
+<trans-unit id="s1df1e1fa437345e7">
+  <source>Joining Tool</source>
+  <target>Rejoindre l’outil</target>
+</trans-unit>
+<trans-unit id="s4c50e4b3f8ed9f91">
+  <source>Imported (left paused)</source>
+  <target>Importé (laissé en pause)</target>
+</trans-unit>
+<trans-unit id="s85c2b1be8334e735">
+  <source>About setup options</source>
+  <target>À propos des options de configuration</target>
+</trans-unit>
+<trans-unit id="s3e30294f6cf0ee2f">
+  <source>They are permanent. Once the Tool is added to the group, the values cannot be changed. To use different values, add the Tool to the group again under a new name.</source>
+  <target>Elles sont permanentes. Une fois l’outil ajouté au groupe, les valeurs ne peuvent plus être modifiées. Pour utiliser d’autres valeurs, ajoutez à nouveau l’outil au groupe sous un nouveau nom.</target>
+</trans-unit>
+<trans-unit id="s8a3827e0376d9d21">
+  <source>Failed to join (see console for details).</source>
+  <target>Impossible de rejoindre (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s2c45c905ed8bc67e">
+  <source>Adding the Tool to the group…</source>
+  <target>Ajout de l’outil au groupe…</target>
+</trans-unit>
+<trans-unit id="s5e46fa5721e1e908">
+  <source>Tool added to the group.</source>
+  <target>Outil ajouté au groupe.</target>
+</trans-unit>
+<trans-unit id="sa6a8f8e2c116e121">
+  <source>Could not add the Tool (see console for details).</source>
+  <target>Impossible d’ajouter l’outil (voir la console pour les détails).</target>
+</trans-unit>
+<trans-unit id="s027e678023dec8ca">
+  <source>This Tool declares setup options in a format Moss does not understand.</source>
+  <target>Cet outil déclare des options de configuration dans un format que Moss ne comprend pas.</target>
+</trans-unit>
+<trans-unit id="sfdc0c9ed5a54260c">
+  <source>Setup options</source>
+  <target>Options de configuration</target>
+</trans-unit>
+<trans-unit id="se58a90c5db7782fd">
+  <source>Add to:</source>
+  <target>Ajouter à :</target>
+</trans-unit>
+<trans-unit id="s5f930a795c0f8e4c">
+  <source>added this Tool to the group</source>
+  <target>a ajouté cet outil au groupe</target>
+</trans-unit>
+<trans-unit id="s65d9051531968ea6">
+  <source>Join Existing</source>
+  <target>Rejoindre l’existant</target>
+</trans-unit>
+<trans-unit id="sf72e8f2782f7b5ef">
+  <source>Shows this Tool from all your groups in one view.</source>
+  <target>Affiche cet outil de tous vos groupes dans une seule vue.</target>
+</trans-unit>
+<trans-unit id="s165ffd40c1447ea7">
+  <source>In 1 of your groups</source>
+  <target>Dans 1 de vos groupes</target>
+</trans-unit>
+<trans-unit id="s1bda7abde1e73e9c">
+  <source>In <x id="0" equiv-text="${count}"/> of your groups</source>
+  <target>Dans <x id="0" equiv-text="${count}"/> de vos groupes</target>
+</trans-unit>
+<trans-unit id="sff1a7a738091be02">
+  <source>Offered because it is downloaded on this computer. No curation list offers it.</source>
+  <target>Proposé parce qu’il est téléchargé sur cet ordinateur. Aucune liste de curation ne le propose.</target>
+</trans-unit>
+<trans-unit id="s60943a3aa2dc24cf">
+  <source>Offered because it is downloaded on this computer. The tool library is unavailable, so it cannot be checked against a curation list.</source>
+  <target>Proposé parce qu’il est téléchargé sur cet ordinateur. La bibliothèque d’outils est indisponible, il ne peut donc pas être vérifié auprès d’une liste de curation.</target>
+</trans-unit>
+<trans-unit id="s41fb69b966974262">
+  <source>Already downloaded, so adding it to a group is quick.</source>
+  <target>Déjà téléchargé : l’ajouter à un groupe est rapide.</target>
+</trans-unit>
+<trans-unit id="sb87a1067596d7a10">
+  <source>Downloaded</source>
+  <target>Téléchargé</target>
+</trans-unit>
+<trans-unit id="sf566be1b21868342">
+  <source>Add v<x id="0" equiv-text="${version.version}"/> to Group</source>
+  <target>Ajouter v<x id="0" equiv-text="${version.version}"/> au groupe</target>
+</trans-unit>
+<trans-unit id="s3581a353eeba6130">
+  <source>downloaded</source>
+  <target>téléchargés</target>
+</trans-unit>
+<trans-unit id="s1d7679b1b0319224">
+  <source>This group has no Tools yet. Go to the Library (the </source>
+  <target>Ce groupe n’a pas encore d’outils. Allez dans la Bibliothèque (l’icône </target>
+</trans-unit>
+<trans-unit id="s6caf5c441d5cca97">
+  <source> icon above) to add Tools to this group.</source>
+  <target> ci-dessus) pour ajouter des outils à ce groupe.</target>
+</trans-unit>
+<trans-unit id="sc990ef600e20f9ec">
+  <source>Adding Tool "<x id="0" equiv-text="${originalApplet.custom_name}"/>" (<x id="1" equiv-text="${i + 1}"/>/<x id="2" equiv-text="${applets.length}"/>)...</source>
+  <target>Ajout de l’outil « <x id="0" equiv-text="${originalApplet.custom_name}"/> » (<x id="1" equiv-text="${i + 1}"/>/<x id="2" equiv-text="${applets.length}"/>)...</target>
+</trans-unit>
+<trans-unit id="sb0335790bb7d312f">
+  <source>Your peers might already use a Tool that you are looking for. You do not need to add it again. Join it and start collaborating.</source>
+  <target>Vos pairs utilisent peut-être déjà un outil que vous cherchez. Inutile de l’ajouter à nouveau. Rejoignez-le et commencez à collaborer.</target>
+</trans-unit>
+<trans-unit id="s4ed68249dcffb6cd">
+  <source>You have not joined any Tools in this group. To add a Tool to this group, go to the Library.</source>
+  <target>Vous n’avez rejoint aucun outil dans ce groupe. Pour ajouter un outil à ce groupe, allez dans la Bibliothèque.</target>
+</trans-unit>
+<trans-unit id="s5ae656b398db4339">
+  <source>The tool library is unavailable, and no Tools are downloaded on this computer yet.</source>
+  <target>La bibliothèque d’outils est indisponible et aucun outil n’est encore téléchargé sur cet ordinateur.</target>
+</trans-unit>
+<trans-unit id="sce416e21d0829a3c">
+  <source>This Tool is already in the group. You can join it, or add a second, separate copy that does not share data with the first.</source>
+  <target>Cet outil est déjà dans le groupe. Vous pouvez le rejoindre, ou ajouter une deuxième copie distincte qui ne partage pas ses données avec la première.</target>
+</trans-unit>
+<trans-unit id="se61c4737c2866f14">
+  <source>Add Another Copy</source>
+  <target>Ajouter une autre copie</target>
+</trans-unit>
+<trans-unit id="s5a12d63aa129f21e">
+  <source>Select the Group to add this Tool to:</source>
+  <target>Sélectionnez le groupe auquel ajouter cet outil :</target>
+</trans-unit>
+<trans-unit id="sd551ded7d8470ba2">
+  <source>Your version</source>
+  <target>Votre version</target>
+</trans-unit>
+<trans-unit id="sb19d0f560b496373">
+  <source>The Tools in each group, if they are available for this version of Moss. After the import, Moss lists any Tool that it could not join.</source>
+  <target>Les Outils de chaque groupe, s’ils sont disponibles pour cette version de Moss. Après l’importation, Moss indique chaque Outil qu’il n’a pas pu rejoindre.</target>
+</trans-unit>
+<trans-unit id="s673bc8ec6c4ccf35">
+  <source>You did not create this group, so Moss did not join its Tools for you. They appear when the person who created the group imports it into this version of Moss.</source>
+  <target>Vous n’avez pas créé ce groupe, donc Moss n’a pas rejoint ses Outils pour vous. Ils apparaissent lorsque la personne qui a créé le groupe l’importe dans cette version de Moss.</target>
+</trans-unit>
+<trans-unit id="s6caa1a9575f4be9f">
+  <source>added </source>
+  <target>a ajouté </target>
+</trans-unit>
+<trans-unit id="s4593e87b61ad9f95">
+  <source>Reading the Tools you joined...</source>
+  <target>Lecture des outils rejoints…</target>
+</trans-unit>
+<trans-unit id="s4fd80f4b6cf005e8">
+  <source>These choices are written into the DNA properties of this Tool. DNA properties are part of its identity on the network, so everyone who joins it gets exactly the same values.</source>
+  <target>Ces choix sont écrits dans les propriétés DNA de cet outil. Les propriétés DNA font partie de son identité sur le réseau, donc toute personne qui le rejoint obtient exactement les mêmes valeurs.</target>
+</trans-unit>
+<trans-unit id="s6862cd568683c308">
+  <source>You need to choose a name for the Tool.</source>
+  <target>Vous devez choisir un nom pour l’outil.</target>
+</trans-unit>
+<trans-unit id="s8e21e17da6bbcc64">
+  <source>Adding a Tool to a group </source>
+  <target>L’ajout d’un outil à un groupe </target>
+</trans-unit>
+<trans-unit id="s7a74e741577a854d">
+  <source>creates a new, separate copy </source>
+  <target>crée une nouvelle copie distincte </target>
+</trans-unit>
+<trans-unit id="s5a2a6c97de667433">
+  <source>Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that copy of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent copies of the same Tool.</source>
+  <target>Chaque fois que vous ajoutez un outil à un groupe via la Bibliothèque d’outils, vous créez un nouveau réseau pair-à-pair unique, propre à cette copie de l’outil. Les autres membres du groupe ne rejoignent ce même réseau que s’ils le rejoignent depuis la page principale du groupe, où il apparaît dans la section « Outils à rejoindre ». Si deux membres ajoutent chacun le même outil depuis la Bibliothèque d’outils, ils créent deux réseaux pair-à-pair indépendants. Un groupe peut ainsi avoir plusieurs copies indépendantes du même outil.</target>
+</trans-unit>
+<trans-unit id="sc07ac0957293e203">
+  <source>Retiring hides this Tool from new members, so they cannot join it. Members who already joined can keep using it.</source>
+  <target>Rendre cet outil obsolète le masque aux nouveaux membres, qui ne peuvent plus le rejoindre. Les membres qui l’ont déjà rejoint peuvent continuer à l’utiliser.</target>
+</trans-unit>
+<trans-unit id="s55938fed6a24a8da">
+  <source>Retire for Group</source>
+  <target>Rendre obsolète pour le groupe</target>
+</trans-unit>
+<trans-unit id="s40aef9f9c87c31ff">
+  <source>Reinstate this Tool so that new members can join it again.</source>
+  <target>Rétablir cet outil pour que les nouveaux membres puissent de nouveau le rejoindre.</target>
+</trans-unit>
+<trans-unit id="sf4c55a9ffa4bfbc0">
+  <source>Reinstate</source>
+  <target>Rétablir</target>
+</trans-unit>
+<trans-unit id="s846a4a8f0ebd80b6">
+  <source>Retired</source>
+  <target>Obsolète</target>
+</trans-unit>
+<trans-unit id="s433e770b064f2b49">
+  <source>Retiring hides this Tool from new members, so they cannot join it.</source>
+  <target>Rendre cet outil obsolète le masque aux nouveaux membres, qui ne peuvent plus le rejoindre.</target>
+</trans-unit>
+<trans-unit id="s0646694079dac516">
+  <source>Retire</source>
+  <target>Rendre obsolète</target>
+</trans-unit>
+<trans-unit id="s56c09a8a18998667">
+  <source>You will not be able to use this Tool anymore. The rest of your group can keep using it.</source>
+  <target>Vous ne pourrez plus utiliser cet outil. Le reste de votre groupe peut continuer à l’utiliser.</target>
+</trans-unit>
+<trans-unit id="s965a42d2ec3f24a8">
+  <source>Tool retired.</source>
+  <target>Outil rendu obsolète.</target>
+</trans-unit>
+<trans-unit id="sa6a4024782ad1a85">
+  <source>Failed to retire the Tool (see console for details).</source>
+  <target>Impossible de rendre l’outil obsolète (voir la console pour plus de détails).</target>
+</trans-unit>
+<trans-unit id="s0759d174ec9f6cc6">
+  <source>Tool reinstated.</source>
+  <target>Outil rétabli.</target>
+</trans-unit>
+<trans-unit id="s36eda16166d9fbb3">
+  <source>Failed to reinstate the Tool (see console for details).</source>
+  <target>Impossible de rétablir l’outil (voir la console pour plus de détails).</target>
 </trans-unit>
 </body>
 </file>

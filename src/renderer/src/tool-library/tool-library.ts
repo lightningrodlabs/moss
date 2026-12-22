@@ -255,7 +255,7 @@ export class ToolLibrary extends LitElement {
                     ${availableTags.map(
                       (tag) =>
                         html`<option value=${tag} ?selected=${activeTag === tag}>
-                          ${tag === ON_THIS_COMPUTER_TAG ? msg('on this computer') : tag}
+                          ${tag === ON_THIS_COMPUTER_TAG ? msg('downloaded') : tag}
                         </option>`,
                     )}
                   </select>

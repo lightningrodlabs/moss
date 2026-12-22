@@ -149,13 +149,13 @@ export class InactiveToolsDialog extends LitElement {
           bubbles: true,
         }),
       );
-      notify(msg('Tool activated.'));
+      notify(msg('Joined.'));
       // Check if there are still inactive tools, if not, close the dialog
       if (!this.hasInactiveTools()) {
         this.hide();
       }
     } catch (e) {
-      notifyError(msg(`Failed to activate tool (See console for details).`));
+      notifyError(msg('Failed to join (see console for details).'));
       console.error(e);
     }
     this._joiningNewApplet = undefined;
@@ -218,7 +218,7 @@ export class InactiveToolsDialog extends LitElement {
                     <span
                       class="placeholder"
                       style="margin: 24px; text-align: center; max-width: 600px; font-size: 16px;"
-                      >${msg('No new tools to activate.')}
+                      >${msg('No new Tools to join.')}
                     </span>
                   </div>
                 `
@@ -274,7 +274,7 @@ export class InactiveToolsDialog extends LitElement {
                                 }}
                               >
                                 ${activateToolIcon(20)}<span style="margin-left: 5px;"
-                                  >${msg('Activate')}</span
+                                  >${msg('Join')}</span
                                 >
                               </moss-mini-button>
                               <div style="margin-left: 24px">
@@ -293,7 +293,7 @@ export class InactiveToolsDialog extends LitElement {
                                       style="margin-right: 5px;"
                                       .agentPubKey=${info.agentKey}
                                     ></agent-avatar>
-                                    <span>${msg('installed this tool to the group space ')}</span>
+                                    <span>${msg('added this Tool to the group')}</span>
                                     <div style="margin-left:5px;">
                                       ${timeAgo.format(new Date(info.timestamp / 1000))}
                                     </div>
@@ -369,7 +369,7 @@ export class InactiveToolsDialog extends LitElement {
             </div>
             <div class="description" style="font-size: 12px; opacity: 0.6; line-height: 1.5;">
               ${msg(
-                'They might have been already using a tool that you are looking for. No need to add it to your group space - just activate it for yourself and start collaborating!',
+                'Your peers might already use a Tool that you are looking for. You do not need to add it again. Join it and start collaborating.',
               )}
             </div>
           </div>

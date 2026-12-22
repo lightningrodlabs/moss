@@ -67,7 +67,7 @@ export class SelectGroupDialog extends LitElement {
 
         if (groups.length === 0) {
           return html`<div class="no-groups-note">
-            ${msg('You need to create or join a Group before you can install Tools.')}
+            ${msg('You need to create or join a Group before you can add Tools.')}
           </div>`;
         }
 
@@ -118,7 +118,7 @@ export class SelectGroupDialog extends LitElement {
   render() {
     return html`<moss-dialog id="dialog" width="480px" contentPadding="32px 40px">
       <span slot="header">${msg('Select Group')}</span>
-      <div slot="content">${msg('Select the Group to which to add an instance of this Tool:')}</div>
+      <div slot="content">${msg('Select the Group to add this Tool to:')}</div>
       <div slot="content" class="column" style="margin-top: 10px;">
         ${this.renderDialogContent()}
         <sl-button

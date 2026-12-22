@@ -908,8 +908,8 @@ export class WelcomeView extends LitElement {
     const toolName = info.toolName;
     const count = info.appletIds.length;
     return count === 1
-      ? msg(str`${toolName}: 1 install`)
-      : msg(str`${toolName}: ${count} installs`);
+      ? msg(str`${toolName}: in 1 group`)
+      : msg(str`${toolName}: in ${count} groups`);
   }
 
   /** Icons of the running tools that offer a cross-group view, each opening that view. */

@@ -97,7 +97,7 @@ export class LibraryToolDetails extends LitElement {
         ? html`
             <select-group
               .buttonWidth=${'auto'}
-              .buttonText=${msg(str`Install v${version.version} to a group space`)}
+              .buttonText=${msg(str`Add v${version.version} to Group`)}
               @group-selected=${async (e: CustomEvent) => {
                 this.dispatchEvent(
                   new CustomEvent('install-tool-to-group', {
@@ -266,9 +266,7 @@ export class LibraryToolDetails extends LitElement {
                 ? html`
                     <select-group
                       .buttonWidth=${'auto'}
-                      .buttonText=${msg(
-                        str`Install v${primaryBranch.latestVersion.version} to a group space`,
-                      )}
+                      .buttonText=${msg(str`Add v${primaryBranch.latestVersion.version} to Group`)}
                       @group-selected=${async (e: CustomEvent) => {
                         this.dispatchEvent(
                           new CustomEvent('install-tool-to-group', {
@@ -293,7 +291,7 @@ export class LibraryToolDetails extends LitElement {
                             this.tool.toolInfoAndVersions.versions.length > 0
                           ) {
                             const version = this.tool.toolInfoAndVersions.versions[0].version;
-                            return msg(str`Install v${version} to a group space`);
+                            return msg(str`Add v${version} to Group`);
                           }
                           return undefined;
                         })()}

@@ -814,7 +814,7 @@ export class GroupAppletsSidebar extends LitElement {
         logo: this.renderDimmedLogo(iconSrc, this.toolName(appletHash, applet!)),
         name: this.toolName(appletHash, applet!),
         badge: activateToolIcon(13),
-        tooltip: msg('Activate this tool'),
+        tooltip: msg('Not joined yet. Click to join.'),
         onClick: () => {
           this.dispatchEvent(
             new CustomEvent('open-tool-info', {
@@ -846,7 +846,7 @@ export class GroupAppletsSidebar extends LitElement {
         ></applet-logo-raw>`,
         name: this.toolName(appletHash, appletStore.applet),
         badge: rebootIcon(12),
-        tooltip: msg('Disabled — click to re-enable'),
+        tooltip: msg('Paused. Click to resume.'),
         onClick: () => {
           this.dispatchEvent(
             new CustomEvent('open-reenable-tool', {

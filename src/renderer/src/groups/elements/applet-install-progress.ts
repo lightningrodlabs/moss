@@ -83,7 +83,7 @@ export class AppletInstallProgressElement extends LitElement {
       case 'library-failed':
         return msg('Tool library unreachable. Looking for group members who have this Tool…');
       case 'local':
-        return msg('Using the copy already on this computer…');
+        return msg('Already downloaded, no download needed…');
       case 'peer-search':
         return msg('Looking for group members who have this Tool…');
       case 'peer-none':
@@ -95,11 +95,11 @@ export class AppletInstallProgressElement extends LitElement {
       case 'peer-failed':
         return msg(str`Transfer from ${name} failed. Trying the next member…`);
       case 'installing':
-        return msg('Installing…');
+        return msg('Setting up…');
       case 'done':
-        return msg('Tool installed.');
+        return msg('Ready.');
       case 'failed':
-        return msg('Installation failed.');
+        return msg('Setup failed.');
     }
   }
 

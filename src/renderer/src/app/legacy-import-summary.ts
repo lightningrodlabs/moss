@@ -35,7 +35,7 @@ export class LegacyImportSummary extends LitElement {
           'Joined. The group name and icon appear when another member of the group is online.',
         );
       case 'imported-disabled':
-        return msg('Imported and left disabled, as it was in the earlier version.');
+        return msg('Imported and left paused, as it was in the earlier version.');
       case 'already-installed':
         return msg('Already in this profile.');
       case 'error':
@@ -55,7 +55,7 @@ export class LegacyImportSummary extends LitElement {
         <ul>
           <li>${this._statusText(r)}</li>
           ${installed.length
-            ? html`<li>${msg('Tools installed:')} ${installed.join(', ')}</li>`
+            ? html`<li>${msg('Tools joined:')} ${installed.join(', ')}</li>`
             : nothing}
           ${notAvailable.length
             ? html`<li class="problem">
@@ -65,7 +65,7 @@ export class LegacyImportSummary extends LitElement {
             : nothing}
           ${failed.length
             ? html`<li class="problem">
-                ${msg('Could not be installed:')}
+                ${msg('Could not be joined:')}
                 ${failed.map(
                   (t, i) =>
                     html`${i > 0 ? ', ' : ''}<sl-tooltip content=${t.error ?? ''}
@@ -77,7 +77,7 @@ export class LegacyImportSummary extends LitElement {
           ${r.toolsAwaitingProgenitor
             ? html`<li class="problem">
                 ${msg(
-                  'You did not create this group, so Moss did not install its Tools. They appear when the person who created the group imports it into this version of Moss.',
+                  'You did not create this group, so Moss did not join its Tools for you. They appear when the person who created the group imports it into this version of Moss.',
                 )}
               </li>`
             : nothing}

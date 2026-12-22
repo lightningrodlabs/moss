@@ -96,7 +96,7 @@ export class ToolsSettings extends LitElement {
         </div>`;
       case 'error':
         return html`<display-error
-          .headline=${msg('Error fetching the Tools installed in this group')}
+          .headline=${msg('Error fetching the Tools in this group')}
           .error=${this._groupApplets.value.error}
         ></display-error>`;
       case 'complete':
@@ -111,7 +111,7 @@ export class ToolsSettings extends LitElement {
                 class="placeholder"
                 style="margin: 24px; text-align: center; max-width: 600px; font-size: 16px;"
                 >${msg(
-                  "You don't have any Tools installed in this group. Go to the Tool Library to install Tools to this group.",
+                  'You have not joined any Tools in this group. To add a Tool to this group, go to the Library.',
                 )}
               </span>
             </div>
@@ -177,7 +177,7 @@ export class ToolsSettings extends LitElement {
       this._groupApplets.value.status === 'error' ||
       this._allMyEverJoinedApplets.value.status === 'error';
     if (isError)
-      return html`<div>${msg('Error: Failed to get information about abandoned Tools.')}</div>`;
+      return html`<div>${msg('Error: Failed to get information about the Tools you left.')}</div>`;
     const isPending =
       this._groupApplets.value.status === 'pending' ||
       this._allMyEverJoinedApplets.value.status === 'pending';
@@ -203,7 +203,7 @@ export class ToolsSettings extends LitElement {
             <span
               class="placeholder"
               style="margin: 24px; text-align: center; max-width: 600px; font-size: 16px;"
-              >${msg('No uninstalled tools.')}
+              >${msg('You have not left any Tools.')}
             </span>
           </div>
         `;
@@ -244,7 +244,7 @@ export class ToolsSettings extends LitElement {
               this.tabsState = TabsState.Inactive;
             }}
           >
-            ${msg('To Activate')}
+            ${msg('To Join')}
           </button>
           <button
             class="tab ${this.tabsState === TabsState.Active ? 'tab-selected' : ''}"
@@ -252,7 +252,7 @@ export class ToolsSettings extends LitElement {
               this.tabsState = TabsState.Active;
             }}
           >
-            ${msg('Active')}
+            ${msg('Joined')}
           </button>
           <button
             class="tab ${this.tabsState === TabsState.Abandoned ? 'tab-selected' : ''}"
@@ -260,7 +260,7 @@ export class ToolsSettings extends LitElement {
               this.tabsState = TabsState.Abandoned;
             }}
           >
-            ${msg('Uninstalled')}
+            ${msg('Left')}
           </button>
           <button
             class="tab ${this.tabsState === TabsState.Ignored ? 'tab-selected' : ''}"
