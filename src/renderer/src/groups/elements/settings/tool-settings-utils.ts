@@ -7,9 +7,9 @@ export async function deprecateTool(groupStore: GroupStore, appletHash: EntryHas
   try {
     await groupStore.groupClient.archiveApplet(appletHash);
     await groupStore.allAdvertisedApplets.reload();
-    notify(msg('Tool deprecated.'));
+    notify(msg('Tool retired.'));
   } catch (e) {
-    notifyError(msg('Failed to deprecate tool (see console for details)'));
+    notifyError(msg('Failed to retire the Tool (see console for details).'));
     console.error(e);
   }
 }
@@ -18,9 +18,9 @@ export async function undeprecateTool(groupStore: GroupStore, appletHash: EntryH
   try {
     await groupStore.groupClient.unarchiveApplet(appletHash);
     await groupStore.allAdvertisedApplets.reload();
-    notify(msg('Tool undeprecated.'));
+    notify(msg('Tool reinstated.'));
   } catch (e) {
-    notifyError(msg('Failed to undeprecate tool (see console for details)'));
+    notifyError(msg('Failed to reinstate the Tool (see console for details).'));
     console.error(e);
   }
 }

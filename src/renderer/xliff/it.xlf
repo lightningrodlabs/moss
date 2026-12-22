@@ -354,22 +354,6 @@
   <source>Fold sidebar</source>
   <target>Comprimi barra laterale</target>
 </trans-unit>
-<trans-unit id="s561c9423ea2fc327">
-  <source>Tool archived.</source>
-  <target>Tool archiviato.</target>
-</trans-unit>
-<trans-unit id="s9302f706cfbb6665">
-  <source>Failed to archive Tool (see console for details)</source>
-  <target>Archiviazione del Tool non riuscita (vedi la console per i dettagli)</target>
-</trans-unit>
-<trans-unit id="s2897e4baafaea906">
-  <source>Tool unarchived.</source>
-  <target>Tool ripristinato dall'archivio.</target>
-</trans-unit>
-<trans-unit id="s0a4fb0b83ddada0a">
-  <source>Failed to unarchive Tool (see console for details)</source>
-  <target>Ripristino del Tool dall'archivio non riuscito (vedi la console per i dettagli)</target>
-</trans-unit>
 <trans-unit id="s8b5e873468d50311">
   <source>Disabled.</source>
   <target>Disabilitato.</target>
@@ -382,22 +366,6 @@
   <source>Advanced Settings</source>
   <target>Impostazioni avanzate</target>
 </trans-unit>
-<trans-unit id="sa0ca791d0f13f0e5">
-  <source>Archive</source>
-  <target>Archivia</target>
-</trans-unit>
-<trans-unit id="sd72a018193e00fb6">
-  <source>Undeprecate this Tool for it to show up again for new members</source>
-  <target>Rimuovi la deprecazione di questo Tool per farlo apparire di nuovo ai nuovi membri</target>
-</trans-unit>
-<trans-unit id="sf71a90bc017f1e80">
-  <source>Unarchive</source>
-  <target>Ripristina dall'archivio</target>
-</trans-unit>
-<trans-unit id="s89026d7ba87704d3">
-  <source>ARCHIVED</source>
-  <target>ARCHIVIATO</target>
-</trans-unit>
 <trans-unit id="s9078ee819c18df6e">
   <source>Enable</source>
   <target>Abilita</target>
@@ -409,10 +377,6 @@
 <trans-unit id="s6d7cf29525f2611f">
   <source>Show Advanced Settings</source>
   <target>Mostra impostazioni avanzate</target>
-</trans-unit>
-<trans-unit id="s928362b2d36f34f7">
-  <source>Tool undeprecated.</source>
-  <target>Deprecazione del Tool rimossa.</target>
 </trans-unit>
 <trans-unit id="s445ad48f4f733285">
   <source>Error leaving the group</source>
@@ -541,34 +505,6 @@
 <trans-unit id="s031945e67717bf79">
   <source>Save Changes</source>
   <target>Salva modifiche</target>
-</trans-unit>
-<trans-unit id="s0760375151ab885e">
-  <source>Tool deprecated.</source>
-  <target>Tool deprecato.</target>
-</trans-unit>
-<trans-unit id="s3e8665467b867e72">
-  <source>Failed to deprecate tool (see console for details)</source>
-  <target>Deprecazione del tool non riuscita (vedi la console per i dettagli)</target>
-</trans-unit>
-<trans-unit id="s4eb1d65f04b7c16d">
-  <source>Failed to undeprecate tool (see console for details)</source>
-  <target>Rimozione della deprecazione del tool non riuscita (vedi la console per i dettagli)</target>
-</trans-unit>
-<trans-unit id="s5b3f628f0a5a62ac">
-  <source>Deprecate for Group</source>
-  <target>Depreca per il Gruppo</target>
-</trans-unit>
-<trans-unit id="s0e53ef4364107018">
-  <source>Remove deprecation tag for this tool.</source>
-  <target>Rimuovi il tag di deprecazione per questo tool.</target>
-</trans-unit>
-<trans-unit id="s872b1ad125de32b5">
-  <source>Undeprecate</source>
-  <target>Rimuovi deprecazione</target>
-</trans-unit>
-<trans-unit id="s195a1ab2540d51a4">
-  <source>Deprecated</source>
-  <target>Deprecato</target>
 </trans-unit>
 <trans-unit id="s81850fd21bd71f71">
   <source>tool hash</source>
@@ -4481,10 +4417,6 @@ inizia ora</target>
   <source>left:</source>
   <target>usciti:</target>
 </trans-unit>
-<trans-unit id="sf9b061e9bb33466b">
-  <source>Deprecating hides this Tool from new members, so they cannot join it.</source>
-  <target>Deprecarlo nasconde questo strumento ai nuovi membri, che quindi non possono unirsi.</target>
-</trans-unit>
 <trans-unit id="sb89a8bf007581ade">
   <source>joined:</source>
   <target>si sono uniti:</target>
@@ -4520,10 +4452,6 @@ inizia ora</target>
 <trans-unit id="s0e5588b80f31c733">
   <source>Leaving affects only you. Your copy of its data is deleted from this computer.</source>
   <target>Uscire riguarda solo te. La tua copia dei suoi dati viene eliminata da questo computer.</target>
-</trans-unit>
-<trans-unit id="sb41a61f72f54d46f">
-  <source>You will not be able to use this Tool anymore, but the rest of your group keeps using it until a Steward deprecates it for everyone.</source>
-  <target>Non potrai più usare questo strumento, ma il resto del gruppo continua a usarlo finché uno Steward non lo depreca per tutti.</target>
 </trans-unit>
 <trans-unit id="s7b46da6a6426dbe4">
   <source>Do you want to leave?</source>
@@ -4681,10 +4609,6 @@ inizia ora</target>
   <source>downloaded</source>
   <target>scaricati</target>
 </trans-unit>
-<trans-unit id="s09c6767a18a318a6">
-  <source>Deprecating hides this Tool from new members, so they cannot join it. Existing members see it as deprecated.</source>
-  <target>Deprecarlo nasconde questo strumento ai nuovi membri, che quindi non possono unirsi. I membri esistenti lo vedono come deprecato.</target>
-</trans-unit>
 <trans-unit id="s1d7679b1b0319224">
   <source>This group has no Tools yet. Go to the Library (the </source>
   <target>Questo gruppo non ha ancora strumenti. Vai alla Libreria (l’icona </target>
@@ -4760,6 +4684,54 @@ inizia ora</target>
 <trans-unit id="s5a2a6c97de667433">
   <source>Each time you add a Tool to a group via the Tool Library, you create a new unique peer-to-peer network specifically for that copy of the Tool. Other group members can only join the same network, if they join it from the group main page where it will show up for them in the "Tools to Join" section. If two members each add the same Tool from the Tool Library, they create two independent peer-to-peer networks. In that way a group can have many independent copies of the same Tool.</source>
   <target>Ogni volta che aggiungi uno strumento a un gruppo dalla Libreria degli strumenti, crei una nuova rete peer-to-peer unica solo per quella copia dello strumento. Gli altri membri del gruppo si uniscono alla stessa rete solo se si uniscono dalla pagina principale del gruppo, dove apparirà nella sezione "Strumenti a cui unirsi". Se due membri aggiungono ciascuno lo stesso strumento dalla Libreria, creano due reti peer-to-peer indipendenti. In questo modo un gruppo può avere molte copie indipendenti dello stesso strumento.</target>
+</trans-unit>
+<trans-unit id="sc07ac0957293e203">
+  <source>Retiring hides this Tool from new members, so they cannot join it. Members who already joined can keep using it.</source>
+  <target>Dismettere questo strumento lo nasconde ai nuovi membri, che non possono più unirsi. Chi si è già unito può continuare a usarlo.</target>
+</trans-unit>
+<trans-unit id="s55938fed6a24a8da">
+  <source>Retire for Group</source>
+  <target>Dismetti per il gruppo</target>
+</trans-unit>
+<trans-unit id="s40aef9f9c87c31ff">
+  <source>Reinstate this Tool so that new members can join it again.</source>
+  <target>Ripristina questo strumento perché i nuovi membri possano unirsi di nuovo.</target>
+</trans-unit>
+<trans-unit id="sf4c55a9ffa4bfbc0">
+  <source>Reinstate</source>
+  <target>Ripristina</target>
+</trans-unit>
+<trans-unit id="s846a4a8f0ebd80b6">
+  <source>Retired</source>
+  <target>Dismesso</target>
+</trans-unit>
+<trans-unit id="s433e770b064f2b49">
+  <source>Retiring hides this Tool from new members, so they cannot join it.</source>
+  <target>Dismettere questo strumento lo nasconde ai nuovi membri, che non possono più unirsi.</target>
+</trans-unit>
+<trans-unit id="s0646694079dac516">
+  <source>Retire</source>
+  <target>Dismetti</target>
+</trans-unit>
+<trans-unit id="s56c09a8a18998667">
+  <source>You will not be able to use this Tool anymore. The rest of your group can keep using it.</source>
+  <target>Non potrai più usare questo strumento. Il resto del gruppo può continuare a usarlo.</target>
+</trans-unit>
+<trans-unit id="s965a42d2ec3f24a8">
+  <source>Tool retired.</source>
+  <target>Strumento dismesso.</target>
+</trans-unit>
+<trans-unit id="sa6a4024782ad1a85">
+  <source>Failed to retire the Tool (see console for details).</source>
+  <target>Impossibile dismettere lo strumento (vedi la console per i dettagli).</target>
+</trans-unit>
+<trans-unit id="s0759d174ec9f6cc6">
+  <source>Tool reinstated.</source>
+  <target>Strumento ripristinato.</target>
+</trans-unit>
+<trans-unit id="s36eda16166d9fbb3">
+  <source>Failed to reinstate the Tool (see console for details).</source>
+  <target>Impossibile ripristinare lo strumento (vedi la console per i dettagli).</target>
 </trans-unit>
 </body>
 </file>

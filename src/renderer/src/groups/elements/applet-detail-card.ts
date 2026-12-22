@@ -216,9 +216,9 @@ export class AppletDetailCard extends LitElement {
     try {
       await this.groupStore.groupClient.archiveApplet(this.appletHash);
       await this.groupStore.allAdvertisedApplets.reload();
-      notify(msg('Tool archived.'));
+      notify(msg('Tool retired.'));
     } catch (e) {
-      notifyError(msg('Failed to archive Tool (see console for details)'));
+      notifyError(msg('Failed to retire the Tool (see console for details).'));
       console.error(e);
     }
   }
@@ -227,9 +227,9 @@ export class AppletDetailCard extends LitElement {
     try {
       await this.groupStore.groupClient.unarchiveApplet(this.appletHash);
       await this.groupStore.allAdvertisedApplets.reload();
-      notify(msg('Tool unarchived.'));
+      notify(msg('Tool reinstated.'));
     } catch (e) {
-      notifyError(msg('Failed to unarchive Tool (see console for details)'));
+      notifyError(msg('Failed to reinstate the Tool (see console for details).'));
       console.error(e);
     }
   }
@@ -403,7 +403,7 @@ export class AppletDetailCard extends LitElement {
       case 'notArchived':
         return html`
           <sl-tooltip
-            content=${msg('Deprecating hides this Tool from new members, so they cannot join it.')}
+            content=${msg('Retiring hides this Tool from new members, so they cannot join it.')}
           >
             <sl-button
               variant="warning"
@@ -420,16 +420,14 @@ export class AppletDetailCard extends LitElement {
                   style="height: 20px; width: 20px;"
                   .src=${wrapPathInSvg(mdiArchiveArrowDownOutline)}
                 ></sl-icon
-                ><span style="margin-left: 5px;">${msg('Archive')}</span>
+                ><span style="margin-left: 5px;">${msg('Retire')}</span>
               </div>
             </sl-button>
           </sl-tooltip>
         `;
       case 'archived':
         return html`
-          <sl-tooltip
-            content=${msg('Undeprecate this Tool for it to show up again for new members')}
-          >
+          <sl-tooltip content=${msg('Reinstate this Tool so that new members can join it again.')}>
             <sl-button
               variant="neutral"
               style="margin-right: 5px;"
@@ -445,7 +443,7 @@ export class AppletDetailCard extends LitElement {
                   style="height: 20px; width: 20px;"
                   .src=${wrapPathInSvg(mdiArchiveArrowUpOutline)}
                 ></sl-icon
-                ><span style="margin-left: 5px;">${msg('Unarchive')}</span>
+                ><span style="margin-left: 5px;">${msg('Reinstate')}</span>
               </div>
             </sl-button>
           </sl-tooltip>
@@ -464,7 +462,7 @@ export class AppletDetailCard extends LitElement {
       >
         ${this.archiveState() === 'archived'
           ? html`<span class="font-bold" style="position: absolute; top: 11px; right: 16px;"
-              >${msg('ARCHIVED')}</span
+              >${msg('Retired')}</span
             > `
           : html``}
 

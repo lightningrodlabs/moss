@@ -471,7 +471,7 @@ export class GroupHome extends LitElement {
             style="font-size: 14px; color: var(--moss-color-warning); margin-bottom: 15px; max-width: 400px;"
           >
             ${msg(
-              'You will not be able to use this Tool anymore, but the rest of your group keeps using it until a Steward deprecates it for everyone.',
+              'You will not be able to use this Tool anymore. The rest of your group can keep using it.',
             )}
           </div>
 
