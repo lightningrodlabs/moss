@@ -492,7 +492,7 @@ export class WalWindow extends LitElement {
         frameborder="0"
         src="${this.iframeSrc}"
         style=${`flex: 1; display: ${this.loading ? 'none' : 'block'}; padding: 0; margin: 0; height: 100vh;`}
-        allow="camera *; microphone *; clipboard-write *;"
+        allow="camera *; microphone *; display-capture *; clipboard-write *;"
         @load=${() => {
           this.loading = undefined;
         }}

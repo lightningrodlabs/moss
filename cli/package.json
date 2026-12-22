@@ -34,7 +34,7 @@
     "adm-zip": "0.6.1",
     "bufferutil": "4.2.0",
     "commander": "11.1.0",
-    "electron": "^42.11.18",
+    "electron": "^45.8.2",
     "electron-context-menu": "3.6.1",
     "jimp": "1.6.0",
     "jiti": "2.7.0",
