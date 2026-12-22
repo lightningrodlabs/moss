@@ -144,7 +144,7 @@
     "@types/node": "^18.17.5",
     "concurrently": "^6.2.1",
     "cross-env": "7.0.3",
-    "electron": "^42.11.18",
+    "electron": "^45.8.2",
     "electron-builder": "26.18.0",
     "electron-squirrel-startup": "^1.0.0",
     "electron-vite": "2.3.0",

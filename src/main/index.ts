@@ -29,6 +29,7 @@ import { validateMediaUrl, MediaUrlResult } from './mediaUrlProbe';
 import { installCrashReporting } from './crashReporting';
 import { pipewireClientConfigEnv } from './pipewireEnv';
 import { isMossUiMicrophoneRequest } from './mossUiMediaPolicy';
+import { classifyMediaPermission, mediaPermissionMessage } from './mediaPermission';
 import * as childProcess from 'child_process';
 import { createHash } from 'crypto';
 import { program, Command, Option } from 'commander';
@@ -924,19 +925,19 @@ if (!RUNNING_WITH_COMMAND) {
 
     session.defaultSession.setPermissionRequestHandler(
       async (webContents, permission, callback, details) => {
-        if (permission === 'media') {
-          const unknownRequested =
-            !(details as MediaAccessPermissionRequest).mediaTypes ||
-            (details as MediaAccessPermissionRequest).mediaTypes?.length === 0;
-          const videoRequested =
-            (details as MediaAccessPermissionRequest).mediaTypes?.includes('video') ||
-            unknownRequested;
-          const audioRequested =
-            (details as MediaAccessPermissionRequest).mediaTypes?.includes('audio') ||
-            unknownRequested;
+        const mediaRequest = classifyMediaPermission(
+          permission,
+          (details as MediaAccessPermissionRequest).mediaTypes,
+        );
+        if (mediaRequest) {
+          // Screen sharing is granted only through full media access.
+          const unknownRequested = mediaRequest.screen;
+          const videoRequested = mediaRequest.camera;
+          const audioRequested = mediaRequest.microphone;
 
           console.log(
-            '@permissionRequestHandler: details.mediaTypes: ',
+            '@permissionRequestHandler: permission, details.mediaTypes: ',
+            permission,
             (details as MediaAccessPermissionRequest).mediaTypes,
           );
 
@@ -1024,6 +1025,7 @@ if (!RUNNING_WITH_COMMAND) {
           // it; that press is the consent (see mossUiMediaPolicy).
           if (
             MAIN_WINDOW &&
+            !mediaRequest.screen &&
             isMossUiMicrophoneRequest({
               fromMainWindow: requestingWindow === MAIN_WINDOW,
               requestingUrl: details.requestingUrl,
@@ -1067,15 +1069,7 @@ if (!RUNNING_WITH_COMMAND) {
             }
           }
 
-          let messageContent = `A Tool wants to access the following:${
-            (details as MediaAccessPermissionRequest).mediaTypes?.includes('video')
-              ? '\n* camera'
-              : ''
-          }${(details as MediaAccessPermissionRequest).mediaTypes?.includes('audio') ? '\n* microphone' : ''}`;
-          if (unknownRequested) {
-            messageContent =
-              'A Tool wants to access either or all of the following:\n* camera\n* microphone\n* screen share';
-          }
+          const messageContent = mediaPermissionMessage(mediaRequest);
 
           const response = await dialog.showMessageBox(requestingWindow, {
             type: 'question',
