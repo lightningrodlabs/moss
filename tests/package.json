@@ -19,7 +19,7 @@
     "@holochain-open-dev/utils": "^0.701.0",
     "@holochain/client": "^0.21.1",
     "@msgpack/msgpack": "^2.8.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@theweave/api": "^0.7.0-rc.1",
     "@theweave/group-client": "^0.7.0-rc.1",
     "@types/node": "^18.17.5",
