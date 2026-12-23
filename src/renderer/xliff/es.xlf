@@ -4733,6 +4733,10 @@ comienza ahora</target>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>No se pudo volver a ofrecer la herramienta (ver la consola para más detalles).</target>
 </trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>Quitar imagen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

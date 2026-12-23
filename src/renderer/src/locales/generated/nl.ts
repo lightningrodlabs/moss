@@ -53,6 +53,7 @@
 's078a31033464ef65': `Het groepsthema is bijgewerkt.`,
 's07a4bf5a1393494d': `Aangepaste netwerk-seed`,
 's07e9dc65d473e7f2': `Logs exporteren`,
+'s08313776ae04f67f': `Afbeelding verwijderen`,
 's0862df34652cf74e': `aangepast`,
 's086799ff5eb061eb': `Sectie als gelezen markeren`,
 's08a64b07b54df8d4': `door`,

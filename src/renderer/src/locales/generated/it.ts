@@ -53,6 +53,7 @@
 's078a31033464ef65': `Il tema del gruppo è aggiornato.`,
 's07a4bf5a1393494d': `Network Seed personalizzato`,
 's07e9dc65d473e7f2': `Esporta log`,
+'s08313776ae04f67f': `Rimuovi immagine`,
 's0862df34652cf74e': `personalizzato`,
 's086799ff5eb061eb': `Segna sezione come letta`,
 's08a64b07b54df8d4': `da`,

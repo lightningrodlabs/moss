@@ -4733,6 +4733,10 @@ starts now</source>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Araç yeniden kullanıma açılamadı (ayrıntılar için konsola bakın).</target>
 </trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>Resmi kaldır</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

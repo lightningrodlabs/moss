@@ -182,7 +182,7 @@ export class MossEditProfile extends LitElement {
             this.avatar = e.detail.avatar;
             this.checkDisabled();
           }}
-          .resetOnClick=${true}
+          clearable
         ></moss-select-avatar>
 
         <div class="row" style="margin-top: 8px;">

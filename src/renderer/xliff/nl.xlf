@@ -4733,6 +4733,10 @@ begint nu</target>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Herstellen van de Tool is mislukt (zie de console voor details).</target>
 </trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>Afbeelding verwijderen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

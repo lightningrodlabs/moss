@@ -53,6 +53,7 @@
 's078a31033464ef65': `Grup teması güncellendi.`,
 's07a4bf5a1393494d': `Özel Ağ Tohumu`,
 's07e9dc65d473e7f2': `Günlükleri Dışa Aktar`,
+'s08313776ae04f67f': `Resmi kaldır`,
 's0862df34652cf74e': `özel`,
 's086799ff5eb061eb': `Bölümü okundu olarak işaretle`,
 's08a64b07b54df8d4': `tarafından`,

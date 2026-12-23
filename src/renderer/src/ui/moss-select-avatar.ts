@@ -8,7 +8,7 @@ import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 import { resizeAndExportImg } from '../utils.js';
 import { FormField, FormFieldController } from '@holochain-open-dev/elements';
 import { mossStyles } from '../shared-styles.js';
-import { plusIcon } from './icons.js';
+import { closeIcon, plusIcon } from './icons.js';
 
 @localized()
 @customElement('moss-select-avatar')
@@ -19,8 +19,9 @@ export class MossSelectAvatar extends LitElement implements FormField {
   @property()
   required: boolean = false;
 
-  @property({ attribute: 'reset-on-click' })
-  resetOnClick: boolean = false;
+  /** Show a remove button over the picture on hover, so the user can clear it. */
+  @property({ type: Boolean })
+  clearable: boolean = false;
 
   @property()
   shape: 'circle' | 'square' | 'rounded' = 'circle';
@@ -84,6 +85,19 @@ export class MossSelectAvatar extends LitElement implements FormField {
     }
   }
 
+  clear() {
+    this.value = '';
+    this.dispatchEvent(
+      new CustomEvent('avatar-selected', {
+        composed: true,
+        bubbles: true,
+        detail: {
+          avatar: '',
+        },
+      }),
+    );
+  }
+
   renderAvatar() {
     if (this.value)
       return html`
@@ -91,22 +105,7 @@ export class MossSelectAvatar extends LitElement implements FormField {
           class="image-picker-img ${this.shape === 'rounded' ? 'rounded' : ''}"
           alt=${this.label ? this.label : 'image picker'}
           src=${this.value}
-          @click=${() => {
-            if (this.resetOnClick) {
-              this.value = '';
-              this.dispatchEvent(
-                new CustomEvent('avatar-selected', {
-                  composed: true,
-                  bubbles: true,
-                  detail: {
-                    avatar: '',
-                  },
-                }),
-              );
-            } else {
-              this._avatarFilePicker.click();
-            }
-          }}
+          @click=${() => this._avatarFilePicker.click()}
         />
       `;
     else
@@ -133,7 +132,20 @@ export class MossSelectAvatar extends LitElement implements FormField {
           id="error-input"
           style="position: absolute; z-index: -1; left: 50%; top: 30px; height: 0; width: 0"
         />
-        <sl-tooltip placement="bottom" content="${this.label}"> ${this.renderAvatar()} </sl-tooltip>
+        <div class="avatar-wrapper">
+          <sl-tooltip placement="bottom" content="${this.label}"> ${this.renderAvatar()} </sl-tooltip>
+          ${this.clearable && this.value && !this.disabled
+            ? html`<sl-tooltip placement="top" content=${msg('Remove picture')}>
+                <button
+                  class="clear-button"
+                  aria-label=${msg('Remove picture')}
+                  @click=${() => this.clear()}
+                >
+                  ${closeIcon(20)}
+                </button>
+              </sl-tooltip>`
+            : ''}
+        </div>
       </div>`;
   }
 
@@ -160,6 +172,34 @@ export class MossSelectAvatar extends LitElement implements FormField {
         cursor: pointer;
         border: 1px solid var(--moss-color-text-subtle);
         background-color: color-mix(in srgb, var(--moss-color-button-bg-disabled) 38%, transparent);
+      }
+
+      .avatar-wrapper {
+        position: relative;
+      }
+
+      .clear-button {
+        all: unset;
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--moss-color-text);
+        background: var(--moss-color-surface-muted);
+        border: 1px solid var(--moss-color-text-subtle);
+        opacity: 0;
+        transition: opacity 0.1s;
+      }
+
+      .avatar-wrapper:hover .clear-button,
+      .clear-button:focus-visible {
+        opacity: 1;
       }
 
       .icon-btn {

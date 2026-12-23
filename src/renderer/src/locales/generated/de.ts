@@ -53,6 +53,7 @@
 's078a31033464ef65': `Das Gruppen-Theme wurde aktualisiert.`,
 's07a4bf5a1393494d': `Benutzerdefinierter Netzwerk-Seed`,
 's07e9dc65d473e7f2': `Logs exportieren`,
+'s08313776ae04f67f': `Bild entfernen`,
 's0862df34652cf74e': `benutzerdefiniert`,
 's086799ff5eb061eb': `Bereich als gelesen markieren`,
 's08a64b07b54df8d4': `von`,

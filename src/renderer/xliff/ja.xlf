@@ -4733,6 +4733,10 @@ starts now</source>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>ツールの提供を再開できませんでした（詳細はコンソールを参照）。</target>
 </trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>画像を削除</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

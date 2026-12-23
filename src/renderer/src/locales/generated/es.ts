@@ -53,6 +53,7 @@
 's078a31033464ef65': `El tema del grupo se actualizó.`,
 's07a4bf5a1393494d': `Semilla de red personalizada`,
 's07e9dc65d473e7f2': `Exportar registros`,
+'s08313776ae04f67f': `Quitar imagen`,
 's0862df34652cf74e': `personalizado`,
 's086799ff5eb061eb': `Marcar sección como leída`,
 's08a64b07b54df8d4': `por`,

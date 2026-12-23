@@ -53,6 +53,7 @@
 's078a31033464ef65': `Le thème du groupe est mis à jour.`,
 's07a4bf5a1393494d': `Identifiant de réseau personnalisée`,
 's07e9dc65d473e7f2': `Exporter les logs`,
+'s08313776ae04f67f': `Supprimer l'image`,
 's0862df34652cf74e': `personnalisé`,
 's086799ff5eb061eb': `Marquer la section comme lue`,
 's08a64b07b54df8d4': `par`,
