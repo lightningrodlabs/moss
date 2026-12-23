@@ -2,7 +2,7 @@ import { test, expect, launchMoss, closeMoss } from '../fixtures/moss';
 import { startFreshIfLegacyImport, waitForBoot } from '../helpers/bootToReady';
 import {
   createGroupFromMainDashboard,
-  enterSpaceIfPrompted,
+  enterSpace,
   getCurrentGroupInviteLink,
   joinGroupByInviteLink,
 } from '../helpers/groups';
@@ -64,7 +64,7 @@ test('two agents on a local bootstrap discover each other in the same group', as
     await waitForBoot(agent1.mainWindow, 90_000);
     await startFreshIfLegacyImport(agent1.mainWindow);
     await createGroupFromMainDashboard(agent1.mainWindow, { name: 'Multiagent Smoke' });
-    await enterSpaceIfPrompted(agent1.mainWindow, 'agent-one');
+    await enterSpace(agent1.mainWindow, 'agent-one');
 
     const inviteLink = await getCurrentGroupInviteLink(agent1.mainWindow);
     expect(inviteLink).toMatch(/invite/i);
@@ -88,7 +88,7 @@ test('two agents on a local bootstrap discover each other in the same group', as
       await waitForBoot(agent2.mainWindow, 120_000);
       await startFreshIfLegacyImport(agent2.mainWindow);
       await joinGroupByInviteLink(agent2.mainWindow, inviteLink);
-      await enterSpaceIfPrompted(agent2.mainWindow, 'agent-two');
+      await enterSpace(agent2.mainWindow, 'agent-two');
 
       // Agent 2 has the group in their sidebar.
       // why: joinGroupByInviteLink returns when the join dialog closes, but the

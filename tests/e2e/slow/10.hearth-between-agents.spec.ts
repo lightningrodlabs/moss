@@ -6,7 +6,7 @@ import { FIXTURE_TOOL_INSTALL_OPTIONS, FIXTURE_TOOL_TITLE } from '../fixtures/to
 import { startFreshIfLegacyImport, waitForBoot } from '../helpers/bootToReady';
 import {
   createGroupFromMainDashboard,
-  enterSpaceIfPrompted,
+  enterSpace,
   getCurrentGroupInviteLink,
   joinGroupByInviteLink,
 } from '../helpers/groups';
@@ -44,10 +44,13 @@ async function openHearth(page: Page) {
 }
 
 async function pasteImage({ app, mainWindow }: LaunchedMoss) {
-  await app.evaluate(({ clipboard, nativeImage }) => {
+  await app.evaluate(async ({ clipboard, nativeImage, ClipboardItem }) => {
     const [width, height] = [3000, 2000];
     const pixels = Buffer.alloc(width * height * 4, 200);
-    clipboard.writeImage(nativeImage.createFromBitmap(pixels, { width, height }));
+    const png = nativeImage.createFromBitmap(pixels, { width, height }).toPNG();
+    await clipboard.write([
+      new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) }),
+    ]);
   });
   await mainWindow.locator('#msg-input textarea').first().click();
   await mainWindow.keyboard.press('Control+V');
@@ -106,7 +109,7 @@ test('messages, images and files reach the other agent and survive reloads', asy
     await waitForBoot(A, 90_000);
     await startFreshIfLegacyImport(A);
     await createGroupFromMainDashboard(A, { name: GROUP_NAME });
-    await enterSpaceIfPrompted(A, 'alice');
+    await enterSpace(A, 'alice');
     const inviteLink = await getCurrentGroupInviteLink(A);
     // why: see slow #9 — agent 1 has to be registered with the bootstrap first.
     await new Promise((r) => setTimeout(r, 10_000));
@@ -117,7 +120,7 @@ test('messages, images and files reach the other agent and survive reloads', asy
       await waitForBoot(B, 120_000);
       await startFreshIfLegacyImport(B);
       await joinGroupByInviteLink(B, inviteLink);
-      await enterSpaceIfPrompted(B, 'bob');
+      await enterSpace(B, 'bob');
       await expectPeerCount(A, 2, 480_000);
       await expectPeerCount(B, 2, 240_000);
 

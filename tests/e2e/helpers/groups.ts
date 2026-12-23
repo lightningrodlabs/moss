@@ -53,6 +53,24 @@ export async function enterSpaceIfPrompted(page: Page, nickname: string) {
     return;
   }
 
+  await fillCreateProfile(page, nickname);
+}
+
+/**
+ * Fill in the nickname on the moss-create-profile screen and press "Enter the
+ * space", for an agent that has no profile in the group yet.
+ *
+ * why: a test that needs the agent's profile must not go on without one. On a
+ * slow CI runner the screen can take well over 20s to mount after a join, and
+ * without a profile the other agents never list this one. So wait long, and
+ * fail if the screen never comes.
+ */
+export async function enterSpace(page: Page, nickname: string) {
+  await page.waitForSelector('moss-create-profile', { state: 'attached', timeout: 120_000 });
+  await fillCreateProfile(page, nickname);
+}
+
+async function fillCreateProfile(page: Page, nickname: string) {
   await page.evaluate(async (v: string) => {
     function findInDeepDom(root: Document | ShadowRoot, sel: string): Element | null {
       const direct = root.querySelector(sel);
