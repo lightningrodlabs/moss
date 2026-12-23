@@ -40,4 +40,21 @@ describe('mossMenuTemplate', () => {
     expect(help[help.length - 2].type).toBe('separator');
     expect(template[0].label).toBe('Moss');
   });
+
+  it('shows one Moss menu on macOS, with Restart above Quit', () => {
+    const template = mossMenuTemplate(true, handlers);
+    expect(template.filter((m) => m.label === 'Moss')).toHaveLength(1);
+    const appMenu = submenuOf(template[0]);
+    const restartIdx = appMenu.findIndex((i) => i.label === 'Restart');
+    const quitIdx = appMenu.findIndex((i) => i.role === 'quit');
+    expect(restartIdx).toBeGreaterThan(-1);
+    expect(restartIdx).toBeLessThan(quitIdx);
+    appMenu[restartIdx].click!({} as never, undefined, {} as never);
+    expect(handlers.restart).toHaveBeenCalled();
+  });
+
+  it('keeps the Restart and Quit menu on Windows and Linux', () => {
+    const labels = submenuOf(mossMenuTemplate(false, handlers)[0]).map((i) => i.label);
+    expect(labels).toEqual(['Restart', 'Quit']);
+  });
 });

@@ -11,7 +11,8 @@ export type MossMenuHandlers = {
  * https://github.com/electron/electron/blob/398dde9dfbdfcfd7757ead9a30785c01de9f0808/lib/browser/default-menu.ts#L12
  *
  * "About Moss" sits where each platform expects it: first in the app menu on
- * macOS, last in the Help menu elsewhere.
+ * macOS, last in the Help menu elsewhere. macOS shows a single "Moss" app menu
+ * that also holds Restart; Windows and Linux get a "Moss" menu with Restart and Quit.
  */
 export function mossMenuTemplate(
   isMac: boolean,
@@ -20,6 +21,11 @@ export function mossMenuTemplate(
   const about: Electron.MenuItemConstructorOptions = {
     label: 'About Moss',
     click: () => handlers.about(),
+  };
+
+  const restart: Electron.MenuItemConstructorOptions = {
+    label: 'Restart',
+    click: () => handlers.restart(),
   };
 
   const macAppMenu: Electron.MenuItemConstructorOptions = {
@@ -33,6 +39,7 @@ export function mossMenuTemplate(
       { role: 'hideOthers' },
       { role: 'unhide' },
       { type: 'separator' },
+      restart,
       { role: 'quit' },
     ],
   };
@@ -48,15 +55,11 @@ export function mossMenuTemplate(
 
   const applicationMenu: Electron.MenuItemConstructorOptions = {
     label: 'Moss',
-    submenu: [
-      { label: 'Restart', click: () => handlers.restart() },
-      { label: 'Quit', type: 'normal', click: () => handlers.quit() },
-    ],
+    submenu: [restart, { label: 'Quit', type: 'normal', click: () => handlers.quit() }],
   };
 
   return [
-    ...(isMac ? [macAppMenu] : []),
-    applicationMenu,
+    isMac ? macAppMenu : applicationMenu,
     { role: 'editMenu' },
     { role: 'viewMenu' },
     { role: 'windowMenu' },
