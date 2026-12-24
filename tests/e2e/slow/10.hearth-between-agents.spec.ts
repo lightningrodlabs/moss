@@ -69,14 +69,24 @@ async function offerFile(page: Page, name: string, buffer: Buffer) {
   await page.keyboard.press('Enter');
 }
 
-/** What adding a Tool or joining a group does to the stores that the Hearth uses. */
-const replaceGroupStores = (page: Page) =>
-  page.evaluate(() => {
+/**
+ * What adding a Tool or joining a group does to the stores that the Hearth uses.
+ * With `pressEnter`, the focused element gets the Enter key in the same task, so
+ * that the draft is sent before the page can show the new stores.
+ */
+const replaceGroupStores = (page: Page, pressEnter = false) =>
+  page.evaluate((enter) => {
     const app = document.querySelector('moss-app') as unknown as {
       _mossStore: { groupStores: { reload(): Promise<void> } };
     };
     void app._mossStore.groupStores.reload();
-  });
+    if (!enter) return;
+    let focused: Element | null = document.activeElement;
+    while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+    focused?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+  }, pressEnter);
 
 /** Saves each download to a fixed path, because a test cannot use the save dialog. */
 async function saveDownloadsTo({ app }: LaunchedMoss, directory: string) {
@@ -148,8 +158,7 @@ test('messages, images and files reach the other agent and survive reloads', asy
 
       await test.step('a message sent while the group store is replaced is kept', async () => {
         await type(A, 'during the replacement');
-        await replaceGroupStores(A);
-        await A.keyboard.press('Enter');
+        await replaceGroupStores(A, true);
         await expect(messages(B, 'during the replacement')).toHaveCount(1, {
           timeout: NETWORK_TIMEOUT,
         });
