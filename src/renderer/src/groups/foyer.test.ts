@@ -23,6 +23,7 @@ function network() {
 
   const join = (me: AgentPubKey) => {
     const notified: { notification_type: string }[] = [];
+    const heardFrom: AgentPubKey[] = [];
     const mine = new Set<(signal: unknown) => void>();
     listeners.set(encodeHashToBase64(me), mine);
     const client = {
@@ -55,6 +56,7 @@ function network() {
     const groupStore = {
       groupDnaHash: new Uint8Array(39).fill(9),
       getFoyerNotificationSettingsValue: () => ({ mentions: 'high', allMessages: 'low' }),
+      peerHeardFrom: (agent: AgentPubKey) => void heardFrom.push(agent),
       mossStore: {
         dashboardState: () => readable({ viewType: 'personal' }),
         handleNotification: async (_from: unknown, [n]: { notification_type: string }[]) =>
@@ -81,7 +83,7 @@ function network() {
       'foyer',
     );
     open.push(store);
-    return { store, notified, texts: () => textsOf(store) };
+    return { store, notified, heardFrom, texts: () => textsOf(store) };
   };
   return { join, sent, close: () => open.forEach((store) => store.cleanup()) };
 }
@@ -144,6 +146,14 @@ describe('FoyerStore', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(ben.notified.map((n) => n.notification_type)).toEqual(['mention', 'message']);
     expect(ana.notified).toEqual([]);
+  });
+
+  it('reports the sender of a message as heard from', async () => {
+    const ana = net.join(ANA);
+    const ben = net.join(BEN);
+    await ana.store.sendMessage(GROUP_STREAM, message('hello'), [BEN]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ben.heardFrom).toContainEqual(ANA);
   });
 
   it('is silent after cleanup', async () => {

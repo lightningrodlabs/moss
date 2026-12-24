@@ -284,6 +284,7 @@ export class FoyerStore {
           from,
           received: Date.now(),
         };
+        this.groupStore.peerHeardFrom(from);
         this.addMessageToStream(streamId, message);
         if (payload.type == 'Ack') this._unconfirmed.confirmed(from, payload.created);
         this._unconfirmed.heardFrom(from);
