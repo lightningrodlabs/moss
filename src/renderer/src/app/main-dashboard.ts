@@ -87,6 +87,7 @@ import '../assets/pocket/pocket.js';
 import '../assets/pocket/pocket-drop.js';
 import '../assets/creatables/creatable-palette.js';
 import { MossPocket } from '../assets/pocket/pocket.js';
+import { nextOpenDialog } from '../assets/pocket/pocket-layout.js';
 import { CreatablePalette } from '../assets/creatables/creatable-palette.js';
 import { appletMessageHandler, handleAppletIframeMessage } from '../applets/applet-host.js';
 import { installServiceBridge, migrateLegacyServiceState } from '../services/singletons.js';
@@ -227,9 +228,6 @@ export class MainDashboard extends LitElement {
 
   @state()
   _resizeDrawerX: number | null = null;
-
-  @state()
-  showClipboard: boolean = false;
 
   @state()
   showCreatablePanel: boolean = false;
@@ -448,7 +446,8 @@ export class MainDashboard extends LitElement {
         this.addEventListener('cancel-select-asset-relation-tag', listener);
       });
     },
-    toggleClipboard: () => this.toggleClipboard(),
+    toggleSearch: () => this.toggleSearch(),
+    togglePocket: () => this.togglePocket(),
   };
 
   openZomeCallPanel() {
@@ -833,21 +832,11 @@ export class MainDashboard extends LitElement {
       this.settingsDialog.show();
     });
 
-    // add eventlistener for pocket
+    // Shortcuts for the search and the Pocket dialogs. The key match is case sensitive.
     this._keydownListener = (zEvent: KeyboardEvent) => {
-      if (zEvent.altKey && zEvent.key === 's') {
-        // case sensitive
-        switch (this.showClipboard) {
-          case false:
-            this.showClipboard = true;
-            this._pocket.show('open');
-            this._pocket.focus();
-            break;
-          case true:
-            this._pocket.hide();
-            break;
-        }
-      }
+      if (!zEvent.altKey) return;
+      if (zEvent.key === 's') this.toggleSearch();
+      if (zEvent.key === 'p') this.togglePocket();
     };
     window.addEventListener('keydown', this._keydownListener);
 
@@ -893,32 +882,36 @@ export class MainDashboard extends LitElement {
     this._mossStore.setAssetViewerState({ position: 'side', visible: false });
   }
 
-  openClipboard() {
-    this.showClipboard = true;
-    this._pocket.show('open');
-    this._pocket.focus();
+  /**
+   * Opens the search or the Pocket dialog, or closes it when it is the one on screen.
+   */
+  private toggleAssetDialog(requested: 'search' | 'pocket') {
+    const next = nextOpenDialog(this._pocket.openMode, requested);
+    if (next === undefined) {
+      this._pocket.hide();
+    } else if (next === requested) {
+      void this._pocket.show(requested);
+    }
+  }
+
+  toggleSearch() {
+    this.toggleAssetDialog('search');
+  }
+
+  /** The vertical middle of the Pocket button, where the "Added to Pocket" note points. */
+  private pocketButtonCenterY(): number {
+    const rect = this.shadowRoot?.querySelector('#pocket-button')?.getBoundingClientRect();
+    return rect ? rect.top + rect.height / 2 : 0;
+  }
+
+  togglePocket() {
+    this.toggleAssetDialog('pocket');
   }
 
   openCreatablePanel() {
     this.showCreatablePanel = true;
     this._creatablePalette.show(this.selectedGroupDnaHash());
     this._creatablePalette.focus();
-  }
-
-  closeClipboard() {
-    this.showClipboard = false;
-    this._pocket.hide();
-  }
-
-  toggleClipboard() {
-    switch (this.showClipboard) {
-      case true:
-        this.closeClipboard();
-        break;
-      case false:
-        this.openClipboard();
-        break;
-    }
   }
 
   resizeMouseDownHandler(e: MouseEvent) {
@@ -1679,7 +1672,6 @@ export class MainDashboard extends LitElement {
               composed: false,
             }),
           );
-          this.showClipboard = false;
         }}
       ></tag-selection-dialog>
       <moss-pocket
@@ -1704,7 +1696,6 @@ export class MainDashboard extends LitElement {
               composed: false,
             }),
           );
-          this.showClipboard = false;
         }}
       ></moss-pocket>
       <creatable-palette
@@ -1859,19 +1850,25 @@ export class MainDashboard extends LitElement {
             </button>
           </sl-tooltip>
 
-          <sl-tooltip .content=${msg('Search & Pocket')} placement="right" hoist>
+          <sl-tooltip .content=${msg('Search')} placement="right" hoist>
             <button
               class="moss-sidebar-button"
               style="margin-top: 8px;"
-              aria-label=${msg('Search & Pocket')}
-              @click=${() => this.openClipboard()}
-              @keypress=${(e: KeyboardEvent) => {
-                if (e.key === 'Enter') {
-                  this.openClipboard();
-                }
-              }}
+              aria-label=${msg('Search')}
+              @click=${() => this.toggleSearch()}
             >
-              <div class="column center-content">${magnifyingGlassIcon(20)}</div>
+              <div class="column center-content">${magnifyingGlassIcon(26)}</div>
+            </button>
+          </sl-tooltip>
+
+          <sl-tooltip .content=${msg('Pocket')} placement="right" hoist>
+            <button
+              id="pocket-button"
+              class="moss-sidebar-button"
+              aria-label=${msg('Pocket')}
+              @click=${() => this.togglePocket()}
+            >
+              <div class="column center-content"><div class="sidebar-pocket-mark"></div></div>
             </button>
           </sl-tooltip>
           ${this._liveCaptures.value.length > 0
@@ -2049,8 +2046,8 @@ export class MainDashboard extends LitElement {
         ? html`
             <div
               class="row items-center"
-              style="position: fixed; left: 60px; top: 68px; cursor: default;"
-              @click=${() => this.openClipboard()}
+              style="position: fixed; left: 60px; top: ${this.pocketButtonCenterY()}px; transform: translateY(-50%); cursor: default;"
+              @click=${() => void this._pocket.show('pocket')}
             >
               <div class="arrow-left" style="z-index: 1;"></div>
               <div class="row items-center justify-center added-to-pocket">
@@ -2119,6 +2116,14 @@ export class MainDashboard extends LitElement {
           border-top: 15px solid transparent;
           border-bottom: 15px solid transparent;
           border-right: 15px solid #dbe755; /* color-check-ignore: on the app frame, which is dark in both schemes */
+        }
+
+        /* The pocket picture is used as a mask, so the mark takes the color of the button's icons. */
+        .sidebar-pocket-mark {
+          height: 30px;
+          width: 30px;
+          background: currentColor;
+          mask: url('pocket_white.png') center / contain no-repeat;
         }
 
         .added-to-pocket {

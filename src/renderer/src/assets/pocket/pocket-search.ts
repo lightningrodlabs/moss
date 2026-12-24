@@ -20,7 +20,7 @@ import '@shoelace-style/shoelace/dist/components/input/input.js';
 import SlInput from '@shoelace-style/shoelace/dist/components/input/input.js';
 import SlDropdown from '@shoelace-style/shoelace/dist/components/dropdown/dropdown.js';
 
-import { AssetLocationAndInfo, WAL } from '@theweave/api';
+import { WAL } from '@theweave/api';
 import { WEAVE_PROTOCOL_VERSION, WEAVE_URL_PREFIX } from '@theweave/moss-types';
 import { isWeaveUrl, weaveLinkVersion } from '@theweave/utils';
 import { foreignVersionLinkMessage } from '../../invite-error.js';
@@ -52,6 +52,10 @@ export class PocketSearch extends LitElement implements FormField {
 
   @property()
   mode: 'open' | 'select' = 'open';
+
+  /** Whether each hit offers to save itself to the Pocket. */
+  @property({ attribute: false })
+  hitsToPocket = true;
 
   /**
    * The default value of the field if this element is used inside a form
@@ -206,16 +210,6 @@ export class PocketSearch extends LitElement implements FormField {
     this.dropdown.hide();
   }
 
-  onCopyToClipboard(wal: WAL, _info: AssetLocationAndInfo) {
-    this.dispatchEvent(
-      new CustomEvent('wal-to-pocket', {
-        detail: {
-          wal,
-        },
-      }),
-    );
-  }
-
   renderEntryList() {
     if (this._searchResults.value[0].length === 0) {
       if (this.filterLength < this.minChars) {
@@ -231,7 +225,12 @@ export class PocketSearch extends LitElement implements FormField {
     }
     return html`
       ${this._searchResults.value[0].map(
-        (hit) => html` <search-result-element .hit=${hit}></search-result-element> `,
+        (hit) => html`
+          <search-result-element
+            .hit=${hit}
+            .pocketButton=${this.hitsToPocket}
+          ></search-result-element>
+        `,
       )}
       ${this._searchResults.value[1] === 'loading'
         ? html`
@@ -331,18 +330,6 @@ export class PocketSearch extends LitElement implements FormField {
       css`
         :host {
           display: flex;
-        }
-
-        .to-clipboard {
-          background: #2eb2d7; /* color-check-ignore: a fixed light button */
-          color: #151a11; /* color-check-ignore: a fixed light button */
-          border-radius: 5px;
-          padding: 0 8px;
-          box-shadow: 0 0 3px black; /* color-check-ignore: shadow */
-        }
-
-        .to-clipboard:hover {
-          background: #7fd3eb; /* color-check-ignore: a fixed light button */
         }
       `,
     ];

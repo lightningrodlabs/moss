@@ -562,8 +562,10 @@ export async function handleAppletIframeMessage(
       return selectScreenOrWindow();
     case 'user-select-screen-area':
       return selectScreenArea();
+    case 'toggle-search':
+      return openViews.toggleSearch();
     case 'toggle-pocket':
-      return openViews.toggleClipboard();
+      return openViews.togglePocket();
     case 'notify-frame': {
       if (!message.notifications) {
         throw new Error(

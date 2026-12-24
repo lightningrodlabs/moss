@@ -55,6 +55,13 @@ export class WalToPocket extends LitElement {
   @property()
   label: string | undefined;
 
+  /**
+   * Draws the tooltip above the page, so that a container that clips or scrolls its content
+   * (a menu, a list) does not cut it off or grow a scrollbar for it.
+   */
+  @property({ type: Boolean })
+  hoist = false;
+
   @consume({ context: weaveClientContext, subscribe: true })
   weaveClient!: WeaveClient | WeaveServices;
 
@@ -65,7 +72,7 @@ export class WalToPocket extends LitElement {
   render() {
     const label = this.label ?? msg('Add to Pocket');
     return html`
-      <sl-tooltip content=${label}>
+      <sl-tooltip content=${label} ?hoist=${this.hoist}>
         <button
           type="button"
           part="button"

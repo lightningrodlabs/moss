@@ -512,12 +512,12 @@ const weaveApi: WeaveServices = {
   window.__WEAVE_LOCALE__ = uiHints.locale;
   applyUiHintsToDocument(document.documentElement, uiHints);
 
-  // Event listener for clipboard.
+  // Forward the search and Pocket shortcuts, so they work while a Tool has the focus.
+  // The key match is case sensitive.
   window.addEventListener('keydown', async (zEvent) => {
-    if (zEvent.altKey && zEvent.key === 's') {
-      // case sensitive
-      await postMessage({ type: 'toggle-pocket' });
-    }
+    if (!zEvent.altKey) return;
+    if (zEvent.key === 's') await postMessage({ type: 'toggle-search' });
+    if (zEvent.key === 'p') await postMessage({ type: 'toggle-pocket' });
   });
 
   /** Applet-view specific setup */

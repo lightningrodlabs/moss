@@ -435,6 +435,9 @@ export type AppletToParentRequest =
       type: 'user-select-screen-area';
     }
   | {
+      type: 'toggle-search';
+    }
+  | {
       type: 'toggle-pocket';
     }
   | {

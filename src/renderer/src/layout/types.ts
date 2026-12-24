@@ -11,5 +11,6 @@ export interface AppOpenViews {
     groupDnaHash?: DnaHash | undefined,
   ): Promise<WAL | undefined>;
   userSelectAssetRelationTag(): Promise<string | undefined>;
-  toggleClipboard(): void;
+  toggleSearch(): void;
+  togglePocket(): void;
 }
