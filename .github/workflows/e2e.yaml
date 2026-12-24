@@ -47,6 +47,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Detect a runtime change
+        id: runtime
+        # why: a new Holochain binary or a new Electron version can break
+        # behavior between two agents that the smoke project does not cover.
+        # A pull request that changes either one must pass the slow project
+        # before it merges, and not first on the release branch.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE_SHA"
+          changed=false
+          if ! git diff --quiet "$BASE_SHA" HEAD -- holochain-checksums.json moss.config.json; then
+            changed=true
+          fi
+          electron_version() { node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).devDependencies.electron"; }
+          if [ "$(git show "$BASE_SHA:package.json" | electron_version)" != "$(electron_version < package.json)" ]; then
+            changed=true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
       - name: Setup node.js
         uses: actions/setup-node@v7
         with:
@@ -132,7 +153,8 @@ jobs:
         # real cross-agent gossip convergence, which takes minutes on a
         # contended runner — see playwright.config.ts. Too expensive to gate
         # ordinary pushes on, so it runs only on release branches, the weekly
-        # schedule, and manual dispatch.
+        # schedule, manual dispatch, and pull requests that change the runtime
+        # (see the "Detect a runtime change" step).
         #
         # why the smoke-outcome guard: the two suites are independent, so a
         # smoke failure must not hide the slow result — run slow whenever smoke
@@ -145,7 +167,7 @@ jobs:
         if: >-
           !cancelled()
           && (steps.smoke.outcome == 'success' || steps.smoke.outcome == 'failure')
-          && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/release-'))
+          && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/heads/release-') || steps.runtime.outputs.changed == 'true')
         env:
           MOSS_E2E_DEBUG: '1'
         run: nix develop --command xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" yarn test:e2e:slow
