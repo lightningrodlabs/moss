@@ -1139,7 +1139,7 @@ test('guide captures', async ({ moss, secondAgent }) => {
   // Captured last, once the group has tools installed — showing the Pocket
   // against a populated group reads better than an empty just-created one.
   await enterGroup(w1);
-  await w1.keyboard.press('Alt+s');
+  await w1.keyboard.press('Alt+p');
   await shotDialog(w1, 'pocket', '#pocket sl-dialog[open]');
   await hideDialog(w1, 'pocket');
 

@@ -4293,10 +4293,6 @@ beginnt jetzt</target>
   <source>My Moss</source>
   <target>Mein Moss</target>
 </trans-unit>
-<trans-unit id="s3ff42340a0d0a9f7">
-  <source>Search &amp; Pocket</source>
-  <target>Suche und Tasche</target>
-</trans-unit>
 <trans-unit id="s16808acdc4aadf93">
   <source>Unified views</source>
   <target>Einheitliche Ansichten</target>
@@ -4732,6 +4728,22 @@ beginnt jetzt</target>
 <trans-unit id="s36eda16166d9fbb3">
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Wiederanbieten des Tools fehlgeschlagen (Details in der Konsole).</target>
+</trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>Bild entfernen</target>
+</trans-unit>
+<trans-unit id="s5d929ff1619ac0c9">
+  <source>Search</source>
+  <target>Suche</target>
+</trans-unit>
+<trans-unit id="s5806de11e70d6467">
+  <source>Pocket</source>
+  <target>Tasche</target>
+</trans-unit>
+<trans-unit id="sf07e54100da8a3f0">
+  <source>to search</source>
+  <target>um zu suchen</target>
 </trans-unit>
 <trans-unit id="se7f900f1816db3e6">
   <source>Failed to resume Tool (see console for details).</source>

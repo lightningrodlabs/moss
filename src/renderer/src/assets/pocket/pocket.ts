@@ -17,6 +17,7 @@ import './wal-element.js';
 import './wal-created-element.js';
 import './pocket-search.js';
 import { PocketSearch } from './pocket-search.js';
+import { PocketLayout, PocketMode, pocketLayout } from './pocket-layout.js';
 import { mdiDelete } from '@mdi/js';
 import { mossStyles } from '../../shared-styles.js';
 import { MossDialog } from '../../ui/moss-dialog.js';
@@ -28,11 +29,16 @@ export interface SearchResult {
   appletsInfos: ReadonlyMap<EntryHash, AppletInfo>;
 }
 
-export type PocketMode = 'open' | 'select' | 'select-no-create';
+export type { PocketMode };
 
 /**
- * @element search-entry
- * @fires entry-selected - Fired when the user selects some entry. Detail will have this shape: { hrl, context }
+ * The dialog for finding, saving and picking assets. Its mode decides which of
+ * the search field, the Pocket content and the creation entry it shows.
+ *
+ * @element moss-pocket
+ * @fires open-wal - The user chose an asset to open. Detail: { wal }
+ * @fires wal-selected - The user picked an asset for a Tool. Detail: { wal }
+ * @fires open-wurl - The user entered a weave URL to open. Detail: { wurl }
  */
 @localized()
 @customElement('moss-pocket')
@@ -45,10 +51,22 @@ export class MossPocket extends LitElement {
   _dialog!: MossDialog;
 
   @query('#pocket-search')
-  _searchField!: PocketSearch;
+  _searchField!: PocketSearch | null;
 
   @state()
-  mode: PocketMode = 'open';
+  mode: PocketMode = 'pocket';
+
+  /** The mode of the dialog while it is on screen. */
+  get openMode(): PocketMode | undefined {
+    return this._dialog?.open ? this.mode : undefined;
+  }
+
+  private get _layout(): PocketLayout {
+    return pocketLayout(this.mode);
+  }
+
+  /** Resolves when the close that hide() started is over. */
+  private _hiding: Promise<void> = Promise.resolve();
 
   @state()
   pocketContent: Array<WalInPocket> = [];
@@ -56,17 +74,21 @@ export class MossPocket extends LitElement {
   @state()
   recentlyCreatedContent: Array<string> = [];
 
-  show(mode: PocketMode) {
+  async show(mode: PocketMode) {
     this.loadPocketContent();
-    this.mode = mode;
-    this._dialog.show();
-    this._searchField.focus();
     this.recentlyCreatedContent = this._mossStore.persistedStore.recentlyCreated.value().reverse();
+    // A dialog that is opened while it still closes ends up closed.
+    await this._hiding;
+    this.mode = mode;
+    // The search field exists only after the render for the new mode.
+    await this.updateComplete;
+    // The dialog takes the focus while it opens, so the field gets it afterwards.
+    await this._dialog.show();
+    this._searchField?.focus();
   }
 
   hide() {
-    this.mode = 'open';
-    this._dialog.hide();
+    this._hiding = this._dialog.hide();
   }
 
   requestCreate() {
@@ -93,7 +115,7 @@ export class MossPocket extends LitElement {
   }
 
   handleWalSelected(e: { detail: { wal: WAL }; target: { reset: () => void } }) {
-    switch (this.mode) {
+    switch (this._layout.action) {
       case 'open':
         this.dispatchEvent(
           new CustomEvent('open-wal', {
@@ -103,7 +125,6 @@ export class MossPocket extends LitElement {
           }),
         );
         break;
-      case 'select-no-create':
       case 'select':
         this.dispatchEvent(
           new CustomEvent('wal-selected', {
@@ -142,20 +163,17 @@ export class MossPocket extends LitElement {
     this.hide();
   }
 
-  walToPocket(wal: WAL) {
-    console.log('Adding hrl to pocket: ', wal);
-    this._mossStore.walToPocket(wal);
-    this.loadPocketContent();
-  }
-
   render() {
+    const layout = this._layout;
+    const selectTitle = layout.action === 'open' ? msg('Open') : undefined;
     return html`
       <moss-dialog
         id="pocket-dialog"
         width="890px"
-        noHeader=true
+        noHeader="true"
         style="${this.mode == 'select-no-create' ? 'z-index: 1000' : ''}"
         @sl-initial-focus=${(e: { preventDefault: () => void }) => {
+          if (!this._searchField) return;
           e.preventDefault();
           this._searchField.focus();
         }}
@@ -169,127 +187,123 @@ export class MossPocket extends LitElement {
         }}
       >
         <div slot="content" style="align-items: center; position: relative; padding-bottom: 30px;">
-          ${
-            this.pocketContent.length > 0
-              ? html`
-                  <div style="position: absolute; bottom: -10px; left: -10px; ">
-                    <sl-button
-                      class="clear-pocket"
-                      variant="text"
-                      size="small"
-                      @click=${() => this.clearPocket()}
-                      ><sl-icon slot="prefix" .src=${wrapPathInSvg(mdiDelete)}></sl-icon> Clear
-                      Pocket</sl-button
-                    >
-                  </div>
-                `
-              : ``
-          }
-
-          ${
-            this.mode === 'select' || this.mode === 'select-no-create'
-              ? html`<div style="font-size: 25px; margin-bottom: 30px;">
-                  ${msg('Select Asset:')}
-                </div>`
-              : html``
-          }
-          ${
-            this.mode === 'open'
-              ? html`<div
-                  style="position: absolute; bottom: -10px; right: -10px; color: var(--sl-color-secondary-950);"
-                >
-                  <span
-                    style="background: var(--moss-color-surface-muted); padding: 2px 5px; border-radius: 4px; color: var(--moss-color-text);"
-                    >Alt + S</span
-                  >
-                  ${msg('to open the Pocket')}
-                </div>`
-              : html``
-          }
-
-          <weave-client-context
-            .weaveClient=${buildHeadlessWeaveClient(this._mossStore)}
-          >
-            <pocket-search
-              id="pocket-search"
-              field-label=""
-              .mode=${this.mode}
-              @entry-selected=${(e) => this.handleWalSelected(e)}
-              @wal-to-pocket=${(e) => this.walToPocket(e.detail.wal)}
-              @open-wurl=${(e) => this.handleOpenWurl(e)}
-            ></pocket-search>
-          </weave-client-context>
-          ${
-            this.mode === 'select'
-              ? html`
+          ${layout.pocketContent && this.pocketContent.length > 0
+            ? html`
+                <div style="position: absolute; bottom: -10px; left: -10px; ">
                   <sl-button
-                    variant="primary"
-                    style="margin-top: 10px;"
-                    @click=${() => this.requestCreate()}
+                    class="clear-pocket"
+                    variant="text"
+                    size="small"
+                    @click=${() => this.clearPocket()}
+                    ><sl-icon slot="prefix" .src=${wrapPathInSvg(mdiDelete)}></sl-icon> Clear
+                    Pocket</sl-button
                   >
-                    <div class="row" style="align-items: center;">
-                      <img src="magic-wand.svg" style="height: 20px; margin-right: 4px;" />
-                      <div>${msg('Create New')}</div>
-                    </div>
-                  </sl-button>
-                `
-              : html``
-          }
-          ${
-            this.recentlyCreatedContent.length > 0
-              ? html`
-                  <div class="row" style="font-size: 25px; margin-top: 30px; align-items: center;">
-                    <img
-                      src="magic-wand.svg"
-                      style="height: 45px; margin-right: 10px; margin-bottom: 10px;"
-                    />
-                    ${msg('Recently created:')}
+                </div>
+              `
+            : ``}
+          ${layout.title
+            ? html`<div style="font-size: 25px; margin-bottom: 30px;">${msg('Select Asset:')}</div>`
+            : html``}
+          ${layout.shortcut
+            ? html`<div
+                class="shortcut-hint"
+                style="position: absolute; bottom: -10px; right: -10px; color: var(--sl-color-secondary-950);"
+              >
+                <span
+                  style="background: var(--moss-color-surface-muted); padding: 2px 5px; border-radius: 4px; color: var(--moss-color-text);"
+                  >${layout.shortcut}</span
+                >
+                ${this.mode === 'search' ? msg('to search') : msg('to open the Pocket')}
+              </div>`
+            : html``}
+          ${layout.search
+            ? html`
+                <weave-client-context .weaveClient=${buildHeadlessWeaveClient(this._mossStore)}>
+                  <pocket-search
+                    id="pocket-search"
+                    field-label=""
+                    .mode=${layout.action}
+                    .hitsToPocket=${layout.hitsToPocket}
+                    @entry-selected=${(e) => this.handleWalSelected(e)}
+                    @open-wurl=${(e) => this.handleOpenWurl(e)}
+                  ></pocket-search>
+                </weave-client-context>
+              `
+            : html``}
+          ${layout.createNew
+            ? html`
+                <sl-button
+                  variant="primary"
+                  style="margin-top: 10px;"
+                  @click=${() => this.requestCreate()}
+                >
+                  <div class="row" style="align-items: center;">
+                    <img src="magic-wand.svg" style="height: 20px; margin-right: 4px;" />
+                    <div>${msg('Create New')}</div>
                   </div>
-                  <div class="row" style="margin-top: 30px; flex-wrap: wrap;">
-                    ${this.recentlyCreatedContent.length > 0
-                      ? this.recentlyCreatedContent.map(
-                          (walStringified) => html`
-                            <wal-created-element
-                              .wal=${deStringifyWal(walStringified)}
-                              .selectTitle=${this.mode === 'open' ? msg('Open') : undefined}
-                              @added-to-pocket=${() => this.loadPocketContent()}
+                </sl-button>
+              `
+            : html``}
+          ${layout.recentlyCreated && this.recentlyCreatedContent.length > 0
+            ? html`
+                <div
+                  class="row recently-created"
+                  style="font-size: 25px; margin-top: 30px; align-items: center;"
+                >
+                  <img
+                    src="magic-wand.svg"
+                    style="height: 45px; margin-right: 10px; margin-bottom: 10px;"
+                  />
+                  ${msg('Recently created:')}
+                </div>
+                <div class="row" style="margin-top: 30px; flex-wrap: wrap;">
+                  ${this.recentlyCreatedContent.length > 0
+                    ? this.recentlyCreatedContent.map(
+                        (walStringified) => html`
+                          <wal-created-element
+                            .wal=${deStringifyWal(walStringified)}
+                            .selectTitle=${selectTitle}
+                            @added-to-pocket=${() => this.loadPocketContent()}
+                            @wal-selected=${(e) => this.handleWalSelected(e)}
+                            style="margin: 0 7px 7px 0;"
+                          ></wal-created-element>
+                        `,
+                      )
+                    : html`${msg(
+                        'Nothing in your pocket. Watch out for pocket icons to add things to your pocket.',
+                      )}`}
+                </div>
+              `
+            : html``}
+          ${layout.pocketContent
+            ? html` <div
+                  class="row pocket-content"
+                  style="font-size: 25px; margin-top: 30px; align-items: center;"
+                >
+                  <img src="pocket_black.png" style="height: 38px; margin-right: 10px;" />
+                  ${msg('In Your Pocket:')}
+                </div>
+                <div class="row" style="margin-top: 30px; flex-wrap: wrap;">
+                  ${this.pocketContent.length > 0
+                    ? this.pocketContent
+                        .sort((wal_a, wal_b) => wal_b.addedAt - wal_a.addedAt)
+                        .map(
+                          (walInPocket) => html`
+                            <wal-element
+                              .wal=${deStringifyWal(walInPocket.wal)}
+                              .selectTitle=${selectTitle}
+                              @wal-removed=${() => this.loadPocketContent()}
                               @wal-selected=${(e) => this.handleWalSelected(e)}
                               style="margin: 0 7px 7px 0;"
-                            ></wal-created-element>
+                            ></wal-element>
                           `,
                         )
-                      : html`${msg(
-                          'Nothing in your pocket. Watch out for pocket icons to add things to your pocket.',
-                        )}`}
-                  </div>
-                `
-              : html``
-          }
-          <div class="row" style="font-size: 25px; margin-top: 30px; align-items: center;">
-            <img src="pocket_black.png" style="height: 38px; margin-right: 10px;">
-            ${msg('In Your Pocket:')}
-          </div>
-          <div class="row" style="margin-top: 30px; flex-wrap: wrap;">
-            ${
-              this.pocketContent.length > 0
-                ? this.pocketContent
-                    .sort((wal_a, wal_b) => wal_b.addedAt - wal_a.addedAt)
-                    .map(
-                      (walInPocket) => html`
-                        <wal-element
-                          .wal=${deStringifyWal(walInPocket.wal)}
-                          .selectTitle=${this.mode === 'open' ? msg('Open') : undefined}
-                          @wal-removed=${() => this.loadPocketContent()}
-                          @wal-selected=${(e) => this.handleWalSelected(e)}
-                          style="margin: 0 7px 7px 0;"
-                        ></wal-element>
-                      `,
-                    )
-                : html`${msg(
-                    'Nothing in your pocket. Watch out for pocket icons to add things to your pocket.',
-                  )}`
-            }
-          </div>
+                    : html`${msg(
+                        'Nothing in your pocket. Watch out for pocket icons to add things to your pocket.',
+                      )}`}
+                </div>`
+            : html``}
+        </div>
       </moss-dialog>
     `;
   }

@@ -323,6 +323,12 @@ export const AppletToParentRequest = Type.Union([
   ),
   Type.Object(
     {
+      type: Type.Literal('toggle-search'),
+    },
+    { additionalProperties: false },
+  ),
+  Type.Object(
+    {
       type: Type.Literal('toggle-pocket'),
     },
     { additionalProperties: false },

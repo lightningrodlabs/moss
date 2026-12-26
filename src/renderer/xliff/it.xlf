@@ -4293,10 +4293,6 @@ inizia ora</target>
   <source>My Moss</source>
   <target>Il mio Moss</target>
 </trans-unit>
-<trans-unit id="s3ff42340a0d0a9f7">
-  <source>Search &amp; Pocket</source>
-  <target>Cerca e Tasca</target>
-</trans-unit>
 <trans-unit id="s16808acdc4aadf93">
   <source>Unified views</source>
   <target>Viste unificate</target>
@@ -4732,6 +4728,22 @@ inizia ora</target>
 <trans-unit id="s36eda16166d9fbb3">
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Impossibile ripristinare lo strumento (vedi la console per i dettagli).</target>
+</trans-unit>
+<trans-unit id="s08313776ae04f67f">
+  <source>Remove picture</source>
+  <target>Rimuovi immagine</target>
+</trans-unit>
+<trans-unit id="s5d929ff1619ac0c9">
+  <source>Search</source>
+  <target>Cerca</target>
+</trans-unit>
+<trans-unit id="s5806de11e70d6467">
+  <source>Pocket</source>
+  <target>Tasca</target>
+</trans-unit>
+<trans-unit id="sf07e54100da8a3f0">
+  <source>to search</source>
+  <target>per cercare</target>
 </trans-unit>
 <trans-unit id="se7f900f1816db3e6">
   <source>Failed to resume Tool (see console for details).</source>

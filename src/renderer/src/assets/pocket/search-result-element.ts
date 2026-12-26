@@ -1,5 +1,5 @@
 import { customElement, property, state } from 'lit/decorators.js';
-import { css, html, LitElement, PropertyValues } from 'lit';
+import { css, html, LitElement, nothing, PropertyValues } from 'lit';
 import { consume } from '@lit/context';
 import { localized, msg, str } from '@lit/localize';
 import { sharedStyles } from '@holochain-open-dev/elements';
@@ -13,8 +13,9 @@ import '@shoelace-style/shoelace/dist/components/input/input.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 
 import '../../applets/elements/applet-title.js';
+import '@theweave/elements/dist/elements/wal-to-pocket.js';
 
-import { AssetLocationAndInfo, GroupProfile, WAL, WeaveClient, WeaveServices } from '@theweave/api';
+import { AssetLocationAndInfo, GroupProfile, WeaveClient, WeaveServices } from '@theweave/api';
 import { DnaHash } from '@holochain/client';
 import { MossSearchHit, walToOpen } from '../../search/search-hits.js';
 import { getAppletsInfosAndGroupsProfiles, weaveClientContext } from '@theweave/elements';
@@ -34,6 +35,10 @@ export class SearchResultElement extends LitElement {
 
   @property({ attribute: false })
   hit!: MossSearchHit;
+
+  /** Whether the row offers to save its asset to the Pocket. */
+  @property({ attribute: false })
+  pocketButton = true;
 
   @state()
   _assetInfo: AssetLocationAndInfo | undefined;
@@ -91,18 +96,6 @@ export class SearchResultElement extends LitElement {
     `;
   }
 
-  onCopyToClipboard(wal: WAL) {
-    this.dispatchEvent(
-      new CustomEvent('wal-to-pocket', {
-        detail: {
-          wal,
-        },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
-
   render() {
     return html`
       <sl-menu-item style="flex: 1;" .wal=${this.hit.wal} .openWal=${walToOpen(this.hit)}>
@@ -149,26 +142,18 @@ export class SearchResultElement extends LitElement {
           : this._loading
             ? html`<span style="flex: 1;">${msg('loading...')}</span>`
             : html`<span style="flex: 1;">[${msg('unknown asset')}]</span>`}
-        <div
-          slot="suffix"
-          tabindex="0"
-          @click=${(e) => {
-            e.stopPropagation();
-            this.onCopyToClipboard(this.hit.wal);
-          }}
-          @keypress=${(e: KeyboardEvent) => {
-            if (e.key === 'Enter') {
-              e.stopPropagation();
-              this.onCopyToClipboard(this.hit.wal);
-            }
-          }}
-        >
-          <sl-tooltip content="${msg('Add to Pocket')}" m placement="right" hoist>
-            <div class="row center-content to-clipboard">
-              <img src="add-to-pocket.svg" style="height: 26px;" />
-            </div>
-          </sl-tooltip>
-        </div>
+        ${this.pocketButton
+          ? html`<div
+              slot="suffix"
+              @click=${(e: Event) => e.stopPropagation()}
+              @keydown=${(e: KeyboardEvent) => {
+                // The menu takes Enter and Space as a choice of the row.
+                if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+              }}
+            >
+              <wal-to-pocket .wal=${this.hit.wal} size="small" hoist></wal-to-pocket>
+            </div>`
+          : nothing}
       </sl-menu-item>
     `;
   }
@@ -224,17 +209,6 @@ export class SearchResultElement extends LitElement {
           flex: none;
           margin-left: 8px;
           white-space: nowrap;
-        }
-
-        .to-clipboard {
-          background: #2eb2d7; /* color-check-ignore: a fixed light button */
-          color: #151a11; /* color-check-ignore: a fixed light button */
-          border-radius: 5px;
-          box-shadow: 0 0 3px black; /* color-check-ignore: shadow */
-        }
-
-        .to-clipboard:hover {
-          background: #7fd3eb; /* color-check-ignore: a fixed light button */
         }
       `,
     ];
