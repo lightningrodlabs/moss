@@ -4,12 +4,12 @@
     "The 'holochain' and 'hc' entries in this file are NOT the stock holochain 0.7.2",
     "release artifacts. They are PATCHED binaries carrying the kitsune2 hello/PoK",
     "access module plus mDNS LAN discovery, built from lightningrodlabs/holochain",
-    "branch moss-0.16-0.7.2 at commit a76bba557",
-    "(kitsune2 branch moss-0.16, rev 32ae2c33842d9f8903986a35e37e87f35fdf28b0: upstream",
-    "kitsune2 main plus the hello/PoK and mDNS work, on iroh 1.5.0 with UDP segmentation offload off), published as the fork release",
-    "lightningrodlabs/holochain @ holochain-0.7.2-mdns.17. The `binarySources` block",
+    "branch moss-0.16-0.7.2 at commit 48d30d394",
+    "(kitsune2 branch fix/hello-unshared-space-initiate, rev fb14ee605036997191327c0fa22c0890700cedf1: upstream",
+    "kitsune2 main plus the hello/PoK and mDNS work, on iroh 1.5.0 with UDP segmentation offload off, and hello challenges only peers known in a space), published as the fork release",
+    "lightningrodlabs/holochain @ holochain-0.7.2-mdns.19. The `binarySources` block",
     "below is what repoints the fetch at that release.",
-    "mdns.17 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
+    "mdns.19 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
     "Patched nodes advertise HCP2P_PROTO_VER=1002 and reject stock peers at preflight,",
     "so a build made from this branch CANNOT see stock Moss on the network. That is",
     "deliberate -- it isolates the field-test cohort -- but it means every installer",
@@ -20,7 +20,9 @@
     "holochain/holochain @ holochain-0.7.2 release (lair 0.9.0). Do not add one.",
     "NOTE: `yarn update-hc-checksums` regenerates this file from GitHub release assets",
     "and will destroy this note, the binarySources block, and the patched checksums.",
-    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.2-mdns.17 checksums-sha256.txt (workflow run 48921614178, holochain commit a76bba557, kitsune2 rev 32ae2c33), matched against the GitHub asset digests.",
+    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.2-mdns.19 checksums-sha256.txt (workflow run 51876204293, holochain commit 48d30d394, kitsune2 rev fb14ee60), matched against the GitHub asset digests.",
+    "mdns.19 is mdns.18 plus a conductor that starts when one app fails to start. It disables that app, stores the error as the reason, logs the app id, and starts the other apps. At startup it removes a clone cell of an enabled app that never completed genesis; such a cell blocked every start. ListApps leaves out an app whose DNA definition is missing, instead of failing for every app. No wire change.",
+    "mdns.18 is mdns.17 plus kitsune2 fb14ee60 (lightningrodlabs/kitsune2#6): the hello access module challenges a peer for a space only when the space's peer store names it or mDNS dialed it for that space. Before, it sent a hello Initiate for every space to every connected peer, which named space ids to peers outside those spaces, retried without end, held exchange slots, and made receivers log \"No space handler found\" for module hello. Such messages from older nodes are now logged at debug. Two nodes connected only through another space, with no reachable bootstrap server and no mDNS, no longer find each other in a newly joined space. No wire change.",
     "mdns.17 is mdns.16 with the Holochain base moved from 0.7.1 to the 0.7.2 release. New over mdns.16: the scheduled-function fixes (holochain/holochain#6077), a source-chain query whose action-type list is longer than the SQLite bind limit, and lair 0.9.0 in the conductor's keystore client. lair 0.9.0 guards its store with an OS file lock (store_file.lock), not a pid file, and reports a store that is already open as StoreAlreadyOwned. It opens a store that lair 0.7.1 created. No wire change.",
     "mdns.16 is mdns.15 plus a conductor state change (enable, disable, install or uninstall an app) that takes the conductor database write lock before it reads the state. Before, a zome call that recorded its nonce between the read and the write made the change fail with \"database is locked\". No wire change.",
     "mdns.15 is mdns.14 plus a scheduler tick that skips DNAs that never scheduled a function (holochain/holochain#6093). An idle conductor ran three database statements per cell every 100 ms, about 0.5 % of a core per cell; now about 0.06 %. No wire change.",
@@ -37,26 +39,26 @@
   "binarySources": {
     "holochain": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.2-mdns.17"
+      "binariesTag": "holochain-0.7.2-mdns.19"
     },
     "hc": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.2-mdns.17"
+      "binariesTag": "holochain-0.7.2-mdns.19"
     }
   },
   "hc": {
-    "aarch64-apple-darwin": "9f1c88960624579ca941405b7f91216f82a5abb456b9f1bd7d29972652d1269c",
-    "aarch64-unknown-linux-gnu": "bc70ab03fe2c1b65c4c751dfe6965dad3a83a3342ccd2029074ac7963a072ad2",
-    "x86_64-apple-darwin": "f258fc76fecc92c1bf2bf4a98123821e4fb082122746f43cd9ee36d60ac07aa9",
-    "x86_64-pc-windows-msvc.exe": "36745b948c8f1e796c8e4fc58d913c4110300eed9c96e199a6d52c6a8761ce18",
-    "x86_64-unknown-linux-gnu": "aa6238c05e46ba78ec56b9f805298a016f4d57a169d9c4fab812c7b8cab54232"
+    "aarch64-apple-darwin": "02f622ff539608e418e780c8ef4a1a01d9d87c54345e6604e3e1f98e24be7c8d",
+    "aarch64-unknown-linux-gnu": "688bcf536fe4481c8e9f88f8bc90d9f7a28bbad1c04bc8f61044043026e67e7d",
+    "x86_64-apple-darwin": "0f75535480c50b8efba79616e0b8dc8cd0050f3755f8a1619d395d4e8852516f",
+    "x86_64-pc-windows-msvc.exe": "e243165f2e62f1c5f66aeba7c6a1ba15d7ef91f5f5bcdd554bed8efa2084ed0f",
+    "x86_64-unknown-linux-gnu": "e581dafee4165b158cf706768432c0849918fc1d36ab3e180bfe14b4c29991ce"
   },
   "holochain": {
-    "aarch64-apple-darwin": "0ef7e695e2e2464111136af15c38cb491107cd7272cafe2eba0a1530bfe9a4bb",
-    "aarch64-unknown-linux-gnu": "28d8784ffd4702bb5b70fd2d28bcb181b196f2f0b5e958b24fe2f2c3571d068c",
-    "x86_64-apple-darwin": "f47a75fbc5e7bc5c0688f725944fa0d21b1fd19fdee18b5c38bd07e4bba0e521",
-    "x86_64-pc-windows-msvc.exe": "f750148847789e4aada1464fdfcb8fa876ef20d2933c8f2a6bb4f4eb383e0f02",
-    "x86_64-unknown-linux-gnu": "f1b220ae7c97681419afd3a4f6061d1aa4cb20e9b66a7c5b860e93a7bfb26b5f"
+    "aarch64-apple-darwin": "ee1fc629c13e23e79f67827f883b1455b9f8c7930b49a9b8b3f62210e3a7491f",
+    "aarch64-unknown-linux-gnu": "ea9d89ab744f1179e0b5626b65b4d36599723be474c4d13a195d4bacdaeb53ab",
+    "x86_64-apple-darwin": "61ff056728e46a49c988a7170c40c97fef6fdf43886ed4927a0ebc046706eac0",
+    "x86_64-pc-windows-msvc.exe": "5b22a6fc316dabe5d91f3c949b8d59939c7f3c8d6247f194cd4ae8dc583c6c88",
+    "x86_64-unknown-linux-gnu": "1d443d3a1ea4d77c692b9ba8c0dc50f68e9de588906a6f8087f2e83971830751"
   },
   "kitsune2-bootstrap-srv": {
     "aarch64-apple-darwin": "f428b2e33ec43143225699a02d687511284286b247755da18f8136a78f74b1b1",

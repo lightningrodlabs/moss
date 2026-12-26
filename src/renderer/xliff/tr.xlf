@@ -4745,6 +4745,22 @@ starts now</source>
   <source>to search</source>
   <target>aramak için</target>
 </trans-unit>
+<trans-unit id="se7f900f1816db3e6">
+  <source>Failed to resume Tool (see console for details).</source>
+  <target>Araç sürdürülemedi (ayrıntılar için konsola bakın).</target>
+</trans-unit>
+<trans-unit id="sfdc31bfc61b42815">
+  <source>This Tool could not start:</source>
+  <target>Bu araç başlatılamadı:</target>
+</trans-unit>
+<trans-unit id="se3e48a15a10cbc05">
+  <source>Failed to enable group (see console for details).</source>
+  <target>Grup etkinleştirilemedi (ayrıntılar için konsola bakın).</target>
+</trans-unit>
+<trans-unit id="s6157445029edcd94">
+  <source>This group could not start:</source>
+  <target>Bu grup başlatılamadı:</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

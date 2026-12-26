@@ -4745,6 +4745,22 @@ beginnt jetzt</target>
   <source>to search</source>
   <target>um zu suchen</target>
 </trans-unit>
+<trans-unit id="se7f900f1816db3e6">
+  <source>Failed to resume Tool (see console for details).</source>
+  <target>Tool konnte nicht fortgesetzt werden (Details in der Konsole).</target>
+</trans-unit>
+<trans-unit id="sfdc31bfc61b42815">
+  <source>This Tool could not start:</source>
+  <target>Dieses Tool konnte nicht gestartet werden:</target>
+</trans-unit>
+<trans-unit id="se3e48a15a10cbc05">
+  <source>Failed to enable group (see console for details).</source>
+  <target>Gruppe konnte nicht aktiviert werden (Details in der Konsole).</target>
+</trans-unit>
+<trans-unit id="s6157445029edcd94">
+  <source>This group could not start:</source>
+  <target>Diese Gruppe konnte nicht gestartet werden:</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

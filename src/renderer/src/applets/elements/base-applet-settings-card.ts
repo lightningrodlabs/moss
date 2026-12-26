@@ -1,7 +1,7 @@
 import { AgentPubKey, EntryHash, encodeHashToBase64 } from '@holochain/client';
 import { hashProperty, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { consume } from '@lit/context';
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { msg } from '@lit/localize';
 import { mdiArchiveArrowUpOutline } from '@mdi/js';
@@ -328,7 +328,7 @@ export abstract class BaseAppletSettingsCard extends LitElement {
           class="column ${this.getInnerContainerClass()}"
           style="${this.getInnerContainerStyle()}"
         >
-          ${this.renderTitleBar()} ${this.renderDetailsContainer()}
+          ${this.renderTitleBar()} ${this.renderStartError()} ${this.renderDetailsContainer()}
         </div>
       </div>
     `;
@@ -376,6 +376,14 @@ export abstract class BaseAppletSettingsCard extends LitElement {
    * Override to customize title bar content
    */
   protected abstract renderTitleBarContent(): ReturnType<typeof html>;
+
+  /**
+   * Override to show why the Tool could not start. Stays visible while the
+   * details are hidden.
+   */
+  protected renderStartError(): ReturnType<typeof html> | typeof nothing {
+    return nothing;
+  }
 
   /**
    * Render the details container. Common structure with installer, members, and actions.

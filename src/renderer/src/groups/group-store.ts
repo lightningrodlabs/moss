@@ -1182,6 +1182,20 @@ export class GroupStore {
   }
 
   /**
+   * Records that a signal from a peer arrived. Any signal shows that the peer
+   * is running, so a peer that no status ping has reached us from yet counts
+   * as online. A peer with a status keeps it.
+   */
+  peerHeardFrom(agent: AgentPubKey) {
+    const current = get(this._peerStatuses)?.[encodeHashToBase64(agent)];
+    if (current && current.status !== 'offline') {
+      this.updatePeerStatus(agent, current.status, current.tzUtcOffset);
+    } else {
+      this.updatePeerStatus(agent, 'online');
+    }
+  }
+
+  /**
    * Get the current unread group notification counts.
    * Returns a readable store with counts by urgency level.
    */

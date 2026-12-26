@@ -1,5 +1,5 @@
 import { ActionHash, AppInfo, encodeHashToBase64 } from '@holochain/client';
-import { notify, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { notify, notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
 import { css, html } from 'lit';
 import { customElement, query, state } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
@@ -25,6 +25,7 @@ import { StoreSubscriber } from '@holochain-open-dev/stores';
 import { appIdFromAppletHash, isAppRunning } from '@theweave/utils';
 import { dnaHashForCell, getCellNetworkSeed, getProvisionedCells } from '../../utils.js';
 import { chevronSingleDownIcon, chevronSingleUpIcon } from '../../ui/icons.js';
+import { renderAppStartError } from '../../groups/elements/app-start-error.js';
 import { BaseAppletSettingsCard } from './base-applet-settings-card.js';
 import { myStewardPermissionHash } from '../../groups/accountability-utils.js';
 import { hasAnyProperties } from '../../groups/dna-property-values.js';
@@ -351,8 +352,13 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
               );
               notify(msg('Paused.'));
             } else if (this.appInfo && !isAppRunning(this.appInfo)) {
-              await this.mossStore.enableApplet(this.appletHash);
-              notify(msg('Resumed.'));
+              try {
+                await this.mossStore.enableApplet(this.appletHash);
+                notify(msg('Resumed.'));
+              } catch (e) {
+                console.error('Failed to resume Tool:', e);
+                notifyError(msg('Failed to resume Tool (see console for details).'));
+              }
             }
             // Refresh local appInfo so the switch reflects the new state.
             const [appletClient] = await this.mossStore.getAppClient(
@@ -367,6 +373,10 @@ export class AppletSettingsCard extends BaseAppletSettingsCard {
         ${this.showDetails ? chevronSingleDownIcon(18) : chevronSingleUpIcon(18)}
       </div>
     `;
+  }
+
+  protected renderStartError() {
+    return renderAppStartError(this.appInfo, msg('This Tool could not start:'));
   }
 
   protected renderDetailsActions() {

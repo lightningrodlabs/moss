@@ -26,3 +26,10 @@ export function partitionAppletsByStatus(
   }
   return partition;
 }
+
+/** The error that made the conductor disable this app, or undefined if the app
+ * runs or was disabled for another reason, for example by the user. */
+export function appErrorReason(app: AppInfo | null | undefined): string | undefined {
+  if (app?.status.type !== 'disabled') return undefined;
+  return app.status.value.type === 'error' ? app.status.value.value : undefined;
+}

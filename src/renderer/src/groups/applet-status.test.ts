@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppInfo, AppStatus } from '@holochain/client';
 import { appIdFromAppletHash } from '@theweave/utils';
-import { partitionAppletsByStatus } from './applet-status';
+import { appErrorReason, partitionAppletsByStatus } from './applet-status';
 
 const appletHash = (fill: number) => new Uint8Array(39).fill(fill);
 
@@ -44,5 +44,23 @@ describe('partitionAppletsByStatus', () => {
       running: [],
       disabled: [],
     });
+  });
+});
+
+describe('appErrorReason', () => {
+  const withStatus = (status: AppStatus): AppInfo =>
+    ({ installed_app_id: 'app', status }) as AppInfo;
+
+  it('returns the error that disabled the app', () => {
+    const app = withStatus({ type: 'disabled', value: { type: 'error', value: 'no genesis' } });
+    expect(appErrorReason(app)).toBe('no genesis');
+  });
+
+  it('returns undefined for an app that is running, paused by the user, or absent', () => {
+    expect(appErrorReason(withStatus({ type: 'enabled' }))).toBeUndefined();
+    expect(
+      appErrorReason(withStatus({ type: 'disabled', value: { type: 'user' } })),
+    ).toBeUndefined();
+    expect(appErrorReason(undefined)).toBeUndefined();
   });
 });

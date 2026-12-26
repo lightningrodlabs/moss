@@ -26,6 +26,7 @@ import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
 import { amIPrivileged, canArchive, myStewardPermissionHash } from '../accountability-utils.js';
 import { appIdFromAppletHash, isAppRunning } from '@theweave/utils';
+import { renderAppStartError } from './app-start-error.js';
 import {
   selectDevUiWebhapp,
   setDevUiOverride,
@@ -505,8 +506,13 @@ export class AppletDetailCard extends LitElement {
                     );
                     notify(msg('Paused.'));
                   } else if (this.appInfo && !isAppRunning(this.appInfo)) {
-                    await this.mossStore.enableApplet(this.appletHash);
-                    notify(msg('Resumed.'));
+                    try {
+                      await this.mossStore.enableApplet(this.appletHash);
+                      notify(msg('Resumed.'));
+                    } catch (e) {
+                      console.error('Failed to resume Tool:', e);
+                      notifyError(msg('Failed to resume Tool (see console for details).'));
+                    }
                   }
                   // Refresh local appInfo so the switch reflects the new state.
                   const [appletClient] = await this.mossStore.getAppClient(
@@ -518,6 +524,7 @@ export class AppletDetailCard extends LitElement {
               </sl-switch>
             </sl-tooltip>
           </div>
+          ${renderAppStartError(this.appInfo, msg('This Tool could not start:'))}
           <div class="row" style="margin-top: 15px; align-items: center;">
             <span><b>${msg('Tool hash:')}&nbsp;</b></span
             ><span>${encodeHashToBase64(this.appletHash)}</span>
