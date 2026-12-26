@@ -1409,6 +1409,19 @@ export class MossStore {
       .map((app) => (app.cell_info['group'][0].value as ProvisionedCell).cell_id[0] as DnaHash);
   });
 
+  /** The conductor's record of a group's app, also if the group is disabled. */
+  async groupAppInfo(groupDnaHash: DnaHash): Promise<AppInfo | undefined> {
+    const dnaHashB64 = encodeHashToBase64(groupDnaHash);
+    const apps = await this.adminWebsocket.listApps({});
+    return apps
+      .filter((app) => app.installed_app_id.startsWith('group#'))
+      .find(
+        (app) =>
+          encodeHashToBase64((app.cell_info['group'][0].value as ProvisionedCell).cell_id[0]) ===
+          dnaHashB64,
+      );
+  }
+
   allGroupsDnaHashes = pipe(this.groupsDnaHashes, (runningGroupHashes) =>
     asyncDerived(this.disabledGroups, (disabledGroupHashes) => {
       // Combine running and disabled groups

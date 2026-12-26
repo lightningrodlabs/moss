@@ -1,7 +1,7 @@
 import { localized, msg } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
-import { DnaHash, encodeHashToBase64 } from '@holochain/client';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { AppInfo, DnaHash, encodeHashToBase64 } from '@holochain/client';
 import { groupStoreContext } from '../context.js';
 import { GroupStore } from '../group-store.js';
 import { MossStore } from '../../moss-store.js';
@@ -16,7 +16,8 @@ import '../../app/navigation/group-area-sidebar.js';
 import './group-home.js';
 import '../../self/profile/moss-profile-prompt.js';
 import './settings/my-profile-settings.js';
-import { wrapPathInSvg } from '@holochain-open-dev/elements';
+import { notifyError, wrapPathInSvg } from '@holochain-open-dev/elements';
+import { renderAppStartError } from './app-start-error.js';
 import { mdiPowerPlugOff } from '@mdi/js';
 import { completed, StoreSubscriber } from '@holochain-open-dev/stores';
 import { AppletHash } from '@theweave/api';
@@ -54,6 +55,10 @@ export class GroupContainer extends LitElement {
 
   @property()
   groupDnaHash!: DnaHash;
+
+  /** The conductor's record of this group, read only while the group is disabled. */
+  @state()
+  private _disabledGroupApp: AppInfo | undefined;
 
   private _dashboardState = new StoreSubscriber(
     this,
@@ -167,7 +172,24 @@ export class GroupContainer extends LitElement {
   }
 
   async enableGroup() {
-    await this._mossStore.enableGroup(this.groupDnaHash);
+    try {
+      await this._mossStore.enableGroup(this.groupDnaHash);
+    } catch (e) {
+      console.error('Failed to enable group:', e);
+      notifyError(msg('Failed to enable group (see console for details).'));
+    }
+  }
+
+  private async loadDisabledGroupApp() {
+    try {
+      this._disabledGroupApp = await this._mossStore.groupAppInfo(this.groupDnaHash);
+    } catch (e) {
+      console.warn('Failed to read why the group is disabled:', e);
+    }
+  }
+
+  firstUpdated() {
+    if (!this._groupStore) this.loadDisabledGroupApp();
   }
 
   renderDisabledGroup() {
@@ -175,6 +197,9 @@ export class GroupContainer extends LitElement {
       <div class="row center-content" style="font-size: 2.5rem; font-weight: bold;">
         <sl-icon style="font-size: 3rem;" .src=${wrapPathInSvg(mdiPowerPlugOff)}></sl-icon>
         <div style="margin-left: 10px;">${msg('This group is disabled.')}</div>
+      </div>
+      <div style="max-width: 600px;">
+        ${renderAppStartError(this._disabledGroupApp, msg('This group could not start:'))}
       </div>
       <button
         class="moss-button"

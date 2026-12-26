@@ -4733,6 +4733,22 @@ starts now</source>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>ツールの提供を再開できませんでした（詳細はコンソールを参照）。</target>
 </trans-unit>
+<trans-unit id="se7f900f1816db3e6">
+  <source>Failed to resume Tool (see console for details).</source>
+  <target>ツールを再開できませんでした（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="sfdc31bfc61b42815">
+  <source>This Tool could not start:</source>
+  <target>このツールを起動できませんでした:</target>
+</trans-unit>
+<trans-unit id="se3e48a15a10cbc05">
+  <source>Failed to enable group (see console for details).</source>
+  <target>グループを有効にできませんでした（詳細はコンソールを参照してください）。</target>
+</trans-unit>
+<trans-unit id="s6157445029edcd94">
+  <source>This group could not start:</source>
+  <target>このグループを起動できませんでした:</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
