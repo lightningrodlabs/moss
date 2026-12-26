@@ -4,12 +4,12 @@
     "The 'holochain' and 'hc' entries in this file are NOT the stock holochain 0.7.2",
     "release artifacts. They are PATCHED binaries carrying the kitsune2 hello/PoK",
     "access module plus mDNS LAN discovery, built from lightningrodlabs/holochain",
-    "branch moss-0.16-0.7.2 at commit dfe48fa89",
+    "branch moss-0.16-0.7.2 at commit 48d30d394",
     "(kitsune2 branch fix/hello-unshared-space-initiate, rev fb14ee605036997191327c0fa22c0890700cedf1: upstream",
     "kitsune2 main plus the hello/PoK and mDNS work, on iroh 1.5.0 with UDP segmentation offload off, and hello challenges only peers known in a space), published as the fork release",
-    "lightningrodlabs/holochain @ holochain-0.7.2-mdns.18. The `binarySources` block",
+    "lightningrodlabs/holochain @ holochain-0.7.2-mdns.19. The `binarySources` block",
     "below is what repoints the fetch at that release.",
-    "mdns.18 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
+    "mdns.19 keeps HCP2P_PROTO_VER=1002, so hello.2 and every mdns.* node interoperate.",
     "Patched nodes advertise HCP2P_PROTO_VER=1002 and reject stock peers at preflight,",
     "so a build made from this branch CANNOT see stock Moss on the network. That is",
     "deliberate -- it isolates the field-test cohort -- but it means every installer",
@@ -20,7 +20,8 @@
     "holochain/holochain @ holochain-0.7.2 release (lair 0.9.0). Do not add one.",
     "NOTE: `yarn update-hc-checksums` regenerates this file from GitHub release assets",
     "and will destroy this note, the binarySources block, and the patched checksums.",
-    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.2-mdns.18 checksums-sha256.txt (workflow run 51156050989, holochain commit dfe48fa89, kitsune2 rev fb14ee60), matched against the GitHub asset digests.",
+    "All ten holochain/hc checksums are from the fork release lightningrodlabs/holochain @ holochain-0.7.2-mdns.19 checksums-sha256.txt (workflow run 51876204293, holochain commit 48d30d394, kitsune2 rev fb14ee60), matched against the GitHub asset digests.",
+    "mdns.19 is mdns.18 plus a conductor that starts when one app fails to start. It disables that app, stores the error as the reason, logs the app id, and starts the other apps. At startup it removes a clone cell of an enabled app that never completed genesis; such a cell blocked every start. ListApps leaves out an app whose DNA definition is missing, instead of failing for every app. No wire change.",
     "mdns.18 is mdns.17 plus kitsune2 fb14ee60 (lightningrodlabs/kitsune2#6): the hello access module challenges a peer for a space only when the space's peer store names it or mDNS dialed it for that space. Before, it sent a hello Initiate for every space to every connected peer, which named space ids to peers outside those spaces, retried without end, held exchange slots, and made receivers log \"No space handler found\" for module hello. Such messages from older nodes are now logged at debug. Two nodes connected only through another space, with no reachable bootstrap server and no mDNS, no longer find each other in a newly joined space. No wire change.",
     "mdns.17 is mdns.16 with the Holochain base moved from 0.7.1 to the 0.7.2 release. New over mdns.16: the scheduled-function fixes (holochain/holochain#6077), a source-chain query whose action-type list is longer than the SQLite bind limit, and lair 0.9.0 in the conductor's keystore client. lair 0.9.0 guards its store with an OS file lock (store_file.lock), not a pid file, and reports a store that is already open as StoreAlreadyOwned. It opens a store that lair 0.7.1 created. No wire change.",
     "mdns.16 is mdns.15 plus a conductor state change (enable, disable, install or uninstall an app) that takes the conductor database write lock before it reads the state. Before, a zome call that recorded its nonce between the read and the write made the change fail with \"database is locked\". No wire change.",
@@ -38,26 +39,26 @@
   "binarySources": {
     "holochain": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.2-mdns.18"
+      "binariesTag": "holochain-0.7.2-mdns.19"
     },
     "hc": {
       "binariesRepo": "lightningrodlabs/holochain",
-      "binariesTag": "holochain-0.7.2-mdns.18"
+      "binariesTag": "holochain-0.7.2-mdns.19"
     }
   },
   "hc": {
     "aarch64-apple-darwin": "02f622ff539608e418e780c8ef4a1a01d9d87c54345e6604e3e1f98e24be7c8d",
     "aarch64-unknown-linux-gnu": "688bcf536fe4481c8e9f88f8bc90d9f7a28bbad1c04bc8f61044043026e67e7d",
     "x86_64-apple-darwin": "0f75535480c50b8efba79616e0b8dc8cd0050f3755f8a1619d395d4e8852516f",
-    "x86_64-pc-windows-msvc.exe": "b9981caa1ed3c68488d0016cfba662d0dabcc004b8bcdb38f7625a13195bd429",
+    "x86_64-pc-windows-msvc.exe": "e243165f2e62f1c5f66aeba7c6a1ba15d7ef91f5f5bcdd554bed8efa2084ed0f",
     "x86_64-unknown-linux-gnu": "e581dafee4165b158cf706768432c0849918fc1d36ab3e180bfe14b4c29991ce"
   },
   "holochain": {
-    "aarch64-apple-darwin": "20bf80dac06d866acf0dd5fb43a7b2d24d5a704b2fff4fb1feafa87e384733da",
-    "aarch64-unknown-linux-gnu": "a0340a3d2c1f23794eee438bcf9b0654f698f69bf6c4631deb32e0537a025581",
-    "x86_64-apple-darwin": "ee8114d1df73b298d307d43b4a300f6a3e8873be07ee73625bd663b3d575940b",
-    "x86_64-pc-windows-msvc.exe": "4b4c51d950ab013f35e066f747daac181b770f89f0949251d70378ccd858d090",
-    "x86_64-unknown-linux-gnu": "a127a71935939bcf686c861bf362ebd2cfddb3afb40f660bd731657e9993e07f"
+    "aarch64-apple-darwin": "ee1fc629c13e23e79f67827f883b1455b9f8c7930b49a9b8b3f62210e3a7491f",
+    "aarch64-unknown-linux-gnu": "ea9d89ab744f1179e0b5626b65b4d36599723be474c4d13a195d4bacdaeb53ab",
+    "x86_64-apple-darwin": "61ff056728e46a49c988a7170c40c97fef6fdf43886ed4927a0ebc046706eac0",
+    "x86_64-pc-windows-msvc.exe": "5b22a6fc316dabe5d91f3c949b8d59939c7f3c8d6247f194cd4ae8dc583c6c88",
+    "x86_64-unknown-linux-gnu": "1d443d3a1ea4d77c692b9ba8c0dc50f68e9de588906a6f8087f2e83971830751"
   },
   "kitsune2-bootstrap-srv": {
     "aarch64-apple-darwin": "f428b2e33ec43143225699a02d687511284286b247755da18f8136a78f74b1b1",
