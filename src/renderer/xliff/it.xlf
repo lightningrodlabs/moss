@@ -4733,6 +4733,22 @@ inizia ora</target>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Impossibile ripristinare lo strumento (vedi la console per i dettagli).</target>
 </trans-unit>
+<trans-unit id="se7f900f1816db3e6">
+  <source>Failed to resume Tool (see console for details).</source>
+  <target>Impossibile riprendere lo strumento (vedi la console per i dettagli).</target>
+</trans-unit>
+<trans-unit id="sfdc31bfc61b42815">
+  <source>This Tool could not start:</source>
+  <target>Questo strumento non è stato avviato:</target>
+</trans-unit>
+<trans-unit id="se3e48a15a10cbc05">
+  <source>Failed to enable group (see console for details).</source>
+  <target>Impossibile abilitare il gruppo (vedi la console per i dettagli).</target>
+</trans-unit>
+<trans-unit id="s6157445029edcd94">
+  <source>This group could not start:</source>
+  <target>Questo gruppo non è stato avviato:</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

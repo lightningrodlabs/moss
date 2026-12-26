@@ -4733,6 +4733,22 @@ begint nu</target>
   <source>Failed to reinstate the Tool (see console for details).</source>
   <target>Herstellen van de Tool is mislukt (zie de console voor details).</target>
 </trans-unit>
+<trans-unit id="se7f900f1816db3e6">
+  <source>Failed to resume Tool (see console for details).</source>
+  <target>Tool kon niet worden hervat (zie console voor details).</target>
+</trans-unit>
+<trans-unit id="sfdc31bfc61b42815">
+  <source>This Tool could not start:</source>
+  <target>Deze tool kon niet worden gestart:</target>
+</trans-unit>
+<trans-unit id="se3e48a15a10cbc05">
+  <source>Failed to enable group (see console for details).</source>
+  <target>Groep kon niet worden ingeschakeld (zie console voor details).</target>
+</trans-unit>
+<trans-unit id="s6157445029edcd94">
+  <source>This group could not start:</source>
+  <target>Deze groep kon niet worden gestart:</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
