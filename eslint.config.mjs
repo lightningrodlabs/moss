@@ -54,6 +54,22 @@ export default tseslint.config(
     },
   },
   {
+    // A renderer admin socket lives as long as the window, so it must be able to
+    // recover from a close. `connectAdminWebsocket` gives it that.
+    files: ['src/renderer/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.object.name='AdminWebsocket'][callee.property.name='connect']",
+          message:
+            'Use connectAdminWebsocket from @theweave/utils. AdminWebsocket.connect gives a socket that cannot recover from a close.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
