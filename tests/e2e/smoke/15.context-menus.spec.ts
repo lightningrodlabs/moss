@@ -6,8 +6,8 @@ import { openAppearanceTab } from '../helpers/settings';
 /**
  * Smoke #15 — the sidebar context menus.
  *
- * why: the My Moss menu is the only way to reach the Library, Services and
- * Settings from inside a group. A menu item that sets no text color falls
+ * why: the My Moss menu opens the Library, Services and Settings without
+ * leaving the current group. A menu item that sets no text color falls
  * back to the browser's black, which cannot be read on the dark scheme.
  */
 const GROUP_NAME = 'Context Menu Smoke';
@@ -69,11 +69,32 @@ test('the sidebar context menus work and are readable in the dark scheme', async
     return { actual: getComputedStyle(el).color, expected };
   });
   expect(colors.actual).toBe(colors.expected);
+  // Opening the My Moss menu closes the group menu.
+  await openHomeMenu();
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  await expect(page.locator('#home-context-menu .icon')).toHaveCount(3);
+
+  await page.keyboard.press('ArrowDown');
+  await expect(menuItem('Library')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menuItem('Settings')).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^My Moss/ })).toBeFocused();
+
+  // A click that no ancestor gets to see still closes the menu.
+  await openHomeMenu();
+  await expect(menuItem('Library')).toBeVisible();
+  await page.evaluate(() => {
+    const target = document.createElement('div');
+    target.addEventListener('click', (e) => e.stopPropagation());
+    document.body.append(target);
+    target.click();
+    target.remove();
+  });
   await expect(page.getByRole('menuitem')).toHaveCount(0);
 
   await openHomeMenu();
-  await expect(page.locator('#home-context-menu .icon')).toHaveCount(3);
   await menuItem('Services').click();
   await expect(page.locator('moss-services-panel')).toBeVisible();
   // The panel's own dialogs also have close buttons.
