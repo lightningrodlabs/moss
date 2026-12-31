@@ -45,3 +45,50 @@ test('an admin request succeeds after the admin websocket closed', async ({ moss
     liveState: 1, // WebSocket.OPEN
   });
 });
+
+/**
+ * why: the main process holds its own admin websocket for the life of the app,
+ * and tool and group installs go through it. Reloading the window does not
+ * replace that socket, so a lost one must recover by itself.
+ */
+test('a main process admin request succeeds after its admin websocket dropped', async ({
+  moss,
+}) => {
+  await waitForBoot(moss.mainWindow, 90_000);
+  await startFreshIfLegacyImport(moss.mainWindow);
+
+  const adminPort = await moss.mainWindow.evaluate(
+    () =>
+      (window as unknown as { __HC_LAUNCHER_ENV__: { ADMIN_INTERFACE_PORT: number } })
+        .__HC_LAUNCHER_ENV__.ADMIN_INTERFACE_PORT,
+  );
+
+  // The manager is not reachable from here, so drop the TCP connection under it.
+  const dropped = await moss.app.evaluate(async (_electron, port) => {
+    type Handle = {
+      remotePort?: number;
+      destroy?: () => void;
+      once?: (event: 'close', listener: () => void) => void;
+    };
+    const handles = (process as unknown as { _getActiveHandles(): Handle[] })._getActiveHandles();
+    const sockets = handles.filter((h) => h.remotePort === port);
+    await Promise.all(
+      sockets.map(
+        (s) =>
+          new Promise<void>((resolve) => {
+            s.once!('close', () => resolve());
+            s.destroy!();
+          }),
+      ),
+    );
+    return sockets.length;
+  }, adminPort);
+  expect(dropped).toBeGreaterThan(0);
+
+  // Rejects with WebsocketClosedError if the main process cannot reconnect.
+  await moss.mainWindow.evaluate(() =>
+    (
+      window as unknown as { electronAPI: { dumpNetworkStats(): Promise<void> } }
+    ).electronAPI.dumpNetworkStats(),
+  );
+});

@@ -54,9 +54,15 @@ export default tseslint.config(
     },
   },
   {
-    // A renderer admin socket lives as long as the window, so it must be able to
-    // recover from a close. `connectAdminWebsocket` gives it that.
-    files: ['src/renderer/**/*.ts'],
+    // These admin sockets live as long as the window, the app or the daemon, so
+    // they must be able to recover from a close. `connectAdminWebsocket` gives
+    // them that.
+    files: [
+      'src/renderer/**/*.ts',
+      'src/main/**/*.ts',
+      'wdocker/src/helpers/**/*.ts',
+      'wdocker/src/daemon/daemon.ts',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',

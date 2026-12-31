@@ -120,7 +120,14 @@ setTimeout(async () => {
   //   fs.writeFileSync(path.join(WDOCKER_FILE_SYSTEM.conductorDataDir, '._alive'), `${Date.now()}`);
   // }, 2000);
 
-  const { adminWs, appPort } = await getAdminWsAndAppPort(CONDUCTOR_ID, password);
+  const { adminWs, appPort } = await getAdminWsAndAppPort(
+    CONDUCTOR_ID,
+    password,
+    ({ code, reason, wasClean }) =>
+      console.warn(
+        `WARN: Admin websocket closed (code ${code}, reason "${reason}", clean ${wasClean}). The next admin request reconnects.`,
+      ),
+  );
 
   // Set up handler for remote signals and update agent profiles
   const allApps = await adminWs.listApps({});
