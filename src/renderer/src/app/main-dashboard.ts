@@ -44,7 +44,7 @@ import '@theweave/elements/dist/elements/wal-to-pocket.js';
 
 import '../self/home/welcome-view/welcome-view.js';
 import './home-actions.js';
-import type { HomeActionDetail } from './home-actions.js';
+import { homeActionIcon, type HomeActionDetail } from './home-actions.js';
 import { animateFromOrigin } from '../ui/dialog-origin-animation.js';
 import '../self/home/activity-view/activity-view.js';
 import '../assets/assets-graph/assets-graph.js';
@@ -107,6 +107,8 @@ import {
   turingBlobIconHover,
 } from '../ui/icons.js';
 import { MossDialog } from '../ui/moss-dialog.js';
+import '../ui/moss-context-menu.js';
+import type { MossContextMenu } from '../ui/moss-context-menu.js';
 
 type OpenTab =
   | {
@@ -176,6 +178,9 @@ export class MainDashboard extends LitElement {
 
   @query('#settings-dialog')
   settingsDialog!: MossDialog;
+
+  @query('#home-context-menu')
+  homeContextMenu!: MossContextMenu;
 
   @query('#services-dialog')
   servicesDialog!: MossDialog;
@@ -1560,6 +1565,32 @@ export class MainDashboard extends LitElement {
     return this._feedbackUnread > 0 ? msg('My Moss: new feedback replies') : msg('My Moss');
   }
 
+  /** Offers the My Moss corner actions without leaving the current view. */
+  openHomeContextMenu(e: MouseEvent) {
+    e.preventDefault();
+    const origin = e.currentTarget as HTMLElement;
+    this.homeContextMenu.show(
+      [
+        {
+          label: msg('Library'),
+          icon: homeActionIcon('open-library'),
+          onSelect: () => void this.openLibrary(origin),
+        },
+        {
+          label: msg('Services'),
+          icon: homeActionIcon('open-services'),
+          onSelect: () => this.openServices(origin),
+        },
+        {
+          label: msg('Settings'),
+          icon: homeActionIcon('open-settings'),
+          onSelect: () => void this.settingsDialog.showFrom(origin),
+        },
+      ],
+      { x: e.clientX, y: e.clientY },
+    );
+  }
+
   sideDrawerOpen(): boolean {
     const { visible, position } = this._assetViewerState.value;
     return visible && position === 'side';
@@ -1819,11 +1850,11 @@ export class MainDashboard extends LitElement {
         <div class="column items-center sidebar-items">
           <sl-tooltip .content=${this.homeButtonLabel()} placement="right" hoist>
             <button
-              class="home-button ${this._dashboardState.value.viewType === 'personal'
-                ? 'selected'
-                : ''}"
+              class="moss-sidebar-button home-button"
+              aria-current=${this._dashboardState.value.viewType === 'personal' ? 'page' : nothing}
               style="margin-top: 25px;"
               aria-label=${this.homeButtonLabel()}
+              @contextmenu=${(e: MouseEvent) => this.openHomeContextMenu(e)}
               @click=${() => {
                 this._mossStore.setDashboardState({
                   viewType: 'personal',
@@ -1849,6 +1880,7 @@ export class MainDashboard extends LitElement {
               ${this._feedbackUnread > 0 ? html`<div class="home-unread-dot"></div>` : nothing}
             </button>
           </sl-tooltip>
+          <moss-context-menu id="home-context-menu"></moss-context-menu>
 
           <sl-tooltip .content=${msg('Search')} placement="right" hoist>
             <button
@@ -2140,16 +2172,7 @@ export class MainDashboard extends LitElement {
         }
 
         .home-button {
-          all: unset;
-          /* background: linear-gradient(0deg, #203923 0%, #527a22 100%); */
-          /* background: var(--moss-dark-button); */
-          background: none;
-          border-radius: 8px;
-          width: 48px;
-          height: 48px;
-          cursor: pointer;
           position: relative;
-          color: white; /* color-check-ignore: on the app frame, which is dark in both schemes */
         }
 
         .home-unread-dot {
@@ -2160,19 +2183,6 @@ export class MainDashboard extends LitElement {
           height: 10px;
           border-radius: 50%;
           background: var(--moss-color-accent);
-        }
-
-        .home-button:hover {
-          background: var(--moss-dark-button);
-        }
-
-        .home-button:focus-visible {
-          outline: 2px solid var(--moss-color-accent);
-        }
-
-        .selected {
-          color: black; /* color-check-ignore: on the app frame, which is dark in both schemes */
-          background: var(--moss-dark-button);
         }
 
         .moss-sidebar-items {

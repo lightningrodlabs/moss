@@ -1012,6 +1012,8 @@ export class FoyerStream extends LitElement {
         padding: 4px 8px;
         border-radius: 4px;
         border: 1px solid var(--moss-color-border);
+        background: var(--moss-color-surface);
+        color: var(--moss-color-text);
         font-size: 12px;
         min-width: 80px;
         cursor: pointer;
