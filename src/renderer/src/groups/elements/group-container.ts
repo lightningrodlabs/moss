@@ -225,8 +225,10 @@ export class GroupContainer extends LitElement {
             class="gradient"
             width="670px"
             id="my-profile-dialog"
-            @sl-hide=${() => {
-              this._myProfileSettings?.resetProfile();
+            @sl-hide=${(e: Event) => {
+              // Tooltips inside the dialog also fire sl-hide, and it bubbles here.
+              // Only the dialog closing discards unsaved profile edits.
+              if (e.target === e.currentTarget) this._myProfileSettings?.resetProfile();
             }}
           >
             <span slot="header">${msg('My Profile')}</span>

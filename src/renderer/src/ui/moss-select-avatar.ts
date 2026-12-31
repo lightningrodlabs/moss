@@ -6,7 +6,7 @@ import '@shoelace-style/shoelace/dist/components/button/button.js';
 import '@shoelace-style/shoelace/dist/components/tooltip/tooltip.js';
 
 import { resizeAndExportImg } from '../utils.js';
-import { FormField, FormFieldController } from '@holochain-open-dev/elements';
+import { FormField, FormFieldController, notifyError } from '@holochain-open-dev/elements';
 import { mossStyles } from '../shared-styles.js';
 import { closeIcon, plusIcon } from './icons.js';
 
@@ -63,11 +63,30 @@ export class MossSelectAvatar extends LitElement implements FormField {
   onAvatarUploaded() {
     if (this._avatarFilePicker.files && this._avatarFilePicker.files[0]) {
       const reader = new FileReader();
+      // Clearing the input lets the user choose the same file again.
+      const reportUnreadable = () => {
+        this._avatarFilePicker.value = '';
+        notifyError(msg('This image cannot be read'));
+      };
+      reader.onerror = () => {
+        console.error('Failed to read the chosen file:', reader.error);
+        reportUnreadable();
+      };
       reader.onload = (e) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
+        img.onerror = () => {
+          console.error('Failed to decode the chosen image.');
+          reportUnreadable();
+        };
         img.onload = () => {
-          this.value = resizeAndExportImg(img);
+          try {
+            this.value = resizeAndExportImg(img);
+          } catch (e) {
+            console.error('Failed to resize the chosen image:', e);
+            reportUnreadable();
+            return;
+          }
           this._avatarFilePicker.value = '';
           this.dispatchEvent(
             new CustomEvent('avatar-selected', {
@@ -133,7 +152,9 @@ export class MossSelectAvatar extends LitElement implements FormField {
           style="position: absolute; z-index: -1; left: 50%; top: 30px; height: 0; width: 0"
         />
         <div class="avatar-wrapper">
-          <sl-tooltip placement="bottom" content="${this.label}"> ${this.renderAvatar()} </sl-tooltip>
+          <sl-tooltip placement="bottom" content="${this.label}">
+            ${this.renderAvatar()}
+          </sl-tooltip>
           ${this.clearable && this.value && !this.disabled
             ? html`<sl-tooltip placement="top" content=${msg('Remove picture')}>
                 <button
