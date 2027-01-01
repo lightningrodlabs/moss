@@ -10,6 +10,7 @@ import { consume } from '@lit/context';
 import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 import { mossStyles } from '../../shared-styles.js';
+import { sidebarHoverTint } from '../../styles/controls.js';
 import { groupStoreContext } from '../../groups/context.js';
 import { GroupStore } from '../../groups/group-store.js';
 
@@ -167,6 +168,10 @@ export class AppletSidebarButton extends LitElement {
 
       .btn:hover:not(.selected) {
         background: color-mix(in srgb, var(--moss-color-nav-selected) 52%, transparent);
+      }
+
+      :host-context(html[data-moss-color-scheme='dark']) .btn:hover:not(.selected) {
+        background: ${sidebarHoverTint};
       }
 
       .btn:focus-visible {

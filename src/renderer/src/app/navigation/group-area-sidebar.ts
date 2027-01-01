@@ -31,6 +31,7 @@ import { amIPrivileged } from '../../groups/accountability-utils.js';
 import { AppletStore } from '../../applets/applet-store.js';
 import { toolNameFromStatus } from '../../applets/tool-name.js';
 import { mossStyles } from '../../shared-styles.js';
+import { sidebarHoverTint } from '../../styles/controls.js';
 import { PersistedStore } from '../../persisted-store.js';
 
 import '../../groups/elements/group-peers-status.js';
@@ -1167,6 +1168,10 @@ export class GroupAppletsSidebar extends LitElement {
 
       .btn:hover:not(.selected) {
         background: color-mix(in srgb, var(--moss-color-nav-selected) 52%, transparent);
+      }
+
+      :host-context(html[data-moss-color-scheme='dark']) .btn:hover:not(.selected) {
+        background: ${sidebarHoverTint};
       }
 
       .btn:focus-visible {

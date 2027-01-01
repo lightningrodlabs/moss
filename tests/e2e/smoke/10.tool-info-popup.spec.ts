@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { test, expect, launchMoss, closeMoss } from '../fixtures/moss';
 import { startFreshIfLegacyImport, waitForBoot } from '../helpers/bootToReady';
 import { createGroupFromMainDashboard, enterSpaceIfPrompted } from '../helpers/groups';
@@ -51,6 +52,32 @@ test('right-click on group sidebar tool opens info dialog without install contro
       .locator('group-area-sidebar applet-sidebar-button')
       .first();
     await expect(sidebarButton).toBeVisible({ timeout: 60_000 });
+
+    // why: in the dark scheme a hovered tool gets the same tint as the hovered
+    // buttons at the top of the main sidebar. This spec is where a tool exists.
+    const setScheme = (scheme: string | undefined) =>
+      moss.mainWindow.evaluate((value) => {
+        const previous = document.documentElement.dataset.mossColorScheme;
+        document.documentElement.dataset.mossColorScheme = value;
+        return previous;
+      }, scheme);
+    // A selected tool has its own background, so select the group home instead.
+    await moss.mainWindow
+      .locator('group-area-sidebar')
+      .getByRole('button', { name: GROUP_NAME })
+      .first()
+      .click();
+    await expect(sidebarButton.locator('button.btn')).not.toHaveClass(/selected/);
+    const schemeBefore = await setScheme('dark');
+    const hoverBackground = async (button: Locator) => {
+      await button.hover();
+      return button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    };
+    const topButton = moss.mainWindow.getByRole('button', { name: 'Search', exact: true });
+    const topTint = await hoverBackground(topButton);
+    await moss.mainWindow.mouse.move(600, 400);
+    expect(await hoverBackground(sidebarButton.locator('button.btn'))).toBe(topTint);
+    await setScheme(schemeBefore);
 
     const urlBefore = moss.mainWindow.url();
 

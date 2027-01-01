@@ -1,5 +1,8 @@
 import { css } from 'lit';
 
+/** Hover on the dark sidebars. A tint shows on any frame color, also a group theme's. */
+export const sidebarHoverTint = css`color-mix(in srgb, var(--moss-palette-white) 20%, transparent)`;
+
 /** Small controls: icon buttons, radio buttons, sidebar buttons, mini buttons and tabs. */
 export const controlStyles = css`
   /* moss-hover-icon */
@@ -70,12 +73,12 @@ export const controlStyles = css`
   }
 
   .moss-sidebar-button:hover {
-    background: var(--moss-dark-button);
+    background: ${sidebarHoverTint};
   }
 
   .moss-sidebar-button:focus-visible {
     outline: 2px solid var(--moss-color-accent);
-    background: var(--moss-dark-button);
+    background: ${sidebarHoverTint};
   }
 
   .install-button {

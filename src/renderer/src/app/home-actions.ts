@@ -1,4 +1,4 @@
-import { LitElement, css, html } from 'lit';
+import { LitElement, css, html, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { wrapPathInSvg } from '@holochain-open-dev/elements';
@@ -13,6 +13,18 @@ import { badgeText } from './design-feedback/thread-view.js';
 
 /** The action a home-page corner button asks the dashboard to perform. */
 export type HomeAction = 'open-library' | 'open-services' | 'open-settings';
+
+/** The icon that stands for an action wherever Moss offers it. */
+export function homeActionIcon(action: HomeAction): TemplateResult {
+  switch (action) {
+    case 'open-library':
+      return appStoreIcon(16);
+    case 'open-services':
+      return html`<sl-icon .src=${wrapPathInSvg(mdiPuzzle)}></sl-icon>`;
+    case 'open-settings':
+      return html`<sl-icon .src=${wrapPathInSvg(mdiCog)}></sl-icon>`;
+  }
+}
 
 /** Detail of a HomeAction event. */
 export type HomeActionDetail = { origin: HTMLElement };
@@ -53,7 +65,7 @@ export class HomeActions extends LitElement {
             aria-label=${msg('Library')}
             @click=${(e: Event) => this.emit('open-library', e)}
           >
-            ${appStoreIcon(16)}
+            ${homeActionIcon('open-library')}
           </button>
         </sl-tooltip>
         <sl-tooltip
@@ -68,7 +80,7 @@ export class HomeActions extends LitElement {
             aria-label=${msg('Services')}
             @click=${(e: Event) => this.emit('open-services', e)}
           >
-            <sl-icon .src=${wrapPathInSvg(mdiPuzzle)}></sl-icon>
+            ${homeActionIcon('open-services')}
             ${this.captureLive ? html`<div class="capture-live-dot"></div>` : html``}
           </button>
         </sl-tooltip>
@@ -78,7 +90,7 @@ export class HomeActions extends LitElement {
             aria-label=${msg('Settings')}
             @click=${(e: Event) => this.emit('open-settings', e)}
           >
-            <sl-icon .src=${wrapPathInSvg(mdiCog)}></sl-icon>
+            ${homeActionIcon('open-settings')}
             ${this.feedbackUnread > 0
               ? html`<div
                   class="row center-content feedback-unread-dot ${this.feedbackUnread > 9

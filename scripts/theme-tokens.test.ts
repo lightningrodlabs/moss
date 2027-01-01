@@ -212,7 +212,8 @@ describe('date and time fields', () => {
 
 describe('group sidebar buttons', () => {
   // The tool buttons and the other sidebar buttons sit side by side, so their
-  // selected and hover colors come from one role.
+  // selected and hover colors come from one role. In the dark scheme that hover
+  // is too faint, so they share the tint of the icons in the left sidebar.
   const nav = path.join(__dirname, '..', 'src', 'renderer', 'src', 'app', 'navigation');
 
   for (const file of ['applet-sidebar-button.ts', 'group-area-sidebar.ts']) {
@@ -222,7 +223,10 @@ describe('group sidebar buttons', () => {
         /\.btn:hover:not\(\.selected\) \{\s*background: color-mix\(in srgb, var\(--moss-color-nav-selected\) 52%, transparent\);/,
       );
       expect(src).toMatch(/\.selected \{\s*background: var\(--moss-color-nav-selected\);/);
-      expect(src).not.toContain('data-moss-color-scheme');
+      expect(src).toMatch(
+        /:host-context\(html\[data-moss-color-scheme='dark'\]\) \.btn:hover:not\(\.selected\) \{\s*background: \$\{sidebarHoverTint\};/,
+      );
+      expect(src.match(/data-moss-color-scheme/g)).toHaveLength(1);
     });
   }
 });

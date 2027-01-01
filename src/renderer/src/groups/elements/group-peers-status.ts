@@ -4,7 +4,7 @@ import { AgentPubKey, AgentPubKeyB64, DnaHash, encodeHashToBase64 } from '@holoc
 import { consume } from '@lit/context';
 import { localized, msg } from '@lit/localize';
 import { css, html, LitElement } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
 import '@shoelace-style/shoelace/dist/components/spinner/spinner.js';
@@ -17,6 +17,8 @@ import { mossStoreContext } from '../../context.js';
 import { MossStore } from '../../moss-store.js';
 
 import '../../self/profile/profile-detail.js';
+import '../../ui/moss-context-menu.js';
+import type { MossContextMenu } from '../../ui/moss-context-menu.js';
 import { localTimeFromUtcOffset } from '../../utils.js';
 
 export type AgentAndTzOffset = {
@@ -57,51 +59,22 @@ export class GroupPeersStatus extends LitElement {
   @state()
   _showHiddenAgents = false;
 
-  @state()
-  _contextMenuAgent: AgentPubKey | undefined;
-
-  @state()
-  _contextMenuPosition: { x: number; y: number } = { x: 0, y: 0 };
+  @query('moss-context-menu')
+  _contextMenu!: MossContextMenu;
 
   handleContextMenu(e: MouseEvent, agent: AgentPubKey) {
     e.preventDefault();
-    this._contextMenuAgent = agent;
-    this._contextMenuPosition = { x: e.clientX, y: e.clientY };
-
-    const closeHandler = () => {
-      this._contextMenuAgent = undefined;
-      window.removeEventListener('click', closeHandler);
-    };
-    // Close on next click anywhere
-    setTimeout(() => window.addEventListener('click', closeHandler), 0);
-  }
-
-  renderContextMenu() {
-    if (!this._contextMenuAgent) return html``;
-    const agentB64 = encodeHashToBase64(this._contextMenuAgent);
-    const isHidden = this._groupStore.isAgentHidden(agentB64);
-    const agent = this._contextMenuAgent;
-    return html`
-      <div
-        class="context-menu"
-        style="position: fixed; left: ${this._contextMenuPosition.x}px; top: ${this
-          ._contextMenuPosition.y}px; z-index: 10000;"
-      >
-        <button
-          class="context-menu-item"
-          @click=${() => {
-            if (isHidden) {
-              this._groupStore.unhideAgent(agent);
-            } else {
-              this._groupStore.hideAgent(agent);
-            }
-            this._contextMenuAgent = undefined;
-          }}
-        >
-          ${isHidden ? msg('Unhide agent') : msg('Hide agent')}
-        </button>
-      </div>
-    `;
+    const isHidden = this._groupStore.isAgentHidden(encodeHashToBase64(agent));
+    this._contextMenu.show(
+      [
+        {
+          label: isHidden ? msg('Unhide agent') : msg('Hide agent'),
+          onSelect: () =>
+            isHidden ? this._groupStore.unhideAgent(agent) : this._groupStore.hideAgent(agent),
+        },
+      ],
+      { x: e.clientX, y: e.clientY },
+    );
   }
 
   renderAgentInfo(agentPubKey, isOnline, tzUtcOffset?, isMe?) {
@@ -412,8 +385,8 @@ export class GroupPeersStatus extends LitElement {
         </div>`;
       case 'complete':
         return html`${this.renderPeersStatus(
-          this._groupMemberWithProfiles.value.value,
-        )}${this.renderContextMenu()}`;
+            this._groupMemberWithProfiles.value.value,
+          )}<moss-context-menu></moss-context-menu>`;
       case 'error':
         return html`<display-error
           .headline=${msg('Error displaying the peers of the group')}
@@ -481,32 +454,6 @@ export class GroupPeersStatus extends LitElement {
         font-size: 12px;
         font-style: normal;
         font-weight: 500;
-      }
-
-      .context-menu {
-        background: var(--moss-color-surface-raised);
-        color: var(--moss-color-text);
-        border: 1px solid var(--moss-color-border);
-        border-radius: 6px;
-        box-shadow: 0 2px 8px var(--moss-color-shadow);
-        padding: 4px 0;
-      }
-
-      .context-menu-item {
-        display: block;
-        width: 100%;
-        padding: 6px 16px;
-        border: none;
-        background: none;
-        color: inherit;
-        text-align: left;
-        cursor: pointer;
-        font-size: 13px;
-        white-space: nowrap;
-      }
-
-      .context-menu-item:hover {
-        background: var(--moss-color-surface-hover);
       }
     `,
   ];
