@@ -4,7 +4,7 @@ import { broadcastThemeHints } from './applets/ui-hints.js';
 import { importCurationUrls } from './tool-library/fetch-unified-tools.js';
 import { provide } from '@lit/context';
 import { state, customElement } from 'lit/decorators.js';
-import { AdminWebsocket, DnaHash, ProvisionedCell } from '@holochain/client';
+import { DnaHash, ProvisionedCell } from '@holochain/client';
 import { LitElement, html, css, nothing } from 'lit';
 
 import '@holochain-open-dev/elements/dist/elements/display-error.js';
@@ -41,7 +41,7 @@ import { defaultIcons } from './ui/defaultIcons.js';
 import SlInput from '@shoelace-style/shoelace/dist/components/input/input.js';
 import './app/dialogs/local-network-join.js';
 import './ui/language-picker.js';
-import { partialModifiersFromInviteString } from '@theweave/utils';
+import { connectAdminWebsocket, partialModifiersFromInviteString } from '@theweave/utils';
 import { inviteErrorMessage } from './invite-error.js';
 import { notify, notifyError } from '@holochain-open-dev/elements';
 import { safeSetInterval, SafeIntervalHandle } from './utils.js';
@@ -318,9 +318,13 @@ export class MossApp extends LitElement {
       INSTALLED_APP_ID: '',
     };
 
-    const adminWebsocket = await AdminWebsocket.connect({
-      url: new URL(`ws://127.0.0.1:${info.admin_port}`),
-    });
+    const adminWebsocket = await connectAdminWebsocket(
+      { url: new URL(`ws://127.0.0.1:${info.admin_port}`) },
+      ({ code, reason, wasClean }) =>
+        console.warn(
+          `Admin websocket closed (code ${code}, reason "${reason}", clean ${wasClean}). The next admin request reconnects.`,
+        ),
+    );
 
     const devConfig = await appletDevConfig();
 

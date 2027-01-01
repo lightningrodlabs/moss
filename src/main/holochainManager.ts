@@ -9,6 +9,7 @@ import { AdminWebsocket, AppAuthenticationToken, AppInfo, InstalledAppId } from 
 import { MossFileSystem } from './filesystem';
 import { app } from 'electron';
 import { AppAssetsInfo, DistributionInfo } from '@theweave/moss-types';
+import { connectAdminWebsocket } from '@theweave/utils';
 import { CONDUCTOR_CONFIG_TEMPLATE } from './const';
 import { composeConductorEnv } from './conductorEnv';
 import { composeAdvancedSettings } from './conductorNetworkConfig';
@@ -238,13 +239,23 @@ export class HolochainManager {
             `[MOSS] Detected 'Conductor ready.' on stdout. Connecting to admin port ${adminPort}...`,
           );
           let adminWebsocket: AdminWebsocket | undefined;
+          let manager: HolochainManager | undefined;
           try {
-            adminWebsocket = await AdminWebsocket.connect({
-              url: new URL(`ws://127.0.0.1:${adminPort}`),
-              wsClientOptions: {
-                origin: 'moss://admin.main',
+            adminWebsocket = await connectAdminWebsocket(
+              {
+                url: new URL(`ws://127.0.0.1:${adminPort}`),
+                wsClientOptions: {
+                  origin: 'moss://admin.main',
+                },
               },
-            });
+              ({ code, reason, wasClean }) => {
+                // A close during a failed launch or a deliberate stop is expected.
+                if (!manager || manager.shuttingDown) return;
+                weEmitter.emitMossError(
+                  `Main process admin websocket closed (code ${code}, reason "${reason}", clean ${wasClean}). The next admin request reconnects.`,
+                );
+              },
+            );
             console.log('Connected to admin websocket.');
             const installedApps = await adminWebsocket.listApps({});
             const appInterfaces = await adminWebsocket.listAppInterfaces();
@@ -267,7 +278,7 @@ export class HolochainManager {
               adminWebsocket.client.close();
               return;
             }
-            const manager = new HolochainManager(
+            const launched = new HolochainManager(
               conductorHandle,
               weEmitter,
               mossFileSystem,
@@ -277,6 +288,7 @@ export class HolochainManager {
               installedApps,
               version,
             );
+            manager = launched;
             // Report a crash after a successful startup, but not a deliberate
             // stop (quit / restart / factory reset, which set `shuttingDown`).
             // Emit on MOSS_ERROR so the crash reaches the log subscriber.
@@ -284,12 +296,12 @@ export class HolochainManager {
             // rendering against a dead conductor and every zome call fails
             // opaquely; there is no user-facing "conductor stopped" notification.
             conductorHandle.on('exit', (code, signal) => {
-              if (manager.shuttingDown) return;
+              if (launched.shuttingDown) return;
               weEmitter.emitMossError(
                 `Holochain conductor (v${version}) exited unexpectedly after startup (code ${code}, signal ${signal}).`,
               );
             });
-            finishOk(manager);
+            finishOk(launched);
           } catch (e) {
             // Close the websocket if it opened before a later step threw, so a
             // failed connect doesn't leak a socket against the conductor we kill.

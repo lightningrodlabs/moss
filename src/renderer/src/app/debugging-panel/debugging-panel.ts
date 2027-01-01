@@ -38,6 +38,7 @@ import './app-debugging-details.js';
 import './memory-chart.js';
 
 import { createLanBeaconProbe, type LanBeaconReading } from './lan-beacon-probe.js';
+import { OutageLog } from './outage-log.js';
 
 /** Series colors of the single-series memory charts. A chart is a canvas, which reads no CSS role. */
 const CHART_TOTAL = '#9C27B0'; // color-check-ignore: a chart series color
@@ -290,6 +291,10 @@ export class DebuggingPanel extends LitElement {
 
   @state()
   _refreshInterval: SafeIntervalHandle | undefined;
+
+  private _adminStatsOutage = new OutageLog('fetch admin network stats');
+
+  private _appStatsOutage = new OutageLog('fetch app network stats');
 
   @state()
   _appletsWithDetails: AppletId[] = [];
@@ -1174,23 +1179,29 @@ export class DebuggingPanel extends LitElement {
           }),
         );
       }
+      this._adminStatsOutage.succeeded();
     } catch (e) {
-      console.error('Failed to fetch admin network stats:', e);
+      this._adminStatsOutage.failed(e);
     }
-    await Promise.all(
-      this._appsToPollNetworkStats.map(async (appId) => {
-        const networkMetrics = this._latestMetrics[appId];
-        // The shared poller has not delivered this app's first snapshot yet
-        if (!networkMetrics) return;
-        const client = await this._mossStore.getAppClient(appId);
-        const networkStats = await client[0].dumpNetworkStats();
-        this._networkStats[appId] = [networkStats.transport_stats, networkMetrics];
+    try {
+      await Promise.all(
+        this._appsToPollNetworkStats.map(async (appId) => {
+          const networkMetrics = this._latestMetrics[appId];
+          // The shared poller has not delivered this app's first snapshot yet
+          if (!networkMetrics) return;
+          const client = await this._mossStore.getAppClient(appId);
+          const networkStats = await client[0].dumpNetworkStats();
+          this._networkStats[appId] = [networkStats.transport_stats, networkMetrics];
 
-        // Build transport to agent map from agentInfo
-        const transportMap = await this.buildTransportToAgentMap(appId, networkMetrics);
-        this._transportToAgentMap[appId] = transportMap;
-      }),
-    );
+          // Build transport to agent map from agentInfo
+          const transportMap = await this.buildTransportToAgentMap(appId, networkMetrics);
+          this._transportToAgentMap[appId] = transportMap;
+        }),
+      );
+      this._appStatsOutage.succeeded();
+    } catch (e) {
+      this._appStatsOutage.failed(e);
+    }
     this.requestUpdate();
   }
 

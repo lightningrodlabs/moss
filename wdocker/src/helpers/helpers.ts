@@ -16,7 +16,7 @@ import {
 } from '@holochain/client';
 import { password as passwordInput } from '@inquirer/prompts';
 
-import { createAppWebsocket } from '@theweave/utils';
+import { AdminSocketCloseInfo, connectAdminWebsocket, createAppWebsocket } from '@theweave/utils';
 
 import { AppAuthTokenParams, PER_CYCLE_APP_AUTH_TOKEN_PARAMS } from './appWsLifecycle.js';
 import { WDockerFilesystem } from '../filesystem.js';
@@ -61,7 +61,11 @@ export async function getInitPassword(): Promise<string | null> {
   return pw;
 }
 
-export async function getAdminWs(id: string, password: string): Promise<AdminWebsocket> {
+export async function getAdminWs(
+  id: string,
+  password: string,
+  onClose?: (info: AdminSocketCloseInfo) => void,
+): Promise<AdminWebsocket> {
   const wDockerFs = new WDockerFilesystem();
   wDockerFs.setConductorId(id);
   const runningInfo = wDockerFs.readRunningSecretFile(password);
@@ -69,17 +73,21 @@ export async function getAdminWs(id: string, password: string): Promise<AdminWeb
     throw new Error(
       'Failed to connect to admin websocket: No port file found. Make sure that the conductor is running.',
     );
-  return AdminWebsocket.connect({
-    url: new URL(`ws://localhost:${runningInfo.adminPort}`),
-    wsClientOptions: { origin: runningInfo.allowedOrigin },
-  });
+  return connectAdminWebsocket(
+    {
+      url: new URL(`ws://localhost:${runningInfo.adminPort}`),
+      wsClientOptions: { origin: runningInfo.allowedOrigin },
+    },
+    onClose,
+  );
 }
 
 export async function getAdminWsAndAppPort(
   id: string,
   password: string,
+  onClose?: (info: AdminSocketCloseInfo) => void,
 ): Promise<{ adminWs: AdminWebsocket; appPort: number }> {
-  const adminWs = await getAdminWs(id, password);
+  const adminWs = await getAdminWs(id, password, onClose);
   // Get or attach app interface
   const appInterfaces = await adminWs.listAppInterfaces();
   let appPort: number;
